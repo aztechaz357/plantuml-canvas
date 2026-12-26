@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",
@@ -41,7 +41,10 @@
         ],
         "extensions": [
           ".puml",
-          ".plantuml"
+          ".plantuml",
+          ".pu",
+          ".iuml",
+          ".wsd"
         ]
       }
     ],
@@ -55,6 +58,15 @@
           },
           {
             "filenamePattern": "*.plantuml"
+          },
+          {
+            "filenamePattern": "*.pu"
+          },
+          {
+            "filenamePattern": "*.iuml"
+          },
+          {
+            "filenamePattern": "*.wsd"
           }
         ],
         "priority": "option"
@@ -78,7 +90,7 @@
       "editor/title": [
         {
           "command": "plantumlCanvas.openDiagram",
-          "when": "resourceExtname =~ /^\\.(puml|plantuml)$/i && activeEditor == workbench.editors.files.textFileEditor",
+          "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor",
           "group": "navigation"
         },
         {
@@ -90,7 +102,7 @@
       "commandPalette": [
         {
           "command": "plantumlCanvas.openDiagram",
-          "when": "resourceExtname =~ /^\\.(puml|plantuml)$/i && activeEditor == workbench.editors.files.textFileEditor"
+          "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor"
         },
         {
           "command": "plantumlCanvas.openCode",
