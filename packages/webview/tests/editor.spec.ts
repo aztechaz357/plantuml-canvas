@@ -396,6 +396,65 @@ test('ST-SEQ-04 線から線へのドラッグでメッセージを足し、変�
   );
 });
 
+// @verifies SPEC-SEQ-009 SPEC-SEQ-018 SPEC-SEQ-019
+test('ST-SEQ-06 ドラッグで並べ替え、枠を出入りするときは断り、元に戻せる', async ({ page }) => {
+  const lines = ['actor A', 'participant B', 'participant C'];
+  const talk = ['A -> B : 一', 'B -> C : 二', 'alt 条件', '  C -> A : 三', 'end'];
+  const before = uml(...lines, ...talk);
+  await code(page).fill(before);
+  const center = async (part: 'participant' | 'message', id: string) => {
+    const item = page.locator(`[data-${part}="${id}"]`);
+    const box = await (part === 'message' ? item.locator('text') : item).boundingBox();
+    if (!box) throw new Error(`${id} が見えない`);
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const [a, c] = [await center('participant', 'A'), await center('participant', 'C')];
+  await drag(page, a, { x: c.x + 20, y: a.y });
+  const moved = uml('participant B', 'participant C', 'actor A', ...talk);
+  await expect(code(page)).toHaveValue(moved);
+  await expect(person(page, 'A')).toHaveAttribute('aria-pressed', 'true');
+
+  // 途中でやめると、変わらない
+  const second = await center('message', 'm1');
+  await page.mouse.move(second.x, second.y);
+  await page.mouse.down();
+  await page.mouse.move(second.x, second.y - 60, { steps: 4 });
+  await expect(page.locator('.mark')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(page.locator('.mark')).toHaveCount(0);
+  await expect(code(page)).toHaveValue(moved);
+
+  const first = await center('message', 'm0');
+  await drag(page, second, { x: second.x, y: first.y - 4 });
+  const swapped = [talk[1], talk[0], ...talk.slice(2)] as string[];
+  const reordered = uml('participant B', 'participant C', 'actor A', ...swapped);
+  await expect(code(page)).toHaveValue(reordered);
+  await expect(message(page, 'm0')).toHaveAttribute('aria-pressed', 'true');
+
+  await drag(page, await center('message', 'm2'), { x: second.x, y: first.y - 4 });
+  await expect(page.getByRole('status')).toContainText('7 行目からの枠');
+  await expect(code(page)).toHaveValue(reordered);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(moved);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(before);
+
+  // マウスを使わずに。枠は丸ごと越える
+  await expect(page.locator('.participant')).toHaveText(['A', 'B', 'C']);
+  await person(page, 'C').focus();
+  await page.keyboard.press('Enter');
+  await actions(page).getByRole('button', { name: '左へ動かす' }).press('Enter');
+  const sorted = ['actor A', 'participant C', 'participant B'];
+  await expect(code(page)).toHaveValue(uml(...sorted, ...talk));
+  await message(page, 'm1').focus();
+  await page.keyboard.press('Enter');
+  await actions(page).getByRole('button', { name: '下へ動かす' }).press('Enter');
+  await expect(code(page)).toHaveValue(
+    uml(...sorted, talk[0] ?? '', ...talk.slice(2), talk[1] ?? ''),
+  );
+});
+
 // @verifies SPEC-SEQ-008 SPEC-SEQ-014
 test('ST-SEQ-05 マウスを使わずに、メッセージを足せる', async ({ page }) => {
   await code(page).fill(uml('A -> B : 一'));

@@ -207,6 +207,29 @@
   fill: var(--selected);
 }
 
+/* 並べ替え */
+.sequence .participant,
+.sequence .message {
+  touch-action: none;
+  user-select: none;
+}
+
+.sequence.moving-participant,
+.sequence.moving-participant * {
+  cursor: ew-resize;
+}
+
+.sequence.moving-message,
+.sequence.moving-message * {
+  cursor: ns-resize;
+}
+
+.sequence .mark {
+  stroke: var(--selected);
+  stroke-width: 3;
+  pointer-events: none;
+}
+
 .part-field {
   position: absolute;
 }

@@ -68,7 +68,9 @@
 | **SPEC-SEQ-014** | 参加者の線から線へドラッグすると、その高さに当たる行へメッセージを足す。同じ線の上なら、自分へのメッセージになる。マウスを使わずに、最後へ足すこともできる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | **SPEC-SEQ-015** | 操作のために参加者の並びが変わるか、触っていない参加者が消えるときは、参加者の宣言を足して保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-016** | メッセージを消すと、付いたメモも消す。参加者を消すと、やり取りするメッセージも消す。活性の組やほかの参加者のメモなどに響くときは、行番号を出して断る | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-009** | 参加者とメッセージをドラッグすると、本文の順番が変わる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#42](https://github.com/aztechaz357/plantuml-canvas/issues/42) |
+| **SPEC-SEQ-009** | 参加者を左右にドラッグすると、宣言の順が変わる。宣言がなければ、新しい順で宣言を足す | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-018** | メッセージを上下にドラッグすると、文の順が変わる。付いたメモ・活性・create の行・すぐ上のコメントと、& で並べたメッセージも一緒に動く。図の始まりのすぐ下のコメントは、図の見出しとみなして動かさない。参加者もメッセージも、ドラッグの代わりに、操作の欄のボタンで動かせる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-019** | 枠・box・活性・create・destroy を出入りするかまたいで意味が変わる並べ替えは、行番号を出して断る。order で並べた参加者も、理由を出して断る | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## MOVE — 配置と位置
 
