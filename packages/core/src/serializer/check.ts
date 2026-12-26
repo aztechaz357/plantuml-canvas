@@ -61,12 +61,20 @@ function factsOf(graph: GraphIR): Facts {
   };
 }
 
-const relationFacts = (relation: RelationKind) => ({
-  kind: relation,
-  fromHead: 'none' as const,
-  toHead: relation === 'association' ? ('arrow' as const) : ('triangle' as const),
-  dotted: relation === 'realization',
-});
+const HEADS = {
+  association: ['none', 'arrow'],
+  dependency: ['none', 'arrow'],
+  inheritance: ['none', 'triangle'],
+  realization: ['none', 'triangle'],
+  aggregation: ['hollowDiamond', 'none'],
+  composition: ['diamond', 'none'],
+} as const;
+
+function relationFacts(relation: RelationKind) {
+  const [fromHead, toHead] = HEADS[relation];
+  const dotted = relation === 'realization' || relation === 'dependency';
+  return { kind: relation, fromHead, toHead, dotted };
+}
 
 /** 操作をしたら、そうなるはずの内容。 */
 function expectedAfter(before: GraphIR, op: GraphOperation): Facts {

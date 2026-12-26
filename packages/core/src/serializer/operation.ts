@@ -1,7 +1,7 @@
-import type { Point } from '../ir/graph.ts';
+import type { EdgeKind, Point } from '../ir/graph.ts';
 
 /** 図から選べる、関係線の種類 */
-export type RelationKind = 'inheritance' | 'realization' | 'association';
+export type RelationKind = Exclude<EdgeKind, 'link'>;
 
 /** 図での 1 回の操作。 */
 export type GraphOperation =

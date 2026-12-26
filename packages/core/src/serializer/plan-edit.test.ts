@@ -165,7 +165,7 @@ describe('UT-EDITMEMBER メンバーの書き換え', () => {
   });
 });
 
-// @verifies SPEC-EDIT-004 SPEC-EDIT-005
+// @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-010
 describe('UT-EDITRELATION 関係線の書き換え', () => {
   it('種類ごとの書き方でつなぐ', () => {
     const connect = { kind: 'connect', from: 'A', to: 'B C' } as const;
@@ -176,6 +176,10 @@ describe('UT-EDITRELATION 関係線の書き換え', () => {
     expect(edit(source, { ...connect, relation: 'association', label: 'a\nb' })).toBe(
       added('A --> "B C" : a\\nb'),
     );
+    expect(edit(source, { ...connect, relation: 'dependency' })).toBe(added('A ..> "B C"'));
+    // ひし形は、引き始めた側に付く
+    expect(edit(source, { ...connect, relation: 'aggregation' })).toBe(added('A o-- "B C"'));
+    expect(edit(source, { ...connect, relation: 'composition' })).toBe(added('A *-- "B C"'));
   });
 
   it.each([
@@ -185,6 +189,19 @@ describe('UT-EDITRELATION 関係線の書き換え', () => {
     ['A "1" -[#red]up-> "2" B : x', 'realization', 'A "1" .[#red]up.|> "2" B : x'],
     ['A *-- B', 'association', 'A --> B'],
     ['A <--> B', 'association', 'A --> B'],
+    ['A --> B', 'dependency', 'A ..> B'],
+    ['A <-- B', 'dependency', 'A <.. B'],
+    ['A ..> B', 'composition', 'A *-- B'],
+    ['A <|-- B', 'composition', 'A --* B'],
+    ['A *--> B', 'composition', 'A *-- B'],
+    ['A -- B', 'aggregation', 'A o-- B'],
+    ['A-->B', 'aggregation', 'A o--B'],
+    ['A<--B', 'aggregation', 'A--o B'],
+    ['A "1"-->"2" B', 'aggregation', 'A "1" o--"2" B'],
+    ['A "1"<--"2" B', 'aggregation', 'A "1"--o "2" B'],
+    ['A "1" *-[#red]left- "2" B : x', 'aggregation', 'A "1" o-[#red]left- "2" B : x'],
+    ['A "1" .[#red]up.|> "2" B : x', 'composition', 'A "1" *-[#red]up- "2" B : x'],
+    ['A --o B', 'inheritance', 'A <|-- B'],
   ] as const)('%s を %s にする', (before, relation, after) => {
     const source = uml('class A', before);
     expect(edit(source, { kind: 'setRelation', edgeId: edgeId(source), relation })).toBe(
