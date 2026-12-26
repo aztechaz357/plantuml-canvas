@@ -29,7 +29,11 @@ build:
 e2e:
     corepack pnpm run e2e
 
-# 本物の VS Code で、拡張機能のテスト（はじめの 1 回だけ、テスト用の VS Code を取得する）
+# VS Code に入れる配布ファイル（plantuml-canvas.vsix）
+package:
+    corepack pnpm run package
+
+# 配布ファイルを作り、本物の VS Code で、拡張機能のテスト（はじめの 1 回だけ、テスト用の VS Code を取得する）
 e2e-vscode:
     corepack pnpm run e2e:vscode
 

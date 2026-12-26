@@ -2,11 +2,22 @@
 
 PlantUML のクラス図を、テキストと図の両方から編集する VS Code 拡張機能（開発中）。
 
-| パッケージ                  | 役割                           | 状態                   |
-| --------------------------- | ------------------------------ | ---------------------- |
-| `packages/core`             | 本文の解析、書き換え、自動配置 | できている             |
-| `packages/webview`          | 図の画面                       | できている             |
-| `packages/vscode-extension` | 拡張機能の本体                 | できている。配布はまだ |
+| パッケージ                  | 役割                           | 状態       |
+| --------------------------- | ------------------------------ | ---------- |
+| `packages/core`             | 本文の解析、書き換え、自動配置 | できている |
+| `packages/webview`          | 図の画面                       | できている |
+| `packages/vscode-extension` | 拡張機能の本体                 | できている |
+
+## 入れ方
+
+配布ファイル（`plantuml-canvas.vsix`）を作り、VS Code に入れます。入れた後は、開いている VS Code のウィンドウを読み込み直します。
+
+```sh
+just package
+code --install-extension plantuml-canvas.vsix
+```
+
+VS Code の拡張機能の画面の「…」から「VSIX からのインストール…」を選んでも入れられます。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.plantuml-canvas` を実行します。
 
 ## 使い方
 
@@ -36,7 +47,8 @@ Node.js 24 と [just](https://github.com/casey/just) が必要です。pnpm は�
 just install    # 依存を入れる
 just dev        # 図の画面を、モックにつないでブラウザで開く
 just all        # 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（CI と同じ）
-just e2e-vscode # 本物の VS Code でのテスト（CI でも動く）
+just package    # VS Code に入れる配布ファイルを作る
+just e2e-vscode # 配布ファイルを作り、本物の VS Code でのテスト（CI でも動く）
 just fix        # 整形と、自動で直せる指摘の修正
 ```
 

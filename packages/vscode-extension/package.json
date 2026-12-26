@@ -2,10 +2,12 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",
+  "preview": true,
+  "pricing": "Free",
   "type": "module",
   "repository": {
     "type": "git",
@@ -19,6 +21,11 @@
     "Visualization"
   ],
   "main": "./dist/extension.cjs",
+  "files": [
+    "dist/extension.cjs",
+    "media",
+    "LICENSE"
+  ],
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": true
@@ -96,6 +103,7 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.cjs",
+    "package": "vsce package --no-dependencies --out ../../plantuml-canvas.vsix",
     "e2e:vscode": "playwright test"
   },
   "devDependencies": {
@@ -105,8 +113,12 @@
     "@types/node": "24.19.5",
     "@types/vscode": "1.125.0",
     "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1",
     "esbuild": "0.28.2",
     "fast-check": "5.0.1",
     "vitest": "5.1.2"
+  },
+  "bugs": {
+    "url": "https://github.com/aztechaz357/plantuml-canvas/issues"
   }
 }

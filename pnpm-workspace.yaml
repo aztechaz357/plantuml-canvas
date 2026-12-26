@@ -1,5 +1,6 @@
 packages:
   - packages/*
-# esbuild は、スクリプトを動かさなくても使える
+# どちらも、スクリプトを動かさなくても使える（vsce-sign は、公開するときの署名だけに使う）
 allowBuilds:
+  "@vscode/vsce-sign": false
   esbuild: false

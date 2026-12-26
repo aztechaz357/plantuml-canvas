@@ -15,7 +15,8 @@
     "test": "corepack pnpm -r run test",
     "build": "corepack pnpm -r run build",
     "e2e": "corepack pnpm -r run e2e",
-    "e2e:vscode": "corepack pnpm run build && corepack pnpm --filter plantuml-canvas run e2e:vscode",
+    "package": "corepack pnpm run build && corepack pnpm --filter plantuml-canvas run package",
+    "e2e:vscode": "corepack pnpm run package && corepack pnpm --filter plantuml-canvas run e2e:vscode",
     "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev"
   },
   "devDependencies": {
