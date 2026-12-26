@@ -1,6 +1,6 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
-# 手元と CI の共通の入口。互いに依存しないので、同時に動かす
+# 手元と CI の共通の入口。互いに依存しないので、同時に動かす（VS Code のテストは重いので e2e-vscode に分ける）
 [parallel]
 all: check typecheck test build e2e
 
@@ -28,6 +28,10 @@ build:
 # 図の画面を、本文を持つ側のモックにつないでブラウザで試す（入っている Chrome を使う）
 e2e:
     corepack pnpm run e2e
+
+# 本物の VS Code で、拡張機能のテスト（はじめの 1 回だけ、テスト用の VS Code を取得する）
+e2e-vscode:
+    corepack pnpm run e2e:vscode
 
 # 図の画面を、モックにつないで開く
 dev:

@@ -1,4 +1,4 @@
-# CI: 手元と同じ just all（整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト）
+# CI: 手元と同じ just all（整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト）と、just e2e-vscode
 name: CI
 
 on:
@@ -31,4 +31,26 @@ jobs:
         with:
           name: playwright-results
           path: packages/webview/test-results/
+          if-no-files-found: ignore
+
+  vscode:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/cache@v4
+        with:
+          path: packages/vscode-extension/.vscode-test
+          key: vscode-${{ runner.os }}-${{ hashFiles('packages/vscode-extension/tests/get-vscode.ts') }}
+      - run: corepack pnpm install --frozen-lockfile
+      - run: pipx install rust-just==1.59.0
+      - run: just e2e-vscode
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: vscode-results
+          path: packages/vscode-extension/test-results/
           if-no-files-found: ignore
