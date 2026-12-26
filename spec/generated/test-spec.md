@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 114 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 27 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 131 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 29 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -48,8 +48,13 @@
 | UT-RELATION | **関係線の読み取り**<br>・値を変えて繰り返す確認<br>・多重度とラベルを、向きに合わせて読む<br>・o や x で終わる名前を、記号と取り違えない | [SPEC-VIEW-002](traceability-matrix.md#spec-view-002) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-REMOVE | **クラスと線を消す**<br>・ノードと一緒に、つながる線・A : +x・座標を消す<br>・線にだけ現れるノードは、宣言にして残す<br>・ほかの宣言や、図にしない行が指していれば断る | [SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | UT-ROUNDTRIP | **操作と逆の操作**<br>・操作の後に逆の操作をすると、本文が元に戻る | [SPEC-SAFE-006](traceability-matrix.md#spec-safe-006) | [round-trip.test.ts](../../packages/core/src/serializer/round-trip.test.ts) |
+| UT-SEQKIND | **図の種類の見分け**<br>・シーケンス図とみなす: …<br>・シーケンス図とみなさない: …<br>・書きかけの行があっても、シーケンス図のまま読む<br>・ほかの図では、理由を出す | [SPEC-SEQ-001](traceability-matrix.md#spec-seq-001) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
+| UT-SEQLAYOUT | **シーケンス図の配置**<br>・長い文が入るように、参加者の間を広げる<br>・& の付くメッセージは、前と同じ高さに出す<br>・どんな図でも、重ならずに図の中に収まる | [SPEC-SEQ-006](traceability-matrix.md#spec-seq-006) | [layout.test.ts](../../packages/core/src/sequence/layout.test.ts) |
+| UT-SEQMSG | **メッセージ**<br>・… を読む<br>・文の \\n で行を分け、飾りの印を除く<br>・return は、活性にした相手に返す<br>・autonumber の番号を、PlantUML と同じに付ける | [SPEC-SEQ-003](traceability-matrix.md#spec-seq-003) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
+| UT-SEQOTHER | **区切りと、まだ出していない行**<br>・区切り・時間の経過・すき間を読む<br>・まだ図に出していない行を、種類と一緒に知らせる<br>・長い行でも、すぐに終わる | [SPEC-SEQ-004](traceability-matrix.md#spec-seq-004)<br>[SPEC-SEQ-005](traceability-matrix.md#spec-seq-005) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
+| UT-SEQPART | **参加者**<br>・宣言か、はじめに現れた順に並べ、order があればそれに従う<br>・種類と、別名の付いた表示名を読む | [SPEC-SEQ-002](traceability-matrix.md#spec-seq-002) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
 | UT-SEQUENCE | **シーケンス図との見分け**<br>・シーケンス図とみなす: …<br>・クラス図とみなす: …<br>・呼び出しの中身や、区切りのあるシーケンス図も見分け、その行を指す<br>・線のない書きかけや、メモの中の矢印では、断らない<br>・シーケンス図になってしまう操作は、理由を出して断る | [SPEC-VIEW-010](traceability-matrix.md#spec-view-010)<br>[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005) | [sequence.test.ts](../../packages/core/src/parser/sequence.test.ts) |
-| UT-STORE | **図の画面の状態**<br>・本文を読んで、配置まで求める<br>・クラスを足すと、本文に入り、名前の編集が始まる<br>・名前を変えても、選んだままにする<br>・選んだクラスを package で囲み、名前の編集を始める<br>・つなぐと、その線を選ぶ。種類は、選んでおいたものになる<br>・選んだものを消し、選択も外す<br>・package を選んで消すと、枠だけを外す<br>・断られた操作は、本文を変えずに理由を出す<br>・書きかけの間は、直前の図を残して操作を止める<br>・本文で消えたものは、選択と編集からも外す<br>・操作と本文の変更が行き違ったら、本文を優先して知らせる<br>・動かした位置が本文に入り、元に戻せる | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor-store.test.ts](../../packages/webview/src/store/editor-store.test.ts) |
+| UT-STORE | **図の画面の状態**<br>・本文を読んで、配置まで求める<br>・クラスを足すと、本文に入り、名前の編集が始まる<br>・名前を変えても、選んだままにする<br>・選んだクラスを package で囲み、名前の編集を始める<br>・つなぐと、その線を選ぶ。種類は、選んでおいたものになる<br>・選んだものを消し、選択も外す<br>・package を選んで消すと、枠だけを外す<br>・断られた操作は、本文を変えずに理由を出す<br>・シーケンス図に替わると切り替え、書きかけでも図を残し、クラス図にも戻る<br>・書きかけの間は、直前の図を残して操作を止める<br>・本文で消えたものは、選択と編集からも外す<br>・操作と本文の変更が行き違ったら、本文を優先して知らせる<br>・動かした位置が本文に入り、元に戻せる | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor-store.test.ts](../../packages/webview/src/store/editor-store.test.ts) |
 | UT-TRACE | **つながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・印を、説明の後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../spec/tests/trace.test.ts) |
 | UT-UNTOUCHED | **触っていない行**<br>・… で、1 文字も変わらない<br>・メモの付いたクラスを変え、消しても、ほかの行は変わらない<br>・書きかけの本文と、ほかの種類の図は変えない<br>・2 つ目の図は変えない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 
@@ -66,10 +71,11 @@
 | ST-MOVE-01 | ドラッグした位置が本文に入り、Ctrl+Z で戻る | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-MOVE-02 | package を動かすと、中のクラスも一緒に動く | [SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-SAVE-01 | Ctrl+S は、VS Code に直接は渡さず、書き換えと同じ順番の列に並べる | [SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-SEQ-01 | シーケンス図を表示し、本文に合わせて変え、クラス図にも戻る | [SPEC-SEQ-001](traceability-matrix.md#spec-seq-001)<br>[SPEC-SEQ-002](traceability-matrix.md#spec-seq-002)<br>[SPEC-SEQ-003](traceability-matrix.md#spec-seq-003)<br>[SPEC-SEQ-004](traceability-matrix.md#spec-seq-004)<br>[SPEC-SEQ-005](traceability-matrix.md#spec-seq-005)<br>[SPEC-VIEW-010](traceability-matrix.md#spec-view-010) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
-| ST-VIEW-04 | シーケンス図は、図にせず、理由を出す | [SPEC-VIEW-010](traceability-matrix.md#spec-view-010) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-VIEW-04 | ほかの種類の図は、図にせず、理由を出す | [SPEC-VIEW-009](traceability-matrix.md#spec-view-009) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-05 | 表示だけのクラスは、理由を出す | [SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-06 | コードを続けて打っても、図が追いつく | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-07 | 多重度・ラベル・操作の欄が、互いに重ならない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -84,6 +90,7 @@
 | ST-VSCODE-07 | 図だけを開いた所から、コードを横に開ける | [SPEC-VSC-001](traceability-matrix.md#spec-vsc-001)<br>[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-08 | 入れると、図が開き、編集して保存できる | [SPEC-VSC-004](traceability-matrix.md#spec-vsc-004) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-09 | 開くと図も右に開き、閉じたら開き直さず、次のファイルの図は同じ列に開く | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| ST-VSCODE-10 | 図が自動で開き、コードに合わせて変わる | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)<br>[SPEC-SEQ-001](traceability-matrix.md#spec-seq-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

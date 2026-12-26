@@ -73,7 +73,7 @@ describe('UT-SEQUENCE シーケンス図との見分け', () => {
       'return : ok',
     ].join('\n');
     expect(parse(uml(body)).problems).toEqual([
-      { line: 4, message: expect.stringContaining('シーケンス図') },
+      { line: 4, message: expect.stringContaining('シーケンス図'), diagram: 'sequence' },
     ]);
   });
 

@@ -158,6 +158,8 @@ export interface Problem {
   /** 0 から数えた行 */
   readonly line: number;
   readonly message: string;
+  /** クラス図ではないとき。`other` は、シーケンス図かどうか決まらない */
+  readonly diagram?: 'sequence' | 'other';
 }
 
 export interface GraphIR {

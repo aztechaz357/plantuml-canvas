@@ -15,6 +15,7 @@ import type {
 } from '../ir/graph.ts';
 import { type Line, splitLines } from '../lines.ts';
 import { unquote } from '../names.ts';
+import { readSequence } from '../sequence/read.ts';
 import { readArrow, readDirection } from './arrow.ts';
 import {
   CLASS,
@@ -37,6 +38,7 @@ const NAMESPACE = 'namespace の中は、図からは変えられません';
 const NESTED = '2 階層目以降の package は、図からは変えられません';
 
 const MAX_LINE = 5000;
+const OTHER_KIND = '表示できるのは、クラス図とシーケンス図だけです';
 
 type Container = {
   readonly kind: 'package' | 'namespace' | 'transparent';
@@ -96,7 +98,7 @@ function memberKind(text: string): Member['kind'] {
 
 // @trace SPEC-VIEW-009
 /** はじめの図の範囲と、ほかの図の中にある行。 */
-function findDiagram(source: string, lines: readonly Line[]) {
+export function findDiagram(source: string, lines: readonly Line[]) {
   const others = new Set<Line>();
   let first: { start: number; end: number } | null = null;
   let open: { isFirst: boolean } | null = null;
@@ -465,24 +467,33 @@ export function parse(source: string): GraphIR {
     : reader.rawLines.find((r) => r.kind === 'statement' && OTHER_DIAGRAM.test(r.text));
   const relations = reader.pending.filter((p) => p.kind === 'relation');
   const members = reader.pending.filter((p) => p.kind === 'member');
-  const sequence = findSequence({
-    hasClassPart:
-      hasClass ||
-      reader.otherNames.size > 0 ||
-      reader.statements.some((s) => s.kind === 'container'),
-    relations: relations.map(({ line, match }) => ({ line: line.number, match })),
-    memberNames: members.map(({ match }) => match.groups?.name ?? ''),
-    rawLines: reader.rawLines,
-  });
+  // `entity A` は、シーケンス図の参加者の宣言でもある
+  const isClass = [...reader.drafts.values()].some((d) =>
+    d.declarations.some((x) => d.keyword !== 'entity' || x.body.kind !== 'none'),
+  );
+  // PlantUML は、すべての行がシーケンス図として読めれば、シーケンス図とみなす
+  const read = isClass ? null : readSequence(inside);
+  const whole = read?.unknown.length === 0 ? read.firstLine : null;
+  const sequence =
+    whole ??
+    findSequence({
+      hasClassPart:
+        isClass ||
+        reader.otherNames.size > 0 ||
+        reader.statements.some((s) => s.kind === 'container'),
+      relations: relations.map(({ line, match }) => ({ line: line.number, match })),
+      memberNames: members.map(({ match }) => match.groups?.name ?? ''),
+      rawLines: reader.rawLines,
+    });
   if (alien || sequence !== null || (diagram.end === 0 && source.trim() !== '')) {
     reader.drafts.clear();
     reader.packages.clear();
     reader.edges.length = 0;
     reader.statements.length = 0;
     reader.problems.push(
-      alien || sequence === null
-        ? { line: alien?.line ?? 0, message: '表示できるのは、クラス図だけです' }
-        : { line: sequence, message: SEQUENCE },
+      sequence === null || (alien && whole === null)
+        ? { line: alien?.line ?? 0, message: OTHER_KIND, diagram: 'other' }
+        : { line: sequence, message: SEQUENCE, diagram: 'sequence' },
     );
   }
 

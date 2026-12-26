@@ -1,0 +1,87 @@
+.sequence {
+  display: block;
+  overflow: visible;
+  font-size: 14px;
+}
+
+.sequence text {
+  fill: #1f2430;
+  text-anchor: middle;
+}
+
+.sequence .participant text {
+  font-weight: 600;
+}
+
+.sequence .participant rect,
+.sequence .icon {
+  fill: #f0f1fe;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.sequence .lifeline {
+  stroke: #a9aec0;
+  stroke-dasharray: 4 4;
+}
+
+.sequence .message .line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+/* 線や縦の線と重なっても読めるようにする */
+.sequence .message text {
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.sequence .message .start text {
+  text-anchor: start;
+}
+
+.message-head {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.message-head-arrow,
+.message-head-arrowCircle {
+  fill: var(--line);
+}
+
+.message-head-circle {
+  fill: #fff;
+}
+
+.sequence .divider rect {
+  fill: #eceef3;
+}
+
+.sequence .divider path {
+  stroke: #a9aec0;
+}
+
+.sequence .divider text {
+  font-weight: 600;
+}
+
+.sequence .delay rect {
+  fill: none;
+}
+
+.sequence .delay text {
+  fill: #5a6072;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6px;
+}
+
+.editor > footer .undrawn {
+  color: #5a6072;
+  font-size: 13px;
+}

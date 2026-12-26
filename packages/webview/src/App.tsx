@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Diagram } from './diagram/Diagram.tsx';
+import { SequenceDiagram, UndrawnLines } from './sequence/SequenceDiagram.tsx';
 import { EditorContext, useEditor, useEditorStore } from './store/context.ts';
 import type { EditorStore } from './store/editor-store.ts';
 
@@ -27,6 +28,7 @@ function Editor() {
   const isReady = useEditor((s) => s.isReady);
   const problem = useEditor((s) => s.problem);
   const notice = useEditor((s) => s.notice);
+  const isSequence = useEditor((s) => s.sequence !== null);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -66,8 +68,9 @@ function Editor() {
   if (!isReady) return null;
   return (
     <section className="editor" aria-label="図" data-stale={problem !== null}>
-      <Diagram />
+      {isSequence ? <SequenceDiagram /> : <Diagram />}
       <footer>
+        <UndrawnLines />
         {problem && <p role="alert">{problem}（直るまで、図からは変えられません）</p>}
         {notice && notice !== problem && <p role="status">{notice}</p>}
       </footer>

@@ -30,15 +30,15 @@ requirements:
         kind: constraint
         text: どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない
   - id: REQ-VIEW-03
-    text: クラス図でない本文を、誤った図で見せないこと
+    text: 本文と違う種類の図を見せないこと
     reason: 違う図を正しいもののように見せると、読む人が誤解するため
     description: PlantUML は、A --> B のような線だけの本文をシーケンス図とみなす。クラス図では class の宣言を 1 つ以上書く。
     status: implemented
     specs:
       - id: SPEC-VIEW-009
-        text: クラス図以外の図は、図にせずに理由を出す
+        text: クラス図とシーケンス図以外の図は、図にせずに理由を出す
       - id: SPEC-VIEW-010
-        text: PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、図にせずに理由を出す
+        text: PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない
   - id: REQ-VIEW-04
     text: VS Code の暗いテーマでも、見やすい配色で図を見られること
     reason: 明るい配色だけでは、暗いテーマの中で図だけが白く光って見えるため

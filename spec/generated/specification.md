@@ -27,8 +27,8 @@
 | **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
-| **SPEC-VIEW-009** | クラス図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-009** | クラス図とシーケンス図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-011** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
 
 ## EDIT — 図からの編集
@@ -48,6 +48,20 @@
 | **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-011** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
 | **SPEC-EDIT-012** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+
+## SEQ — シーケンス図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SEQ-001** | PlantUML と同じく、すべての行がシーケンス図として読める本文をシーケンス図とみなす。書きかけの行があっても、クラス図に切り替わらない | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-002** | 参加者の種類と表示名を、宣言か、はじめに現れた順に表示する。order があれば、それに従う | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-003** | メッセージを、実線と破線・先の形・向き・文・autonumber の番号と一緒に表示する。自分への、図の外との、return のメッセージも出す | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-004** | 区切り（==）・時間の経過（...）・すき間（\|\|\|）を表示する | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-005** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-006** | 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-SEQ-007** | 活性の帯・alt などの枠・メモ・ref・box を表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#40](https://github.com/aztechaz357/plantuml-canvas/issues/40) |
+| **SPEC-SEQ-008** | 参加者とメッセージを、図から足し、名前・文・矢印を変え、消せる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#41](https://github.com/aztechaz357/plantuml-canvas/issues/41) |
+| **SPEC-SEQ-009** | 参加者とメッセージをドラッグすると、本文の順番が変わる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#42](https://github.com/aztechaz357/plantuml-canvas/issues/42) |
 
 ## MOVE — 配置と位置
 
@@ -96,9 +110,9 @@
 | **SPEC-VSC-002** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-003** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-004** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-005** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | **SPEC-VSC-006** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-VSC-007** | クラス図でないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VSC-007** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と文書
 

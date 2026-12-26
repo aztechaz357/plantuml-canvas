@@ -235,12 +235,42 @@ test('ST-VIEW-03 書きかけの間は図を残して操作を止め、直すと
   await expect(node(page, 'B')).toBeVisible();
 });
 
-// @verifies SPEC-VIEW-010
-test('ST-VIEW-04 シーケンス図は、図にせず、理由を出す', async ({ page }) => {
-  await code(page).fill(uml('Alice -> Bob : 頼む', 'Bob --> Alice : 返す'));
-  await expect(page.getByRole('alert')).toContainText('シーケンス図');
-  await expect(node(page, 'Alice')).toHaveCount(0);
+// @verifies SPEC-VIEW-009
+test('ST-VIEW-04 ほかの種類の図は、図にせず、理由を出す', async ({ page }) => {
+  await code(page).fill('@startmindmap\n* A\n@endmindmap\n');
+  await expect(page.getByRole('alert')).toContainText('クラス図とシーケンス図だけ');
   await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
+});
+
+// @verifies SPEC-SEQ-001 SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-005 SPEC-VIEW-010
+test('ST-SEQ-01 シーケンス図を表示し、本文に合わせて変え、クラス図にも戻る', async ({ page }) => {
+  const participants = page.locator('.participant');
+  await code(page).fill(
+    uml(
+      'actor 利用者',
+      '利用者 -> Api : 頼む',
+      '== 後半 ==',
+      'Api --> 利用者 : 返す',
+      'Api -> Api',
+    ),
+  );
+  await expect(participants).toHaveText(['利用者', 'Api']);
+  await expect(tools(page)).toHaveCount(0);
+  await expect(page.locator('.message')).toHaveCount(3);
+  await expect(page.locator('.message').first()).toHaveText('頼む');
+  await expect(page.getByText('後半', { exact: true })).toBeVisible();
+  await expect(page.getByText('図に出していない行')).toHaveCount(0);
+  // 画面に収まる
+  const pane = await page.locator('.react-flow').boundingBox();
+  const sheet = await page.locator('svg.sequence').boundingBox();
+  expect(pane && sheet && sheet.x >= pane.x && sheet.y >= pane.y).toBe(true);
+
+  await code(page).fill(uml('A -> B : x', 'alt 条件', 'B -> C', 'end', 'C -'));
+  await expect(participants).toHaveText(['A', 'B', 'C']);
+  await expect(page.locator('footer')).toContainText('枠（3・5 行目）、読めない行（6 行目）');
+  await code(page).fill(uml('class A'));
+  await expect(node(page, 'A')).toBeVisible();
+  await expect(participants).toHaveCount(0);
 });
 
 // @verifies SPEC-SAFE-004

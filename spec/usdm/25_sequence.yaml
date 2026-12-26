@@ -1,0 +1,46 @@
+group: SEQ
+title: シーケンス図
+summary: シーケンス図を読み、参加者とメッセージの並びとして見せる。
+requirements:
+  - id: REQ-SEQ-01
+    text: 本文に書いたシーケンス図を、図で見られること
+    reason: クラス図と並んでよく使う図で、文字のままでは、やり取りの順番と相手をつかみにくいため
+    description: 図からは、まだ変えられない（表示だけ）。
+    status: implemented
+    specs:
+      - id: SPEC-SEQ-001
+        text: PlantUML と同じく、すべての行がシーケンス図として読める本文をシーケンス図とみなす。書きかけの行があっても、クラス図に切り替わらない
+      - id: SPEC-SEQ-002
+        text: 参加者の種類と表示名を、宣言か、はじめに現れた順に表示する。order があれば、それに従う
+      - id: SPEC-SEQ-003
+        text: メッセージを、実線と破線・先の形・向き・文・autonumber の番号と一緒に表示する。自分への、図の外との、return のメッセージも出す
+      - id: SPEC-SEQ-004
+        text: 区切り（==）・時間の経過（...）・すき間（|||）を表示する
+      - id: SPEC-SEQ-005
+        text: まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする
+      - id: SPEC-SEQ-006
+        text: 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる
+  - id: REQ-SEQ-02
+    text: 活性・枠・メモ・囲みも、図で見られること
+    reason: 条件や繰り返しの範囲が分からないと、やり取りを誤って読むため
+    status: planned
+    issue: 40
+    specs:
+      - id: SPEC-SEQ-007
+        text: 活性の帯・alt などの枠・メモ・ref・box を表示する
+  - id: REQ-SEQ-03
+    text: 参加者とメッセージを、図から足し、変え、消せること
+    reason: 図を見ながらやり取りを直すときに、コードの該当箇所を探さずに済むため
+    status: planned
+    issue: 41
+    specs:
+      - id: SPEC-SEQ-008
+        text: 参加者とメッセージを、図から足し、名前・文・矢印を変え、消せる
+  - id: REQ-SEQ-04
+    text: 参加者とメッセージを、図の上で並べ替えられること
+    reason: 順番が意味を持つ図なので、並べ替えがいちばん多い直しになるため
+    status: planned
+    issue: 42
+    specs:
+      - id: SPEC-SEQ-009
+        text: 参加者とメッセージをドラッグすると、本文の順番が変わる

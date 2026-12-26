@@ -1,0 +1,22 @@
+@startuml
+' シーケンス図の見本
+actor 利用者 as User
+participant "注文 API" as Api
+database "注文 DB" as Db
+queue 通知
+
+autonumber
+== 注文 ==
+User -> Api ++ : 注文する
+Api -> Api : 在庫を確かめる
+alt 在庫がある
+  Api -> Db : 保存する
+  Db --> Api : 注文番号
+  Api ->> 通知 : 知らせる
+else 在庫がない
+  Api ->x 通知
+end
+return 結果
+...
+[-> 通知 : 1 日に 1 回
+@enduml

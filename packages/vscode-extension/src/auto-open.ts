@@ -1,4 +1,4 @@
-import { parse } from '@plantuml-canvas/core';
+import { readDiagram } from '@plantuml-canvas/core';
 
 type Opened = {
   readonly path: string;
@@ -9,13 +9,15 @@ type Opened = {
   readonly isEnabled: boolean;
 };
 
-/** クラス図か、これから書く空のファイル。`skinparam` だけのファイルなどは、図を出しても空になる */
-function isClassDiagram(text: string): boolean {
-  const { nodes, packages, rawLines, problems } = parse(text);
+/** 図にできるか、これから書く空のファイル。`skinparam` だけのファイルなどは、図を出しても空になる */
+function isDiagram(text: string): boolean {
+  const diagram = readDiagram(text);
+  if (diagram.kind === 'sequence') return true;
+  const { nodes, packages, rawLines, problems } = diagram.graph;
   return nodes.length + packages.length > 0 || rawLines.length + problems.length === 0;
 }
 
 // @trace SPEC-VSC-006 SPEC-VSC-007
 /** コードを開いたときに、図も自動で開くか。 */
 export const opensAutomatically = ({ path, text, isWritable, isEnabled }: Opened): boolean =>
-  isEnabled && isWritable && /\.(puml|plantuml|pu|iuml|wsd)$/i.test(path) && isClassDiagram(text);
+  isEnabled && isWritable && /\.(puml|plantuml|pu|iuml|wsd)$/i.test(path) && isDiagram(text);
