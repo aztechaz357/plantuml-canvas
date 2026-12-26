@@ -12,7 +12,10 @@ const tabs = ({ page }: Workbench) => page.locator('.tab');
 async function rename(vscode: Workbench, id: string, name: string) {
   const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
   await expect(async () => {
-    if (!(await field.isVisible())) await node(vscode, id).locator('header').dblclick();
+    // 欄は、閉じるときに名前を確定する。Enter の前に閉じても、変わっていればよい
+    if (await node(vscode, name).isVisible()) return;
+    if (!(await field.isVisible()))
+      await node(vscode, id).locator('header').dblclick({ timeout: 2_000 });
     await field.fill(name, { timeout: 2_000 });
     await field.press('Enter', { timeout: 2_000 });
     await expect(node(vscode, name)).toBeVisible({ timeout: 2_000 });

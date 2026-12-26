@@ -50,17 +50,66 @@ export interface Message {
 export type SequenceItem =
   | Message
   | { readonly kind: 'divider' | 'delay'; readonly line: number; readonly text: readonly string[] }
-  | { readonly kind: 'space'; readonly line: number; readonly height: number | null };
+  | { readonly kind: 'space'; readonly line: number; readonly height: number | null }
+  | Life
+  | FrameStart
+  /** 枠の仕切り（`else`・`also`） */
+  | { readonly kind: 'else'; readonly line: number; readonly text: readonly string[] }
+  | { readonly kind: 'end'; readonly line: number }
+  | Note
+  | Reference;
+
+/** 参加者の活性・作成・破棄。`create` は、作るメッセージの前に置く */
+export interface Life {
+  readonly kind: 'life';
+  readonly line: number;
+  readonly id: string;
+  readonly change: 'activate' | 'deactivate' | 'create' | 'destroy';
+}
+export interface FrameStart {
+  readonly kind: 'frame';
+  readonly line: number;
+  /** `alt` など。`group` では、付けた名前 */
+  readonly label: string;
+  /** 条件 */
+  readonly text: readonly string[];
+}
+export type NoteShape = 'note' | 'hnote' | 'rnote';
+export interface Note {
+  readonly kind: 'note';
+  readonly line: number;
+  readonly shape: NoteShape;
+  /** `left` と `right` で `ids` が空なら、直前のメッセージに付く */
+  readonly place: 'left' | 'right' | 'over' | 'across';
+  readonly ids: readonly string[];
+  /** `/` で始まり、前のメモと同じ高さに出す */
+  readonly isParallel: boolean;
+  readonly text: readonly string[];
+}
+export interface Reference {
+  readonly kind: 'ref';
+  readonly line: number;
+  readonly ids: readonly string[];
+  readonly text: readonly string[];
+}
+
+/** 参加者の囲み（`box`） */
+export interface ParticipantBox {
+  readonly line: number;
+  readonly label: readonly string[];
+  readonly ids: readonly string[];
+}
 
 /** まだ図に出していない書き方。 */
 export interface Undrawn {
   readonly line: number;
-  readonly what: '活性' | '枠' | 'メモ' | '囲み' | '参照' | 'そのほか' | '読めない行';
+  readonly what: 'メモ' | 'そのほか' | '読めない行';
 }
 
 export interface SequenceIR {
   /** 図に出す順 */
   readonly participants: readonly Participant[];
   readonly items: readonly SequenceItem[];
+  readonly boxes: readonly ParticipantBox[];
   readonly undrawn: readonly Undrawn[];
 }

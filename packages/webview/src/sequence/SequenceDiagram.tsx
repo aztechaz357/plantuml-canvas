@@ -1,7 +1,12 @@
 import {
+  conditionLines,
+  FRAME_HEAD,
   messageLines,
+  type PlacedFrame,
   type PlacedItem,
+  type PlacedNote,
   type PlacedParticipant,
+  REF_HEAD,
   SELF_HEIGHT,
   SELF_WIDTH,
   type SequenceLayout,
@@ -54,7 +59,8 @@ function Head({ participant, x, width, top }: PlacedParticipant) {
 function MessageItem({ message, x1, x2, y, isSelf, textX }: PlacedItem & { kind: 'message' }) {
   const lines = messageLines(message);
   const toRight = x2 >= x1;
-  const path = isSelf ? `M${x1} ${y}h${SELF_WIDTH}v${SELF_HEIGHT}H${x1}` : `M${x1} ${y}L${x2} ${y}`;
+  const turn = Math.max(x1, x2) + SELF_WIDTH;
+  const path = isSelf ? `M${x1} ${y}H${turn}v${SELF_HEIGHT}H${x2}` : `M${x1} ${y}L${x2} ${y}`;
   return (
     <g className="message" data-message={message.id}>
       <path className="line" d={path} strokeDasharray={message.dotted ? '6 5' : undefined} />
@@ -94,21 +100,89 @@ function Band({
   );
 }
 
+// @trace SPEC-SEQ-010
+function FrameLines({ frame }: { frame: PlacedFrame }) {
+  const { x, y, width, height, label, tabWidth, text, sections } = frame;
+  return (
+    <g className="frame">
+      <rect x={x} y={y} width={width} height={height} rx={2} />
+      <path className="tab" d={`M${x} ${y}h${tabWidth}v${FRAME_HEAD - 8}l-8 8H${x}Z`} />
+      <text className="label" x={x + 10} y={y + 17}>
+        {label}
+      </text>
+      <Lines lines={conditionLines(text)} x={x + tabWidth + 10} y={y + 17} />
+      {sections.map((s) => (
+        <g key={s.y}>
+          <path className="else" d={`M${x} ${s.y}h${width}`} />
+          <Lines lines={conditionLines(s.text)} x={x + 10} y={s.y + 17} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const FOLD = 8;
+const noteShapes: Readonly<Record<PlacedNote['kind'], (note: PlacedNote) => string>> = {
+  note: ({ x, y, width: w, height: h }) =>
+    `M${x} ${y}h${w - FOLD}l${FOLD} ${FOLD}v${h - FOLD}h${-w}ZM${x + w - FOLD} ${y}v${FOLD}h${FOLD}`,
+  hnote: ({ x, y, width: w, height: h }) =>
+    `M${x + 8} ${y}h${w - 16}l8 ${h / 2}l-8 ${h / 2}h${16 - w}l-8 ${-h / 2}Z`,
+  rnote: ({ x, y, width: w, height: h }) => `M${x} ${y}h${w}v${h}h${-w}Z`,
+  ref: ({ x, y, width: w, height: h }) =>
+    `M${x} ${y}h${w}v${h}h${-w}ZM${x} ${y + REF_HEAD}h30l8 -8v${8 - REF_HEAD}`,
+};
+
+// @trace SPEC-SEQ-011
+function NoteItem({ note }: { note: PlacedNote }) {
+  const { kind, x, y, width, text } = note;
+  const isRef = kind === 'ref';
+  return (
+    <g className={`note ${kind}`}>
+      <path d={noteShapes[kind](note)} />
+      {isRef && (
+        <text className="label" x={x + 8} y={y + 15}>
+          ref
+        </text>
+      )}
+      <Lines lines={text} x={x + width / 2} y={y + 19 + (isRef ? REF_HEAD : 0)} />
+    </g>
+  );
+}
+
 type SheetNode = Node<{ layout: SequenceLayout }, 'sheet'>;
 
 function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
-  const { width, height, headBottom, participants, items } = layout;
+  const { width, height, participants, items, boxes, frames, bars, crosses, notes } = layout;
   const bands = items.filter((i) => i.kind !== 'message');
   return (
     <svg className="sequence" width={width} height={height} aria-label="シーケンス図">
+      {boxes.map(({ line, label, ...rect }) => (
+        <g key={line} className="box">
+          <rect {...rect} rx={4} />
+          <Lines lines={label} x={rect.x + rect.width / 2} y={rect.y + 18} />
+        </g>
+      ))}
       {bands.map((b) => (
         <Band key={b.line} item={b} width={width} />
       ))}
-      {participants.map(({ participant, x }) => (
-        <path key={participant.id} className="lifeline" d={`M${x} ${headBottom}V${height}`} />
+      {participants.map(({ participant, x, lifeTop, lifeBottom }) => (
+        <path key={participant.id} className="lifeline" d={`M${x} ${lifeTop}V${lifeBottom}`} />
+      ))}
+      {bars.map((b) => (
+        <rect key={`${b.x},${b.y}`} className="bar-active" {...b} />
+      ))}
+      {/* 見出しと条件が、活性の帯に隠れないようにする */}
+      {frames.map((f) => (
+        <FrameLines key={f.line} frame={f} />
+      ))}
+      {crosses.map(({ x, y }) => (
+        <path key={`${x},${y}`} className="destroy" d={`M${x - 8} ${y - 8}l16 16m0 -16l-16 16`} />
       ))}
       {participants.map((p) => (
         <Head key={p.participant.id} {...p} />
+      ))}
+      {notes.map((n) => (
+        <NoteItem key={n.line} note={n} />
       ))}
       {items.map((i) => i.kind === 'message' && <MessageItem key={i.message.id} {...i} />)}
     </svg>

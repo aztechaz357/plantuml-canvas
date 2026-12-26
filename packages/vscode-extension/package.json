@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します。シーケンス図は表示できます",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",

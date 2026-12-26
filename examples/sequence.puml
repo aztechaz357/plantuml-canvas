@@ -1,22 +1,35 @@
 @startuml
 ' シーケンス図の見本
 actor 利用者 as User
-participant "注文 API" as Api
-database "注文 DB" as Db
+box "注文サービス" #LightBlue
+  participant "注文 API" as Api
+  database "注文 DB" as Db
+end box
 queue 通知
 
 autonumber
 == 注文 ==
 User -> Api ++ : 注文する
+note right : 会員だけが使える
 Api -> Api : 在庫を確かめる
 alt 在庫がある
-  Api -> Db : 保存する
-  Db --> Api : 注文番号
-  Api ->> 通知 : 知らせる
+  Api -> Db ++ : 保存する
+  return 注文番号
+  loop 3 回まで
+    Api ->> 通知 : 知らせる
+  end
 else 在庫がない
   Api ->x 通知
 end
 return 結果
 ...
-[-> 通知 : 1 日に 1 回
+[-> 通知 : 夜になった
+create 集計
+通知 -> 集計 : まとめる
+note over 通知, 集計
+  1 日に 1 回動く
+  失敗したら、次の日に回す
+end note
+destroy 集計
+ref over User, Api : 返品の図を見る
 @enduml

@@ -59,7 +59,10 @@
 | **SPEC-SEQ-004** | 区切り（==）・時間の経過（...）・すき間（\|\|\|）を表示する | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-005** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-006** | 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-SEQ-007** | 活性の帯・alt などの枠・メモ・ref・box を表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#40](https://github.com/aztechaz357/plantuml-canvas/issues/40) |
+| **SPEC-SEQ-007** | 活性の帯を、重なりも含めて表示する。++・--・autoactivate・return でも変わる。create した参加者は作るメッセージの高さに出し、destroy した所に × を付ける | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-010** | alt・opt・loop・par・break・critical・group の枠を、条件・else の仕切り・入れ子と一緒に、中のものを囲む大きさで表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-011** | メモと ref を、付けた相手の横か上に、ほかのメモやメッセージの文と重ならないように表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-012** | box の囲みを、見出しと一緒に、中の参加者の後ろに表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-008** | 参加者とメッセージを、図から足し、名前・文・矢印を変え、消せる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#41](https://github.com/aztechaz357/plantuml-canvas/issues/41) |
 | **SPEC-SEQ-009** | 参加者とメッセージをドラッグすると、本文の順番が変わる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#42](https://github.com/aztechaz357/plantuml-canvas/issues/42) |
 
