@@ -13,6 +13,12 @@ function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {
   return key === 'y' && !event.shiftKey ? 'redo' : null;
 }
 
+const isSaveKey = (event: KeyboardEvent) =>
+  (event.ctrlKey || event.metaKey) &&
+  !event.shiftKey &&
+  !event.altKey &&
+  event.key.toLowerCase() === 's';
+
 function Editor() {
   const store = useEditorStore();
   const isReady = useEditor((s) => s.isReady);
@@ -22,16 +28,17 @@ function Editor() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const { history, save, select, edit, removeSelection, selection } = store.getState();
-      if (isTyping(event)) {
-        // 書き換えている文字を本文に入れてから、保存を頼む
-        const isSave = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's';
-        const isField = event.target instanceof HTMLElement && event.target.matches('.label-field');
-        if (!isSave || !isField || event.isComposing) return;
+      if (isSaveKey(event) && !event.isComposing) {
+        // VS Code に任せると、図からの書き換えが文書に届く前に保存されることがある
         event.preventDefault();
-        (event.target as HTMLElement).blur();
+        event.stopImmediatePropagation();
+        // 書き換えている文字を、先に本文へ入れる
+        if (event.target instanceof HTMLElement && event.target.matches('.label-field'))
+          event.target.blur();
         save();
         return;
       }
+      if (isTyping(event)) return;
       const action = historyKey(event);
       if (action) {
         // VS Code は、ここでの Ctrl+Z を、文書ではなく画面の中の文字に使ってしまう
