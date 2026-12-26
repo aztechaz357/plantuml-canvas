@@ -14,6 +14,7 @@ export interface SyncedDocument {
   save(): Promise<void>;
 }
 
+// @trace SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-004
 /**
  * 図の画面とのやり取りの、文書の側。文書の本文を正とし、書き換える前の本文が今と違う書き換えは断る。
  * 文書が変わるたびに本文を送るが、図の画面は自分の写しと同じ本文では何もしないので、ループしない。

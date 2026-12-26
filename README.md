@@ -19,6 +19,21 @@ code --install-extension plantuml-canvas.vsix
 
 VS Code の拡張機能の画面の「…」から「VSIX からのインストール…」を選んでも入れられます。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.plantuml-canvas` を実行します。
 
+## 文書
+
+[文書のサイト](https://aztechaz357.github.io/plantuml-canvas/)でも読めます。入れる前に、[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)で操作を試せます（保存はできません）。
+
+| 文書                                                                                         | 内容                                   |
+| -------------------------------------------------------------------------------------------- | -------------------------------------- |
+| [要求仕様書](spec/generated/requirements-spec.md)・[仕様書](spec/generated/specification.md) | 何のために、何ができるのか（USDM）     |
+| [アーキテクチャ設計書](docs/design/architecture-design.md)                                   | 構造と、そう決めた理由                 |
+| [テスト設計書](docs/design/test-design.md)・[テスト仕様書](spec/generated/test-spec.md)      | どこで何をどう確かめるか、テストの一覧 |
+| [トレーサビリティマトリクス](spec/generated/traceability-matrix.md)                          | 要求・仕様・実装・テストのつながり     |
+| [公開のしかた](docs/release.md)                                                              | 配布ファイルを作り、配る手順           |
+| [main の保護と鍵の管理](docs/branch-protection.md)・[用語集](GLOSSARY.md)                    | 守る設定と、用語の意味                 |
+
+これからの作業は[ロードマップ](https://github.com/users/aztechaz357/projects/14)にあります。
+
 ## 使い方
 
 PlantUML のファイル（`.puml`・`.plantuml`・`.pu`・`.iuml`・`.wsd`）を開き、エディタ右上の「図エディタを横に開く」を押します。コードと図のどちらを変えても、もう片方に反映されます。
@@ -49,6 +64,8 @@ just dev        # 図の画面を、モックにつないでブラウザで開�
 just all        # 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（CI と同じ）
 just package    # VS Code に入れる配布ファイルを作る
 just e2e-vscode # 配布ファイルを作り、本物の VS Code でのテスト（CI でも動く）
+just trace      # 仕様とコードの印から、要求仕様書などを作り直す
+just site       # 文書・カバレッジ・ブラウザ版を dist-site にまとめる
 just fix        # 整形と、自動で直せる指摘の修正
 ```
 
@@ -73,9 +90,9 @@ just fix        # 整形と、自動で直せる指摘の修正
 
 ### 進め方
 
-1. Issue を立てます。1 Issue = 1 つの検証可能な変更とします。
+1. Issue を立て、[ロードマップ](https://github.com/users/aztechaz357/projects/14)に載せます。1 Issue = 1 つの検証可能な変更とします。順番の数字が小さいものから進めます。
 2. 最新の `main` から feature ブランチ（`feat/…`・`fix/…`・`docs/…`・`chore/…`）を切ります。`main` や、別の作業で使っているブランチには直接書きません。並行して作業するときは、`git worktree` で作業フォルダも分けます。
-3. 失敗するテストを先に書き、実装します。
+3. 仕様が変わるなら、先に `spec/usdm/*.yaml` を直します。失敗するテストを先に書き、実装します。テストには `// @verifies SPEC-…`、実装には `// @trace SPEC-…` の印を付け、`just trace` で文書を作り直します。
 4. `just all` を通し（拡張機能に関わる変更なら `just e2e-vscode` も）、PR を作ります。本文に `Closes #番号` を書きます。
 5. CI が通ったら、スカッシュでマージします。
 

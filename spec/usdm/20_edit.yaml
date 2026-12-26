@@ -1,0 +1,77 @@
+group: EDIT
+title: 図からの編集
+summary: 図での操作を、本文の書き換えにする。
+requirements:
+  - id: REQ-EDIT-01
+    text: クラスとメンバーを、図から足し、変えられること
+    reason: 図を見ながら設計を直すときに、コードの該当箇所を探さずに済むため
+    status: implemented
+    specs:
+      - id: SPEC-EDIT-001
+        text: 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる
+      - id: SPEC-EDIT-002
+        text: 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える
+      - id: SPEC-EDIT-003
+        text: "メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す"
+  - id: REQ-EDIT-02
+    text: クラスどうしの関係線を、図から引き、変えられること
+    reason: 関係は、文字よりも図で考えるほうが早いため
+    status: implemented
+    specs:
+      - id: SPEC-EDIT-004
+        text: クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類（関連・継承・実装）の線でつながる
+      - id: SPEC-EDIT-005
+        text: 線の種類とラベルを変えられる。色・向きの指定・多重度は残る
+  - id: REQ-EDIT-03
+    text: クラスを、図から package にまとめられること
+    reason: 中身を保ったまま文を移す作業は、コードで行うと間違えやすいため
+    status: implemented
+    specs:
+      - id: SPEC-EDIT-006
+        text: 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる
+  - id: REQ-EDIT-04
+    text: 要らなくなったものを、図から消せること
+    reason: 1 つのクラスはいくつもの行に書かれるので、消し忘れが起きやすいため
+    status: implemented
+    specs:
+      - id: SPEC-EDIT-007
+        text: "クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す"
+  - id: REQ-EDIT-05
+    text: マウスを使わずに、図を変えられること
+    reason: キーボードから手を離さずに直したいときと、マウスを使いにくい人のため
+    status: implemented
+    specs:
+      - id: SPEC-EDIT-008
+        text: Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる
+  - id: REQ-EDIT-06
+    text: メモや hide で指しているクラスも、図から名前を変え、消せること
+    reason: note は実際のファイルでよく使うので、断られることが多いため
+    status: planned
+    issue: 19
+    specs:
+      - id: SPEC-EDIT-009
+        text: クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す
+  - id: REQ-EDIT-07
+    text: 集約・コンポジション・依存の線も、図から引き、変えられること
+    reason: クラス図ではよく使う線なのに、今は表示しかできないため
+    status: planned
+    issue: 21
+    specs:
+      - id: SPEC-EDIT-010
+        text: つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる
+  - id: REQ-EDIT-08
+    text: enum と abstract class も、図から編集できること
+    reason: クラス図ではよく使うのに、今は表示しかできないため
+    status: planned
+    issue: 22
+    specs:
+      - id: SPEC-EDIT-011
+        text: enum と abstract class を足し、名前とメンバーを変え、種類を変えられる
+  - id: REQ-EDIT-09
+    text: extends・implements で書いた線も、図から変え、消せること
+    reason: 書き方の違いで、できる操作が変わると分かりにくいため
+    status: planned
+    issue: 26
+    specs:
+      - id: SPEC-EDIT-012
+        text: 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる

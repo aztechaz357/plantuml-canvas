@@ -19,6 +19,7 @@ export function captionOf({ label, keyword, modifiers }: GraphNode) {
   return { title: label + generic, stereotypes: kinds.map((k) => `«${k}»`).join(' ') };
 }
 
+// @trace SPEC-VIEW-005
 /** 表示してから測ると図が 2 回動くので、文字の幅から先に決める。 */
 export function nodeSize(node: GraphNode, measure: Measure): Size {
   const { title, stereotypes } = captionOf(node);

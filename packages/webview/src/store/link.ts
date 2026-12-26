@@ -12,6 +12,7 @@ type Events = {
   readonly onRefused: () => void;
 };
 
+// @trace SPEC-SYNC-002 SPEC-SYNC-003
 /** 本文を持つ側とのやり取り。本文の写しを持ち、自分の書き換えの通知では何も伝えない。 */
 export function createLink(
   post: (message: WebviewToExtensionMessage) => void,

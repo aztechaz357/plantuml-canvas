@@ -41,6 +41,7 @@ function loopPath(box: LayoutBox, offset: number): EdgePath {
   };
 }
 
+// @trace SPEC-MOVE-004
 /** 2 つの箱を、まっすぐ結ぶ。`offset` は、同じ組を結ぶ線が重ならないように横へずらす長さ。 */
 export function edgePath(from: LayoutBox, to: LayoutBox, offset: number): EdgePath {
   const [a, b] = [centerOf(from), centerOf(to)];

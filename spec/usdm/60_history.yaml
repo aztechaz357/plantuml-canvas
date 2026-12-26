@@ -1,0 +1,21 @@
+group: HIST
+title: 元に戻す・保存
+summary: 履歴と保存は VS Code の文書のものを使う。
+requirements:
+  - id: REQ-HIST-01
+    text: コードの編集と図の操作を、行った順に元に戻し、どちらからでも保存できること
+    reason: 履歴が 2 本に分かれると、どちらの操作が戻るのか予想できないため
+    status: implemented
+    specs:
+      - id: SPEC-HIST-001
+        text: 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める
+      - id: SPEC-HIST-002
+        text: 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する
+  - id: REQ-HIST-02
+    text: クラスを足して名前を付ける操作を、1 回で元に戻せること
+    reason: 使う人にとっては 1 つの操作なので、2 回戻すのは予想と違うため
+    status: planned
+    issue: 27
+    specs:
+      - id: SPEC-HIST-003
+        text: クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る

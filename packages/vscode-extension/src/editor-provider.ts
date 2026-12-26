@@ -24,6 +24,7 @@ async function activatePanel(panel: vscode.WebviewPanel): Promise<void> {
   });
 }
 
+// @trace SPEC-HIST-001 SPEC-HIST-002
 /** 1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。書き込むときは VS Code が戻す。 */
 function syncedDocument(document: vscode.TextDocument, panel: vscode.WebviewPanel): SyncedDocument {
   const getText = () => document.getText().replaceAll('\r\n', '\n');
@@ -83,6 +84,7 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri): string {
 </html>`;
 }
 
+// @trace SPEC-SYNC-001
 /** 文書を図で見せるエディタ。文書そのもの（未保存の印、保存、履歴）は VS Code が持つ。 */
 export function diagramEditorProvider(extensionUri: vscode.Uri): vscode.CustomTextEditorProvider {
   const media = vscode.Uri.joinPath(extensionUri, 'media');

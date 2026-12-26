@@ -18,7 +18,8 @@ async function rename(vscode: Workbench, id: string, name: string) {
   }).toPass({ timeout: 20_000 });
 }
 
-test('ボタンでコードの横に図を開き、もう一度押しても増えない', async ({ vscode }) => {
+// @verifies SPEC-VSC-002
+test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({ vscode }) => {
   await vscode.openDiagram();
   await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
   await expect(vscode.page.locator('.editor-group-container')).toHaveCount(2);
@@ -32,7 +33,8 @@ test('ボタンでコードの横に図を開き、もう一度押しても増�
   await expect(vscode.page.locator('.tab.dirty')).toHaveCount(0);
 });
 
-test('コードを打つと図が変わり、書きかけの間は直前の図を残す', async ({ vscode }) => {
+// @verifies SPEC-SYNC-001 SPEC-VIEW-007
+test('ST-VSCODE-02 コードを打つと図が変わり、書きかけの間は直前の図を残す', async ({ vscode }) => {
   const { page, diagram } = vscode;
   await vscode.openDiagram();
   await codeLines(vscode).filter({ hasText: 'class B' }).click();
@@ -45,7 +47,10 @@ test('コードを打つと図が変わり、書きかけの間は直前の図�
   await expect(diagram.getByRole('alert')).toHaveCount(0);
 });
 
-test('図を変えると文書が変わり、図から元に戻し、やり直し、保存できる', async ({ vscode }) => {
+// @verifies SPEC-SYNC-001 SPEC-HIST-001 SPEC-HIST-002
+test('ST-VSCODE-03 図を変えると文書が変わり、図から元に戻し、やり直し、保存できる', async ({
+  vscode,
+}) => {
   const { page, saved } = vscode;
   const before = saved();
   await vscode.openDiagram();
@@ -65,7 +70,10 @@ test('図を変えると文書が変わり、図から元に戻し、やり直�
   await expect(page.locator('.tab.dirty')).toHaveCount(0);
 });
 
-test('名前を打っている途中の Ctrl+S は、その名前を入れて保存する', async ({ vscode }) => {
+// @verifies SPEC-HIST-002
+test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前を入れて保存する', async ({
+  vscode,
+}) => {
   await vscode.openDiagram();
   const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
   let attempt = 0;
@@ -79,7 +87,10 @@ test('名前を打っている途中の Ctrl+S は、その名前を入れて保
   }).toPass({ timeout: 30_000 });
 });
 
-test('ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({ vscode }) => {
+// @verifies SPEC-MOVE-002
+test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({
+  vscode,
+}) => {
   const { page, diagram, saved } = vscode;
   await vscode.openDiagram();
   // 横に開いた直後は、列の幅が決まるまで図が動く
@@ -120,7 +131,8 @@ test.describe('CRLF の .plantuml', () => {
       '\r\n',
     ),
   });
-  test('変えた所以外は、改行も含めてそのまま残る', async ({ vscode }) => {
+  // @verifies SPEC-SAFE-001 SPEC-HIST-002
+  test('ST-VSCODE-06 変えた所以外は、改行も含めてそのまま残る', async ({ vscode }) => {
     await vscode.openDiagram();
     await rename(vscode, '乙', '注文');
     await node(vscode, '注文').click({ position: { x: 20, y: 10 } });
@@ -150,7 +162,8 @@ test.describe('CRLF の .plantuml', () => {
 
 test.describe('.pu のファイル', () => {
   test.use({ fileName: 'sample.pu' });
-  test('図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
+  // @verifies SPEC-VSC-001 SPEC-VSC-003
+  test('ST-VSCODE-07 図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
     const { page } = vscode;
     await vscode.openDiagram();
     await tabs(vscode).first().click({ button: 'middle' });
@@ -163,7 +176,8 @@ test.describe('.pu のファイル', () => {
 
 test.describe('配布ファイル', () => {
   test.use({ isInstalled: true });
-  test('入れると、図が開き、編集して保存できる', async ({ vscode }) => {
+  // @verifies SPEC-VSC-004
+  test('ST-VSCODE-08 入れると、図が開き、編集して保存できる', async ({ vscode }) => {
     await expect(vscode.page).not.toHaveTitle(/Extension Development Host/);
     await vscode.openDiagram();
     await rename(vscode, 'A', 'User');

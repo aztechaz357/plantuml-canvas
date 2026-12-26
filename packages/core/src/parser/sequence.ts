@@ -38,6 +38,7 @@ function isMessage({ groups: g = {} }: RegExpExecArray): boolean {
   );
 }
 
+// @trace SPEC-VIEW-010
 /**
  * シーケンス図なら、その書き方をしているはじめの行の番号。
  * PlantUML と同じく、クラス図にしかない書き方が 1 つでもあれば、クラス図とみなす。

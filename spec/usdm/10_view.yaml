@@ -1,0 +1,49 @@
+group: VIEW
+title: 図の表示
+summary: PlantUML の本文を読み、クラス図として見せる。
+requirements:
+  - id: REQ-VIEW-01
+    text: 本文に書いたクラス図を、図で見られること
+    reason: 文字のままでは、クラスどうしのつながりをつかみにくいため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-001
+        text: クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する
+      - id: SPEC-VIEW-002
+        text: 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する
+      - id: SPEC-VIEW-003
+        text: package を、中のクラスを囲む枠で表示する
+      - id: SPEC-VIEW-004
+        text: enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す
+      - id: SPEC-VIEW-005
+        text: 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない
+      - id: SPEC-VIEW-006
+        text: skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない
+  - id: REQ-VIEW-02
+    text: 本文が書きかけでも、図を見続けられること
+    reason: 打っている間は本文がほとんどいつも書きかけなので、そのたびに図が消えると使えないため
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-007
+        text: 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる
+      - id: SPEC-VIEW-008
+        kind: constraint
+        text: どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない
+  - id: REQ-VIEW-03
+    text: クラス図でない本文を、誤った図で見せないこと
+    reason: 違う図を正しいもののように見せると、読む人が誤解するため
+    description: PlantUML は、A --> B のような線だけの本文をシーケンス図とみなす。クラス図では class の宣言を 1 つ以上書く。
+    status: implemented
+    specs:
+      - id: SPEC-VIEW-009
+        text: クラス図以外の図は、図にせずに理由を出す
+      - id: SPEC-VIEW-010
+        text: PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、図にせずに理由を出す
+  - id: REQ-VIEW-04
+    text: VS Code の暗いテーマでも、見やすい配色で図を見られること
+    reason: 明るい配色だけでは、暗いテーマの中で図だけが白く光って見えるため
+    status: planned
+    issue: 23
+    specs:
+      - id: SPEC-VIEW-011
+        text: VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える

@@ -39,6 +39,7 @@ function endStyle({ x, y, angle }: EdgeTip): CSSProperties {
   return { transform: `translate(-50%, -50%) translate(${left}px, ${top}px)` };
 }
 
+// @trace SPEC-VIEW-002 SPEC-EDIT-005
 export function RelationEdge({ id, data }: EdgeProps<RelationFlowEdge>) {
   const isEditing = useEditor((s) => s.editing?.kind === 'edge' && s.editing.id === id);
   const edit = useEditor((s) => s.edit);

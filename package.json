@@ -11,16 +11,24 @@
   "scripts": {
     "check": "biome check .",
     "fix": "biome check --write .",
-    "typecheck": "corepack pnpm -r run typecheck",
-    "test": "corepack pnpm -r run test",
+    "typecheck": "tsc -p spec && corepack pnpm -r run typecheck",
+    "test": "vitest run",
     "build": "corepack pnpm -r run build",
     "e2e": "corepack pnpm -r run e2e",
     "package": "corepack pnpm run build && corepack pnpm --filter plantuml-canvas run package",
     "e2e:vscode": "corepack pnpm run package && corepack pnpm --filter plantuml-canvas run e2e:vscode",
-    "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev"
+    "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev",
+    "trace": "node spec/tools/generate.ts",
+    "site": "corepack pnpm run trace --check && vitest run --coverage && corepack pnpm --filter @plantuml-canvas/webview run build:mock && node spec/tools/site.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "typescript": "7.1.2"
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "marked": "18.4.2",
+    "mermaid": "13.0.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

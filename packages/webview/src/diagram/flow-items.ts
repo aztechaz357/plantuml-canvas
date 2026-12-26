@@ -22,6 +22,7 @@ export const packageKey = (id: string) => `p:${id}`;
 export const readKey = (key: string) =>
   ({ kind: key.startsWith('p:') ? 'package' : 'node', id: key.slice(2) }) as const;
 
+// @trace SPEC-MOVE-003
 /** package の中の、すべてのクラス。中の package のものも含む。 */
 export function nodesInside(graph: GraphIR, packageId: string): string[] {
   const own = graph.nodes.filter((n) => n.packageId === packageId).map((n) => n.id);

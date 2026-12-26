@@ -12,6 +12,11 @@ export interface Layout {
 /** package の枠と中身の間。上には名前を書く */
 const PADDING = 20;
 const TITLE_HEIGHT = 28;
+/** 自動で並べるときの、同じ段のクラスの間隔 */
+export const NODE_GAP = 50;
+/** 段と段の間隔 */
+export const RANK_GAP = 100;
+
 const EMPTY_PACKAGE: Size = { width: 160, height: 80 };
 
 function surround(boxes: readonly LayoutBox[]): LayoutBox {
@@ -22,6 +27,7 @@ function surround(boxes: readonly LayoutBox[]): LayoutBox {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
+// @trace SPEC-VIEW-003
 /** 中のノードを囲む枠。ノードを動かすと変わるので、dagre の求めた枠は使わない。 */
 export function packageBoxes(
   graph: GraphIR,
@@ -44,10 +50,17 @@ export function packageBoxes(
   return boxes;
 }
 
+// @trace SPEC-MOVE-001 SPEC-MOVE-002
 /** 自動で配置する。座標を保存したノードは、その場所に置く。 */
 export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): Layout {
   const g = new Graph({ compound: true, multigraph: true });
-  g.setGraph({ rankdir: graph.direction, nodesep: 50, ranksep: 100, marginx: 20, marginy: 20 });
+  g.setGraph({
+    rankdir: graph.direction,
+    nodesep: NODE_GAP,
+    ranksep: RANK_GAP,
+    marginx: 20,
+    marginy: 20,
+  });
   g.setDefaultEdgeLabel(() => ({}));
   // クラスと package は同じ名前にできるので、頭に付けて分ける
   const nodeKey = (id: string) => `n:${id}`;

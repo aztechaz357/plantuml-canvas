@@ -1,0 +1,106 @@
+<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
+
+# 仕様書 — plantuml-canvas
+
+[要求仕様書](requirements-spec.md)の仕様を 1 件ずつ取り出し、上位の要求・種別・検証の方法をまとめる。
+
+- **種別**: 「機能」は、実装とテストの両方が必要。「制約」は構造や性質の決まりで、テストだけが必要
+- **検証**: 確かめているテストの ID の数。レベルの意味は[テスト設計書](../../docs/design/test-design.md)にある
+
+## 定数
+
+| 名前 | 値 | 単位 | 内容 | グループ |
+|---|---|---|---|---|
+| `node_gap` | 50 | px | 自動で並べるときの、同じ段のクラスの間隔 | MOVE |
+| `rank_gap` | 100 | px | 自動で並べるときの、段と段の間隔 | MOVE |
+| `redraw_delay` | 150 | ms | 本文の入力が止まってから、図を作り直すまでの時間 | SYNC |
+
+## VIEW — 図の表示
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-VIEW-001** | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-002** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-003** | package を、中のクラスを囲む枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-004** | enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-005** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
+| **SPEC-VIEW-009** | クラス図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-011** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
+
+## EDIT — 図からの編集
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-EDIT-001** | 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-002** | 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-003** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-004** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類（関連・継承・実装）の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-005** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-006** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-007** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-008** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-009** | クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#19](https://github.com/aztechaz357/plantuml-canvas/issues/19) |
+| **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#21](https://github.com/aztechaz357/plantuml-canvas/issues/21) |
+| **SPEC-EDIT-011** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
+| **SPEC-EDIT-012** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+
+## MOVE — 配置と位置
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-MOVE-001** | 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-MOVE-002** | ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 4、ST 2 | ✅ 実装済 |
+| **SPEC-MOVE-003** | package を動かすと、中のクラスも一緒に動く | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-MOVE-004** | 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-MOVE-005** | 自動で並べた図では、線がほかのクラスの箱と重ならない | [REQ-MOVE-02](requirements-spec.md#move) | 機能 | — | 📝 計画 [#24](https://github.com/aztechaz357/plantuml-canvas/issues/24) |
+
+## SAFE — 本文を守る
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3、ST 1 | ✅ 実装済 |
+| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-SAFE-003** | メモや hide など、図にしない行がクラスを指しているときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-SAFE-004** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SAFE-005** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-SAFE-006** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |
+
+## SYNC — コードと図の同期
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-SYNC-001** | 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2、ST 3 | ✅ 実装済 |
+| **SPEC-SYNC-002** | 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 4 | ✅ 実装済 |
+| **SPEC-SYNC-003** | 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-SYNC-004** | 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-SYNC-005** | 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
+
+## HIST — 元に戻す・保存
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-HIST-002** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
+| **SPEC-HIST-003** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
+
+## VSC — VS Code
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-VSC-001** | .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VSC-002** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-003** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-004** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-005** | PlantUML のファイルを開くと図も横に開く。設定で止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#20](https://github.com/aztechaz357/plantuml-canvas/issues/20) |
+
+## ARCH — 構造と文書
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-ARCH-001** | core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | [REQ-ARCH-01](requirements-spec.md#arch) | 制約 | SA 1 | ✅ 実装済 |
+| **SPEC-ARCH-002** | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 3 | ✅ 実装済 |
+| **SPEC-ARCH-003** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |

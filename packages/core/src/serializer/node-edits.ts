@@ -16,6 +16,7 @@ export function newName({ graph }: Context, written: string): string {
   return name;
 }
 
+// @trace SPEC-EDIT-001
 export function planAddNode(ctx: Context, op: Operation<'addNode'>): TextEdit[] {
   const name = newName(ctx, op.name);
   const line = `${op.nodeKind} ${encodeName(name)}`;
@@ -28,6 +29,7 @@ export function planAddNode(ctx: Context, op: Operation<'addNode'>): TextEdit[] 
   return edits;
 }
 
+// @trace SPEC-EDIT-002 SPEC-SAFE-003
 export function planRenameNode(ctx: Context, op: Operation<'renameNode'>): TextEdit[] {
   const node = ctx.editableNode(op.nodeId);
   const labels = node.declarations.flatMap((d) => d.labelRange ?? []);
@@ -45,6 +47,7 @@ export function planRenameNode(ctx: Context, op: Operation<'renameNode'>): TextE
     .map(({ range }) => ({ range, insert: encodeName(name) }));
 }
 
+// @trace SPEC-SAFE-004
 function memberText(written: string): string {
   const text = written.trim();
   if (text === '') refuse('メンバーを空にはできません');
@@ -52,6 +55,7 @@ function memberText(written: string): string {
   return text;
 }
 
+// @trace SPEC-EDIT-003
 export function planAddMember(ctx: Context, op: Operation<'addMember'>): TextEdit[] {
   const node = ctx.editableNode(op.nodeId);
   const text = memberText(op.text);
@@ -81,12 +85,14 @@ function memberOf(ctx: Context, nodeId: string, memberId: string) {
   return member ?? refuse('メンバーが本文にありません');
 }
 
+// @trace SPEC-EDIT-003
 export function planEditMember(ctx: Context, op: Operation<'editMember'>): TextEdit[] {
   const member = memberOf(ctx, op.nodeId, op.memberId);
   const insert = memberText(op.text);
   return insert === member.text ? [] : [{ range: member.range, insert }];
 }
 
+// @trace SPEC-EDIT-003
 export function planRemoveMember(ctx: Context, op: Operation<'removeMember'>): TextEdit[] {
   const { line } = memberOf(ctx, op.nodeId, op.memberId);
   const node = ctx.node(op.nodeId);

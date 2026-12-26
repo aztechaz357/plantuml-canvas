@@ -93,6 +93,7 @@ function memberKind(text: string): Member['kind'] {
   return text.includes('(') ? 'method' : 'field';
 }
 
+// @trace SPEC-VIEW-009
 /** はじめの図の範囲と、ほかの図の中にある行。 */
 function findDiagram(source: string, lines: readonly Line[]) {
   const others = new Set<Line>();
@@ -410,6 +411,7 @@ class Reader {
   }
 }
 
+// @trace SPEC-VIEW-004
 function lockOf({ kind, declarations, isInNamespace }: Draft, packages: Reader['packages']) {
   if (isInNamespace) return NAMESPACE;
   if (new Set(declarations.map((d) => d.packageId)).size > 1)
@@ -421,6 +423,7 @@ function lockOf({ kind, declarations, isInNamespace }: Draft, packages: Reader['
   return null;
 }
 
+// @trace SPEC-MOVE-002
 function readPositions(lines: readonly Line[]): SavedPosition[] {
   return lines.flatMap((line) => {
     const match = POSITION.exec(line.text);
@@ -436,6 +439,7 @@ function readPositions(lines: readonly Line[]): SavedPosition[] {
   });
 }
 
+// @trace SPEC-VIEW-001 SPEC-VIEW-002 SPEC-VIEW-003 SPEC-VIEW-007
 /** PlantUML のクラス図を読む。読めない行があっても止まらず、`rawLines` に入れる。 */
 export function parse(source: string): GraphIR {
   const lines = splitLines(source);

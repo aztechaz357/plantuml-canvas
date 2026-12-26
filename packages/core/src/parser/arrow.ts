@@ -19,6 +19,7 @@ function kindOf(from: EdgeHead, to: EdgeHead, dotted: boolean): EdgeKind {
   return 'link';
 }
 
+// @trace SPEC-VIEW-002
 /** 線の両端の記号から、種類と向きを決める。矢印は先へ、ひし形は全体の側から向くとみなす。 */
 export function readArrow(
   leftSign: string | undefined,

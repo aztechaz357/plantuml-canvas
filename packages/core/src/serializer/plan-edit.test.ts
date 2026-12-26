@@ -58,7 +58,8 @@ hide circle
 ' ファイルの最後のコメント
 `;
 
-describe('ノード', () => {
+// @verifies SPEC-EDIT-001 SPEC-EDIT-002 SPEC-SAFE-003 SPEC-SAFE-004
+describe('UT-EDITNODE クラスの書き換え', () => {
   it('最後の文の次に足す', () => {
     const op = { kind: 'addNode', name: 'B', nodeKind: 'interface' } as const;
     expect(edit(uml('class A', ''), op)).toBe(uml('class A', 'interface B', ''));
@@ -117,7 +118,8 @@ describe('ノード', () => {
   });
 });
 
-describe('メンバー', () => {
+// @verifies SPEC-EDIT-003 SPEC-SAFE-004
+describe('UT-EDITMEMBER メンバーの書き換え', () => {
   const add = (text = '+x') => ({ kind: 'addMember', nodeId: 'A', text }) as const;
 
   it.each([
@@ -163,7 +165,8 @@ describe('メンバー', () => {
   });
 });
 
-describe('関係線', () => {
+// @verifies SPEC-EDIT-004 SPEC-EDIT-005
+describe('UT-EDITRELATION 関係線の書き換え', () => {
   it('種類ごとの書き方でつなぐ', () => {
     const connect = { kind: 'connect', from: 'A', to: 'B C' } as const;
     const source = uml('class A', 'class "B C"');
@@ -211,7 +214,8 @@ describe('関係線', () => {
   });
 });
 
-describe('消す', () => {
+// @verifies SPEC-EDIT-007 SPEC-SAFE-003
+describe('UT-REMOVE クラスと線を消す', () => {
   it('ノードと一緒に、つながる線・A : +x・座標を消す', () => {
     const source = `${uml('class A {', "' memo", '+x', '}', 'class B', 'A --> B', 'A : +y')}' @canvas-pos A 1 2`;
     expect(edit(source, remove(['A']))).toBe(uml('class B').trimEnd());
@@ -232,7 +236,8 @@ describe('消す', () => {
   });
 });
 
-describe('package', () => {
+// @verifies SPEC-EDIT-006
+describe('UT-EDITPACKAGE package の書き換え', () => {
   it('選んだクラスを囲む', () => {
     const source = uml('hide circle', "' A の説明", 'class A {', '  +x', '}', 'class B', 'A --> C');
     const op = { kind: 'addPackage', name: 'P', nodeIds: ['A', 'C'] } as const;
@@ -281,7 +286,8 @@ describe('package', () => {
   });
 });
 
-describe('座標', () => {
+// @verifies SPEC-MOVE-002
+describe('UT-MOVE 位置の書き換え', () => {
   const move = (x: number, y: number) =>
     ({ kind: 'moveNodes', moves: [{ nodeId: 'A', to: { x, y } }] }) as const;
 
@@ -305,7 +311,8 @@ describe('座標', () => {
   });
 });
 
-describe('触っていない行', () => {
+// @verifies SPEC-SAFE-001
+describe('UT-UNTOUCHED 触っていない行', () => {
   const order: GraphOperation[] = [
     { kind: 'addNode', name: 'New', nodeKind: 'class', packageId: '注文' },
     { kind: 'addMember', nodeId: 'User', text: '+logout()' },

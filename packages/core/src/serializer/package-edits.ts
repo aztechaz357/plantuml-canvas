@@ -21,6 +21,7 @@ function takeOut(ctx: Context, nodeId: string): { lines: string[]; deletion: Tex
   return { lines, deletion: [deleteLines(ctx.source, range)] };
 }
 
+// @trace SPEC-EDIT-006
 export function planAddPackage(ctx: Context, op: Operation<'addPackage'>): TextEdit[] {
   const name = newName(ctx, op.name);
   const taken = [...new Set(op.nodeIds)].map((id) => takeOut(ctx, id));
@@ -32,6 +33,7 @@ export function planAddPackage(ctx: Context, op: Operation<'addPackage'>): TextE
   return [insertion, ...taken.flatMap((t) => t.deletion)];
 }
 
+// @trace SPEC-EDIT-006
 export function planPlaceInPackage(ctx: Context, op: Operation<'placeInPackage'>): TextEdit[] {
   const { graph } = ctx;
   const nodes = [...new Set(op.nodeIds)]
@@ -74,6 +76,7 @@ export function planPlaceInPackage(ctx: Context, op: Operation<'placeInPackage'>
   ];
 }
 
+// @trace SPEC-EDIT-006
 export function planRenamePackage(ctx: Context, op: Operation<'renamePackage'>): TextEdit[] {
   const target = ctx.package(op.packageId);
   if (op.name.trim() === target.label) return [];
@@ -87,6 +90,7 @@ export function planRenamePackage(ctx: Context, op: Operation<'renamePackage'>):
   return [{ range: target.labelRange, insert: encodeName(name) }];
 }
 
+// @trace SPEC-EDIT-006
 export function planRemovePackage(ctx: Context, op: Operation<'removePackage'>): TextEdit[] {
   const { source } = ctx;
   const { id, open, close } = ctx.package(op.packageId);

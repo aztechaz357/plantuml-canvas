@@ -1,0 +1,31 @@
+group: SYNC
+title: コードと図の同期
+summary: VS Code の文書を正とし、コードと図を同じ中身に保つ。
+parameters:
+  - name: redraw_delay
+    value: 150
+    unit: ms
+    text: 本文の入力が止まってから、図を作り直すまでの時間
+requirements:
+  - id: REQ-SYNC-01
+    text: コードと図のどちらを変えても、もう一方に反映されること
+    reason: 片方だけが新しいと、どちらが正しいか分からなくなるため
+    status: implemented
+    specs:
+      - id: SPEC-SYNC-001
+        text: 文書の変更が redraw_delay 止まると図を作り直し、図での操作は文書に書き込む
+        params: [redraw_delay]
+      - id: SPEC-SYNC-002
+        text: 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる
+      - id: SPEC-SYNC-003
+        text: 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く
+      - id: SPEC-SYNC-004
+        text: 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う
+  - id: REQ-SYNC-02
+    text: 図とコードの、どこが対応しているか分かること
+    reason: 図が大きいと、コードのどこに書いてあるかを探すのに手間がかかるため
+    status: planned
+    issue: 25
+    specs:
+      - id: SPEC-SYNC-005
+        text: 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する

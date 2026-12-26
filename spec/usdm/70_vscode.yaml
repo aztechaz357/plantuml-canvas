@@ -1,0 +1,27 @@
+group: VSC
+title: VS Code
+summary: VS Code の拡張機能として使う。
+requirements:
+  - id: REQ-VSC-01
+    text: PlantUML のファイルを、VS Code でコードと並べて編集できること
+    reason: PlantUML は、ソースコードと一緒に VS Code で書くことが多いため
+    status: implemented
+    specs:
+      - id: SPEC-VSC-001
+        kind: constraint
+        text: .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える
+      - id: SPEC-VSC-002
+        text: エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る
+      - id: SPEC-VSC-003
+        text: 図だけを開いた所からも、コードを横に開ける
+      - id: SPEC-VSC-004
+        kind: constraint
+        text: 配布ファイル（.vsix）を入れるだけで使える
+  - id: REQ-VSC-02
+    text: ファイルを開くだけで、図も見られること
+    reason: 開くたびにボタンを押すのは手間なため
+    status: planned
+    issue: 20
+    specs:
+      - id: SPEC-VSC-005
+        text: PlantUML のファイルを開くと図も横に開く。設定で止められる

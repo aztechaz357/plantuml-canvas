@@ -8,6 +8,7 @@ export type ClassFlowNode = Node<{ node: GraphNode; isSelected: boolean }, 'clas
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
+// @trace SPEC-EDIT-003
 function MemberRow({
   nodeId,
   member,
@@ -66,6 +67,7 @@ function MemberRow({
   );
 }
 
+// @trace SPEC-VIEW-001 SPEC-EDIT-002
 export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNode>) {
   const editing = useEditor((s) =>
     s.editing?.id === node.id && s.editing.kind !== 'edge' && s.editing.kind !== 'package'

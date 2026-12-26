@@ -75,6 +75,7 @@ function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
   }
 }
 
+// @trace SPEC-SAFE-002 SPEC-SAFE-005
 /**
  * 操作を、本文の書き換えにする。`source` は今の本文。
  * 書き換えた本文を読み直し、操作したところ以外が変わっていれば断る。

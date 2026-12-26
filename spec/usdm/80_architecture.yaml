@@ -1,0 +1,16 @@
+group: ARCH
+title: 構造と文書
+summary: 直し続けられる構造と文書を保つ。
+requirements:
+  - id: REQ-ARCH-01
+    text: 変えるときの影響が、分かり、広がらないこと
+    reason: 解析・画面・VS Code が混ざると、小さな変更でも全体を確かめ直すことになるため
+    status: implemented
+    specs:
+      - id: SPEC-ARCH-001
+        kind: constraint
+        text: core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない
+      - id: SPEC-ARCH-002
+        text: 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる
+      - id: SPEC-ARCH-003
+        text: 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる

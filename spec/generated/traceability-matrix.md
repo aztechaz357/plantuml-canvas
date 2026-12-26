@@ -1,0 +1,195 @@
+<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
+
+# トレーサビリティマトリクス — plantuml-canvas
+
+要求から仕様、実装、テストまでのつながりを示す。抜けや食い違いがあると CI が失敗する。
+
+- つながりの原本: `spec/usdm/*.yaml` と、コードの `// @trace`（実装）・`// @verifies`（検証）の印
+- 関連文書: [要求仕様書](requirements-spec.md)、[テスト仕様書](test-spec.md)
+
+## 1. 網羅の状況
+
+| 対象 | 件数 | つながりあり |
+|---|---|---|
+| 実装済みの仕様 → テスト | 41 | 41 |
+| 実装済みの仕様 → 実装（制約を除く） | 36 | 36 |
+| テスト → 仕様 | 55 | 55 |
+| 計画中の仕様 | 9 | — |
+
+## 2. 要求 → 仕様 → 実装 → テスト
+
+### VIEW — 図の表示
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-001"></a>**SPEC-VIEW-001** クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [parse](../../packages/core/src/parser/parse.ts)<br>[ClassNode](../../packages/webview/src/diagram/ClassNode.tsx) | [ST-VIEW-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-NODE](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-002"></a>**SPEC-VIEW-002** 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [readArrow](../../packages/core/src/parser/arrow.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[RelationEdge](../../packages/webview/src/diagram/RelationEdge.tsx) | [ST-VIEW-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-RELATION](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-003"></a>**SPEC-VIEW-003** package を、中のクラスを囲む枠で表示する | [packageBoxes](../../packages/core/src/layout/layout.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[PackageNode](../../packages/webview/src/diagram/PackageNode.tsx) | [ST-VIEW-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-LAYOUT](../../packages/core/src/layout/layout.test.ts)<br>[UT-PACKAGE](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-004"></a>**SPEC-VIEW-004** enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [lockOf](../../packages/core/src/parser/parse.ts) | [ST-VIEW-05](../../packages/webview/tests/editor.spec.ts)<br>[UT-NODE](../../packages/core/src/parser/parse.test.ts)<br>[UT-PACKAGE](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**SPEC-VIEW-005** 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [keepInside](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[nodeSize](../../packages/webview/src/diagram/node-size.ts) | [ST-VIEW-02](../../packages/webview/tests/editor.spec.ts)<br>[ST-VIEW-07](../../packages/webview/tests/editor.spec.ts)<br>[ST-VIEW-08](../../packages/webview/tests/editor.spec.ts)<br>[UT-NODESIZE](../../packages/webview/src/diagram/node-size.test.ts) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-006"></a>**SPEC-VIEW-006** skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [knownRawBlock](../../packages/core/src/parser/raw-blocks.ts) | [UT-RAW](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-007"></a>**SPEC-VIEW-007** 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [parse](../../packages/core/src/parser/parse.ts)<br>[Editor](../../packages/webview/src/App.tsx)<br>[createEditorStore](../../packages/webview/src/store/editor-store.ts) | [ST-VIEW-03](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-02](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-DRAFT](../../packages/core/src/parser/parse.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-008"></a>**SPEC-VIEW-008** どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | — | [UT-ANYTEXT](../../packages/core/src/parser/random-text.test.ts)<br>[UT-DRAFT](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-009"></a>**SPEC-VIEW-009** クラス図以外の図は、図にせずに理由を出す | [findDiagram](../../packages/core/src/parser/parse.ts)<br>[Editor](../../packages/webview/src/App.tsx) | [UT-RAW](../../packages/core/src/parser/parse.test.ts) | ✅ |
+| [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-010"></a>**SPEC-VIEW-010** PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、図にせずに理由を出す | [findSequence](../../packages/core/src/parser/sequence.ts) | [ST-VIEW-04](../../packages/webview/tests/editor.spec.ts)<br>[UT-SEQUENCE](../../packages/core/src/parser/sequence.test.ts) | ✅ |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-011"></a>**SPEC-VIEW-011** VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | — | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
+
+### EDIT — 図からの編集
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-001"></a>**SPEC-EDIT-001** 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [planAddNode](../../packages/core/src/serializer/node-edits.ts)<br>[Toolbar](../../packages/webview/src/diagram/Toolbar.tsx)<br>[createEditorStore](../../packages/webview/src/store/editor-store.ts) | [ST-EDIT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-002"></a>**SPEC-EDIT-002** 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[ClassNode](../../packages/webview/src/diagram/ClassNode.tsx) | [ST-EDIT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-003"></a>**SPEC-EDIT-003** メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [planAddMember](../../packages/core/src/serializer/node-edits.ts)<br>[planEditMember](../../packages/core/src/serializer/node-edits.ts)<br>[planRemoveMember](../../packages/core/src/serializer/node-edits.ts)<br>[MemberRow](../../packages/webview/src/diagram/ClassNode.tsx)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITMEMBER](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-004"></a>**SPEC-EDIT-004** クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類（関連・継承・実装）の線でつながる | [planConnect](../../packages/core/src/serializer/edge-edits.ts)<br>[Canvas](../../packages/webview/src/diagram/Diagram.tsx)<br>[Toolbar](../../packages/webview/src/diagram/Toolbar.tsx) | [ST-EDIT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITRELATION](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-005"></a>**SPEC-EDIT-005** 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [planSetRelation](../../packages/core/src/serializer/edge-edits.ts)<br>[planRelabelEdge](../../packages/core/src/serializer/edge-edits.ts)<br>[RelationEdge](../../packages/webview/src/diagram/RelationEdge.tsx)<br>[EdgeActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITRELATION](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-EDIT-03](requirements-spec.md#edit) | <a id="spec-edit-006"></a>**SPEC-EDIT-006** 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [planAddPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planPlaceInPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRenamePackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRemovePackage](../../packages/core/src/serializer/package-edits.ts)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[PackageActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITPACKAGE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-EDIT-04](requirements-spec.md#edit) | <a id="spec-edit-007"></a>**SPEC-EDIT-007** クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [planRemove](../../packages/core/src/serializer/remove-edits.ts) | [ST-EDIT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-EDIT-05](requirements-spec.md#edit) | <a id="spec-edit-008"></a>**SPEC-EDIT-008** Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [Editor](../../packages/webview/src/App.tsx) | [ST-EDIT-05](../../packages/webview/tests/editor.spec.ts) | ✅ |
+| [REQ-EDIT-06](requirements-spec.md#edit) | <a id="spec-edit-009"></a>**SPEC-EDIT-009** クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す | — | — | 📝 計画 [#19](https://github.com/aztechaz357/plantuml-canvas/issues/19) |
+| [REQ-EDIT-07](requirements-spec.md#edit) | <a id="spec-edit-010"></a>**SPEC-EDIT-010** つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる | — | — | 📝 計画 [#21](https://github.com/aztechaz357/plantuml-canvas/issues/21) |
+| [REQ-EDIT-08](requirements-spec.md#edit) | <a id="spec-edit-011"></a>**SPEC-EDIT-011** enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | — | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
+| [REQ-EDIT-09](requirements-spec.md#edit) | <a id="spec-edit-012"></a>**SPEC-EDIT-012** 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | — | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+
+### MOVE — 配置と位置
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-001"></a>**SPEC-MOVE-001** 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [layoutGraph](../../packages/core/src/layout/layout.ts) | [UT-LAYOUT](../../packages/core/src/layout/layout.test.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-002"></a>**SPEC-MOVE-002** ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [layoutGraph](../../packages/core/src/layout/layout.ts)<br>[readPositions](../../packages/core/src/parser/parse.ts)<br>[planMoves](../../packages/core/src/serializer/position-edits.ts)<br>[Canvas](../../packages/webview/src/diagram/Diagram.tsx) | [ST-MOVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-05](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-LAYOUT](../../packages/core/src/layout/layout.test.ts)<br>[UT-MOVE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-POSITION](../../packages/core/src/parser/parse.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-003"></a>**SPEC-MOVE-003** package を動かすと、中のクラスも一緒に動く | [nodesInside](../../packages/webview/src/diagram/flow-items.ts) | [ST-MOVE-02](../../packages/webview/tests/editor.spec.ts) | ✅ |
+| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-004"></a>**SPEC-MOVE-004** 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [edgePath](../../packages/webview/src/diagram/edge-path.ts) | [UT-EDGEPATH](../../packages/webview/src/diagram/edge-path.test.ts) | ✅ |
+| [REQ-MOVE-02](requirements-spec.md#move) | <a id="spec-move-005"></a>**SPEC-MOVE-005** 自動で並べた図では、線がほかのクラスの箱と重ならない | — | — | 📝 計画 [#24](https://github.com/aztechaz357/plantuml-canvas/issues/24) |
+
+### SAFE — 本文を守る
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**SPEC-SAFE-001** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-EOL](../../packages/core/src/parser/parse.test.ts)<br>[UT-UNTOUCHED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-002"></a>**SPEC-SAFE-002** 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [isExpectedEdit](../../packages/core/src/serializer/check.ts)<br>[planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-003"></a>**SPEC-SAFE-003** メモや hide など、図にしない行がクラスを指しているときは、行番号を出して断る | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[refuseIfNoted](../../packages/core/src/serializer/remove-edits.ts) | [UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-004"></a>**SPEC-SAFE-004** 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [nameProblem](../../packages/core/src/names.ts)<br>[memberText](../../packages/core/src/serializer/node-edits.ts) | [ST-EDIT-04](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITMEMBER](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-005"></a>**SPEC-SAFE-005** 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-SEQUENCE](../../packages/core/src/parser/sequence.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-006"></a>**SPEC-SAFE-006** 操作の後に逆の操作をすると、本文が元に戻る | — | [UT-ROUNDTRIP](../../packages/core/src/serializer/round-trip.test.ts) | ✅ |
+
+### SYNC — コードと図の同期
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-001"></a>**SPEC-SYNC-001** 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[diagramEditorProvider](../../packages/vscode-extension/src/editor-provider.ts) | [ST-VIEW-06](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-02](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-DOCSYNC](../../packages/vscode-extension/src/document-sync.test.ts)<br>[UT-LINK](../../packages/webview/src/store/link.test.ts) | ✅ |
+| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-002"></a>**SPEC-SYNC-002** 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](../../packages/vscode-extension/src/document-sync.test.ts)<br>[UT-LINK](../../packages/webview/src/store/link.test.ts)<br>[UT-MOCK](../../packages/webview/src/mock/mock-host.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-003"></a>**SPEC-SYNC-003** 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](../../packages/vscode-extension/src/document-sync.test.ts)<br>[UT-LINK](../../packages/webview/src/store/link.test.ts) | ✅ |
+| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-004"></a>**SPEC-SYNC-004** 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts) | [UT-DOCSYNC](../../packages/vscode-extension/src/document-sync.test.ts) | ✅ |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-005"></a>**SPEC-SYNC-005** 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | — | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
+
+### HIST — 元に戻す・保存
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-HIST-01](requirements-spec.md#hist) | <a id="spec-hist-001"></a>**SPEC-HIST-001** 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [syncedDocument](../../packages/vscode-extension/src/editor-provider.ts)<br>[historyKey](../../packages/webview/src/App.tsx) | [ST-MOVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-MOCK](../../packages/webview/src/mock/mock-host.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-HIST-01](requirements-spec.md#hist) | <a id="spec-hist-002"></a>**SPEC-HIST-002** 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [syncedDocument](../../packages/vscode-extension/src/editor-provider.ts)<br>[isSaveKey](../../packages/webview/src/App.tsx) | [ST-SAVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-04](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-HIST-02](requirements-spec.md#hist) | <a id="spec-hist-003"></a>**SPEC-HIST-003** クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | — | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
+
+### VSC — VS Code
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-001"></a>**SPEC-VSC-001** .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | — | [ST-VSCODE-07](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-MANIFEST](../../packages/vscode-extension/src/manifest.test.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [openBeside](../../packages/vscode-extension/src/extension.ts) | [ST-VSCODE-01](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 図だけを開いた所からも、コードを横に開ける | [openBeside](../../packages/vscode-extension/src/extension.ts) | [ST-VSCODE-07](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** 配布ファイル（.vsix）を入れるだけで使える | — | [ST-VSCODE-08](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** PlantUML のファイルを開くと図も横に開く。設定で止められる | — | — | 📝 計画 [#20](https://github.com/aztechaz357/plantuml-canvas/issues/20) |
+
+### ARCH — 構造と文書
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-001"></a>**SPEC-ARCH-001** core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | — | [SA-LAYER](../../spec/tests/layers.test.ts) | ✅ |
+| [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-002"></a>**SPEC-ARCH-002** 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-CONSTANT](../../spec/tests/constants.test.ts)<br>[UT-DOC](../../spec/tests/trace.test.ts)<br>[UT-TRACE](../../spec/tests/trace.test.ts) | ✅ |
+| [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**SPEC-ARCH-003** 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](../../spec/tests/pages.test.ts) | ✅ |
+
+## 3. 仕様 × モジュール（XDDP 形式）
+
+●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。
+
+| 仕様 | core | webview | vscode-extension | spec | UT | ST | SA |
+|---|---|---|---|---|---|---|---|
+| [SPEC-VIEW-001](#spec-view-001) | ●1 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-VIEW-002](#spec-view-002) | ●2 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-VIEW-003](#spec-view-003) | ●2 | ●1 |  |  | ○2 | ○1 |  |
+| [SPEC-VIEW-004](#spec-view-004) | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  | ●2 |  |  | ○1 | ○3 |  |
+| [SPEC-VIEW-006](#spec-view-006) | ●1 |  |  |  | ○1 |  |  |
+| [SPEC-VIEW-007](#spec-view-007) | ●1 | ●2 |  |  | ○2 | ○2 |  |
+| [SPEC-VIEW-008](#spec-view-008) |  |  |  |  | ○2 |  |  |
+| [SPEC-VIEW-009](#spec-view-009) | ●1 | ●1 |  |  | ○1 |  |  |
+| [SPEC-VIEW-010](#spec-view-010) | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-001](#spec-edit-001) | ●1 | ●2 |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-002](#spec-edit-002) | ●1 | ●1 |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-003](#spec-edit-003) | ●3 | ●2 |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-004](#spec-edit-004) | ●1 | ●2 |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-005](#spec-edit-005) | ●2 | ●2 |  |  | ○1 | ○1 |  |
+| [SPEC-EDIT-006](#spec-edit-006) | ●4 | ●2 |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  |  | ○2 | ○1 |  |
+| [SPEC-EDIT-008](#spec-edit-008) |  | ●1 |  |  |  | ○1 |  |
+| [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  |  | ○1 |  |  |
+| [SPEC-MOVE-002](#spec-move-002) | ●3 | ●1 |  |  | ○4 | ○2 |  |
+| [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  |  |  | ○1 |  |
+| [SPEC-MOVE-004](#spec-move-004) |  | ●1 |  |  | ○1 |  |  |
+| [SPEC-SAFE-001](#spec-safe-001) | ●1 |  |  |  | ○3 | ○1 |  |
+| [SPEC-SAFE-002](#spec-safe-002) | ●2 |  |  |  | ○2 |  |  |
+| [SPEC-SAFE-003](#spec-safe-003) | ●2 |  |  |  | ○2 |  |  |
+| [SPEC-SAFE-004](#spec-safe-004) | ●2 |  |  |  | ○2 | ○1 |  |
+| [SPEC-SAFE-005](#spec-safe-005) | ●1 |  |  |  | ○1 |  |  |
+| [SPEC-SAFE-006](#spec-safe-006) |  |  |  |  | ○1 |  |  |
+| [SPEC-SYNC-001](#spec-sync-001) |  |  | ●2 |  | ○2 | ○3 |  |
+| [SPEC-SYNC-002](#spec-sync-002) |  | ●1 | ●1 |  | ○4 |  |  |
+| [SPEC-SYNC-003](#spec-sync-003) |  | ●1 |  |  | ○2 |  |  |
+| [SPEC-SYNC-004](#spec-sync-004) |  |  | ●1 |  | ○1 |  |  |
+| [SPEC-HIST-001](#spec-hist-001) |  | ●1 | ●1 |  | ○2 | ○2 |  |
+| [SPEC-HIST-002](#spec-hist-002) |  | ●1 | ●1 |  |  | ○4 |  |
+| [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ○1 | ○1 |  |
+| [SPEC-VSC-002](#spec-vsc-002) |  |  | ●1 |  |  | ○1 |  |
+| [SPEC-VSC-003](#spec-vsc-003) |  |  | ●1 |  |  | ○1 |  |
+| [SPEC-VSC-004](#spec-vsc-004) |  |  |  |  |  | ○1 |  |
+| [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  | ○1 |
+| [SPEC-ARCH-002](#spec-arch-002) |  |  |  | ●1 | ○3 |  |  |
+| [SPEC-ARCH-003](#spec-arch-003) |  |  |  | ●1 | ○1 |  |  |
+
+## 4. 実装 → 仕様
+
+コードを変えるときに、どの仕様に影響するかを調べるための逆引き。
+
+| ファイル | 仕様 |
+|---|---|
+| [packages/core/src/layout/layout.ts](../../packages/core/src/layout/layout.ts) | [SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-003](#spec-view-003) |
+| [packages/core/src/names.ts](../../packages/core/src/names.ts) | [SPEC-SAFE-004](#spec-safe-004) |
+| [packages/core/src/parser/arrow.ts](../../packages/core/src/parser/arrow.ts) | [SPEC-VIEW-002](#spec-view-002) |
+| [packages/core/src/parser/parse.ts](../../packages/core/src/parser/parse.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-001](#spec-view-001)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
+| [packages/core/src/parser/raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [SPEC-VIEW-006](#spec-view-006) |
+| [packages/core/src/parser/sequence.ts](../../packages/core/src/parser/sequence.ts) | [SPEC-VIEW-010](#spec-view-010) |
+| [packages/core/src/serializer/check.ts](../../packages/core/src/serializer/check.ts) | [SPEC-SAFE-002](#spec-safe-002) |
+| [packages/core/src/serializer/edge-edits.ts](../../packages/core/src/serializer/edge-edits.ts) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005) |
+| [packages/core/src/serializer/node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-SAFE-003](#spec-safe-003)、[SPEC-SAFE-004](#spec-safe-004) |
+| [packages/core/src/serializer/package-edits.ts](../../packages/core/src/serializer/package-edits.ts) | [SPEC-EDIT-006](#spec-edit-006) |
+| [packages/core/src/serializer/plan-edit.ts](../../packages/core/src/serializer/plan-edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-SAFE-005](#spec-safe-005) |
+| [packages/core/src/serializer/position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [SPEC-MOVE-002](#spec-move-002) |
+| [packages/core/src/serializer/remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [SPEC-EDIT-007](#spec-edit-007)、[SPEC-SAFE-003](#spec-safe-003) |
+| [packages/core/src/serializer/text-edit.ts](../../packages/core/src/serializer/text-edit.ts) | [SPEC-SAFE-001](#spec-safe-001) |
+| [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
+| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001) |
+| [packages/vscode-extension/src/extension.ts](../../packages/vscode-extension/src/extension.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003) |
+| [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
+| [packages/webview/src/diagram/ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-VIEW-001](#spec-view-001) |
+| [packages/webview/src/diagram/Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-MOVE-002](#spec-move-002) |
+| [packages/webview/src/diagram/PackageNode.tsx](../../packages/webview/src/diagram/PackageNode.tsx) | [SPEC-VIEW-003](#spec-view-003) |
+| [packages/webview/src/diagram/RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SPEC-EDIT-005](#spec-edit-005)、[SPEC-VIEW-002](#spec-view-002) |
+| [packages/webview/src/diagram/SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-VIEW-005](#spec-view-005) |
+| [packages/webview/src/diagram/Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004) |
+| [packages/webview/src/diagram/edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [SPEC-MOVE-004](#spec-move-004) |
+| [packages/webview/src/diagram/flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | [SPEC-MOVE-003](#spec-move-003) |
+| [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005) |
+| [packages/webview/src/store/editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-VIEW-007](#spec-view-007) |
+| [packages/webview/src/store/link.ts](../../packages/webview/src/store/link.ts) | [SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-003](#spec-sync-003) |
+| [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003) |
+| [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |
