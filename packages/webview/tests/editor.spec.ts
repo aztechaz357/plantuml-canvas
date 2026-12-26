@@ -269,3 +269,17 @@ test('狭い画面でも、操作の欄がはみ出さない', async ({ page }) 
     await page.keyboard.press('Escape');
   }
 });
+
+test('Ctrl+S は、VS Code に直接は渡さず、書き換えと同じ順番の列に並べる', async ({ page }) => {
+  // VS Code は、画面の中のキーを自分でも受け取る。書き換えが届く前に保存されないように、ここで止める
+  await page.evaluate(() => {
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 's') document.title += e.shiftKey ? '[S]' : '[s]';
+    });
+    document.title = '';
+  });
+  await node(page, 'User').click({ position: { x: 20, y: 10 } });
+  await page.keyboard.press('Control+s');
+  await page.keyboard.press('Control+Shift+S');
+  await expect(page).toHaveTitle('[S]');
+});
