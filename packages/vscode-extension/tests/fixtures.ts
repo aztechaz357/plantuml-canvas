@@ -32,13 +32,16 @@ export type Workbench = {
   readonly diagram: FrameLocator;
   /** 保存したファイルの中身そのもの */
   readonly saved: () => string;
-  /** コードの右上のボタンで、図を横に開く */
-  readonly openDiagram: () => Promise<void>;
+  /** 図が自動で開くのを待つ */
+  readonly waitForDiagram: () => Promise<void>;
 };
 
 type Options = {
   content: string;
   fileName: string;
+  /** 同じフォルダに置く、ほかのファイル */
+  others: Record<string, string>;
+  settings: Record<string, unknown>;
   /** 開発用のフォルダからではなく、配布ファイルを入れて動かす */
   isInstalled: boolean;
 };
@@ -95,14 +98,20 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     { option: true },
   ],
   fileName: ['sample.puml', { option: true }],
+  others: [{}, { option: true }],
+  settings: [{}, { option: true }],
   isInstalled: [false, { option: true }],
-  vscode: async ({ content, fileName, isInstalled, display }, use) => {
+  vscode: async ({ content, fileName, others, settings, isInstalled, display }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'pc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
-    writeFileSync(file, content);
-    writeFileSync(join(root, 'user', 'User', 'settings.json'), JSON.stringify(SETTINGS));
+    for (const [name, text] of Object.entries({ ...others, [fileName]: content }))
+      writeFileSync(join(root, 'work', name), text);
+    writeFileSync(
+      join(root, 'user', 'User', 'settings.json'),
+      JSON.stringify({ ...SETTINGS, ...settings }),
+    );
     if (isInstalled) install(root);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
@@ -131,12 +140,9 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         page,
         diagram,
         saved: () => readFileSync(file, 'utf8'),
-        openDiagram: async () => {
-          await page
-            .getByRole('button', { name: '図エディタを横に開く' })
-            .click({ timeout: 30_000 });
+        waitForDiagram: async () => {
           await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({
-            timeout: 30_000,
+            timeout: 45_000,
           });
         },
       });

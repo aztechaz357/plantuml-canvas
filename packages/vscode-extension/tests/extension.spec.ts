@@ -5,6 +5,7 @@ const SHADOW = 'skinparam shadowing false';
 const node = ({ diagram }: Workbench, id: string) =>
   diagram.locator(`.react-flow__node[data-id="n:${id}"]`);
 const codeLines = ({ page }: Workbench) => page.locator('.monaco-editor .view-line');
+const groups = ({ page }: Workbench) => page.locator('.editor-group-container');
 const tabs = ({ page }: Workbench) => page.locator('.tab');
 
 /** 図のクラスの名前を変える。図を開いた直後は、カーソルが移って欄が閉じることがあるので、やり直す */
@@ -18,25 +19,90 @@ async function rename(vscode: Workbench, id: string, name: string) {
   }).toPass({ timeout: 20_000 });
 }
 
-// @verifies SPEC-VSC-002
-test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({ vscode }) => {
-  await vscode.openDiagram();
-  await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
-  await expect(vscode.page.locator('.editor-group-container')).toHaveCount(2);
-  await expect(node(vscode, 'A')).toBeVisible();
-  await expect(vscode.diagram.locator('.react-flow__edge')).toHaveCount(1);
+test.describe('自動で開かない設定', () => {
+  test.use({ settings: { 'plantumlCanvas.openAutomatically': false } });
+  // @verifies SPEC-VSC-002 SPEC-VSC-006
+  test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({
+    vscode,
+  }) => {
+    const button = vscode.page.getByRole('button', { name: '図エディタを横に開く' });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    await vscode.page.waitForTimeout(2_000);
+    await expect(tabs(vscode)).toHaveText(['sample.puml']);
+    await button.click();
+    await vscode.waitForDiagram();
+    await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
+    await expect(groups(vscode)).toHaveCount(2);
+    await expect(node(vscode, 'A')).toBeVisible();
+    await expect(vscode.diagram.locator('.react-flow__edge')).toHaveCount(1);
 
-  await tabs(vscode).first().click();
-  await vscode.page.getByRole('button', { name: '図エディタを横に開く' }).click();
-  await expect(tabs(vscode)).toHaveCount(2);
-  // 開いただけでは、文書は変わらない
-  await expect(vscode.page.locator('.tab.dirty')).toHaveCount(0);
+    await tabs(vscode).first().click();
+    await button.click();
+    await expect(tabs(vscode)).toHaveCount(2);
+    // 開いただけでは、文書は変わらない
+    await expect(vscode.page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
+
+test.describe('いくつかのファイル', () => {
+  test.use({
+    others: { 'second.pu': uml('class Second'), 'talk.puml': uml('Alice -> Bob : hello') },
+  });
+  // @verifies SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007
+  test('ST-VSCODE-09 開くと図も右に開き、閉じたら開き直さず、次のファイルの図は同じ列に開く', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    const typeAndUndo = async (key: string) => {
+      await page.keyboard.type(key);
+      await expect(codeLines(vscode).filter({ hasText: key })).toHaveCount(1);
+      await page.keyboard.press('Control+z');
+      await expect(page.locator('.tab.dirty')).toHaveCount(0);
+    };
+    await vscode.waitForDiagram();
+    await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
+    await expect(groups(vscode)).toHaveCount(2);
+    // カーソルを動かさずに、コードを打てる
+    await expect(node(vscode, 'A')).toBeVisible();
+    await typeAndUndo("'");
+
+    await tabs(vscode).filter({ hasText: '図: ' }).click({ button: 'middle' });
+    await expect(tabs(vscode)).toHaveText(['sample.puml']);
+    await codeLines(vscode).first().click();
+    await typeAndUndo("'");
+    await page.waitForTimeout(2_000);
+    await expect(tabs(vscode)).toHaveText(['sample.puml']);
+
+    const open = async (name: string) => {
+      await page.getByRole('treeitem', { name }).dblclick();
+      const code = groups(vscode).first().locator('.tab.active');
+      await expect(code).toHaveText(name);
+    };
+    // シーケンス図では開かない。後から開いたクラス図の図だけが出る
+    await open('talk.puml');
+    await open('second.pu');
+    await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
+    await open('sample.puml');
+    await expect(tabs(vscode).filter({ hasText: '図: sample.puml' })).toBeVisible();
+    // 図の列がもうあるときも、カーソルはコードに残る
+    await page.waitForTimeout(1_000);
+    await expect(groups(vscode).first()).toHaveClass(/(^| )active( |$)/);
+    await typeAndUndo("'");
+    await expect(tabs(vscode)).toHaveText([
+      'sample.puml',
+      'talk.puml',
+      'second.pu',
+      '図: second.pu',
+      '図: sample.puml',
+    ]);
+    await expect(groups(vscode)).toHaveCount(2);
+  });
 });
 
 // @verifies SPEC-SYNC-001 SPEC-VIEW-007
 test('ST-VSCODE-02 コードを打つと図が変わり、書きかけの間は直前の図を残す', async ({ vscode }) => {
   const { page, diagram } = vscode;
-  await vscode.openDiagram();
+  await vscode.waitForDiagram();
   await codeLines(vscode).filter({ hasText: 'class B' }).click();
   await page.keyboard.press('End');
   await page.keyboard.type('\nclass C {');
@@ -53,7 +119,7 @@ test('ST-VSCODE-03 図を変えると文書が変わり、図から元に戻し�
 }) => {
   const { page, saved } = vscode;
   const before = saved();
-  await vscode.openDiagram();
+  await vscode.waitForDiagram();
   await rename(vscode, 'A', 'User');
   await expect(codeLines(vscode).filter({ hasText: 'User --> B' })).toBeVisible();
   await expect(page.locator('.tab.dirty')).toHaveCount(2);
@@ -74,7 +140,7 @@ test('ST-VSCODE-03 図を変えると文書が変わり、図から元に戻し�
 test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前を入れて保存する', async ({
   vscode,
 }) => {
-  await vscode.openDiagram();
+  await vscode.waitForDiagram();
   const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
   let attempt = 0;
   // 開いた直後にカーソルが移ると、欄は Ctrl+S の前に確定して閉じる。そのときは、別の名前でやり直す
@@ -92,7 +158,7 @@ test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直し�
   vscode,
 }) => {
   const { page, diagram, saved } = vscode;
-  await vscode.openDiagram();
+  await vscode.waitForDiagram();
   // 横に開いた直後は、列の幅が決まるまで図が動く
   const at = async () => (await node(vscode, 'A').boundingBox()) ?? { x: 0, y: 0, width: 0 };
   await expect(async () => {
@@ -133,7 +199,7 @@ test.describe('CRLF の .plantuml', () => {
   });
   // @verifies SPEC-SAFE-001 SPEC-HIST-002
   test('ST-VSCODE-06 変えた所以外は、改行も含めてそのまま残る', async ({ vscode }) => {
-    await vscode.openDiagram();
+    await vscode.waitForDiagram();
     await rename(vscode, '乙', '注文');
     await node(vscode, '注文').click({ position: { x: 20, y: 10 } });
     await vscode.diagram.getByRole('button', { name: 'メンバーを足す' }).click();
@@ -165,7 +231,7 @@ test.describe('.pu のファイル', () => {
   // @verifies SPEC-VSC-001 SPEC-VSC-003
   test('ST-VSCODE-07 図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
     const { page } = vscode;
-    await vscode.openDiagram();
+    await vscode.waitForDiagram();
     await tabs(vscode).first().click({ button: 'middle' });
     await expect(tabs(vscode)).toHaveText(['図: sample.pu']);
     await page.getByRole('button', { name: 'コードを横に開く' }).click();
@@ -179,7 +245,7 @@ test.describe('配布ファイル', () => {
   // @verifies SPEC-VSC-004
   test('ST-VSCODE-08 入れると、図が開き、編集して保存できる', async ({ vscode }) => {
     await expect(vscode.page).not.toHaveTitle(/Extension Development Host/);
-    await vscode.openDiagram();
+    await vscode.waitForDiagram();
     await rename(vscode, 'A', 'User');
     await node(vscode, 'User').click({ position: { x: 20, y: 10 } });
     await vscode.page.keyboard.press('Control+s');
