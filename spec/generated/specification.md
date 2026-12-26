@@ -23,7 +23,7 @@
 | **SPEC-VIEW-002** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-003** | package を、中のクラスを囲む枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-004** | enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-005** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| **SPEC-VIEW-005** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 4 | ✅ 実装済 |
 | **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
@@ -38,14 +38,14 @@
 | **SPEC-EDIT-001** | 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-002** | 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-003** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-004** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類（関連・継承・実装）の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-EDIT-004** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-005** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-006** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-007** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-008** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-009** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-EDIT-013** | クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#21](https://github.com/aztechaz357/plantuml-canvas/issues/21) |
+| **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-011** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
 | **SPEC-EDIT-012** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
 
@@ -84,7 +84,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 3 | ✅ 実装済 |
 | **SPEC-HIST-002** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-HIST-003** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 

@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import type { GraphIR } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
-import type { GraphOperation } from '../serializer/operation.ts';
+import type { GraphOperation, RelationKind } from '../serializer/operation.ts';
 
 const NAMES = ['A', 'B', 'AB', '注文', 'my class', 'note', 'a.b', 'o'];
 const name = fc.constantFrom(...NAMES);
@@ -14,7 +14,10 @@ export const member = fc.constantFrom(
   'A --> B',
   'x = "}"',
 );
-const relation = fc.constantFrom('inheritance', 'realization', 'association');
+const relation = fc.constantFrom<RelationKind>(
+  ...(['inheritance', 'realization', 'association'] as const),
+  ...(['dependency', 'aggregation', 'composition'] as const),
+);
 export const raw = fc.constantFrom(
   "' コメント  A",
   'skinparam monochrome  true',
@@ -95,14 +98,7 @@ export const pick = <T>(items: readonly T[], n: number) => items[n % items.lengt
 /** その図でできそうな操作を、乱数から 1 つ作る。 */
 export function operationFor(
   graph: GraphIR,
-  [kind, n, m, text, added, rel]: readonly [
-    number,
-    number,
-    number,
-    string,
-    string,
-    'inheritance' | 'realization' | 'association',
-  ],
+  [kind, n, m, text, added, rel]: readonly [number, number, number, string, string, RelationKind],
 ): GraphOperation {
   const node = pick(graph.nodes, n);
   const other = pick(graph.nodes, m);

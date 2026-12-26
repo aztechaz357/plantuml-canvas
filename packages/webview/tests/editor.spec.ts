@@ -22,6 +22,7 @@ const code = (page: Page) => page.getByRole('textbox', { name: 'コード' });
 const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="n:${id}"]`);
 const frame = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="p:${id}"]`);
 const actions = (page: Page) => page.getByRole('toolbar', { name: '選んだものへの操作' });
+const relationOf = (page: Page) => actions(page).getByRole('combobox', { name: '線の種類' });
 const tools = (page: Page) => page.getByRole('toolbar', { name: '図への操作' });
 
 /** はじめの見本を `source` に替え、`id` のクラスが図に出るまで待つ */
@@ -111,7 +112,7 @@ test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す
   await drag(page, { x: handle.x + 5, y: handle.y + 5 }, await head(page, 'B'));
   await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A --> B'));
 
-  await actions(page).getByRole('button', { name: '実装' }).click();
+  await relationOf(page).selectOption({ label: '実装 ..|>' });
   await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A ..|> B'));
   await expect(page.locator('.head-triangle')).toHaveCount(1);
 
@@ -122,6 +123,47 @@ test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す
 
   await page.keyboard.press('Delete');
   await expect(code(page)).toHaveValue(uml('class A', 'class B'));
+});
+
+// @verifies SPEC-EDIT-010 SPEC-HIST-001
+test('ST-EDIT-06 6 種類の線を選んで引き、ほかの種類に変える', async ({ page }) => {
+  const connected = (line: string) => uml('class A', 'class B', line);
+  await open(page, uml('class A', 'class B'), 'B');
+  await tools(page).getByLabel('つなぐ線').selectOption({ label: 'コンポジション *--' });
+  await node(page, 'A').hover();
+  const handle = await node(page, 'A').locator('.react-flow__handle-right').boundingBox();
+  if (!handle) throw new Error('つまみが見えない');
+  await drag(page, { x: handle.x + 5, y: handle.y + 5 }, await head(page, 'B'));
+  await expect(code(page)).toHaveValue(connected('A *-- B'));
+  await expect(page.locator('.head-diamond')).toHaveCount(1);
+  for (const [label, line] of [
+    ['集約 o--', 'A o-- B'],
+    ['依存 ..>', 'A ..> B'],
+    ['関連 -->', 'A --> B'],
+    ['継承 --|>', 'A --|> B'],
+    ['実装 ..|>', 'A ..|> B'],
+    ['コンポジション *--', 'A *-- B'],
+  ] as const) {
+    await relationOf(page).selectOption({ label });
+    await expect(code(page)).toHaveValue(connected(line));
+  }
+  // 種類を選ぶ欄にいても、元に戻せる
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(connected('A ..|> B'));
+});
+
+// @verifies SPEC-VIEW-005
+test('ST-VIEW-09 線を選んだときの欄が、クラスの箱に隠れない', async ({ page }) => {
+  await open(page, uml('left to right direction', 'class A', 'class B', 'A --> B : x'), 'B');
+  await page.locator('.edge-label').click();
+  await expect(actions(page)).toBeVisible();
+  const isShown = await actions(page).evaluate((bar) => {
+    const { left, right, bottom } = bar.getBoundingClientRect();
+    return [left + 4, right - 4].every((x) =>
+      bar.contains(document.elementFromPoint(x, bottom - 4)),
+    );
+  });
+  expect(isShown).toBe(true);
 });
 
 // @verifies SPEC-MOVE-002 SPEC-HIST-001

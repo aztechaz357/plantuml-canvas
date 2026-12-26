@@ -19,7 +19,7 @@ requirements:
     status: implemented
     specs:
       - id: SPEC-EDIT-004
-        text: クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類（関連・継承・実装）の線でつながる
+        text: クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる
       - id: SPEC-EDIT-005
         text: 線の種類とラベルを変えられる。色・向きの指定・多重度は残る
   - id: REQ-EDIT-03
@@ -56,11 +56,10 @@ requirements:
   - id: REQ-EDIT-07
     text: 集約・コンポジション・依存の線も、図から引き、変えられること
     reason: クラス図ではよく使う線なのに、今は表示しかできないため
-    status: planned
-    issue: 21
+    status: implemented
     specs:
       - id: SPEC-EDIT-010
-        text: つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる
+        text: つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる
   - id: REQ-EDIT-08
     text: enum と abstract class も、図から編集できること
     reason: クラス図ではよく使うのに、今は表示しかできないため

@@ -6,10 +6,24 @@ import { insertAt, type TextEdit } from './text-edit.ts';
 
 type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kind: K }>;
 
-const ARROWS: Readonly<Record<RelationKind, string>> = {
-  inheritance: '--|>',
-  realization: '..|>',
-  association: '-->',
+type Sign = {
+  /** `from` の側の記号。左右のどちらに書くかで、形が変わる */
+  readonly from: string;
+  readonly to: { readonly left: string; readonly right: string };
+  readonly stroke: '-' | '.';
+};
+
+const NONE = { left: '', right: '' };
+const TIP = { left: '<', right: '>' };
+const TRIANGLE = { left: '<|', right: '|>' };
+/** ひし形は、線を引き始めた側（全体の側）に付ける */
+const SIGNS: Readonly<Record<RelationKind, Sign>> = {
+  association: { from: '', to: TIP, stroke: '-' },
+  dependency: { from: '', to: TIP, stroke: '.' },
+  inheritance: { from: '', to: TRIANGLE, stroke: '-' },
+  realization: { from: '', to: TRIANGLE, stroke: '.' },
+  aggregation: { from: 'o', to: NONE, stroke: '-' },
+  composition: { from: '*', to: NONE, stroke: '-' },
 };
 
 /** 改行は、PlantUML での書き方の `\n` にする。 */
@@ -19,32 +33,38 @@ function placeOf(edge: GraphEdge) {
   return edge.place ?? refuse('extends や implements で書いた線は、コードで直してください');
 }
 
-// @trace SPEC-EDIT-004
+// @trace SPEC-EDIT-004 SPEC-EDIT-010
 export function planConnect(ctx: Context, op: Operation<'connect'>): TextEdit[] {
   for (const id of [op.from, op.to])
     if (ctx.node(id).isAmbiguous)
       refuse(`${id} という名前だけでは、どのクラスか決まらないので、線をつなげません`);
   const label = normalizeLabel(op.label ?? '');
-  const line = `${encodeName(op.from)} ${ARROWS[op.relation]} ${encodeName(op.to)}`;
+  const { from, to, stroke } = SIGNS[op.relation];
+  const arrow = from + stroke.repeat(2) + to.right;
+  const line = `${encodeName(op.from)} ${arrow} ${encodeName(op.to)}`;
   return [ctx.append(label ? `${line} : ${label}` : line)];
 }
 
-// @trace SPEC-EDIT-005
+// @trace SPEC-EDIT-005 SPEC-EDIT-010
 /** 線の長さ・向きの指定・色と、つなぐ向きは残して、記号だけを変える。 */
 export function planSetRelation(ctx: Context, op: Operation<'setRelation'>): TextEdit[] {
   const edge = ctx.edge(op.edgeId);
   const { arrow, strokes } = placeOf(edge);
-  if (edge.kind === op.relation && edge.fromHead === 'none') return [];
   const [first, last] = [strokes[0], strokes.at(-1)];
   if (!first || !last) return refuse('線が本文にありません');
-  const stroke = (written: string) =>
-    op.relation === 'realization' ? written.replace(/[-=]/g, '.') : written.replace(/\./g, '-');
-  const isTriangle = op.relation !== 'association';
-  const left = edge.isReversed ? (isTriangle ? '<|' : '<') : '';
-  const right = edge.isReversed ? '' : isTriangle ? '|>' : '>';
-  const body = strokes.map((s) => stroke(ctx.source.slice(s.start, s.end)));
-  const middle = strokes.length > 1 ? ctx.source.slice(first.end, last.start) : '';
-  return [{ range: arrow, insert: left + body.join(middle) + right }];
+  const { from, to, stroke } = SIGNS[op.relation];
+  const { source } = ctx;
+  let left = edge.isReversed ? to.left : from;
+  let right = edge.isReversed ? from : to.right;
+  // `Ao--B` では、o が名前の一部になる。`--o"2"` は、PlantUML がエラーにする
+  if (left === 'o' && !/\s/.test(source.charAt(arrow.start - 1))) left = ' o';
+  if (right === 'o' && !/\s/.test(source.charAt(arrow.end))) right = 'o ';
+  const body = strokes.map(({ start, end }) =>
+    source.slice(start, end).replace(stroke === '.' ? /[-=]/g : /\./g, stroke),
+  );
+  const middle = strokes.length > 1 ? source.slice(first.end, last.start) : '';
+  const insert = left + body.join(middle) + right;
+  return insert === source.slice(arrow.start, arrow.end) ? [] : [{ range: arrow, insert }];
 }
 
 // @trace SPEC-EDIT-005

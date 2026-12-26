@@ -7,8 +7,11 @@ import { nodeKey, packageKey } from './flow-items.ts';
 
 export const RELATIONS: readonly (readonly [RelationKind, string])[] = [
   ['association', '関連 -->'],
+  ['dependency', '依存 ..>'],
   ['inheritance', '継承 --|>'],
   ['realization', '実装 ..|>'],
+  ['aggregation', '集約 o--'],
+  ['composition', 'コンポジション *--'],
 ];
 
 const MARGIN = 8;
@@ -150,7 +153,7 @@ function PackageActions({ id }: { id: string }) {
   );
 }
 
-// @trace SPEC-EDIT-005
+// @trace SPEC-EDIT-005 SPEC-EDIT-010
 function EdgeActions({ id }: { id: string }) {
   const edge = useEditor((s) => s.graph.edges.find((e) => e.id === id));
   const edit = useEditor((s) => s.edit);
@@ -165,16 +168,24 @@ function EdgeActions({ id }: { id: string }) {
     );
   return (
     <Bar name={name}>
-      {RELATIONS.map(([relation, label]) => (
-        <button
-          key={relation}
-          type="button"
-          aria-pressed={edge.kind === relation}
-          onClick={() => run({ kind: 'setRelation', edgeId: id, relation })}
-        >
-          {label}
-        </button>
-      ))}
+      <select
+        aria-label="線の種類"
+        value={edge.kind}
+        onChange={({ target }) =>
+          run({ kind: 'setRelation', edgeId: id, relation: target.value as RelationKind })
+        }
+      >
+        {edge.kind === 'link' && (
+          <option value="link" disabled>
+            種類なし
+          </option>
+        )}
+        {RELATIONS.map(([relation, label]) => (
+          <option key={relation} value={relation}>
+            {label}
+          </option>
+        ))}
+      </select>
       <button type="button" onClick={() => edit({ kind: 'edge', id })}>
         ラベル
       </button>
@@ -200,6 +211,8 @@ export function SelectionBar({ routeOf }: { routeOf: (edgeId: string) => EdgePat
         y={middle.y}
         alignY="bottom"
         isVisible
+        // 線の重なり順が付くので、そのままではクラスの後ろに隠れる
+        style={{ zIndex: 1000 }}
       >
         <EdgeActions id={selection.id} />
       </EdgeToolbar>
