@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 183 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 38 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 195 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 40 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -65,9 +65,11 @@
 | UT-STATEADD | **状態を足す**<br>・値を変えて繰り返す確認<br>・… と断る | [SPEC-STATE-008](traceability-matrix.md#spec-state-008) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
 | UT-STATEANYEDIT | **でたらめな操作**<br>・続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-STATE-008](traceability-matrix.md#spec-state-008)<br>[SPEC-STATE-013](traceability-matrix.md#spec-state-013) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
 | UT-STATEKIND | **図の見分け**<br>・…: …<br>・クラスや参加者と混ざった本文は、状態遷移図とみなさない<br>・書きかけの行があっても、状態遷移図のまま | [SPEC-STATE-001](traceability-matrix.md#spec-state-001) | [read.test.ts](../../packages/core/src/state/read.test.ts) |
-| UT-STATELAYOUT | **状態遷移図の配置**<br>・遷移の先を下に置き、-up-> なら上、左から右の図では右に置く<br>・領域を、-- なら上下、\|\| なら左右に並べる<br>・線の端を、開始の丸の縁に合わせる<br>・どんな図でも、箱が重ならず、中の状態が囲みに収まる | [SPEC-STATE-007](traceability-matrix.md#spec-state-007) | [layout.test.ts](../../packages/core/src/state/layout.test.ts) |
+| UT-STATELAYOUT | **状態遷移図の配置**<br>・遷移の先を下に置き、-up-> なら上、左から右の図では右に置く<br>・領域を、-- なら上下、\|\| なら左右に並べる<br>・線の端を、開始の丸の縁に合わせる<br>・どんな図でも、箱が重ならず、中の状態が囲みに収まる<br>・メモを相手の横に置き、どの状態とも、ほかのメモとも重ねない<br>・動かした状態だけを残した位置に置き、中の状態とメモも一緒に動かす<br>・中の状態を動かすと、囲みを右と下へ広げ、左と上にははみ出さない | [SPEC-STATE-007](traceability-matrix.md#spec-state-007) | [layout.test.ts](../../packages/core/src/state/layout.test.ts) |
 | UT-STATELINK | **遷移を足す**<br>・値を変えて繰り返す確認<br>・… と断る<br>・足した遷移の番号を返す | [SPEC-STATE-011](traceability-matrix.md#spec-state-011) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
+| UT-STATEMOVE | **状態の位置**<br>・末尾にコメントで残し、もう一度動かすと書き換える<br>・末尾に改行がなければ足し、改行コードをそろえる<br>・名前を変えると位置の行も変え、消すと一緒に消し、ほかは残す<br>・前に消えた状態と同じ名前にしても、古い位置に出さない<br>・自動の配置に戻す | [SPEC-STATE-014](traceability-matrix.md#spec-state-014) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
 | UT-STATENAME | **状態の名前を変える**<br>・値を変えて繰り返す確認<br>・… と断る | [SPEC-STATE-010](traceability-matrix.md#spec-state-010) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
+| UT-STATENOTE | **メモの読み取り**<br>・状態に付くメモ、遷移に付くメモ、浮いたメモを読む<br>・相手を書かないメモは、最後に作った状態 … に付く<br>・浮いたメモとつなぐ線は、遷移にしない<br>・付く相手のないメモは、行番号で知らせる | [SPEC-STATE-009](traceability-matrix.md#spec-state-009) | [read.test.ts](../../packages/core/src/state/read.test.ts) |
 | UT-STATEREAD | **状態遷移図の読み取り**<br>・名前の付け方と説明を読む<br>・[*] は、線の元なら開始、先なら終了。囲みと領域ごとに分ける<br>・値を変えて繰り返す確認<br>・状態は、はじめに現れた所に属し、入れ子は end state でも閉じる<br>・点の付いた名前を、入れ子とみなす<br>・種類と、履歴を読む<br>・図に出さない行を、種類と行番号で知らせる<br>・途方もなく長い行も、すぐに読む<br>・どんな行の並びでも、線の両端と親が必ずある | [SPEC-STATE-002](traceability-matrix.md#spec-state-002)<br>[SPEC-STATE-003](traceability-matrix.md#spec-state-003)<br>[SPEC-STATE-004](traceability-matrix.md#spec-state-004)<br>[SPEC-STATE-005](traceability-matrix.md#spec-state-005)<br>[SPEC-STATE-006](traceability-matrix.md#spec-state-006) | [read.test.ts](../../packages/core/src/state/read.test.ts) |
 | UT-STATEREMOVE | **状態と遷移を消す**<br>・値を変えて繰り返す確認<br>・… と断る | [SPEC-STATE-013](traceability-matrix.md#spec-state-013) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
 | UT-STATETEXT | **遷移の文を変える**<br>・値を変えて繰り返す確認 | [SPEC-STATE-012](traceability-matrix.md#spec-state-012) | [edit.test.ts](../../packages/core/src/state/edit.test.ts) |
@@ -97,6 +99,8 @@
 | ST-STATE-01 | 状態遷移図を表示し、本文に合わせて変え、ほかの図にも戻る | [SPEC-STATE-001](traceability-matrix.md#spec-state-001)<br>[SPEC-STATE-002](traceability-matrix.md#spec-state-002)<br>[SPEC-STATE-003](traceability-matrix.md#spec-state-003)<br>[SPEC-STATE-004](traceability-matrix.md#spec-state-004)<br>[SPEC-STATE-005](traceability-matrix.md#spec-state-005)<br>[SPEC-STATE-006](traceability-matrix.md#spec-state-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-STATE-02 | 状態を足し、名前を変え、消し、元に戻せる | [SPEC-STATE-008](traceability-matrix.md#spec-state-008)<br>[SPEC-STATE-010](traceability-matrix.md#spec-state-010)<br>[SPEC-STATE-013](traceability-matrix.md#spec-state-013)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-STATE-03 | ドラッグで遷移を足し、文を変え、消せる | [SPEC-STATE-011](traceability-matrix.md#spec-state-011)<br>[SPEC-STATE-012](traceability-matrix.md#spec-state-012)<br>[SPEC-STATE-013](traceability-matrix.md#spec-state-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-STATE-04 | 状態に付くメモ、遷移に付くメモ、浮いたメモを表示する | [SPEC-STATE-009](traceability-matrix.md#spec-state-009) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-STATE-05 | 状態をドラッグした位置が本文に残り、開き直しても同じ所に出る | [SPEC-STATE-014](traceability-matrix.md#spec-state-014)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |

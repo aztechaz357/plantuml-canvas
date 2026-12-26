@@ -3,6 +3,7 @@
 hide empty description
 state "受付中" as Open
 Open : 担当者を決める
+note right of Open : 1 営業日のうちに決める
 state "対応中" as Working {
   state "調査" as Research
   state "修正" as Fix

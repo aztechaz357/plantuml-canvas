@@ -191,3 +191,27 @@
 .transition.selected .arrow {
   fill: var(--selected);
 }
+
+/* メモ */
+.state-note {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 5px 13px;
+  border: 1px solid #c2ab55;
+  color: #1f2430;
+  /* 右上の折り目 */
+  background: linear-gradient(225deg, #c2ab55 0 7px, #fff8d8 7px);
+  font-size: 14px;
+  white-space: pre;
+}
+
+.state-note .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.note-line .react-flow__edge-path {
+  stroke: #c2ab55;
+  stroke-dasharray: 3 3;
+}

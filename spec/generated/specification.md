@@ -87,8 +87,9 @@
 | **SPEC-STATE-010** | 状態の名前を変えると、本文にあるその名前がすべて変わる。表示名（as）があればそれだけを変え、線に書けない名前は表示名として書く | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-011** | 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-012** | 遷移の文を変えられる。空にすると、文を消す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-013** | 状態は、中の状態・説明・出入りする遷移ごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。メモが付いているなど、安全に消せないときは行番号を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
-| **SPEC-STATE-009** | 状態遷移図のメモを表示し、ドラッグで動かした状態の位置を本文に残す | [REQ-STATE-03](requirements-spec.md#state) | 機能 | — | 📝 計画 [#49](https://github.com/aztechaz357/plantuml-canvas/issues/49) |
+| **SPEC-STATE-013** | 状態は、中の状態・説明・出入りする遷移・付いたメモごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。囲みの中にほかの状態のことを書いているなど、安全に消せないときは行番号を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-STATE-009** | 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-014** | ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## MOVE — 配置と位置
 
@@ -125,7 +126,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 4 | ✅ 実装済 |
+| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 5 | ✅ 実装済 |
 | **SPEC-HIST-002** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-HIST-003** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 

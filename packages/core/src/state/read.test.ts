@@ -137,7 +137,6 @@ describe('UT-STATEREAD 状態遷移図の読み取り', () => {
     expect(shapes(state)).toEqual(['/A:state', '/B:state']);
     expect(state.undrawn).toEqual([
       ...[
-        { line: 2, what: 'メモ' },
         { line: 5, what: 'メモ' },
         { line: 10, what: 'そのほか' },
         { line: 11, what: 'そのほか' },
@@ -176,5 +175,66 @@ describe('UT-STATEREAD 状態遷移図の読み取り', () => {
       }),
       { numRuns: 500 },
     );
+  });
+});
+
+// @verifies SPEC-STATE-009
+describe('UT-STATENOTE メモの読み取り', () => {
+  const notesOf = (...lines: string[]) =>
+    read(...lines).notes.map((n) => [n.target?.id ?? null, n.side, n.text, n.line, n.endLine]);
+
+  it('状態に付くメモ、遷移に付くメモ、浮いたメモを読む', () => {
+    expect(
+      notesOf(
+        ...[
+          'state A',
+          'A --> B',
+          'note left of A #red : a\\nb',
+          'note right of B',
+          ' x',
+          ' y',
+          'end note',
+        ],
+        ...['note on link : l', 'note left on link #red', 'm', 'endnote', 'note "f\\ng" as N1'],
+        ...['note as N2 #red', 'z', 'end note', 'note top of A {', 'w', '}'],
+      ),
+    ).toEqual([
+      ...[
+        ['A', 'left', ['a', 'b'], 3, 3],
+        ['B', 'right', ['x', 'y'], 4, 7],
+        ['t0', 'right', ['l'], 8, 8],
+        ['t0', 'left', ['m'], 9, 11],
+      ],
+      ...[
+        [null, 'right', ['f', 'g'], 12, 12],
+        [null, 'right', ['z'], 13, 15],
+        ['A', 'top', ['w'], 16, 18],
+      ],
+    ]);
+  });
+
+  // どれも PlantUML で確かめた
+  test.each([
+    ['B', ['state A', 'state B', 'A : t']],
+    ['#0#end', ['A --> [*]']],
+    ['A', ['state X {', 'state A', '}']],
+  ])('相手を書かないメモは、最後に作った状態 %s に付く', (id, lines) => {
+    expect(notesOf(...lines, 'note right : x')[0]?.[0]).toBe(id);
+  });
+
+  it('浮いたメモとつなぐ線は、遷移にしない', () => {
+    const state = read('state A', 'note "f" as N1', 'A --> N1', 'N1 --> B');
+    expect(state.transitions).toEqual([]);
+    expect(state.states.map((s) => s.id)).toEqual(['A', 'B']);
+    expect(state.notes[0]?.links).toEqual([
+      { state: 'A', line: 3 },
+      { state: 'B', line: 4 },
+    ]);
+  });
+
+  it('付く相手のないメモは、行番号で知らせる', () => {
+    const state = read('state A', 'note left of Q : x', 'note on link : x', 'floating note : x');
+    expect(state.undrawn.map((u) => u.line)).toEqual([2, 3, 4]);
+    expect(state.states).toHaveLength(1);
   });
 });

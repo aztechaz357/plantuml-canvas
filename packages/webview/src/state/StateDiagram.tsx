@@ -1,4 +1,12 @@
-import { STATE_LINE, STATE_PADDING, type StateNode, type Transition } from '@plantuml-canvas/core';
+import {
+  type LayoutBox,
+  type Point,
+  STATE_LINE,
+  STATE_PADDING,
+  type StateNode,
+  type StateNote,
+  type Transition,
+} from '@plantuml-canvas/core';
 import {
   Background,
   BaseEdge,
@@ -17,10 +25,12 @@ import {
   Position,
   ReactFlow,
   ReactFlowProvider,
+  useReactFlow,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { type KeyboardEvent, useMemo } from 'react';
+import { type KeyboardEvent, useMemo, useState } from 'react';
 import { nodeUnder } from '../diagram/connect.ts';
+import { edgePath } from '../diagram/edge-path.ts';
 import { LabelField } from '../diagram/LabelField.tsx';
 import { useEditor, useEditorStore } from '../store/context.ts';
 import type { EditorState, Selection } from '../store/editor-store.ts';
@@ -45,6 +55,8 @@ type StateData = {
   readonly isSelected: boolean;
 };
 type StateFlowNode = Node<StateData, 'state'>;
+type NoteFlowNode = Node<{ note: StateNote }, 'note'>;
+type NoteFlowEdge = Edge<{ path: string }, 'note'>;
 type TransitionFlowEdge = Edge<
   { transition: Transition; route: StatePath; isSelected: boolean },
   'transition'
@@ -204,8 +216,27 @@ function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
   );
 }
 
-const nodeTypes: NodeTypes = { state: StateBox };
-const edgeTypes: EdgeTypes = { transition: TransitionEdge };
+// @trace SPEC-STATE-009
+function NoteBox({ data: { note } }: NodeProps<NoteFlowNode>) {
+  return (
+    <div className="state-note" style={{ lineHeight: `${STATE_LINE}px` }}>
+      <Lines lines={note.text} />
+      <Handle type="source" position={Position.Top} isConnectable={false} />
+    </div>
+  );
+}
+
+const NoteEdge = ({ data }: EdgeProps<NoteFlowEdge>) =>
+  data && (
+    <g className="note-line">
+      <BaseEdge path={data.path} />
+    </g>
+  );
+
+const nodeTypes: NodeTypes = { state: StateBox, note: NoteBox };
+const edgeTypes: EdgeTypes = { transition: TransitionEdge, note: NoteEdge };
+/** 画面でこれより短い移動は、クリックとみなす */
+const MIN_MOVE = 5;
 /** 上の欄に重ならないように、上だけ広く空ける */
 const FIT = {
   padding: { top: '80px', right: '40px', bottom: '40px', left: '40px' },
@@ -213,12 +244,12 @@ const FIT = {
 } as const;
 
 /** 状態遷移図と配置を、React Flow に渡す形にする。 */
-function flowItems({ states, transitions, layout }: State, selection: Selection) {
+function flowItems({ states, transitions, notes, layout }: State, selection: Selection) {
   const isSelected = (kind: 'state' | 'transition', id: string) =>
     selection?.kind === kind && selection.id === id;
   const depths = new Map<string, number>();
   const byId = new Map(states.map((s) => [s.id, s]));
-  const nodes = states.flatMap((state): StateFlowNode[] => {
+  const stateNodes = states.flatMap((state): StateFlowNode[] => {
     const box = layout.states.get(state.id);
     if (!box) return [];
     const depth = state.parent === null ? 0 : (depths.get(state.parent) ?? 0) + 1;
@@ -249,7 +280,7 @@ function flowItems({ states, transitions, layout }: State, selection: Selection)
     visible.filter((t) => !layout.routes.has(t.id)),
     pairOf,
   );
-  const edges = visible.flatMap((transition): TransitionFlowEdge[] => {
+  const transitionEdges = visible.flatMap((transition): TransitionFlowEdge[] => {
     const { id, from, to } = transition;
     const route = statePath(
       transition,
@@ -266,15 +297,60 @@ function flowItems({ states, transitions, layout }: State, selection: Selection)
       },
     ];
   });
-  return { nodes, edges };
+  const labelOf = (id: string) => transitionEdges.find((e) => e.id === id)?.data?.route.label;
+  const noteEdges: NoteFlowEdge[] = [];
+  const noteNodes = notes.flatMap((note): NoteFlowNode[] => {
+    const { line, target, links } = note;
+    let box: LayoutBox | undefined = layout.notes.get(line);
+    if (target?.kind === 'transition') {
+      const [by, label] = [layout.linkNotes.get(line), labelOf(target.id)];
+      box = by && label && { ...by, x: by.x + label.x, y: by.y + label.y };
+    }
+    if (!box) return [];
+    const { x, y, width, height } = box;
+    const id = `#note${line}`;
+    const ends = target?.kind === 'state' ? [target.id] : links.map((l) => l.state);
+    for (const end of new Set(ends)) {
+      const to = layout.states.get(end);
+      if (!to) continue;
+      const { path } = edgePath(box, to, 0);
+      noteEdges.push({
+        ...{ id: `${id} ${end}`, type: 'note', source: id, target: end, data: { path } },
+        focusable: false,
+      });
+    }
+    return [
+      {
+        ...{ id, type: 'note', position: { x, y }, width, height, measured: { width, height } },
+        ...{ data: { note }, draggable: false, focusable: false },
+      },
+    ];
+  });
+  return {
+    nodes: [...stateNodes, ...noteNodes],
+    edges: [...noteEdges, ...transitionEdges],
+    routeOf: (id: string) => transitionEdges.find((e) => e.id === id)?.data?.route,
+  };
 }
 
-// @trace SPEC-STATE-011
+// @trace SPEC-STATE-011 SPEC-STATE-014
 function Canvas({ state }: { state: State }) {
   const store = useEditorStore();
   const selection = useEditor((s) => s.selection);
   const isStopped = useEditor((s) => s.problem !== null);
-  const { nodes, edges } = useMemo(() => flowItems(state, selection), [state, selection]);
+  const flow = useReactFlow();
+  const [isDragging, setIsDragging] = useState(false);
+  const { nodes, edges, routeOf } = useMemo(() => flowItems(state, selection), [state, selection]);
+  const isState = (id: string) => state.states.some((s) => s.id === id);
+  /** 囲む状態の領域の左上から数えた、動かした先。ほとんど動いていなければ `null` */
+  const [start, setStart] = useState<Point | null>(null);
+  const targetOf = ({ id, position }: Node): Point | null => {
+    const origin = state.layout.origins.get(id);
+    if (!origin || !start) return null;
+    const length = Math.hypot(position.x - start.x, position.y - start.y) * flow.getZoom();
+    if (!isDragging && length < MIN_MOVE) return null;
+    return { x: position.x - origin.x, y: position.y - origin.y };
+  };
   const onKeyDown = (event: KeyboardEvent) => {
     if (!(event.target instanceof HTMLElement || event.target instanceof SVGElement)) return;
     if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -291,19 +367,47 @@ function Canvas({ state }: { state: State }) {
       edges={edges}
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
-      nodesDraggable={false}
+      nodesDraggable={!isStopped}
+      nodeDragThreshold={0}
+      onNodeDragStart={(_, { id }) => {
+        const box = state.layout.states.get(id);
+        setStart(box ? { x: box.x, y: box.y } : null);
+      }}
+      onNodeDrag={(_, node) => {
+        const to = targetOf(node);
+        if (!to) return;
+        setIsDragging(true);
+        store.getState().dragState(node.id, to);
+      }}
+      onNodeDragStop={(_, node) => {
+        const to = targetOf(node);
+        setIsDragging(false);
+        setStart(null);
+        if (!to) return;
+        const { dragState, runState } = store.getState();
+        const isMoved = runState({ kind: 'moveState', id: node.id, to });
+        if (!isMoved) dragState(node.id, null);
+      }}
       nodesConnectable={!isStopped}
       onKeyDown={onKeyDown}
       connectionMode={ConnectionMode.Loose}
       connectionLineType={ConnectionLineType.Straight}
       onConnectEnd={(event, { fromNode, toNode }) => {
         const to = nodeUnder(event) ?? toNode?.id;
-        if (fromNode && to) store.getState().addTransition(fromNode.id, to);
+        if (fromNode && to && isState(to)) store.getState().addTransition(fromNode.id, to);
       }}
-      onNodeClick={(_, { id }) => store.getState().select({ kind: 'state', id })}
-      onNodeDoubleClick={(_, { id }) => store.getState().edit({ kind: 'state', id })}
-      onEdgeClick={(_, { id }) => store.getState().select({ kind: 'transition', id })}
-      onEdgeDoubleClick={(_, { id }) => store.getState().edit({ kind: 'transition', id })}
+      onNodeClick={(_, { id }) =>
+        store.getState().select(isState(id) ? { kind: 'state', id } : null)
+      }
+      onNodeDoubleClick={(_, { id }) => {
+        if (isState(id)) store.getState().edit({ kind: 'state', id });
+      }}
+      onEdgeClick={(_, { id, type }) => {
+        if (type === 'transition') store.getState().select({ kind: 'transition', id });
+      }}
+      onEdgeDoubleClick={(_, { id, type }) => {
+        if (type === 'transition') store.getState().edit({ kind: 'transition', id });
+      }}
       onPaneClick={() => store.getState().select(null)}
       elementsSelectable={false}
       deleteKeyCode={null}
@@ -319,7 +423,7 @@ function Canvas({ state }: { state: State }) {
       <Panel position="top-left">
         <StateTools />
       </Panel>
-      <StateBar routeOf={(id) => edges.find((e) => e.id === id)?.data?.route} />
+      {!isDragging && <StateBar routeOf={routeOf} />}
     </ReactFlow>
   );
 }

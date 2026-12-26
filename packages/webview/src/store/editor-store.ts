@@ -9,6 +9,7 @@ import {
   layoutSequence,
   layoutState,
   type Package,
+  type Point,
   parse,
   planEdit,
   planSequenceEdit,
@@ -97,6 +98,8 @@ export interface EditorState {
   /** `parent` の中に足す。`null` なら、いちばん外側 */
   readonly addState: (parent: string | null) => void;
   readonly renameState: (id: string, name: string) => boolean;
+  /** 動かしている途中の図を見せる。本文は変えない。`to` が `null` なら、もとに戻す */
+  readonly dragState: (id: string, to: Point | null) => void;
   /** `from` が `null` なら開始から、`to` が `null` なら終了へ */
   readonly addTransition: (from: string | null, to: string | null) => void;
 }
@@ -453,6 +456,15 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         if (!runSequence({ kind: 'addMessage', from, to, before })) return;
         const part = { kind: 'message', id: `m${above?.length ?? 0}` } as const;
         set({ selection: part, editing: part });
+      },
+      // @trace SPEC-STATE-014
+      dragState(id, to) {
+        const { state } = get();
+        if (!state) return;
+        const none = { start: 0, end: 0 };
+        const dragged = { range: none, pointRange: none, line: none, nodeId: id };
+        const positions = to ? [...state.positions, { ...dragged, at: to }] : state.positions;
+        set({ state: { ...state, layout: layoutState({ ...state, positions }, measure) } });
       },
       runState: (operation) => commitState(operation) !== null,
       // @trace SPEC-STATE-008

@@ -31,7 +31,8 @@ export function readDiagram(source: string): Diagram {
     (l) => l.start >= diagram.start && l.start < diagram.end && !others.has(l),
   );
   const { hasState, unknown: notState, ...state } = readState(lines);
-  if (hasState && !notState.some((l) => NOT_STATE.test(l.text))) return { kind: 'state', state };
+  if (hasState && !notState.some((l) => NOT_STATE.test(l.text)))
+    return { kind: 'state', state: { ...state, positions: graph.positions } };
   const { participants, items, boxes, undrawn, unknown } = readSequence(lines);
   const isDraft = participants.length > 0 && !unknown.some((l) => NOT_SEQUENCE.test(l.text));
   return problem.diagram === 'sequence' || isDraft
