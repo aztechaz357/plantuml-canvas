@@ -2,12 +2,17 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
   "pricing": "Free",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#8a2f6b",
+    "theme": "dark"
+  },
   "type": "module",
   "repository": {
     "type": "git",
@@ -24,7 +29,8 @@
   "files": [
     "dist/extension.cjs",
     "media",
-    "LICENSE"
+    "LICENSE",
+    "icon.png"
   ],
   "capabilities": {
     "untrustedWorkspaces": {
