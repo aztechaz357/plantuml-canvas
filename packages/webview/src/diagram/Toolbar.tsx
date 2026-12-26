@@ -1,0 +1,48 @@
+import type { RelationKind } from '@plantuml-canvas/core';
+import { useEditor } from '../store/context.ts';
+import { RELATIONS } from './SelectionBar.tsx';
+
+/** 足すものと、図全体への操作。何を選んでも変わらない。 */
+export function Toolbar() {
+  const addNode = useEditor((s) => s.addNode);
+  const addPackage = useEditor((s) => s.addPackage);
+  const run = useEditor((s) => s.run);
+  const relation = useEditor((s) => s.relation);
+  const setRelation = useEditor((s) => s.setRelation);
+  const isStopped = useEditor((s) => s.problem !== null);
+  const hasPositions = useEditor((s) => s.graph.positions.length > 0);
+  return (
+    <div role="toolbar" aria-label="図への操作" className="bar">
+      <button type="button" disabled={isStopped} onClick={() => addNode('class')}>
+        ＋ クラス
+      </button>
+      <button type="button" disabled={isStopped} onClick={() => addNode('interface')}>
+        ＋ インターフェース
+      </button>
+      <button type="button" disabled={isStopped} onClick={() => addPackage([])}>
+        ＋ package
+      </button>
+      <label>
+        つなぐ線
+        <select
+          value={relation}
+          onChange={({ target }) => setRelation(target.value as RelationKind)}
+        >
+          {RELATIONS.map(([kind, label]) => (
+            <option key={kind} value={kind}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        disabled={isStopped || !hasPositions}
+        title="動かした位置をすべて消す"
+        onClick={() => run({ kind: 'resetPositions' })}
+      >
+        自動配置に戻す
+      </button>
+    </div>
+  );
+}

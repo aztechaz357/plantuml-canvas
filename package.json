@@ -12,7 +12,10 @@
     "check": "biome check .",
     "fix": "biome check --write .",
     "typecheck": "corepack pnpm -r run typecheck",
-    "test": "corepack pnpm -r run test"
+    "test": "corepack pnpm -r run test",
+    "build": "corepack pnpm -r run build",
+    "e2e": "corepack pnpm -r run e2e",
+    "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

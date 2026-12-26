@@ -1,0 +1,334 @@
+:root {
+  --selected: #e07a1f;
+  --line: #4a5063;
+  --border: #6a6fdc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 配色は明るいものだけを用意している。設定で一部だけ暗くならないようにする */
+:root,
+.react-flow {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  color: #1f2430;
+  background: #fff;
+  font-family: system-ui, "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  font-size: 14px;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.editor > .react-flow {
+  container-type: inline-size;
+  flex: 1;
+  min-height: 0;
+}
+
+.editor[data-stale="true"] .react-flow__viewport {
+  opacity: 0.35;
+}
+
+.editor > footer {
+  background: #f6f7f9;
+}
+
+.editor > footer p {
+  margin: 0;
+  padding: 6px 12px;
+  border-top: 1px solid #d5d9e0;
+}
+
+.editor > footer p[role="alert"] {
+  color: #9a2a00;
+}
+
+/* 操作の欄 */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d5d9e0;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(31 36 48 / 12%);
+}
+
+.bar > strong {
+  overflow: hidden;
+  max-width: 180px;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar button,
+.bar select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid #c5cad4;
+  border-radius: 4px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.bar button:hover:enabled {
+  background: #f0f1fe;
+}
+
+.bar button[aria-pressed="true"] {
+  border-color: var(--border);
+  background: #e3e5fd;
+}
+
+.bar button:disabled {
+  opacity: 0.45;
+}
+
+.bar label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  font-size: 13px;
+}
+
+.bar .locked {
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.react-flow__node-toolbar .bar,
+.edge-bar .bar {
+  width: max-content;
+  max-width: calc(100cqw - 16px);
+}
+
+.edge-bar {
+  z-index: 1000;
+  padding-bottom: 18px;
+}
+
+/* クラス。高さは node-size.ts と同じ値にする */
+.class-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  background: #fff;
+}
+
+.class-box > header {
+  overflow: hidden;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 3px 3px 0 0;
+  background: #f0f1fe;
+  text-align: center;
+  white-space: pre;
+}
+
+.class-box.kind-interface > header {
+  background: #e6f5ee;
+}
+
+.class-box > header strong,
+.class-box > header .label-field {
+  display: block;
+  height: 31px;
+  font-weight: 600;
+  line-height: 31px;
+}
+
+.class-box .stereotypes {
+  height: 18px;
+  padding-top: 3px;
+  color: #5a6173;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.class-box > ul {
+  margin: 0;
+  padding: 3px 0;
+  list-style: none;
+}
+
+.member {
+  position: relative;
+  height: 22px;
+  padding: 0 10.5px;
+  line-height: 22px;
+  white-space: pre;
+}
+
+.member:hover {
+  background: #f6f7f9;
+}
+
+.member-separator {
+  color: #8a90a0;
+}
+
+.remove-member {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: #fff;
+  font: inherit;
+  line-height: 18px;
+  opacity: 0;
+}
+
+.member:hover .remove-member,
+.remove-member:focus-visible {
+  opacity: 1;
+}
+
+.new-member {
+  position: absolute;
+  top: 100%;
+  left: -1.5px;
+  z-index: 1;
+  width: max(100%, 200px);
+  padding: 4px;
+  border: 1.5px solid var(--selected);
+  background: #fff;
+}
+
+.label-field {
+  width: 100%;
+  height: 22px;
+  padding: 0 2px;
+  border: 1px solid var(--selected);
+  border-radius: 2px;
+  outline: none;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+.package-box {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid #9aa1b3;
+  border-radius: 4px;
+  background: rgb(246 247 249 / 80%);
+}
+
+.package-box > header {
+  overflow: hidden;
+  height: 28px;
+  padding: 0 10px;
+  font-weight: 600;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class-box.selected,
+.package-box.selected {
+  border-color: var(--selected);
+  box-shadow: 0 0 0 1.5px var(--selected);
+}
+
+.react-flow__node:focus-visible {
+  outline: 2px solid var(--selected);
+  outline-offset: 3px;
+}
+
+/* 線を引き出すつまみ */
+.class-box .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #fff;
+  background: var(--border);
+  opacity: 0;
+}
+
+.class-box:hover .react-flow__handle,
+.class-box.selected .react-flow__handle {
+  opacity: 1;
+}
+
+/* 線 */
+.relation .react-flow__edge-path {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.edge-head {
+  fill: #fff;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.edge-head.head-arrow {
+  fill: none;
+}
+
+.edge-head.head-diamond {
+  fill: var(--line);
+}
+
+.relation.selected .react-flow__edge-path,
+.relation.selected .edge-head {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.relation.selected .head-diamond {
+  fill: var(--selected);
+}
+
+.edge-label,
+.edge-end {
+  position: absolute;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: pre;
+}
+
+.edge-label {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 92%);
+  cursor: pointer;
+  pointer-events: all;
+  text-align: center;
+}
+
+.edge-label.selected {
+  color: #a34f06;
+}
+
+.edge-label .label-field {
+  width: 160px;
+}
+
+.edge-end {
+  padding: 0 2px;
+  background: rgb(255 255 255 / 80%);
+  font-size: 12px;
+}

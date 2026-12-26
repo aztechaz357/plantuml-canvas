@@ -1,0 +1,264 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** 画面のエラーと、React の警告が 1 つもないことも確かめる */
+const test = base.extend<{ noErrors: undefined }>({
+  noErrors: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
+      });
+      await page.goto('/');
+      await use(undefined);
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
+const code = (page: Page) => page.getByRole('textbox', { name: 'コード' });
+const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="n:${id}"]`);
+const frame = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="p:${id}"]`);
+const actions = (page: Page) => page.getByRole('toolbar', { name: '選んだものへの操作' });
+const tools = (page: Page) => page.getByRole('toolbar', { name: '図への操作' });
+
+/** はじめの見本を `source` に替え、`id` のクラスが図に出るまで待つ */
+async function open(page: Page, source: string, id: string) {
+  await code(page).fill(source);
+  await expect(node(page, id)).toBeVisible();
+  await expect(node(page, 'User')).toHaveCount(0);
+  await page.getByRole('button', { name: /fit view/i }).click();
+}
+
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 4 });
+  await page.mouse.up();
+}
+const head = async (page: Page, id: string) => {
+  const box = await node(page, id).boundingBox();
+  if (!box) throw new Error(`${id} が見えない`);
+  return { x: box.x + box.width / 2, y: box.y + 12 };
+};
+const nextFrame = (page: Page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+test('クラス・メンバー・線・package を表示する', async ({ page }) => {
+  await expect(page.locator('.class-box')).toHaveCount(5);
+  await expect(node(page, 'User')).toContainText('+rename(name : String) : void');
+  await expect(node(page, 'OrderRepository')).toContainText('«interface»');
+  await expect(page.locator('.react-flow__edge')).toHaveCount(4);
+  await expect(page.getByText('発注する', { exact: true })).toBeVisible();
+  await expect(page.getByText('0..*', { exact: true })).toBeVisible();
+  await expect(frame(page, 'domain')).toContainText('ドメイン');
+  // 枠は、中のクラスを囲む
+  const [outer, inner] = [
+    await frame(page, 'domain').boundingBox(),
+    await node(page, 'User').boundingBox(),
+  ];
+  expect(outer && inner && outer.x < inner.x && outer.y < inner.y).toBe(true);
+});
+
+test('文字が、箱からはみ出さない', async ({ page }) => {
+  const overflows = await page.locator('.member span, .class-box strong').evaluateAll(
+    (all) =>
+      all.filter((e) => {
+        const box = e.closest('.class-box')?.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const text = range.getBoundingClientRect();
+        return !box || text.right > box.right || text.left < box.left || text.bottom > box.bottom;
+      }).length,
+  );
+  expect(overflows).toBe(0);
+});
+
+test('クラスを足して名前を付け、メンバーを足し、変え、消す', async ({ page }) => {
+  await open(page, uml('class A'), 'A');
+  await tools(page).getByRole('button', { name: '＋ インターフェース' }).click();
+  await page.getByRole('textbox', { name: 'クラスの名前' }).fill('顧客 台帳');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳"'));
+
+  await actions(page).getByRole('button', { name: 'メンバーを足す' }).click();
+  await page.getByRole('textbox', { name: '新しいメンバー' }).fill('+find()');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '  +find()', '}'));
+
+  await node(page, '顧客 台帳').getByText('+find()').dblclick();
+  await page.getByRole('textbox', { name: 'メンバー' }).fill('+find(id)');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(/\+find\(id\)/);
+
+  await node(page, '顧客 台帳').getByText('+find(id)').hover();
+  await page.getByRole('button', { name: '+find(id) を消す' }).click();
+  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '}'));
+});
+
+test('ドラッグでつなぎ、種類とラベルを変え、消す', async ({ page }) => {
+  await open(page, uml('class A', 'class B'), 'B');
+  await node(page, 'A').hover();
+  const handle = await node(page, 'A').locator('.react-flow__handle-right').boundingBox();
+  if (!handle) throw new Error('つまみが見えない');
+  await drag(page, { x: handle.x + 5, y: handle.y + 5 }, await head(page, 'B'));
+  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A --> B'));
+
+  await actions(page).getByRole('button', { name: '実装' }).click();
+  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A ..|> B'));
+  await expect(page.locator('.head-triangle')).toHaveCount(1);
+
+  await actions(page).getByRole('button', { name: 'ラベル' }).click();
+  await page.getByRole('textbox', { name: '線のラベル' }).fill('使う');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A ..|> B : 使う'));
+
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml('class A', 'class B'));
+});
+
+test('ドラッグした位置が本文に入り、Ctrl+Z で戻る', async ({ page }) => {
+  const source = uml('class A', 'class B', 'A --> B');
+  await open(page, source, 'B');
+  const from = await head(page, 'A');
+  await drag(page, from, { x: from.x + 60, y: from.y + 40 });
+  await expect(code(page)).toHaveValue(/' @canvas-pos A -?\d+ -?\d+\n$/);
+  const moved = await head(page, 'A');
+  expect(Math.round(moved.x - from.x)).toBe(60);
+  expect(Math.round(moved.y - from.y)).toBe(40);
+
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(source);
+  await page.keyboard.press('Control+y');
+  await expect(code(page)).toHaveValue(/@canvas-pos A/);
+  await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
+  await expect(code(page)).toHaveValue(source);
+});
+
+test('package を動かすと、中のクラスも一緒に動く', async ({ page }) => {
+  await open(page, uml('package P {', 'class A', 'class B', '}', 'class C'), 'C');
+  const [a, b, c] = [await head(page, 'A'), await head(page, 'B'), await head(page, 'C')];
+  const box = await frame(page, 'P').boundingBox();
+  if (!box) throw new Error('枠が見えない');
+  await drag(page, { x: box.x + 30, y: box.y + 12 }, { x: box.x + 80, y: box.y + 62 });
+  await expect(code(page)).toHaveValue(/@canvas-pos A .*\n' @canvas-pos B .*\n$/);
+  await nextFrame(page);
+  expect(Math.round((await head(page, 'A')).x - a.x)).toBe(50);
+  expect(Math.round((await head(page, 'B')).y - b.y)).toBe(50);
+  expect(await head(page, 'C')).toEqual(c);
+});
+
+test('選んだクラスを package で囲み、出し入れし、枠を外す', async ({ page }) => {
+  await open(page, uml('class A', 'class B', 'A --> B'), 'B');
+  await node(page, 'A').click({ position: { x: 20, y: 10 } });
+  await node(page, 'B').click({ position: { x: 20, y: 10 }, modifiers: ['Shift'] });
+  await expect(actions(page)).toContainText('2 個のクラス');
+  await actions(page).getByRole('button', { name: 'package で囲む' }).click();
+  await page.getByRole('textbox', { name: 'package の名前' }).fill('枠');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(
+    uml('package 枠 {', '  class A', '  class B', '}', 'A --> B'),
+  );
+
+  await node(page, 'B').click({ position: { x: 20, y: 10 } });
+  await actions(page)
+    .getByRole('combobox', { name: '入れる package' })
+    .selectOption('package の外');
+  await expect(code(page)).toHaveValue(uml('class B', 'package 枠 {', '  class A', '}', 'A --> B'));
+
+  await frame(page, '枠').click({ position: { x: 20, y: 10 } });
+  await actions(page).getByRole('button', { name: '枠を外す' }).click();
+  await expect(code(page)).toHaveValue(uml('class B', 'class A', 'A --> B'));
+});
+
+test('書きかけの間は図を残して操作を止め、直すと続けられる', async ({ page }) => {
+  await open(page, uml('class A'), 'A');
+  await code(page).fill('@startuml\nclass A {\n');
+  await expect(page.getByRole('alert')).toContainText('2 行目');
+  await expect(node(page, 'A')).toBeVisible();
+  await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
+  await code(page).fill(uml('class A', 'class B'));
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(node(page, 'B')).toBeVisible();
+});
+
+test('断られた名前は、理由を出して欄を残す', async ({ page }) => {
+  await open(page, uml('class A', 'class B'), 'B');
+  await node(page, 'A').locator('header').dblclick();
+  const field = page.getByRole('textbox', { name: 'クラスの名前' });
+  await field.fill('B');
+  await field.press('Enter');
+  await expect(page.getByRole('status')).toContainText('もう使われています');
+  await expect(field).toBeVisible();
+  await field.fill('C');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class C', 'class B'));
+});
+
+test('表示だけのクラスは、理由を出す', async ({ page }) => {
+  await node(page, 'Status').click({ position: { x: 20, y: 10 } });
+  await expect(actions(page)).toContainText('class と interface だけ');
+  await node(page, 'Status').dblclick({ position: { x: 20, y: 10 } });
+  await expect(page.getByRole('status')).toContainText('class と interface だけ');
+});
+
+test('キーボードだけで、選んで名前を変え、消す', async ({ page }) => {
+  await open(page, uml('class A', 'class B'), 'B');
+  await node(page, 'A').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('F2');
+  await page.getByRole('textbox', { name: 'クラスの名前' }).fill('X');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class X', 'class B'));
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml('class B'));
+});
+
+test('コードを続けて打っても、図が追いつく', async ({ page }) => {
+  await open(page, uml('class A'), 'A');
+  await code(page).fill('');
+  await code(page).pressSequentially('@startuml\nA --> Typed\n@enduml');
+  await expect(node(page, 'Typed')).toBeVisible();
+  await expect(code(page)).toHaveValue('@startuml\nA --> Typed\n@enduml');
+});
+
+test('多重度・ラベル・操作の欄が、互いに重ならない', async ({ page }) => {
+  await page.locator('.edge-label', { hasText: '発注する' }).click();
+  await expect(actions(page)).toBeVisible();
+  const boxes = await Promise.all(
+    [
+      page.locator('.edge-label'),
+      page.locator('.edge-end').nth(0),
+      page.locator('.edge-end').nth(1),
+      actions(page),
+    ].map((l) => l.boundingBox()),
+  );
+  boxes.forEach((a, i) => {
+    for (const b of boxes.slice(i + 1)) {
+      if (!a || !b) throw new Error('見えない');
+      const overlaps =
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      // 欄は、線の端の多重度には重なってよい
+      if (i === 0) expect(overlaps).toBe(false);
+    }
+  });
+});
+
+test('狭い画面でも、操作の欄がはみ出さない', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 600 });
+  await page.getByRole('button', { name: /fit view/i }).click();
+  for (const target of [node(page, 'User'), node(page, 'OrderRepository'), frame(page, 'domain')]) {
+    await target.click({ position: { x: 12, y: 8 } });
+    const [bar, pane] = [
+      await actions(page).boundingBox(),
+      await page.locator('.react-flow').boundingBox(),
+    ];
+    if (!bar || !pane) throw new Error('見えない');
+    expect(bar.x).toBeGreaterThanOrEqual(pane.x);
+    expect(bar.x + bar.width).toBeLessThanOrEqual(pane.x + pane.width);
+    await page.keyboard.press('Escape');
+  }
+});

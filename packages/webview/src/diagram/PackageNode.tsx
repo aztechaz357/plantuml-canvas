@@ -1,0 +1,28 @@
+import type { Package } from '@plantuml-canvas/core';
+import type { Node, NodeProps } from '@xyflow/react';
+import { useEditor } from '../store/context.ts';
+import { LabelField } from './LabelField.tsx';
+
+export type PackageFlowNode = Node<{ item: Package; isSelected: boolean }, 'package'>;
+
+export function PackageNode({ data: { item, isSelected } }: NodeProps<PackageFlowNode>) {
+  const isEditing = useEditor(({ editing: e }) => e?.kind === 'package' && e.id === item.id);
+  const edit = useEditor((s) => s.edit);
+  const renamePackage = useEditor((s) => s.renamePackage);
+  return (
+    <div className={`package-box${isSelected ? ' selected' : ''}`}>
+      <header>
+        {isEditing ? (
+          <LabelField
+            label="package の名前"
+            initial={item.label}
+            onCommit={(name) => renamePackage(item.id, name)}
+            onClose={() => edit(null)}
+          />
+        ) : (
+          item.label
+        )}
+      </header>
+    </div>
+  );
+}

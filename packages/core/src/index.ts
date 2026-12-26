@@ -1,5 +1,11 @@
 export type * from './ir/graph.ts';
-export { type Layout, type LayoutBox, layoutGraph, type Size } from './layout/layout.ts';
+export {
+  type Layout,
+  type LayoutBox,
+  layoutGraph,
+  packageBoxes,
+  type Size,
+} from './layout/layout.ts';
 export { parse } from './parser/parse.ts';
 export type * from './protocol.ts';
 export type { GraphOperation, RelationKind } from './serializer/operation.ts';

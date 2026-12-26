@@ -2,7 +2,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # 手元と CI の共通の入口。互いに依存しないので、同時に動かす
 [parallel]
-all: check typecheck test
+all: check typecheck test build e2e
 
 # 依存を入れる
 install:
@@ -21,3 +21,14 @@ typecheck:
 
 test:
     corepack pnpm run test
+
+build:
+    corepack pnpm run build
+
+# 図の画面を、本文を持つ側のモックにつないでブラウザで試す（入っている Chrome を使う）
+e2e:
+    corepack pnpm run e2e
+
+# 図の画面を、モックにつないで開く
+dev:
+    corepack pnpm run dev
