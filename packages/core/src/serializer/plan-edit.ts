@@ -1,5 +1,6 @@
 import type { GraphIR } from '../ir/graph.ts';
 import { parse } from '../parser/parse.ts';
+import { SEQUENCE } from '../parser/sequence.ts';
 import { isExpectedEdit } from './check.ts';
 import { Context, Refusal } from './context.ts';
 import { planConnect, planRelabelEdge, planSetRelation } from './edge-edits.ts';
@@ -33,6 +34,10 @@ export type EditPlan =
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
 export const UNEXPECTED = 'この操作では、ほかの所まで変わってしまうので、コードで直してください';
+
+/** 宣言のあるクラスがなく、`A --> B` のような線だけになるとき。 */
+const BECOMES_SEQUENCE =
+  'この操作をすると、PlantUML がシーケンス図とみなしてしまいます。先に、残るクラスの class の宣言をコードに足してください';
 
 function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
   switch (op.kind) {
@@ -84,6 +89,8 @@ export function planEdit(source: string, op: GraphOperation): EditPlan {
     if (edits.length === 0) return { ok: true, edits, source, graph: before };
     const edited = ctx.apply(edits);
     const after = parse(edited);
+    if (after.problems.some((p) => p.message === SEQUENCE))
+      return { ok: false, reason: BECOMES_SEQUENCE };
     return isExpectedEdit(before, after, op)
       ? { ok: true, edits, source: edited, graph: after }
       : { ok: false, reason: UNEXPECTED };
