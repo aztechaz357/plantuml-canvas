@@ -9,3 +9,4 @@ packages/vscode-extension/media/
 .env
 .env.*
 !.env.example
+test-results/

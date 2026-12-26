@@ -1,0 +1,222 @@
+import type { RelationKind } from '@plantuml-canvas/core';
+import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { useEditor } from '../store/context.ts';
+import type { EdgePath } from './edge-path.ts';
+import { nodeKey, packageKey } from './flow-items.ts';
+
+export const RELATIONS: readonly (readonly [RelationKind, string])[] = [
+  ['association', '関連 -->'],
+  ['inheritance', '継承 --|>'],
+  ['realization', '実装 ..|>'],
+];
+
+const MARGIN = 8;
+
+/** 図の外や、上の欄の下に隠れないようにずらす。 */
+function keepInside(bar: HTMLElement | null) {
+  const pane = bar?.closest('.react-flow')?.getBoundingClientRect();
+  if (!bar || !pane) return;
+  const tools = bar.closest('.react-flow')?.querySelector('.react-flow__panel.top');
+  bar.style.translate = '';
+  const { left, right, top, bottom } = bar.getBoundingClientRect();
+  const highest = (tools?.getBoundingClientRect().bottom ?? pane.top) + MARGIN;
+  const x = Math.max(pane.left + MARGIN - left, Math.min(0, pane.right - MARGIN - right));
+  const y = Math.max(highest - top, Math.min(0, pane.bottom - MARGIN - bottom));
+  bar.style.translate = `${x}px ${y}px`;
+}
+
+function Bar({ name, children }: { name: string; children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useViewport();
+  // 図を動かすか、中のボタンが変わるたびに置き直す
+  useLayoutEffect(() => keepInside(bar.current));
+  return (
+    <div
+      ref={bar}
+      role="toolbar"
+      aria-label="選んだものへの操作"
+      className="bar nodrag nopan nowheel"
+    >
+      <strong title={name}>{name}</strong>
+      {children}
+    </div>
+  );
+}
+
+function RemoveButton({ label = '消す' }: { label?: string }) {
+  const removeSelection = useEditor((s) => s.removeSelection);
+  return (
+    <button type="button" onClick={removeSelection}>
+      {label}
+    </button>
+  );
+}
+
+function NodeActions({ ids }: { ids: readonly string[] }) {
+  const graph = useEditor((s) => s.graph);
+  const edit = useEditor((s) => s.edit);
+  const run = useEditor((s) => s.run);
+  const addPackage = useEditor((s) => s.addPackage);
+  const nodes = graph.nodes.filter((n) => ids.includes(n.id));
+  const [first] = nodes;
+  if (!first) return null;
+  const isOne = nodes.length === 1;
+  const name = isOne ? first.label : `${nodes.length} 個のクラス`;
+  const locked = nodes.find((n) => n.locked)?.locked;
+  if (locked)
+    return (
+      <Bar name={name}>
+        <span className="locked">{locked}</span>
+      </Bar>
+    );
+  const places = new Set(nodes.map((n) => n.packageId ?? ''));
+  const place = places.size === 1 ? first.packageId : undefined;
+  return (
+    <Bar name={name}>
+      {isOne && (
+        <>
+          <button type="button" onClick={() => edit({ kind: 'node', id: first.id })}>
+            名前を変える
+          </button>
+          <button type="button" onClick={() => edit({ kind: 'newMember', id: first.id })}>
+            メンバーを足す
+          </button>
+        </>
+      )}
+      <button type="button" onClick={() => addPackage(ids)}>
+        package で囲む
+      </button>
+      {graph.packages.some((p) => !p.locked) && (
+        <select
+          aria-label="入れる package"
+          // package の名前と重ならないように、番号で選ぶ
+          value={
+            place === undefined
+              ? ''
+              : place === null
+                ? 'out'
+                : graph.packages.findIndex((p) => p.id === place)
+          }
+          onChange={({ target: { value } }) => {
+            const packageId = value === 'out' ? null : (graph.packages[Number(value)]?.id ?? null);
+            run({ kind: 'placeInPackage', nodeIds: ids, packageId });
+          }}
+        >
+          {place === undefined && (
+            <option value="" disabled>
+              別々の場所
+            </option>
+          )}
+          <option value="out">package の外</option>
+          {graph.packages.map((p, i) =>
+            p.locked ? null : (
+              <option key={p.id} value={i}>
+                {p.label} の中
+              </option>
+            ),
+          )}
+        </select>
+      )}
+      <RemoveButton />
+    </Bar>
+  );
+}
+
+function PackageActions({ id }: { id: string }) {
+  const item = useEditor((s) => s.graph.packages.find((p) => p.id === id));
+  const edit = useEditor((s) => s.edit);
+  const addNode = useEditor((s) => s.addNode);
+  if (!item) return null;
+  if (item.locked)
+    return (
+      <Bar name={item.label}>
+        <span className="locked">{item.locked}</span>
+      </Bar>
+    );
+  return (
+    <Bar name={item.label}>
+      <button type="button" onClick={() => edit({ kind: 'package', id })}>
+        名前を変える
+      </button>
+      <button type="button" onClick={() => addNode('class', id)}>
+        中にクラスを足す
+      </button>
+      <RemoveButton label="枠を外す" />
+    </Bar>
+  );
+}
+
+function EdgeActions({ id }: { id: string }) {
+  const edge = useEditor((s) => s.graph.edges.find((e) => e.id === id));
+  const edit = useEditor((s) => s.edit);
+  const run = useEditor((s) => s.run);
+  if (!edge) return null;
+  const name = `${edge.from} → ${edge.to}`;
+  if (!edge.place)
+    return (
+      <Bar name={name}>
+        <span className="locked">extends や implements で書いた線は、コードで直してください</span>
+      </Bar>
+    );
+  return (
+    <Bar name={name}>
+      {RELATIONS.map(([relation, label]) => (
+        <button
+          key={relation}
+          type="button"
+          aria-pressed={edge.kind === relation}
+          onClick={() => run({ kind: 'setRelation', edgeId: id, relation })}
+        >
+          {label}
+        </button>
+      ))}
+      <button type="button" onClick={() => edit({ kind: 'edge', id })}>
+        ラベル
+      </button>
+      <RemoveButton />
+    </Bar>
+  );
+}
+
+/** 選んだもののすぐ近くに出す、それへの操作の欄。 */
+export function SelectionBar({ routeOf }: { routeOf: (edgeId: string) => EdgePath | undefined }) {
+  const selection = useEditor((s) => s.selection);
+  const isEditing = useEditor((s) => s.editing !== null);
+  const isStopped = useEditor((s) => s.problem !== null);
+  if (!selection || isEditing || isStopped) return null;
+  if (selection.kind === 'edge') {
+    const middle = routeOf(selection.id)?.middle;
+    if (!middle) return null;
+    return (
+      <EdgeToolbar
+        className="edge-bar"
+        edgeId={selection.id}
+        x={middle.x}
+        y={middle.y}
+        alignY="bottom"
+        isVisible
+      >
+        <EdgeActions id={selection.id} />
+      </EdgeToolbar>
+    );
+  }
+  const nodeId = selection.kind === 'nodes' ? selection.ids.map(nodeKey) : packageKey(selection.id);
+  return (
+    <NodeToolbar
+      nodeId={nodeId}
+      isVisible
+      position={Position.Top}
+      align={selection.kind === 'nodes' ? 'center' : 'start'}
+      offset={12}
+      // package は線より後ろに描くので、そのままでは欄も後ろに回る
+      style={{ zIndex: 1000 }}
+    >
+      {selection.kind === 'nodes' ? (
+        <NodeActions ids={selection.ids} />
+      ) : (
+        <PackageActions id={selection.id} />
+      )}
+    </NodeToolbar>
+  );
+}

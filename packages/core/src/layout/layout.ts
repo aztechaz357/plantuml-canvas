@@ -22,10 +22,32 @@ function surround(boxes: readonly LayoutBox[]): LayoutBox {
   return { x: left, y: top, width: right - left, height: bottom - top };
 }
 
+/** 中のノードを囲む枠。ノードを動かすと変わるので、dagre の求めた枠は使わない。 */
+export function packageBoxes(
+  graph: GraphIR,
+  nodes: ReadonlyMap<string, LayoutBox>,
+  emptyBoxOf: (packageId: string) => LayoutBox,
+): Map<string, LayoutBox> {
+  const boxes = new Map<string, LayoutBox>();
+  const measure = (id: string): LayoutBox => {
+    const known = boxes.get(id);
+    if (known) return known;
+    const inside = [
+      ...graph.nodes.filter((n) => n.packageId === id).flatMap((n) => nodes.get(n.id) ?? []),
+      ...graph.packages.filter((p) => p.parent === id).map((p) => measure(p.id)),
+    ];
+    const box = inside.length > 0 ? surround(inside) : emptyBoxOf(id);
+    boxes.set(id, box);
+    return box;
+  };
+  for (const { id } of graph.packages) measure(id);
+  return boxes;
+}
+
 /** 自動で配置する。座標を保存したノードは、その場所に置く。 */
 export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): Layout {
   const g = new Graph({ compound: true, multigraph: true });
-  g.setGraph({ rankdir: graph.direction, nodesep: 50, ranksep: 70, marginx: 20, marginy: 20 });
+  g.setGraph({ rankdir: graph.direction, nodesep: 50, ranksep: 100, marginx: 20, marginy: 20 });
   g.setDefaultEdgeLabel(() => ({}));
   // クラスと package は同じ名前にできるので、頭に付けて分ける
   const nodeKey = (id: string) => `n:${id}`;
@@ -56,19 +78,6 @@ export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): L
   const nodes = new Map(
     graph.nodes.map(({ id }) => [id, { ...boxOf(nodeKey(id), sizeOf(id)), ...saved.get(id) }]),
   );
-  // ノードを動かすと枠も変わるので、dagre の求めた枠は使わずに囲み直す
-  const packages = new Map<string, LayoutBox>();
-  const measure = (id: string): LayoutBox => {
-    const known = packages.get(id);
-    if (known) return known;
-    const inside = [
-      ...graph.nodes.filter((n) => n.packageId === id).flatMap((n) => nodes.get(n.id) ?? []),
-      ...graph.packages.filter((p) => p.parent === id).map((p) => measure(p.id)),
-    ];
-    const box = inside.length > 0 ? surround(inside) : boxOf(packageKey(id), EMPTY_PACKAGE);
-    packages.set(id, box);
-    return box;
-  };
-  for (const { id } of graph.packages) measure(id);
+  const packages = packageBoxes(graph, nodes, (id) => boxOf(packageKey(id), EMPTY_PACKAGE));
   return { nodes, packages };
 }
