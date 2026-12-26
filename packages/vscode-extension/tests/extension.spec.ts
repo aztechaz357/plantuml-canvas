@@ -148,14 +148,17 @@ test.describe('CRLF の .plantuml', () => {
   });
 });
 
-test('図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
-  const { page } = vscode;
-  await vscode.openDiagram();
-  await tabs(vscode).first().click({ button: 'middle' });
-  await expect(tabs(vscode)).toHaveText(['図: sample.puml']);
-  await page.getByRole('button', { name: 'コードを横に開く' }).click();
-  await expect(tabs(vscode)).toHaveText(['図: sample.puml', 'sample.puml']);
-  await expect(codeLines(vscode).first()).toBeVisible();
+test.describe('.pu のファイル', () => {
+  test.use({ fileName: 'sample.pu' });
+  test('図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
+    const { page } = vscode;
+    await vscode.openDiagram();
+    await tabs(vscode).first().click({ button: 'middle' });
+    await expect(tabs(vscode)).toHaveText(['図: sample.pu']);
+    await page.getByRole('button', { name: 'コードを横に開く' }).click();
+    await expect(tabs(vscode)).toHaveText(['図: sample.pu', 'sample.pu']);
+    await expect(codeLines(vscode).first()).toBeVisible();
+  });
 });
 
 test.describe('配布ファイル', () => {
