@@ -64,7 +64,7 @@ describe('UT-SEQKIND 図の種類の見分け', () => {
   it('ほかの図では、理由を出す', () => {
     const diagram = readDiagram('@startmindmap\n* A\n@endmindmap\n');
     expect(diagram.kind === 'class' && diagram.graph.problems[0]?.message).toContain(
-      'クラス図とシーケンス図だけ',
+      'クラス図・シーケンス図・状態遷移図だけ',
     );
   });
 });

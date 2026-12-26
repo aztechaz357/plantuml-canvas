@@ -1,0 +1,33 @@
+@startuml
+' 状態遷移図の見本
+hide empty description
+state "受付中" as Open
+Open : 担当者を決める
+state "対応中" as Working {
+  state "調査" as Research
+  state "修正" as Fix
+  [*] --> Research
+  Research --> Fix : 原因が分かった
+  Fix --> Research : 直らない
+  --
+  [*] --> Timer
+  state "期限を計る" as Timer
+}
+state 判定 <<choice>>
+state 分ける <<fork>>
+state 合わせる <<join>>
+state "記録する" as Log
+state "知らせる" as Notify
+
+[*] --> Open
+Open --> Working : 着手する
+Working --> 判定 : 直した
+判定 --> Open : だめだった
+判定 --> 分ける : よかった
+分ける --> Log
+分ける --> Notify
+Log --> 合わせる
+Notify --> 合わせる
+合わせる --> [*]
+Open -[dashed]-> [*] : 取り下げ
+@enduml

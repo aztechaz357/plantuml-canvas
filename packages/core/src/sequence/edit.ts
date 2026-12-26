@@ -705,10 +705,13 @@ function planMoveMessage(p: Planner, { messageId, before }: Operation<'moveMessa
   const end = p.lastLine().number;
   const last = p.lines.findLast((l) => l.number <= end && l.text.trim() !== '' && !lines.has(l));
   if (!last) return refuse(SEQUENCE_UNEXPECTED);
+  // 動かすものの中の行を指していたら、その次に残る文の前へ
+  const isInside = before !== null && lines.has(p.lineAt(before));
+  const target = isInside ? (rest[found]?.line ?? null) : before;
   const insert =
-    before === null
+    target === null
       ? insertAt(last.end, p.eol + text)
-      : insertAt(p.lineAt(p.commentsOf(before)).start, text + p.eol);
+      : insertAt(p.lineAt(p.commentsOf(target)).start, text + p.eol);
   return {
     drafts: [{ edits: [insert, ...p.removeLines(sorted)] }],
     expected: [
@@ -730,6 +733,8 @@ function planMoveParticipant(p: Planner, { id, before }: Operation<'moveParticip
   if (order.every((x, i) => x === participants[i]))
     return { drafts: [{ edits: [] }], expected: [shape] };
 
+  if (target.declarations.length > 1)
+    refuse(`${id} を何か所も宣言しているので、コードで直してください`);
   for (const { declarations } of participants)
     for (const { start, end } of declarations)
       if (/\sorder\s+-?\d/.test(p.source.slice(start, end)))
