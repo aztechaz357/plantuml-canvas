@@ -49,6 +49,10 @@ jobs:
       - run: pipx install rust-just==1.59.0
       - run: just e2e-vscode
       - uses: actions/upload-artifact@v4
+        with:
+          name: plantuml-canvas-vsix
+          path: plantuml-canvas.vsix
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: vscode-results

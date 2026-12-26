@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const port = 5299;
+// 別の作業のテストと重なるときは、環境変数で変える
+const port = Number(process.env.E2E_PORT ?? 5299);
 const outDir = 'node_modules/.cache/mock';
 
 export default defineConfig({

@@ -157,3 +157,15 @@ test('図だけを開いた所から、コードを横に開ける', async ({ vs
   await expect(tabs(vscode)).toHaveText(['図: sample.puml', 'sample.puml']);
   await expect(codeLines(vscode).first()).toBeVisible();
 });
+
+test.describe('配布ファイル', () => {
+  test.use({ isInstalled: true });
+  test('入れると、図が開き、編集して保存できる', async ({ vscode }) => {
+    await expect(vscode.page).not.toHaveTitle(/Extension Development Host/);
+    await vscode.openDiagram();
+    await rename(vscode, 'A', 'User');
+    await node(vscode, 'User').click({ position: { x: 20, y: 10 } });
+    await vscode.page.keyboard.press('Control+s');
+    await expect.poll(vscode.saved).toBe(uml(SHADOW, 'class User', 'class B', 'User --> B'));
+  });
+});

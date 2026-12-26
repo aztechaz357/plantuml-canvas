@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,6 +10,7 @@ import {
   type FrameLocator,
   type Page,
 } from '@playwright/test';
+import { resolveCliPathFromVSCodeExecutablePath } from '@vscode/test-electron';
 
 const SETTINGS = {
   'workbench.startupEditor': 'none',
@@ -35,7 +36,28 @@ export type Workbench = {
   readonly openDiagram: () => Promise<void>;
 };
 
-type Options = { content: string; fileName: string };
+type Options = {
+  content: string;
+  fileName: string;
+  /** 開発用のフォルダからではなく、配布ファイルを入れて動かす */
+  isInstalled: boolean;
+};
+
+/** 利用者と同じように、`code --install-extension` で配布ファイルを入れる。 */
+function install(root: string) {
+  const isWindows = process.platform === 'win32';
+  const quote = (text: string) => (isWindows ? `"${text}"` : text);
+  const { status, stdout, stderr } = spawnSync(
+    quote(resolveCliPathFromVSCodeExecutablePath(process.env.VSCODE_PATH ?? '')),
+    [
+      `--user-data-dir=${join(root, 'user')}`,
+      `--extensions-dir=${join(root, 'extensions')}`,
+      `--install-extension=${resolve('../../plantuml-canvas.vsix')}`,
+    ].map(quote),
+    { encoding: 'utf8', shell: isWindows },
+  );
+  if (status !== 0) throw new Error(`配布ファイルを入れられない: ${stdout}${stderr}`);
+}
 
 /**
  * CI では、同時に動くテストの組ごとに、別の仮の画面を使う。
@@ -73,20 +95,22 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     { option: true },
   ],
   fileName: ['sample.puml', { option: true }],
-  vscode: async ({ content, fileName, display }, use) => {
+  isInstalled: [false, { option: true }],
+  vscode: async ({ content, fileName, isInstalled, display }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'pc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
     writeFileSync(file, content);
     writeFileSync(join(root, 'user', 'User', 'settings.json'), JSON.stringify(SETTINGS));
+    if (isInstalled) install(root);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const app = await electron.launch({
       executablePath: process.env.VSCODE_PATH ?? '',
       env: { ...env, ...(display && { DISPLAY: display }) } as Record<string, string>,
       args: [
-        `--extensionDevelopmentPath=${resolve('.')}`,
+        ...(isInstalled ? [] : [`--extensionDevelopmentPath=${resolve('.')}`]),
         `--user-data-dir=${join(root, 'user')}`,
         `--extensions-dir=${join(root, 'extensions')}`,
         '--locale=en',
