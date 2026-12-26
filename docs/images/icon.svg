@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>PlantUML Canvas</title>
+  <rect width="256" height="256" rx="52" fill="#8a2f6b" />
+  <g fill="none" stroke="#efc6de" stroke-width="14" stroke-linecap="round">
+    <path d="M40 78h50M40 112h34M40 146h50M40 180h24" />
+  </g>
+  <g fill="#a9467f" stroke="#fff" stroke-width="9" stroke-linejoin="round">
+    <path d="M174 166v-32" />
+    <path d="M174 109l17 26h-34z" fill="#8a2f6b" />
+    <rect x="127" y="41" width="94" height="58" rx="8" />
+    <rect x="127" y="161" width="94" height="58" rx="8" />
+  </g>
+  <g fill="#d56bab" stroke="#fff" stroke-width="8">
+    <path d="M131 65h86" />
+    <path d="M131 185h86" />
+  </g>
+  <g fill="#d56bab">
+    <path d="M131.5 61v-11.5a4 4 0 0 1 4-4h77a4 4 0 0 1 4 4v11.5z" />
+    <path d="M131.5 181v-11.5a4 4 0 0 1 4-4h77a4 4 0 0 1 4 4v11.5z" />
+  </g>
+</svg>
