@@ -1,10 +1,13 @@
 import {
+  type ActivityIR,
+  type ActivityLayout,
   type Diagram,
   type ExtensionToWebviewMessage,
   type GraphIR,
   type GraphOperation,
   isNamedKind,
   type Layout,
+  layoutActivity,
   layoutGraph,
   layoutSequence,
   layoutState,
@@ -60,6 +63,8 @@ export interface EditorState {
   readonly sequence: (SequenceIR & { readonly layout: SequenceLayout }) | null;
   /** 状態遷移図なら、その中身。`graph` は空になる */
   readonly state: (StateIR & { readonly layout: StateLayout }) | null;
+  /** アクティビティ図なら、その中身。`graph` は空になる */
+  readonly activity: (ActivityIR & { readonly layout: ActivityLayout }) | null;
   /** 本文が書きかけで、図から変えられない理由 */
   readonly problem: string | null;
   /** 操作を断った理由など */
@@ -213,7 +218,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), sequence, problem: null },
-          state: null,
+          ...{ state: null, activity: null },
           selection: prunePart(selection, before, sequence),
           editing: prunePart(editing, before, sequence),
         });
@@ -224,9 +229,20 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const state = { ...diagram.state, layout: layoutState(diagram.state, measure) };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), state, problem: null },
-          sequence: null,
+          ...{ sequence: null, activity: null },
           selection: pruneStatePart(selection, before, state),
           editing: pruneStatePart(editing, before, state),
+        });
+        return;
+      }
+      if (diagram.kind === 'activity') {
+        const activity = {
+          ...diagram.activity,
+          layout: layoutActivity(diagram.activity, measure),
+        };
+        set({
+          ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), activity, problem: null },
+          ...{ sequence: null, state: null, selection: null, editing: null },
         });
         return;
       }
@@ -234,12 +250,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       const [first] = graph.problems;
       const problem = first ? `${first.line + 1} 行目: ${first.message}` : null;
       // 書きかけの間は、直前の図を残す
-      if (problem && (get().graph.nodes.length > 0 || get().sequence || get().state))
+      const { sequence, state, activity } = get();
+      if (problem && (get().graph.nodes.length > 0 || sequence || state || activity))
         set({ isReady: true, problem });
       else
         set(({ selection, editing }) => ({
           ...{ isReady: true, graph, problem, layout: layoutOf(graph), sequence: null },
-          state: null,
+          ...{ state: null, activity: null },
           selection: pruneSelection(selection, graph),
           editing: pruneEditing(editing, graph),
         }));
@@ -335,6 +352,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       layout: { nodes: new Map(), packages: new Map() },
       sequence: null,
       state: null,
+      activity: null,
       problem: null,
       notice: null,
       selection: null,

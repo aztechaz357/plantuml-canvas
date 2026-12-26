@@ -1,3 +1,5 @@
+export type * from './activity/ir.ts';
+export * from './activity/layout.ts';
 export type * from './ir/graph.ts';
 export {
   type Layout,

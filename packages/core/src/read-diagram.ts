@@ -1,3 +1,5 @@
+import type { ActivityIR } from './activity/ir.ts';
+import { readActivity } from './activity/read.ts';
 import type { GraphIR } from './ir/graph.ts';
 import { splitLines } from './lines.ts';
 import { findDiagram, parse } from './parser/parse.ts';
@@ -10,7 +12,8 @@ export type Diagram =
   /** どの図でもない本文では、`graph.problems` に理由が入る */
   | { readonly kind: 'class'; readonly graph: GraphIR }
   | { readonly kind: 'sequence'; readonly sequence: SequenceIR }
-  | { readonly kind: 'state'; readonly state: StateIR };
+  | { readonly kind: 'state'; readonly state: StateIR }
+  | { readonly kind: 'activity'; readonly activity: ActivityIR };
 
 /** シーケンス図には書けず、ほかの図だと分かる行 */
 const NOT_SEQUENCE =
@@ -19,17 +22,39 @@ const NOT_SEQUENCE =
 const NOT_STATE =
   /^\s*(?:(?:participant|actor|boundary|control|entity|collections|queue|database|activate|deactivate|create|destroy|autonumber|alt|opt|loop|par|group|box|ref|class|interface|abstract|enum|annotation|usecase|component|partition|node|cloud|rectangle|folder|package|namespace|concise|robust)\s|(?:start|stop|autonumber)\s*$|:.*;\s*$|\()/;
 
-// @trace SPEC-SEQ-001 SPEC-STATE-001
+/** アクティビティ図には書けず、ほかの図だと分かる行 */
+const NOT_ACTIVITY =
+  /^\s*(?:(?:participant|actor|boundary|control|entity|collections|queue|database|activate|deactivate|create|destroy|autonumber|alt|opt|loop|box|ref|class|interface|abstract|enum|annotation|usecase|component|node|cloud|folder|namespace|state|concise|robust)\s|\[|\((?:\*|[^)]{2,})\)|[^\s:|(-][^:]*-+>)/;
+/** 古い書き方のアクティビティ図 */
+const OLD_ACTIVITY = /^\s*\(\*(?:top)?\)|-+(?:\w+-*)?>\s*(?:\[[^\]]*\]\s*)?\(\*/;
+const OLD_MESSAGE =
+  '古い書き方のアクティビティ図には対応していません。start と「:処理;」の書き方に直すと、図になります';
+
+// @trace SPEC-SEQ-001 SPEC-STATE-001 SPEC-ACT-001
 /** 図の種類を見分けて読む。 */
 export function readDiagram(source: string): Diagram {
   const graph = parse(source);
   const [problem] = graph.problems.filter((p) => p.diagram);
-  if (!problem) return { kind: 'class', graph };
+  const isDeclared = graph.nodes.some((n) => n.declarations.length > 0);
+  if (!problem && isDeclared) return { kind: 'class', graph };
   const all = splitLines(source);
   const { diagram, others } = findDiagram(source, all);
   const lines = all.filter(
     (l) => l.start >= diagram.start && l.start < diagram.end && !others.has(l),
   );
+  const { hasActivity, unknown: notActivity, ...activity } = readActivity(lines);
+  if (
+    hasActivity &&
+    problem?.diagram !== 'sequence' &&
+    !notActivity.some((l) => NOT_ACTIVITY.test(l.text))
+  )
+    return { kind: 'activity', activity };
+  if (!problem) return { kind: 'class', graph };
+  const old = lines.find((l) => OLD_ACTIVITY.test(l.text));
+  if (old) {
+    const found = { line: old.number, message: OLD_MESSAGE, diagram: 'other' } as const;
+    return { kind: 'class', graph: { ...graph, problems: [found] } };
+  }
   const { hasState, unknown: notState, ...state } = readState(lines);
   if (hasState && !notState.some((l) => NOT_STATE.test(l.text)))
     return { kind: 'state', state: { ...state, positions: graph.positions } };

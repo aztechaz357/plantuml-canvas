@@ -1,0 +1,26 @@
+@startuml
+|客|
+start
+:商品を選ぶ;
+:注文する;
+|店|
+:在庫を調べる;
+note right: 毎朝 9 時に数え直す
+if (在庫がある？) then (はい)
+  fork
+    :商品を包む;
+  fork again
+    :請求書を作る;
+  end fork
+else (いいえ)
+  repeat
+    :取り寄せる;
+    ->届くまで待つ;
+    :数を確かめる;
+  repeat while (足りる？) is (いいえ) not (はい)
+endif
+:発送する;
+|客|
+:受け取る;
+stop
+@enduml

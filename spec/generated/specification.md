@@ -91,6 +91,21 @@
 | **SPEC-STATE-009** | 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-014** | ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
+## ACT — アクティビティ図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-ACT-001** | PlantUML と同じく、start・:処理;・if などがあり、クラスや参加者など、ほかの図の要素がない本文をアクティビティ図とみなす。古い書き方（(*) -->）には、対応していないことと直し方を出す | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-002** | 開始・終了・処理・1 文字の丸を表示する。処理の箱は、文の終わりの文字（; や \| など）で形を変える | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-ACT-003** | 処理と処理をつなぐ線を、向き・文・実線と破線と一緒に表示する。stop・kill・detach の先へは引かない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-004** | 分岐（if・elseif・switch）を、条件から分かれて下で合わさる枝として、繰り返し（while・repeat）を、条件へ戻る線として表示する。break は、繰り返しの外へ出る線にする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-005** | 並行（fork・split）を、帯の間に横に並べて表示し、partition や group などの囲みを、見出しの付いた枠で表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-006** | レーンを、現れた順に左から並べた列で表示し、処理をそのレーンの列に置く。1 つだけなら、列に分けない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-007** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-008** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-009** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-ACT-010** | 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-ACT-02](requirements-spec.md#act) | 機能 | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
+
 ## MOVE — 配置と位置
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
