@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 72 | 72 |
-| 実装済みの仕様 → 実装（制約を除く） | 67 | 67 |
-| テスト → 仕様 | 85 | 85 |
-| 計画中の仕様 | 8 | — |
+| 実装済みの仕様 → テスト | 77 | 77 |
+| 実装済みの仕様 → 実装（制約を除く） | 72 | 72 |
+| テスト → 仕様 | 93 | 93 |
+| 計画中の仕様 | 7 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -86,7 +86,11 @@
 | [REQ-STATE-01](requirements-spec.md#state) | <a id="spec-state-005"></a>**SPEC-STATE-005** 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する | [readState](../../packages/core/src/state/read.ts)<br>[Mark](../../packages/webview/src/state/StateDiagram.tsx)<br>[StateBox](../../packages/webview/src/state/StateDiagram.tsx) | [ST-STATE-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEREAD](../../packages/core/src/state/read.test.ts) | ✅ |
 | [REQ-STATE-01](requirements-spec.md#state) | <a id="spec-state-006"></a>**SPEC-STATE-006** まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [readState](../../packages/core/src/state/read.ts)<br>[UndrawnLines](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [ST-STATE-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEREAD](../../packages/core/src/state/read.test.ts) | ✅ |
 | [REQ-STATE-01](requirements-spec.md#state) | <a id="spec-state-007"></a>**SPEC-STATE-007** 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける | [layoutState](../../packages/core/src/state/layout.ts)<br>[statePath](../../packages/webview/src/state/route.ts) | [UT-STATELAYOUT](../../packages/core/src/state/layout.test.ts) | ✅ |
-| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-008"></a>**SPEC-STATE-008** 状態と遷移を、図から足し、名前と文を変え、つなぎ、消せる | — | — | 📝 計画 [#48](https://github.com/aztechaz357/plantuml-canvas/issues/48) |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-008"></a>**SPEC-STATE-008** 状態を、いちばん外側か、選んだ状態の中に足せる | [planAddState](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts)<br>[StateTools](../../packages/webview/src/state/StateBar.tsx)<br>[](../../packages/webview/src/store/editor-store.ts) | [ST-STATE-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEADD](../../packages/core/src/state/edit.test.ts)<br>[UT-STATEANYEDIT](../../packages/core/src/state/edit.test.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-010"></a>**SPEC-STATE-010** 状態の名前を変えると、本文にあるその名前がすべて変わる。表示名（as）があればそれだけを変え、線に書けない名前は表示名として書く | [planRename](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts)<br>[NameField](../../packages/webview/src/state/StateDiagram.tsx)<br>[](../../packages/webview/src/store/editor-store.ts) | [ST-STATE-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATENAME](../../packages/core/src/state/edit.test.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-011"></a>**SPEC-STATE-011** 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [planAddTransition](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts)<br>[StateTools](../../packages/webview/src/state/StateBar.tsx)<br>[StateBox](../../packages/webview/src/state/StateDiagram.tsx)<br>[Canvas](../../packages/webview/src/state/StateDiagram.tsx)<br>[](../../packages/webview/src/store/editor-store.ts) | [ST-STATE-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATELINK](../../packages/core/src/state/edit.test.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-012"></a>**SPEC-STATE-012** 遷移の文を変えられる。空にすると、文を消す | [planText](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts)<br>[TransitionEdge](../../packages/webview/src/state/StateDiagram.tsx) | [ST-STATE-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATETEXT](../../packages/core/src/state/edit.test.ts) | ✅ |
+| [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-013"></a>**SPEC-STATE-013** 状態は、中の状態・説明・出入りする遷移ごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。メモが付いているなど、安全に消せないときは行番号を出して断る | [](../../packages/core/src/state/edit.ts)<br>[planRemoveTransition](../../packages/core/src/state/edit.ts)<br>[planRemoveState](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts) | [ST-STATE-02](../../packages/webview/tests/editor.spec.ts)<br>[ST-STATE-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEANYEDIT](../../packages/core/src/state/edit.test.ts)<br>[UT-STATEREMOVE](../../packages/core/src/state/edit.test.ts) | ✅ |
 | [REQ-STATE-03](requirements-spec.md#state) | <a id="spec-state-009"></a>**SPEC-STATE-009** 状態遷移図のメモを表示し、ドラッグで動かした状態の位置を本文に残す | — | — | 📝 計画 [#49](https://github.com/aztechaz357/plantuml-canvas/issues/49) |
 
 ### MOVE — 配置と位置
@@ -103,8 +107,8 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**SPEC-SAFE-001** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-EOL](../../packages/core/src/parser/parse.test.ts)<br>[UT-SEQANYEDIT](../../packages/core/src/sequence/edit.test.ts)<br>[UT-UNTOUCHED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
-| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-002"></a>**SPEC-SAFE-002** 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [planSequenceEdit](../../packages/core/src/sequence/edit.ts)<br>[isExpectedEdit](../../packages/core/src/serializer/check.ts)<br>[planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-SEQANYEDIT](../../packages/core/src/sequence/edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**SPEC-SAFE-001** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-EOL](../../packages/core/src/parser/parse.test.ts)<br>[UT-SEQANYEDIT](../../packages/core/src/sequence/edit.test.ts)<br>[UT-STATEANYEDIT](../../packages/core/src/state/edit.test.ts)<br>[UT-UNTOUCHED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-002"></a>**SPEC-SAFE-002** 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [planSequenceEdit](../../packages/core/src/sequence/edit.ts)<br>[isExpectedEdit](../../packages/core/src/serializer/check.ts)<br>[planEdit](../../packages/core/src/serializer/plan-edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts) | [UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-SEQANYEDIT](../../packages/core/src/sequence/edit.test.ts)<br>[UT-STATEANYEDIT](../../packages/core/src/state/edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-003"></a>**SPEC-SAFE-003** 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[refuseIfNoted](../../packages/core/src/serializer/remove-edits.ts) | [UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-POINTED](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-004"></a>**SPEC-SAFE-004** 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [nameProblem](../../packages/core/src/names.ts)<br>[memberText](../../packages/core/src/serializer/node-edits.ts) | [ST-EDIT-04](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITMEMBER](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-005"></a>**SPEC-SAFE-005** 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-SEQUENCE](../../packages/core/src/parser/sequence.test.ts) | ✅ |
@@ -124,7 +128,7 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-HIST-01](requirements-spec.md#hist) | <a id="spec-hist-001"></a>**SPEC-HIST-001** 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [syncedDocument](../../packages/vscode-extension/src/editor-provider.ts)<br>[historyKey](../../packages/webview/src/App.tsx) | [ST-EDIT-06](../../packages/webview/tests/editor.spec.ts)<br>[ST-MOVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-MOCK](../../packages/webview/src/mock/mock-host.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
+| [REQ-HIST-01](requirements-spec.md#hist) | <a id="spec-hist-001"></a>**SPEC-HIST-001** 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [syncedDocument](../../packages/vscode-extension/src/editor-provider.ts)<br>[historyKey](../../packages/webview/src/App.tsx) | [ST-EDIT-06](../../packages/webview/tests/editor.spec.ts)<br>[ST-MOVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-STATE-02](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-MOCK](../../packages/webview/src/mock/mock-host.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
 | [REQ-HIST-01](requirements-spec.md#hist) | <a id="spec-hist-002"></a>**SPEC-HIST-002** 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [syncedDocument](../../packages/vscode-extension/src/editor-provider.ts)<br>[isSaveKey](../../packages/webview/src/App.tsx) | [ST-SAVE-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-VSCODE-03](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-04](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
 | [REQ-HIST-02](requirements-spec.md#hist) | <a id="spec-hist-003"></a>**SPEC-HIST-003** クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | — | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 
@@ -200,12 +204,17 @@
 | [SPEC-STATE-005](#spec-state-005) | ●1 | ●2 |  |  | ○1 | ○1 |  |
 | [SPEC-STATE-006](#spec-state-006) | ●1 | ●1 |  |  | ○1 | ○1 |  |
 | [SPEC-STATE-007](#spec-state-007) | ●1 | ●1 |  |  | ○1 |  |  |
+| [SPEC-STATE-008](#spec-state-008) | ●2 | ●2 |  |  | ○2 | ○1 |  |
+| [SPEC-STATE-010](#spec-state-010) | ●2 | ●2 |  |  | ○1 | ○1 |  |
+| [SPEC-STATE-011](#spec-state-011) | ●2 | ●4 |  |  | ○1 | ○1 |  |
+| [SPEC-STATE-012](#spec-state-012) | ●2 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-STATE-013](#spec-state-013) | ●4 |  |  |  | ○2 | ○2 |  |
 | [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  |  | ○1 |  |  |
 | [SPEC-MOVE-002](#spec-move-002) | ●3 | ●1 |  |  | ○4 | ○2 |  |
 | [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  |  |  | ○1 |  |
 | [SPEC-MOVE-004](#spec-move-004) |  | ●1 |  |  | ○1 |  |  |
-| [SPEC-SAFE-001](#spec-safe-001) | ●1 |  |  |  | ○4 | ○1 |  |
-| [SPEC-SAFE-002](#spec-safe-002) | ●3 |  |  |  | ○3 |  |  |
+| [SPEC-SAFE-001](#spec-safe-001) | ●1 |  |  |  | ○5 | ○1 |  |
+| [SPEC-SAFE-002](#spec-safe-002) | ●4 |  |  |  | ○4 |  |  |
 | [SPEC-SAFE-003](#spec-safe-003) | ●2 |  |  |  | ○3 |  |  |
 | [SPEC-SAFE-004](#spec-safe-004) | ●2 |  |  |  | ○2 | ○1 |  |
 | [SPEC-SAFE-005](#spec-safe-005) | ●1 |  |  |  | ○1 |  |  |
@@ -214,7 +223,7 @@
 | [SPEC-SYNC-002](#spec-sync-002) |  | ●1 | ●1 |  | ○4 |  |  |
 | [SPEC-SYNC-003](#spec-sync-003) |  | ●1 |  |  | ○2 |  |  |
 | [SPEC-SYNC-004](#spec-sync-004) |  |  | ●1 |  | ○1 |  |  |
-| [SPEC-HIST-001](#spec-hist-001) |  | ●1 | ●1 |  | ○2 | ○3 |  |
+| [SPEC-HIST-001](#spec-hist-001) |  | ●1 | ●1 |  | ○2 | ○4 |  |
 | [SPEC-HIST-002](#spec-hist-002) |  | ●1 | ●1 |  |  | ○4 |  |
 | [SPEC-VSC-001](#spec-vsc-001) |  |  |  |  | ○1 | ○1 |  |
 | [SPEC-VSC-002](#spec-vsc-002) |  |  | ●1 |  |  | ○1 |  |
@@ -252,6 +261,7 @@
 | [packages/core/src/serializer/position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [SPEC-MOVE-002](#spec-move-002) |
 | [packages/core/src/serializer/remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SAFE-003](#spec-safe-003) |
 | [packages/core/src/serializer/text-edit.ts](../../packages/core/src/serializer/text-edit.ts) | [SPEC-SAFE-001](#spec-safe-001) |
+| [packages/core/src/state/edit.ts](../../packages/core/src/state/edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-012](#spec-state-012)、[SPEC-STATE-013](#spec-state-013) |
 | [packages/core/src/state/layout.ts](../../packages/core/src/state/layout.ts) | [SPEC-STATE-007](#spec-state-007) |
 | [packages/core/src/state/read.ts](../../packages/core/src/state/read.ts) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006) |
 | [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
@@ -272,9 +282,10 @@
 | [packages/webview/src/sequence/SequenceDiagram.tsx](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-006](#spec-state-006) |
 | [packages/webview/src/sequence/lifelines.tsx](../../packages/webview/src/sequence/lifelines.tsx) | [SPEC-SEQ-014](#spec-seq-014) |
 | [packages/webview/src/sequence/reorder.tsx](../../packages/webview/src/sequence/reorder.tsx) | [SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-018](#spec-seq-018) |
-| [packages/webview/src/state/StateDiagram.tsx](../../packages/webview/src/state/StateDiagram.tsx) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005) |
+| [packages/webview/src/state/StateBar.tsx](../../packages/webview/src/state/StateBar.tsx) | [SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-011](#spec-state-011) |
+| [packages/webview/src/state/StateDiagram.tsx](../../packages/webview/src/state/StateDiagram.tsx) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-012](#spec-state-012) |
 | [packages/webview/src/state/route.ts](../../packages/webview/src/state/route.ts) | [SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-007](#spec-state-007) |
-| [packages/webview/src/store/editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-VIEW-007](#spec-view-007) |
+| [packages/webview/src/store/editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-VIEW-007](#spec-view-007) |
 | [packages/webview/src/store/link.ts](../../packages/webview/src/store/link.ts) | [SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-003](#spec-sync-003) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003) |
 | [spec/tools/trace.ts](../../spec/tools/trace.ts) | [SPEC-ARCH-002](#spec-arch-002) |

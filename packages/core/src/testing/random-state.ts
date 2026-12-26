@@ -1,4 +1,6 @@
 import * as fc from 'fast-check';
+import type { StateOperation } from '../state/edit.ts';
+import type { StateIR } from '../state/ir.ts';
 
 const name = fc.constantFrom('A', 'B', 'C', 'D', 'X', 'A.B', 'X.C');
 const end = fc.oneof(
@@ -26,3 +28,30 @@ export const stateLine = fc.oneof(
     'note left of A : x',
   ),
 );
+
+/** 数の組から決まる、図に合った操作 */
+export function stateOperationFor(
+  { states, transitions }: StateIR,
+  [kind, a, b, c]: readonly number[],
+): StateOperation {
+  const pick = <T>(all: readonly T[], n = 0) => all[n % all.length] as T;
+  const id = pick(states, a).id;
+  const name = pick(['新しい', '長い 名前', 'note', 'remove', 'A', 'Z.Z', 'x', 'B2'], c);
+  const transitionId = pick(transitions, a)?.id;
+  const ends = [...states.map((s) => s.id), null];
+  switch ((kind ?? 0) % 8) {
+    case 0:
+      return { kind: 'addState', name, parent: pick([null, id], b) };
+    case 1:
+      return { kind: 'renameState', id, name };
+    case 2:
+      return { kind: 'removeState', id };
+    case 3:
+      if (transitionId) return { kind: 'removeTransition', transitionId };
+      break;
+    case 4:
+      if (transitionId)
+        return { kind: 'setTransitionText', transitionId, text: pick(['', 'x : y', '二\n行'], c) };
+  }
+  return { kind: 'addTransition', from: pick(ends, a), to: pick(ends, b) };
+}

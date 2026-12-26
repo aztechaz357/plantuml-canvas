@@ -15,6 +15,7 @@ import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, type MouseEvent, useMemo, useState } from 'react';
 import { useEditor, useEditorStore } from '../store/context.ts';
 import { ClassNode } from './ClassNode.tsx';
+import { nodeUnder } from './connect.ts';
 import './diagram.css';
 import { type Drag, flowItems, nodesInside, readKey } from './flow-items.ts';
 import { PackageNode } from './PackageNode.tsx';
@@ -108,11 +109,7 @@ function Canvas() {
       connectionLineType={ConnectionLineType.Straight}
       onConnectEnd={(event, { fromNode, toNode }) => {
         // つまみだけでなく、箱のどこで離してもつなぐ
-        const point = 'changedTouches' in event ? event.changedTouches[0] : event;
-        const under =
-          point &&
-          document.elementFromPoint(point.clientX, point.clientY)?.closest('.react-flow__node');
-        const target = (under instanceof HTMLElement && under.dataset.id) || toNode?.id;
+        const target = nodeUnder(event) ?? toNode?.id;
         if (!fromNode || !target) return;
         const to = readKey(target);
         if (to.kind === 'node') store.getState().connect(readKey(fromNode.id).id, to.id);

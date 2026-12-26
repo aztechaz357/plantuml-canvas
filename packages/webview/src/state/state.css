@@ -112,9 +112,34 @@
   translate: -50% 0;
 }
 
+.state-node.selected {
+  border-radius: 10px;
+  outline: 2px solid var(--selected);
+  outline-offset: 1px;
+}
+
+/* 遷移を引き出すつまみ */
 .state-node .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #fff;
+  background: var(--border);
   opacity: 0;
-  pointer-events: none;
+}
+
+.state-node:hover .react-flow__handle,
+.state-node.selected .react-flow__handle {
+  opacity: 1;
+}
+
+.state-node .label-field {
+  position: relative;
+  left: 50%;
+  z-index: 1;
+  width: max(100%, 140px);
+  height: 18px;
+  text-align: center;
+  translate: -50% 0;
 }
 
 /* 遷移 */
@@ -146,4 +171,23 @@
   font-size: 14px;
   text-align: center;
   white-space: pre;
+  cursor: pointer;
+  pointer-events: all;
+}
+
+.transition-label.selected {
+  color: #a34f06;
+}
+
+.transition-label .label-field {
+  width: 160px;
+}
+
+.transition.selected .react-flow__edge-path {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.transition.selected .arrow {
+  fill: var(--selected);
 }

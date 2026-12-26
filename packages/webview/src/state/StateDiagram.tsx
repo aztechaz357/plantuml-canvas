@@ -2,6 +2,8 @@ import { STATE_LINE, STATE_PADDING, type StateNode, type Transition } from '@pla
 import {
   Background,
   BaseEdge,
+  ConnectionLineType,
+  ConnectionMode,
   Controls,
   type Edge,
   EdgeLabelRenderer,
@@ -11,16 +13,21 @@ import {
   type Node,
   type NodeProps,
   type NodeTypes,
+  Panel,
   Position,
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useMemo } from 'react';
-import { useEditor } from '../store/context.ts';
-import type { EditorState } from '../store/editor-store.ts';
+import { type KeyboardEvent, useMemo } from 'react';
+import { nodeUnder } from '../diagram/connect.ts';
+import { LabelField } from '../diagram/LabelField.tsx';
+import { useEditor, useEditorStore } from '../store/context.ts';
+import type { EditorState, Selection } from '../store/editor-store.ts';
 import '../diagram/diagram.css';
+import { KIND_NAMES, nameOf } from './names.ts';
 import { type StatePath, statePath } from './route.ts';
+import { StateBar, StateTools } from './StateBar.tsx';
 import './state.css';
 
 type State = NonNullable<EditorState['state']>;
@@ -35,15 +42,13 @@ type StateData = {
   /** 中に状態があるときの、見出しの高さ */
   readonly header: number | null;
   readonly splits: readonly Split[];
+  readonly isSelected: boolean;
 };
 type StateFlowNode = Node<StateData, 'state'>;
-type TransitionFlowEdge = Edge<{ transition: Transition; route: StatePath }, 'transition'>;
-
-const NAMES: Readonly<Record<StateNode['kind'], string>> = {
-  ...{ state: '状態', start: '開始', end: '終了', choice: '分岐', fork: '並行の始まり' },
-  ...{ join: '並行の終わり', history: '履歴', deepHistory: '深い履歴' },
-  ...{ entry: '入口', exit: '出口' },
-};
+type TransitionFlowEdge = Edge<
+  { transition: Transition; route: StatePath; isSelected: boolean },
+  'transition'
+>;
 
 const Lines = ({ lines }: { lines: readonly string[] }) =>
   // 同じ文の行があり、順番も変わらないので、番号を鍵にする
@@ -69,16 +74,35 @@ function Mark({ kind }: { kind: StateNode['kind'] }) {
   return null;
 }
 
-// @trace SPEC-STATE-002 SPEC-STATE-004 SPEC-STATE-005
-function StateBox({ data: { state, header, splits } }: NodeProps<StateFlowNode>) {
+const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
+
+// @trace SPEC-STATE-010
+function NameField({ state }: { state: StateNode }) {
+  const edit = useEditor((s) => s.edit);
+  const renameState = useEditor((s) => s.renameState);
+  return (
+    <LabelField
+      label="状態の名前"
+      initial={state.label.join('\\n')}
+      onCommit={(name) => renameState(state.id, name)}
+      onClose={() => edit(null)}
+    />
+  );
+}
+
+// @trace SPEC-STATE-002 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-011
+function StateBox({ data: { state, header, splits, isSelected } }: NodeProps<StateFlowNode>) {
+  const isEditing = useEditor((s) => s.editing?.kind === 'state' && s.editing.id === state.id);
   const { kind, label, descriptions } = state;
   const isBox = kind === 'state';
   return (
-    <div className={`state-node state-${kind}${header === null ? '' : ' composite'}`}>
+    <div
+      className={`state-node state-${kind}${header === null ? '' : ' composite'}${isSelected ? ' selected' : ''}`}
+    >
       {isBox ? (
         <>
           <strong style={{ padding: `${STATE_PADDING}px 0`, lineHeight: `${STATE_LINE}px` }}>
-            <Lines lines={label} />
+            {isEditing ? <NameField state={state} /> : <Lines lines={label} />}
           </strong>
           {descriptions.length > 0 && (
             <div className="descriptions" style={{ lineHeight: `${STATE_LINE}px` }}>
@@ -96,10 +120,18 @@ function StateBox({ data: { state, header, splits } }: NodeProps<StateFlowNode>)
       ) : (
         <Mark kind={kind} />
       )}
-      {(kind === 'entry' || kind === 'exit') && <span className="caption">{label.join(' ')}</span>}
-      {/* 線は配置に合わせて引く。React Flow が線を出すために、位置だけ要る */}
-      <Handle type="source" position={Position.Bottom} isConnectable={false} />
-      <Handle type="target" position={Position.Top} isConnectable={false} />
+      {(kind === 'entry' || kind === 'exit') && (
+        <span className="caption">{isEditing ? <NameField state={state} /> : label.join(' ')}</span>
+      )}
+      {SIDES.map((side) => (
+        <Handle
+          key={side}
+          id={side}
+          type="source"
+          position={side}
+          title="ドラッグして遷移をつなぐ"
+        />
+      ))}
     </div>
   );
 }
@@ -117,14 +149,22 @@ function EndMark({ mark, tip }: { mark: Transition['fromMark']; tip: StatePath['
   );
 }
 
-// @trace SPEC-STATE-003
-function TransitionEdge({ data }: EdgeProps<TransitionFlowEdge>) {
+// @trace SPEC-STATE-003 SPEC-STATE-012
+function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
+  const isEditing = useEditor((s) => s.editing?.kind === 'transition' && s.editing.id === id);
+  const edit = useEditor((s) => s.edit);
+  const select = useEditor((s) => s.select);
+  const runState = useEditor((s) => s.runState);
   if (!data) return null;
-  const { transition, route } = data;
+  const { transition, route, isSelected } = data;
   return (
     <>
-      <g className="transition">
-        <BaseEdge path={route.path} style={transition.dotted ? { strokeDasharray: '6 5' } : {}} />
+      <g className={isSelected ? 'transition selected' : 'transition'}>
+        <BaseEdge
+          interactionWidth={20}
+          path={route.path}
+          style={transition.dotted ? { strokeDasharray: '6 5' } : {}}
+        />
         <path
           className="arrow"
           d={ARROW}
@@ -133,16 +173,30 @@ function TransitionEdge({ data }: EdgeProps<TransitionFlowEdge>) {
         <EndMark mark={transition.fromMark} tip={route.start} />
         <EndMark mark={transition.toMark} tip={route.end} />
       </g>
-      {transition.label.length > 0 && (
+      {(transition.label.length > 0 || isEditing) && (
         <EdgeLabelRenderer>
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: キーボードでは、線を選んで操作の欄から変える */}
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: 同上 */}
           <div
-            className="transition-label"
+            className={`transition-label nodrag nopan${isSelected ? ' selected' : ''}`}
+            onClick={() => select({ kind: 'transition', id })}
+            onDoubleClick={() => edit({ kind: 'transition', id })}
             style={{
               ...{ lineHeight: `${STATE_LINE}px` },
               transform: `translate(-50%, -50%) translate(${route.label.x}px, ${route.label.y}px)`,
             }}
           >
-            <Lines lines={transition.label} />
+            {isEditing ? (
+              <LabelField
+                label="遷移の文"
+                initial={transition.written}
+                placeholder="文"
+                onCommit={(text) => runState({ kind: 'setTransitionText', transitionId: id, text })}
+                onClose={() => edit(null)}
+              />
+            ) : (
+              <Lines lines={transition.label} />
+            )}
           </div>
         </EdgeLabelRenderer>
       )}
@@ -152,13 +206,16 @@ function TransitionEdge({ data }: EdgeProps<TransitionFlowEdge>) {
 
 const nodeTypes: NodeTypes = { state: StateBox };
 const edgeTypes: EdgeTypes = { transition: TransitionEdge };
+/** 上の欄に重ならないように、上だけ広く空ける */
 const FIT = {
-  padding: { top: '40px', right: '40px', bottom: '40px', left: '40px' },
+  padding: { top: '80px', right: '40px', bottom: '40px', left: '40px' },
   maxZoom: 1,
 } as const;
 
 /** 状態遷移図と配置を、React Flow に渡す形にする。 */
-function flowItems({ states, transitions, layout }: State) {
+function flowItems({ states, transitions, layout }: State, selection: Selection) {
+  const isSelected = (kind: 'state' | 'transition', id: string) =>
+    selection?.kind === kind && selection.id === id;
   const depths = new Map<string, number>();
   const byId = new Map(states.map((s) => [s.id, s]));
   const nodes = states.flatMap((state): StateFlowNode[] => {
@@ -177,17 +234,14 @@ function flowItems({ states, transitions, layout }: State) {
     return [
       {
         ...{ id: state.id, type: 'state', position: { x, y }, width, height },
-        ...{ measured: { width, height }, data: { state, header, splits } },
+        ...{ measured: { width, height } },
+        data: { state, header, splits, isSelected: isSelected('state', state.id) },
         // 入れ子の状態は線より後ろに、内側ほど手前に描く
         zIndex: header === null ? 0 : depth - 1000,
-        ariaLabel: [NAMES[state.kind], ...state.label].join(' '),
+        ariaLabel: [KIND_NAMES[state.kind], ...state.label].join(' '),
       },
     ];
   });
-  const nameOf = (id: string) => {
-    const state = byId.get(id);
-    return state && state.label.length > 0 ? state.label.join(' ') : NAMES[state?.kind ?? 'state'];
-  };
   const visible = transitions.filter((t) => !t.isHidden);
   const pairOf = (t: Transition) => JSON.stringify([t.from, t.to].sort());
   // 道筋の決まっていない線だけを、同じ組どうしでずらす
@@ -206,16 +260,31 @@ function flowItems({ states, transitions, layout }: State) {
     if (!route) return [];
     return [
       {
-        ...{ id, type: 'transition', source: from, target: to, data: { transition, route } },
-        ariaLabel: `${nameOf(from)} から ${nameOf(to)} への遷移`,
+        ...{ id, type: 'transition', source: from, target: to },
+        data: { transition, route, isSelected: isSelected('transition', id) },
+        ariaLabel: `${nameOf(byId.get(from))} から ${nameOf(byId.get(to))} への遷移`,
       },
     ];
   });
   return { nodes, edges };
 }
 
+// @trace SPEC-STATE-011
 function Canvas({ state }: { state: State }) {
-  const { nodes, edges } = useMemo(() => flowItems(state), [state]);
+  const store = useEditorStore();
+  const selection = useEditor((s) => s.selection);
+  const isStopped = useEditor((s) => s.problem !== null);
+  const { nodes, edges } = useMemo(() => flowItems(state, selection), [state, selection]);
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!(event.target instanceof HTMLElement || event.target instanceof SVGElement)) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    // Tab で移った状態と遷移を、キーボードで選ぶ
+    const { id } = event.target.dataset;
+    if (!id) return;
+    event.preventDefault();
+    const isNode = event.target.classList.contains('react-flow__node');
+    store.getState().select({ kind: isNode ? 'state' : 'transition', id });
+  };
   return (
     <ReactFlow
       nodes={nodes}
@@ -223,7 +292,19 @@ function Canvas({ state }: { state: State }) {
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       nodesDraggable={false}
-      nodesConnectable={false}
+      nodesConnectable={!isStopped}
+      onKeyDown={onKeyDown}
+      connectionMode={ConnectionMode.Loose}
+      connectionLineType={ConnectionLineType.Straight}
+      onConnectEnd={(event, { fromNode, toNode }) => {
+        const to = nodeUnder(event) ?? toNode?.id;
+        if (fromNode && to) store.getState().addTransition(fromNode.id, to);
+      }}
+      onNodeClick={(_, { id }) => store.getState().select({ kind: 'state', id })}
+      onNodeDoubleClick={(_, { id }) => store.getState().edit({ kind: 'state', id })}
+      onEdgeClick={(_, { id }) => store.getState().select({ kind: 'transition', id })}
+      onEdgeDoubleClick={(_, { id }) => store.getState().edit({ kind: 'transition', id })}
+      onPaneClick={() => store.getState().select(null)}
       elementsSelectable={false}
       deleteKeyCode={null}
       selectionKeyCode={null}
@@ -235,6 +316,10 @@ function Canvas({ state }: { state: State }) {
     >
       <Background />
       <Controls showInteractive={false} fitViewOptions={FIT} />
+      <Panel position="top-left">
+        <StateTools />
+      </Panel>
+      <StateBar routeOf={(id) => edges.find((e) => e.id === id)?.data?.route} />
     </ReactFlow>
   );
 }

@@ -622,3 +622,103 @@ test('ST-STATE-01 状態遷移図を表示し、本文に合わせて変え、�
   await code(page).fill(uml('class A'));
   await expect(node(page, 'A')).toBeVisible();
 });
+
+const stateBox = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
+/** 状態の下のつまみから、別の状態へ線を引く */
+async function link(page: Page, from: string, to: string) {
+  const handle = await stateBox(page, from).locator('.react-flow__handle-bottom').boundingBox();
+  const target = await stateBox(page, to).boundingBox();
+  if (!handle || !target) throw new Error('状態が見えない');
+  await drag(
+    page,
+    { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 },
+    { x: target.x + target.width / 2, y: target.y + target.height / 2 },
+  );
+}
+
+// @verifies SPEC-STATE-008 SPEC-STATE-010 SPEC-STATE-013 SPEC-HIST-001
+test('ST-STATE-02 状態を足し、名前を変え、消し、元に戻せる', async ({ page }) => {
+  const before = uml("' 残す", '[*] --> A : x', 'A : 説明', 'state X {', '  state B', '}');
+  await code(page).fill(before);
+  await expect(stateBox(page, 'X')).toBeVisible();
+  const field = page.getByRole('textbox', { name: '状態の名前' });
+  await tools(page).getByRole('button', { name: '＋ 状態' }).click();
+  await expect(field).toBeFocused();
+  await field.fill('待ち');
+  await field.press('Enter');
+  const added = before.replace('@enduml', 'state 待ち\n@enduml');
+  await expect(code(page)).toHaveValue(added);
+  await expect(actions(page)).toContainText('待ち');
+
+  await stateBox(page, 'A').dblclick();
+  await field.fill('B');
+  await field.press('Enter');
+  await expect(page.getByRole('status')).toContainText('B は、もうあります');
+  await field.fill('受付');
+  await field.press('Enter');
+  const renamed = added.replace('--> A', '--> 受付').replace('A : 説明', '受付 : 説明');
+  await expect(code(page)).toHaveValue(renamed);
+
+  // 囲む状態は、見出しを押して選ぶ
+  await stateBox(page, 'X').click({ position: { x: 12, y: 8 } });
+  await actions(page).getByRole('button', { name: '中に足す' }).click();
+  await field.press('Escape');
+  const inner = renamed.replace('  state B\n', '  state B\n  state 状態1\n');
+  await expect(code(page)).toHaveValue(inner);
+
+  await stateBox(page, '受付').click();
+  await page.keyboard.press('Delete');
+  const removed = uml("' 残す", 'state X {', '  state B', '  state 状態1', '}', 'state 待ち');
+  await expect(code(page)).toHaveValue(removed);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(inner);
+  await page.keyboard.press('Control+y');
+  await expect(code(page)).toHaveValue(removed);
+});
+
+// @verifies SPEC-STATE-011 SPEC-STATE-012 SPEC-STATE-013
+test('ST-STATE-03 ドラッグで遷移を足し、文を変え、消せる', async ({ page }) => {
+  const lines = ['[*] --> A', 'A --> B', 'B --> [*]', 'state C', 'note on link : x'];
+  await code(page).fill(uml(...lines.slice(0, 4)));
+  await expect(stateBox(page, 'C')).toBeVisible();
+  const field = page.getByRole('textbox', { name: '遷移の文' });
+  await link(page, 'B', 'A');
+  await expect(field).toBeFocused();
+  await field.fill('やり直す');
+  await field.press('Enter');
+  const linked = [...lines.slice(0, 4), 'B --> A : やり直す'];
+  await expect(code(page)).toHaveValue(uml(...linked));
+
+  // 開始と終了にもつなげる
+  await link(page, '#0#start', 'C');
+  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C'));
+  await link(page, 'C', '#0#end');
+  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C', 'C --> [*]'));
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C'));
+  await link(page, 'C', '#0#start');
+  await expect(page.getByRole('status')).toContainText('開始に入る遷移は書けません');
+
+  await page.locator('.transition-label', { hasText: 'やり直す' }).dblclick();
+  await field.fill('');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml(...lines.slice(0, 4), 'B --> A', '[*] --> C'));
+
+  // 図に終了がなくても、選んだ状態の欄からつなげる
+  await code(page).fill(uml('state A', 'state B'));
+  await expect(page.locator('.state-end')).toHaveCount(0);
+  await stateBox(page, 'A').click();
+  await actions(page).getByRole('combobox', { name: '遷移の先' }).selectOption('終了 [*]');
+  // 足した線の操作の欄を閉じる
+  await page.keyboard.press('Escape');
+  await stateBox(page, 'A').click();
+  await actions(page).getByRole('button', { name: '開始からつなぐ' }).click();
+  await expect(code(page)).toHaveValue(uml('state A', 'state B', 'A --> [*]', '[*] --> A'));
+
+  // 安全に消せないときは、行番号を出して断る
+  await code(page).fill(uml('A --> B', 'state A', 'note right of A : メモ'));
+  await expect(page.locator('footer')).toContainText('メモ（4 行目）');
+  await stateBox(page, 'A').click();
+  await actions(page).getByRole('button', { name: '消す' }).click();
+  await expect(page.getByRole('status')).toContainText('4 行目が A を指している');
+});

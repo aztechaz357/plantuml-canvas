@@ -1,8 +1,18 @@
+import type { Range } from '../ir/graph.ts';
 import type { Line } from '../lines.ts';
 import { unquote } from '../names.ts';
 import { knownRawBlock, type RawBlock, unknownRawBlock } from '../parser/raw-blocks.ts';
 import { textLines } from '../sequence/text.ts';
-import type { StateIR, StateKind, StateNode, Transition, UndrawnState } from './ir.ts';
+import type {
+  AttachedNote,
+  StateBlock,
+  StateDeclaration,
+  StateIR,
+  StateKind,
+  StateNode,
+  Transition,
+  UndrawnState,
+} from './ir.ts';
 
 const MAX_LINE = 5000;
 const NAME = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_.]*';
@@ -10,7 +20,7 @@ const QUOTED = '"[^"]+"';
 const STATE = new RegExp(
   `^\\s*(?:state|frame)\\s+(?:(?<label>${QUOTED})\\s+as\\s+(?<id>${NAME})|(?<id2>${NAME})\\s+as\\s+(?<label2>${QUOTED})|(?<id3>${QUOTED}|${NAME}))` +
     '(?<rest>(?:\\s*(?:<<[^<>]*>>|\\[\\[[^\\]]*\\]\\]|#[^\\s{]+))*)\\s*(?:(?<open>\\{|(?<=\\s)begin)\\s*|:(?<text>.*))?$',
-  'u',
+  'du',
 );
 const END = `(?:\\[(?:\\*|H\\*?)\\]|${NAME}(?:\\[H\\*?\\])?)`;
 const DIRECTION = '(?:left|right|up|down|le|ri|do|[lrud])';
@@ -19,9 +29,9 @@ const TRANSITION = new RegExp(
   `^\\s*(?<left>${END})\\s*(?<leftMark>x(?=-)|o(?=\\s*<))?\\s*(?<leftHead><)?` +
     `(?<body>-+(?:(?:${STYLE}(?<direction>${DIRECTION})?|(?<direction2>${DIRECTION})${STYLE}?)-*)?)(?<rightHead>>)?` +
     `(?:(?<rightMark>(?<=>)o|(?<=-)x)\\s)?\\s*(?<right>${END})(?:\\s*(?:<<[^<>]*>>|#[^\\s:]+))*\\s*(?::(?<text>.*))?$`,
-  'u',
+  'du',
 );
-const DESCRIPTION = new RegExp(`^\\s*(?<id>${NAME})\\s*:(?<text>.*)$`, 'u');
+const DESCRIPTION = new RegExp(`^\\s*(?<id>${NAME})\\s*:(?<text>.*)$`, 'du');
 const CLOSE = /^\s*(?:\}|end\s?state)\s*$/;
 const SPLIT = /^\s*(?:--+|\|\|+)\s*$/;
 const NOTE = /^\s*(?:floating\s+)?note\b/;
@@ -42,10 +52,31 @@ const kindOf = (rest: string): StateKind | null =>
   KINDS[/<<\s*([^<>]*?)\s*>>/.exec(rest)?.[1]?.toLowerCase() ?? ''] ?? null;
 
 type Draft = {
-  -readonly [K in keyof StateNode]: StateNode[K] extends readonly string[]
+  -readonly [K in keyof Omit<StateNode, 'place'>]: StateNode[K] extends readonly string[]
     ? string[]
     : StateNode[K];
+} & {
+  readonly place: {
+    readonly names: Range[];
+    readonly first: { readonly line: number; readonly text: string };
+    label: Range | null;
+    readonly declarations: StateDeclaration[];
+    readonly descriptions: number[];
+    readonly blocks: { -readonly [K in keyof StateBlock]: StateBlock[K] }[];
+  };
 };
+
+/** 行の中で、名前の付いた部分の場所 */
+const placeOf = (line: Line, match: RegExpExecArray, ...names: readonly string[]): Range | null => {
+  for (const name of names) {
+    const found = match.indices?.groups?.[name];
+    if (found) return { start: line.start + found[0], end: line.start + found[1] };
+  }
+  return null;
+};
+/** 付ける相手を書いていないメモ */
+const SIDE_NOTE = /^\s*note\s+(?:left|right|top|bottom)\s*(?:[:#].*)?$/;
+const LINK_NOTE = /^\s*note\s+(?:(?:left|right|top|bottom)\s+)?on\s+link\b/;
 
 export type StateRead = StateIR & {
   /** `state` の宣言か `[*]` など、状態遷移図にしかない書き方がある */
@@ -61,6 +92,9 @@ class Reader {
   readonly names = new Map<string, Draft>();
   readonly transitions: Transition[] = [];
   readonly undrawn: UndrawnState[] = [];
+  readonly attached: AttachedNote[] = [];
+  /** いちばん後に現れた状態 */
+  last: Draft | null = null;
   readonly unknown: Line[] = [];
   readonly open: { readonly state: Draft; readonly line: Line }[] = [];
   direction: StateIR['direction'] = 'TB';
@@ -76,77 +110,117 @@ class Reader {
     this.skip(line, '読めない行');
   }
 
-  create(id: string, label: string[], kind: StateKind, parent: Draft | null): Draft {
+  create(
+    id: string,
+    name: string,
+    kind: StateKind,
+    parent: Draft | null,
+    first: Draft['place']['first'],
+  ): Draft {
     const draft: Draft = {
-      ...{ id, kind, label, descriptions: [], parent: parent?.id ?? null },
+      ...{ id, name, kind, label: name ? textLines(name) : [], descriptions: [] },
+      parent: parent?.id ?? null,
       ...{ region: parent ? parent.regions - 1 : 0, regions: 1, isSplitSideways: false },
+      place: { names: [], first, label: null, declarations: [], descriptions: [], blocks: [] },
     };
     this.drafts.set(id, draft);
     return draft;
   }
 
-  /** 名前の指す状態。はじめて現れたら、今の所に作る。 */
-  find(name: string): Draft {
+  /** 名前の指す状態。はじめて現れたら、今の所に作る。`at` は、名前を書いた位置 */
+  find(name: string, line: Line, at: number): Draft {
     const scope = this.open.at(-1)?.state ?? null;
-    const parts =
-      this.separator && !name.startsWith('"') ? name.split(this.separator).filter(Boolean) : [name];
+    const { separator } = this;
+    const parts = separator && !name.startsWith('"') ? name.split(separator) : [name];
     let found: Draft | null = null;
-    for (const [i, part] of parts.entries()) {
+    let offset = 0;
+    for (const part of parts) {
+      const start = at + offset;
+      offset += part.length + (separator?.length ?? 0);
+      if (part === '') continue;
       const id = unquote(part);
+      const outer: Draft | null = found;
       const known = this.names.get(id);
-      if (known && (i === 0 || known.parent === found?.id)) {
-        found = known;
-        continue;
+      if (known && (!outer || known.parent === outer.id)) found = known;
+      else {
+        const key: string = outer ? `${outer.id}.${id}` : id;
+        const first = { line: line.number, text: name.slice(0, start - at + part.length) };
+        found = this.drafts.get(key) ?? this.create(key, id, 'state', outer ?? scope, first);
+        if (!this.names.has(id)) this.names.set(id, found);
       }
-      const key: string = i === 0 ? id : `${found?.id}.${id}`;
-      found =
-        this.drafts.get(key) ?? this.create(key, textLines(id), 'state', i === 0 ? scope : found);
-      if (!this.names.has(id)) this.names.set(id, found);
+      found.place.names.push({ start, end: start + part.length });
     }
+    this.last = found;
     return found as Draft;
   }
 
   /** `[*]` や `[H]`。領域ごとに 1 つずつある。 */
-  special(kind: StateKind, scope: Draft | null): Draft {
+  special(kind: StateKind, scope: Draft | null, line: Line): Draft {
     this.hasState = true;
     const id = `${scope?.id ?? ''}#${scope ? scope.regions - 1 : 0}#${kind}`;
-    return this.drafts.get(id) ?? this.create(id, [], kind, scope);
+    return this.drafts.get(id) ?? this.create(id, '', kind, scope, { line: line.number, text: '' });
   }
 
   // @trace SPEC-STATE-003
   /** 線の端。`[*]` は、線の元なら開始、先なら終了 */
-  endOf(written: string, isTarget: boolean): Draft {
+  endOf(written: string, isTarget: boolean, line: Line, at: number): Draft {
     const scope = this.open.at(-1)?.state ?? null;
-    if (written === '[*]') return this.special(isTarget ? 'end' : 'start', scope);
+    if (written === '[*]') return this.special(isTarget ? 'end' : 'start', scope, line);
     const history = /\[H(\*?)\]$/.exec(written);
-    if (!history) return this.find(written);
+    if (!history) return this.find(written, line, at);
     const name = written.slice(0, history.index);
-    return this.special(history[1] ? 'deepHistory' : 'history', name ? this.find(name) : scope);
+    const owner = name ? this.find(name, line, at) : scope;
+    return this.special(history[1] ? 'deepHistory' : 'history', owner, line);
   }
 
   // @trace SPEC-STATE-002
-  readState(line: Line, { groups: g = {} }: RegExpExecArray) {
+  readState(line: Line, match: RegExpExecArray) {
+    const { groups: g = {} } = match;
     this.hasState = true;
-    const state = this.find(g.id ?? g.id2 ?? g.id3 ?? '');
+    const name = placeOf(line, match, 'id', 'id2', 'id3') as Range;
+    const state = this.find(g.id ?? g.id2 ?? g.id3 ?? '', line, name.start);
+    const { place } = state;
+    place.declarations.push({ line: line.number, name, hasText: g.text !== undefined });
+    place.label = placeOf(line, match, 'label', 'label2') ?? place.label;
     const label = g.label ?? g.label2;
     if (label) state.label = textLines(unquote(label));
     state.kind = kindOf(g.rest ?? '') ?? state.kind;
     state.descriptions.push(...linesOf(g.text));
-    if (g.open) this.open.push({ state, line });
+    if (!g.open) return;
+    this.open.push({ state, line });
+    place.blocks.push({ region: state.regions - 1, from: line.number, to: null });
   }
 
-  readTransition(line: Line, { groups: g = {} }: RegExpExecArray) {
+  readTransition(line: Line, match: RegExpExecArray) {
+    const { groups: g = {} } = match;
+    const [atLeft, atRight] = ['left', 'right'].map((side) => placeOf(line, match, side)?.start);
     const isReversed = g.leftHead !== undefined;
     // 書いた順に作る。図に並ぶ順が決まるため
-    const left = this.endOf(g.left ?? '', isReversed).id;
-    const right = this.endOf(g.right ?? '', !isReversed).id;
+    const left = this.endOf(g.left ?? '', isReversed, line, atLeft ?? 0).id;
+    const right = this.endOf(g.right ?? '', !isReversed, line, atRight ?? 0).id;
     const markOf = (mark: string | undefined): Transition['fromMark'] =>
       mark === undefined ? 'none' : mark === 'x' ? 'cross' : 'circle';
     const [leftMark, rightMark] = [markOf(g.leftMark), markOf(g.rightMark)];
     const styles = [...(g.body ?? '').matchAll(/\[([^\]]*)\]/g)].map((m) => m[1]).join(',');
     // `A <-- B` は A を上に置く。`-up->` と `-left->` なら逆
     const isTurned = /^[lu]/.test(g.direction ?? g.direction2 ?? '');
+    const { text } = g;
+    const written = text?.trim() ?? '';
+    // `:` があれば、その次から後ろ。なければ行の終わり
+    const colon = placeOf(line, match, 'text')?.start;
+    const end = line.start + line.text.trimEnd().length;
+    const from =
+      colon === undefined
+        ? end
+        : colon + (written ? (text?.length ?? 0) - (text?.trimStart().length ?? 0) : 0);
+    const before = line.text.slice(0, (colon ?? end + 1) - 1 - line.start).trimEnd().length;
     this.transitions.push({
+      written,
+      place: {
+        text: { start: from, end: Math.max(from, end) },
+        lead: colon === undefined ? ' : ' : written ? '' : ' ',
+        clear: { start: line.start + before, end },
+      },
       ...{ id: `t${this.transitions.length}`, line: line.number },
       ...(isReversed
         ? { from: right, to: left, fromMark: rightMark, toMark: leftMark }
@@ -184,6 +258,13 @@ class Reader {
     if (direction || separator || IGNORED.test(text)) return at + 1;
     if (NOTE.test(text)) {
       this.skip(line, 'メモ');
+      const isOnLink = LINK_NOTE.test(text);
+      if (isOnLink || SIDE_NOTE.test(text))
+        this.attached.push({
+          line: line.number,
+          state: isOnLink ? null : (this.last?.id ?? null),
+          transition: isOnLink ? (this.transitions.at(-1)?.id ?? null) : null,
+        });
       return this.skipBlock(
         lines,
         at,
@@ -203,19 +284,26 @@ class Reader {
     const inside = this.open.at(-1)?.state;
     if (state) this.readState(line, state);
     else if (transition && isOneWay) this.readTransition(line, transition);
-    else if (CLOSE.test(text) && inside) this.open.pop();
-    else if (SPLIT.test(text) && inside) {
+    else if (CLOSE.test(text) && inside) {
+      this.open.pop();
+      const block = inside.place.blocks.at(-1);
+      if (block) block.to = line.number;
+    } else if (SPLIT.test(text) && inside) {
       // 向きは、はじめの 1 本で決まる
       if (inside.regions === 1) inside.isSplitSideways = text.includes('|');
       inside.regions++;
+      const block = inside.place.blocks.at(-1);
+      if (block) block.to = line.number;
+      inside.place.blocks.push({ region: inside.regions - 1, from: line.number, to: null });
     } else {
       const block = knownRawBlock(text);
       if (block) return this.skipBlock(lines, at, block);
-      if (description)
-        this.find(description.groups?.id ?? '').descriptions.push(
-          ...linesOf(description.groups?.text),
-        );
-      else {
+      if (description) {
+        const at = placeOf(line, description, 'id')?.start ?? 0;
+        const state = this.find(description.groups?.id ?? '', line, at);
+        state.descriptions.push(...linesOf(description.groups?.text));
+        state.place.descriptions.push(line.number);
+      } else {
         this.readUnknown(line);
         return this.skipBlock(lines, at, unknownRawBlock(text));
       }
@@ -226,7 +314,7 @@ class Reader {
   read(lines: readonly Line[]): StateRead {
     for (let i = 0; i < lines.length; ) i = this.readStatement(lines, i);
     for (const { line } of this.open) this.skip(line, '読めない行');
-    const { direction, transitions, undrawn, unknown, hasState } = this;
+    const { direction, transitions, undrawn, attached, separator, unknown, hasState } = this;
     // 中に状態があれば、印ではなく箱で囲む
     for (const { parent } of this.drafts.values())
       if (parent !== null) (this.drafts.get(parent) as Draft).kind = 'state';
@@ -236,6 +324,8 @@ class Reader {
       states: [...this.drafts.values()],
       transitions,
       undrawn,
+      attached,
+      separator,
       unknown,
       hasState,
     };
