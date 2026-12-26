@@ -88,7 +88,8 @@ describe('関係線', () => {
     ['A -> B #line:red;line.bold : x', 'A', 'B', 'association'],
     ['"A" --> "B"', 'A', 'B', 'association'],
   ])('%s', (line, from, to, kind) => {
-    const { edges, rawLines } = parse(uml(line));
+    // 線だけでは、シーケンス図とみなされるものがある
+    const { edges, rawLines } = parse(uml('class A', line));
     expect(rawLines).toEqual([]);
     expect(edges.map((e) => [e.from, e.to, e.kind])).toEqual([[from, to, kind]]);
   });

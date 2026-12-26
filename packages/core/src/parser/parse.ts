@@ -30,6 +30,7 @@ import {
   TRANSPARENT,
 } from './patterns.ts';
 import { knownRawBlock, type RawBlock, unknownRawBlock } from './raw-blocks.ts';
+import { findSequence, SEQUENCE } from './sequence.ts';
 
 const NAMESPACE = 'namespace の中は、図からは変えられません';
 const NESTED = '2 階層目以降の package は、図からは変えられません';
@@ -452,12 +453,27 @@ export function parse(source: string): GraphIR {
   const alien = hasClass
     ? undefined
     : reader.rawLines.find((r) => r.kind === 'statement' && OTHER_DIAGRAM.test(r.text));
-  if (alien || (diagram.end === 0 && source.trim() !== '')) {
+  const relations = reader.pending.filter((p) => p.kind === 'relation');
+  const members = reader.pending.filter((p) => p.kind === 'member');
+  const sequence = findSequence({
+    hasClassPart:
+      hasClass ||
+      reader.otherNames.size > 0 ||
+      reader.statements.some((s) => s.kind === 'container'),
+    relations: relations.map(({ line, match }) => ({ line: line.number, match })),
+    memberNames: members.map(({ match }) => match.groups?.name ?? ''),
+    rawLines: reader.rawLines,
+  });
+  if (alien || sequence !== null || (diagram.end === 0 && source.trim() !== '')) {
     reader.drafts.clear();
     reader.packages.clear();
     reader.edges.length = 0;
     reader.statements.length = 0;
-    reader.problems.push({ line: alien?.line ?? 0, message: '表示できるのは、クラス図だけです' });
+    reader.problems.push(
+      alien || sequence === null
+        ? { line: alien?.line ?? 0, message: '表示できるのは、クラス図だけです' }
+        : { line: sequence, message: SEQUENCE },
+    );
   }
 
   const nodes = [...reader.drafts.values()].map((d): GraphNode => {

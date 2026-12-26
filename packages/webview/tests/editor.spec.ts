@@ -185,6 +185,13 @@ test('書きかけの間は図を残して操作を止め、直すと続けら�
   await expect(node(page, 'B')).toBeVisible();
 });
 
+test('シーケンス図は、図にせず、理由を出す', async ({ page }) => {
+  await code(page).fill(uml('Alice -> Bob : 頼む', 'Bob --> Alice : 返す'));
+  await expect(page.getByRole('alert')).toContainText('シーケンス図');
+  await expect(node(page, 'Alice')).toHaveCount(0);
+  await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
+});
+
 test('断られた名前は、理由を出して欄を残す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
   await node(page, 'A').locator('header').dblclick();
@@ -220,9 +227,9 @@ test('キーボードだけで、選んで名前を変え、消す', async ({ pa
 test('コードを続けて打っても、図が追いつく', async ({ page }) => {
   await open(page, uml('class A'), 'A');
   await code(page).fill('');
-  await code(page).pressSequentially('@startuml\nA --> Typed\n@enduml');
+  await code(page).pressSequentially('@startuml\nclass A\nA --> Typed\n@enduml');
   await expect(node(page, 'Typed')).toBeVisible();
-  await expect(code(page)).toHaveValue('@startuml\nA --> Typed\n@enduml');
+  await expect(code(page)).toHaveValue('@startuml\nclass A\nA --> Typed\n@enduml');
 });
 
 test('多重度・ラベル・操作の欄が、互いに重ならない', async ({ page }) => {

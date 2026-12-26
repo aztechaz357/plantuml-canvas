@@ -132,8 +132,8 @@ describe('メンバー', () => {
       ['class A {', '  +x', '}'],
     ],
     [
-      ['A --> B', 'B --> C'],
-      ['A --> B', 'class A {', '  +x', '}', 'B --> C'],
+      ['class B', 'A --> B', 'B --> C'],
+      ['class B', 'A --> B', 'class A {', '  +x', '}', 'B --> C'],
     ],
   ])('%j に足す', (before, after) => {
     expect(edit(uml(...before), add())).toBe(uml(...after));
@@ -183,20 +183,20 @@ describe('関係線', () => {
     ['A *-- B', 'association', 'A --> B'],
     ['A <--> B', 'association', 'A --> B'],
   ] as const)('%s を %s にする', (before, relation, after) => {
-    const source = uml(before);
+    const source = uml('class A', before);
     expect(edit(source, { kind: 'setRelation', edgeId: edgeId(source), relation })).toBe(
-      uml(after),
+      uml('class A', after),
     );
   });
 
   it('ラベルを足す・変える・消す', () => {
     const relabel = (line: string, label: string) => {
-      const source = uml(line);
+      const source = uml('class A', line);
       return edit(source, { kind: 'relabelEdge', edgeId: edgeId(source), label });
     };
-    expect(relabel('A --> B', '使う')).toBe(uml('A --> B : 使う'));
-    expect(relabel('A --> B: x', 'y')).toBe(uml('A --> B : y'));
-    expect(relabel('A --> B : x', '')).toBe(uml('A --> B'));
+    expect(relabel('A --> B', '使う')).toBe(uml('class A', 'A --> B : 使う'));
+    expect(relabel('A --> B: x', 'y')).toBe(uml('class A', 'A --> B : y'));
+    expect(relabel('A --> B : x', '')).toBe(uml('class A', 'A --> B'));
   });
 
   it('宣言に書いた線は断る', () => {
@@ -218,7 +218,7 @@ describe('消す', () => {
   });
 
   it('線にだけ現れるノードは、宣言にして残す', () => {
-    const source = uml('A --> B', 'B --> C');
+    const source = uml('A ..> B', 'B --> C');
     expect(edit(source, remove([], [edgeId(source)]))).toBe(uml('class A', 'B --> C'));
     expect(edit(source, remove(['B']))).toBe(uml('class A', 'class C'));
     expect(edit(uml('class A extends B'), remove(['A']))).toBe(uml('class B'));
