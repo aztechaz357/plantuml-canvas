@@ -269,3 +269,21 @@ test.describe('配布ファイル', () => {
     await expect.poll(vscode.saved).toBe(uml(SHADOW, 'class User', 'class B', 'User --> B'));
   });
 });
+
+test.describe('シーケンス図', () => {
+  test.use({ content: uml("' 残す", 'A -> B : 頼む') });
+  // @verifies SPEC-SYNC-001 SPEC-SEQ-008 SPEC-SEQ-013
+  test('ST-VSCODE-11 シーケンス図を変えると文書が変わり、保存できる', async ({ vscode }) => {
+    const { page, diagram, saved } = vscode;
+    await vscode.waitForDiagram();
+    const actions = diagram.getByRole('toolbar', { name: '選んだものへの操作' });
+    await diagram.locator('[data-message="m0"] text').click();
+    await actions.getByRole('combobox', { name: '矢印の種類' }).selectOption('破線 -->');
+    await expect(codeLines(vscode).filter({ hasText: 'A --> B : 頼む' })).toBeVisible();
+    await diagram.locator('[data-participant="B"]').click();
+    await actions.getByRole('combobox', { name: '参加者の種類' }).selectOption('人');
+    await page.keyboard.press('Control+s');
+    await expect.poll(saved).toBe(uml('participant A', 'actor B', "' 残す", 'A --> B : 頼む'));
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});

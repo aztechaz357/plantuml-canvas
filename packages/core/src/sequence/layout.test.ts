@@ -1,6 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { readDiagram } from '../read-diagram.ts';
+import { sequenceLine } from '../testing/random-sequence.ts';
 import {
   layoutSequence,
   messageLines,
@@ -23,31 +24,6 @@ const meets = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 const holds = (a: Rect, b: Rect) =>
   a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height;
-
-const name = fc.constantFrom('A', 'B', 'C', 'D');
-const text = fc.constantFrom('', ' : x', ' : 長い長い長い文です', ' : a\\nb');
-const join = (...parts: fc.Arbitrary<string>[]) => fc.tuple(...parts).map((t) => t.join(' '));
-const line = fc.oneof(
-  join(
-    ...[name, fc.constantFrom('->', '-->', '<-', '<->'), name],
-    ...[fc.constantFrom('', '', '++', '--', '--++', '**', '!!'), text],
-  ),
-  fc
-    .tuple(fc.constantFrom('[-> A', 'B ->]', '?-> C', 'D ->?', '& A -> B'), text)
-    .map((t) => t.join('')),
-  join(
-    fc.constantFrom('alt', 'loop', 'else', 'group'),
-    fc.constantFrom('', 'x', '長い条件の文です'),
-  ),
-  fc.constant('end'),
-  join(fc.constantFrom('activate', 'deactivate', 'destroy', 'create'), name),
-  join(fc.constantFrom('note', 'hnote', '/ note', '/ rnote'), fc.constant('over'), name, text),
-  fc.tuple(name, name).map(([a, b]) => `note over ${a}, ${b} : 2 人にかかるメモ`),
-  join(fc.constantFrom('note left', 'note right', 'note across'), fc.constant(': 長めのメモです')),
-  join(fc.constantFrom('note left of', 'note right of', 'ref over'), name, fc.constant(': 横')),
-  fc.constantFrom('== 区切り ==', '...', '|||', 'autonumber', 'actor "人 の\\n名前" as D'),
-  fc.constantFrom('box 囲み', 'end box', 'participant E', 'participant B'),
-);
 
 // @verifies SPEC-SEQ-006 SPEC-SEQ-007 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012
 describe('UT-SEQLAYOUT シーケンス図の配置', () => {
@@ -75,7 +51,7 @@ describe('UT-SEQLAYOUT シーケンス図の配置', () => {
 
   it('どんな図でも、重ならずに図の中に収まる', async () => {
     await fc.assert(
-      fc.property(fc.array(line, { minLength: 1, maxLength: 14 }), (lines) => {
+      fc.property(fc.array(sequenceLine, { minLength: 1, maxLength: 14 }), (lines) => {
         const { participants, items, notes, frames, boxes, bars, crosses, width, height } = layout(
           ...['participant A', ...lines],
         );

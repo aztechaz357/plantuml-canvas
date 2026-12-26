@@ -30,7 +30,7 @@ function keepInside(bar: HTMLElement | null) {
   bar.style.translate = `${x}px ${y}px`;
 }
 
-function Bar({ name, children }: { name: string; children: ReactNode }) {
+export function Bar({ name, children }: { name: string; children: ReactNode }) {
   const bar = useRef<HTMLDivElement>(null);
   useViewport();
   // 図を動かすか、中のボタンが変わるたびに置き直す
@@ -48,7 +48,7 @@ function Bar({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-function RemoveButton({ label = '消す' }: { label?: string }) {
+export function RemoveButton({ label = '消す' }: { label?: string }) {
   const removeSelection = useEditor((s) => s.removeSelection);
   return (
     <button type="button" onClick={removeSelection}>
@@ -200,6 +200,7 @@ export function SelectionBar({ routeOf }: { routeOf: (edgeId: string) => EdgePat
   const isEditing = useEditor((s) => s.editing !== null);
   const isStopped = useEditor((s) => s.problem !== null);
   if (!selection || isEditing || isStopped) return null;
+  if (selection.kind === 'participant' || selection.kind === 'message') return null;
   if (selection.kind === 'edge') {
     const middle = routeOf(selection.id)?.middle;
     if (!middle) return null;

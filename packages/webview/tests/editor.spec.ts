@@ -255,7 +255,7 @@ test('ST-SEQ-01 シーケンス図を表示し、本文に合わせて変え、�
     ),
   );
   await expect(participants).toHaveText(['利用者', 'Api']);
-  await expect(tools(page)).toHaveCount(0);
+  await expect(tools(page)).toContainText('参加者');
   await expect(page.locator('.message')).toHaveCount(3);
   await expect(page.locator('.message').first()).toHaveText('頼む');
   await expect(page.getByText('後半', { exact: true })).toBeVisible();
@@ -306,6 +306,106 @@ test('ST-SEQ-02 活性・枠・メモ・囲みを、文がはみ出さずに表�
     }),
   );
   expect(overflows).toEqual([]);
+});
+
+const person = (page: Page, id: string) => page.locator(`[data-participant="${id}"]`);
+const message = (page: Page, id: string) => page.locator(`[data-message="${id}"]`);
+/** `id` の縦の線の上で、`message` から `down` だけ下の所 */
+async function onLine(page: Page, id: string, from: string, down: number) {
+  const line = await page.locator(`[data-lifeline="${id}"]`).boundingBox();
+  const at = await message(page, from).locator('.line').boundingBox();
+  if (!line || !at) throw new Error(`${id} か ${from} が見えない`);
+  return { x: line.x + line.width / 2, y: at.y + down };
+}
+
+// @verifies SPEC-SEQ-008 SPEC-SEQ-015
+test('ST-SEQ-03 参加者を足し、名前と種類を変え、消し、元に戻せる', async ({ page }) => {
+  const before = uml("' 残す", 'A -> B : x', 'note over B : B のメモ');
+  await code(page).fill(before);
+  await tools(page).getByRole('button', { name: '＋ 参加者' }).click();
+  const field = page.getByRole('textbox', { name: '参加者の名前' });
+  await expect(field).toBeFocused();
+  await field.fill('倉庫 係');
+  await field.press('Enter');
+  const added = ['participant A', 'participant B', 'participant "倉庫 係"', "' 残す"];
+  await expect(code(page)).toHaveValue(uml(...added, 'A -> B : x', 'note over B : B のメモ'));
+
+  await person(page, 'B').dblclick();
+  await field.fill('A');
+  await field.press('Enter');
+  await expect(page.getByRole('status')).toContainText('A は、もうあります');
+  await field.fill('窓口');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(
+    uml(...added.with(1, 'participant 窓口'), 'A -> 窓口 : x', 'note over 窓口 : B のメモ'),
+  );
+  await actions(page).getByRole('combobox', { name: '参加者の種類' }).selectOption('データベース');
+  await expect(person(page, '窓口')).toHaveAttribute('data-shape', 'database');
+
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml('participant A', 'participant "倉庫 係"', "' 残す"));
+  await expect(actions(page)).toHaveCount(0);
+  await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(before);
+  await page.keyboard.press('Control+y');
+  await expect(person(page, '参加者1')).toBeVisible();
+});
+
+// @verifies SPEC-SEQ-013 SPEC-SEQ-014 SPEC-SEQ-016
+test('ST-SEQ-04 線から線へのドラッグでメッセージを足し、変え、消せる', async ({ page }) => {
+  await code(page).fill(
+    uml('A -> B : 一', "' 二の前", 'B -> C : 二', 'C -> A ++ : 三', 'return 四'),
+  );
+  await expect(message(page, 'm3')).toBeVisible();
+  await drag(page, await onLine(page, 'C', 'm0', 14), await onLine(page, 'A', 'm0', 14));
+  const field = page.getByRole('textbox', { name: 'メッセージの文' });
+  await expect(field).toBeFocused();
+  await field.fill('間');
+  await field.press('Enter');
+  const rest = ["' 二の前", 'B -> C : 二', 'C -> A ++ : 三', 'return 四'];
+  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'C -> A : 間', ...rest));
+
+  const kind = actions(page).getByRole('combobox', { name: '矢印の種類' });
+  await kind.selectOption('届かない ->x');
+  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'C ->x A : 間', ...rest));
+  await actions(page).getByRole('button', { name: '消す' }).click();
+  await expect(code(page)).toHaveValue(uml('A -> B : 一', ...rest));
+
+  // 始めた活性を後で終えているので、消せない
+  await message(page, 'm2').locator('text').click();
+  await page.keyboard.press('Delete');
+  await expect(page.getByRole('status')).toContainText('6 行目');
+  // return は、矢印の種類を変えられない
+  await message(page, 'm3').locator('text').click();
+  await expect(kind).toHaveCount(0);
+  await page.keyboard.press('F2');
+  await field.fill('済み');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml('A -> B : 一', ...rest.with(3, 'return 済み')));
+
+  // 自分へ。動かさずに離すと、何も足さない
+  const start = await onLine(page, 'B', 'm0', 14);
+  await page.mouse.click(start.x, start.y);
+  await expect(field).toHaveCount(0);
+  await drag(page, start, { x: start.x, y: start.y + 8 });
+  await expect(field).toBeFocused();
+  await field.press('Escape');
+  await expect(code(page)).toHaveValue(
+    uml('A -> B : 一', 'B -> B', ...rest.with(3, 'return 済み')),
+  );
+});
+
+// @verifies SPEC-SEQ-008 SPEC-SEQ-014
+test('ST-SEQ-05 マウスを使わずに、メッセージを足せる', async ({ page }) => {
+  await code(page).fill(uml('A -> B : 一'));
+  await person(page, 'B').focus();
+  await page.keyboard.press('Enter');
+  await expect(person(page, 'B')).toHaveAttribute('aria-pressed', 'true');
+  await actions(page).getByRole('combobox', { name: 'メッセージを送る相手' }).selectOption('A へ');
+  await page.keyboard.type('返事');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'B -> A : 返事'));
 });
 
 // @verifies SPEC-SAFE-004

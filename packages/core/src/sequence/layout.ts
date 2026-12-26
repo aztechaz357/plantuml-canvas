@@ -63,6 +63,7 @@ export type PlacedFrame = Rect & {
   readonly sections: readonly { readonly y: number; readonly text: readonly string[] }[];
 };
 export type PlacedBox = Rect & { readonly line: number; readonly label: readonly string[] };
+export type Row = { readonly line: number; readonly y: number };
 export interface SequenceLayout {
   readonly width: number;
   readonly height: number;
@@ -76,6 +77,8 @@ export interface SequenceLayout {
   readonly bars: readonly Rect[];
   /** 破棄の ×の中心 */
   readonly crosses: readonly { readonly x: number; readonly y: number }[];
+  /** 間に文を足せる所。`y` より上に足すなら、`line` の行の前に書く */
+  readonly rows: readonly Row[];
 }
 
 export const TEXT_LINE = 18;
@@ -109,6 +112,8 @@ const BAR_WIDTH = 10;
 /** 重なった活性の帯を、右にずらす幅 */
 const BAR_STEP = 5;
 const MIN_BAR_HEIGHT = 20;
+/** 枠や区切りの上端から、ここまでなら、その前とみなす */
+const ROW_EDGE = 8;
 
 export const headHeight = ({ shape, label }: Participant) =>
   label.length * TEXT_LINE + (shape === 'participant' ? HEAD_PADDING * 2 : ICON_HEIGHT + 4);
@@ -379,6 +384,9 @@ class Placer {
   readonly tops: number[];
   readonly lifeBottoms: (number | null)[];
   readonly creating = new Set<number>();
+  readonly rows: Row[] = [];
+  /** 次のメッセージで作る参加者の、`create` の行 */
+  createLine: number | null = null;
   y: number;
   /** 直前のメモの上端 */
   noteTop: number | null = null;
@@ -612,8 +620,29 @@ class Placer {
     this.y += FRAME_PADDING;
   }
 
+  // @trace SPEC-SEQ-014
+  /** 前のものに付くメモと、`&` や `/` で並べるものの前には、足すと付く先が変わるので足せない。 */
+  addRow(item: Exclude<SequenceItem, Life>, top: number) {
+    const isAttached = item.kind === 'note' && item.place !== 'across' && item.ids.length === 0;
+    const isBeside = 'isParallel' in item && item.isParallel;
+    if (!isAttached && !isBeside) {
+      const y = item.kind === 'message' ? (this.messages.at(-1)?.y ?? top) : top + ROW_EDGE;
+      this.rows.push({ line: this.createLine ?? item.line, y });
+    }
+    if (item.kind === 'message') this.createLine = null;
+  }
+
   placeItem(item: SequenceItem) {
-    if (item.kind === 'life') return this.placeLife(item);
+    if (item.kind === 'life') {
+      if (item.change === 'create') this.createLine ??= item.line;
+      return this.placeLife(item);
+    }
+    const top = this.y;
+    this.#place(item);
+    this.addRow(item, top);
+  }
+
+  #place(item: Exclude<SequenceItem, Life>) {
     if (item.kind === 'note' || item.kind === 'ref') return this.placeNote(item);
     this.noteTop = null;
     const canShare = this.isAfterMessage;
@@ -664,7 +693,7 @@ class Placer {
       return { kind: 'message', message: m.message, ...this.endsOf(m), y: m.y, isSelf };
     });
     return {
-      ...{ width: a.width, height, notes: this.notes, crosses: this.crosses },
+      ...{ width: a.width, height, notes: this.notes, crosses: this.crosses, rows: this.rows },
       items: [...this.bands, ...messages],
       frames: this.frames.sort((p, q) => p.depth - q.depth).map((f) => f.frame),
       bars: this.bars.sort((p, q) => p.level - q.level).map((b) => b.bar),

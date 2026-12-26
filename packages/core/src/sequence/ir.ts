@@ -16,6 +16,18 @@ export interface Participant {
   /** 図に出す名前。行ごと */
   readonly label: readonly string[];
   readonly shape: ParticipantShape;
+  /** 本文に書いた、図に出す名前。`\n` や飾りの印も、そのまま */
+  readonly written: string;
+  /** `id` を書いた、すべての場所。引用符も含む */
+  readonly names: readonly Range[];
+  /** 別名（`as`）を付けたときの、図に出す名前の場所 */
+  readonly labelRange: Range | null;
+  /** `[` と `]` の間に、名前を何行にも書いている */
+  readonly isBlock: boolean;
+  /** `actor` などと書いた場所。宣言がなければ `null` */
+  readonly shapeRange: Range | null;
+  /** 宣言の行の、始まりから終わり */
+  readonly declarations: readonly Range[];
 }
 
 /** `upper` と `lower` は、片側だけの矢印。`arrowCircle` は、矢印の先に丸が付く */
@@ -44,6 +56,23 @@ export interface Message {
   /** `autonumber` の番号 */
   readonly number: string | null;
   readonly text: readonly string[];
+  /** 本文に書いた文 */
+  readonly written: string;
+  /** `return` で書いた */
+  readonly isReturn: boolean;
+  readonly place: MessagePlace;
+}
+
+/** 書き換えるときに使う、本文の中の場所 */
+export interface MessagePlace {
+  /** 矢印。`return` では `null` */
+  readonly arrow: Range | null;
+  /** 矢印の中の `[#red]` など */
+  readonly style: string;
+  /** `&` と、その後の空白 */
+  readonly parallel: Range | null;
+  /** 文を置き換える場所と、その前に足す文字。`clear` は、文をなくすときに消す場所 */
+  readonly text: { readonly range: Range; readonly lead: string; readonly clear: Range };
 }
 
 /** メッセージの間に出すもの。`divider` は `== 区切り ==`、`delay` は `...`、`space` は `|||` */
@@ -78,6 +107,8 @@ export type NoteShape = 'note' | 'hnote' | 'rnote';
 export interface Note {
   readonly kind: 'note';
   readonly line: number;
+  /** 始まりの行から、終わりの行まで */
+  readonly range: Range;
   readonly shape: NoteShape;
   /** `left` と `right` で `ids` が空なら、直前のメッセージに付く */
   readonly place: 'left' | 'right' | 'over' | 'across';
@@ -89,6 +120,8 @@ export interface Note {
 export interface Reference {
   readonly kind: 'ref';
   readonly line: number;
+  /** 始まりの行から、終わりの行まで */
+  readonly range: Range;
   readonly ids: readonly string[];
   readonly text: readonly string[];
 }
