@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 44 | 44 |
-| 実装済みの仕様 → 実装（制約を除く） | 39 | 39 |
-| テスト → 仕様 | 57 | 57 |
-| 計画中の仕様 | 8 | — |
+| 実装済みの仕様 → テスト | 46 | 46 |
+| 実装済みの仕様 → 実装（制約を除く） | 41 | 41 |
+| テスト → 仕様 | 58 | 58 |
+| 計画中の仕様 | 7 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -46,7 +46,8 @@
 | [REQ-EDIT-03](requirements-spec.md#edit) | <a id="spec-edit-006"></a>**SPEC-EDIT-006** 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [planAddPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planPlaceInPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRenamePackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRemovePackage](../../packages/core/src/serializer/package-edits.ts)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[PackageActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITPACKAGE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
 | [REQ-EDIT-04](requirements-spec.md#edit) | <a id="spec-edit-007"></a>**SPEC-EDIT-007** クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [planRemove](../../packages/core/src/serializer/remove-edits.ts) | [ST-EDIT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
 | [REQ-EDIT-05](requirements-spec.md#edit) | <a id="spec-edit-008"></a>**SPEC-EDIT-008** Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [Editor](../../packages/webview/src/App.tsx) | [ST-EDIT-05](../../packages/webview/tests/editor.spec.ts) | ✅ |
-| [REQ-EDIT-06](requirements-spec.md#edit) | <a id="spec-edit-009"></a>**SPEC-EDIT-009** クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す | — | — | 📝 計画 [#19](https://github.com/aztechaz357/plantuml-canvas/issues/19) |
+| [REQ-EDIT-06](requirements-spec.md#edit) | <a id="spec-edit-009"></a>**SPEC-EDIT-009** クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [withTargets](../../packages/core/src/parser/targets.ts)<br>[renameTargets](../../packages/core/src/serializer/node-edits.ts) | [UT-POINTED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-EDIT-06](requirements-spec.md#edit) | <a id="spec-edit-013"></a>**SPEC-EDIT-013** クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [withTargets](../../packages/core/src/parser/targets.ts)<br>[planRemove](../../packages/core/src/serializer/remove-edits.ts) | [UT-POINTED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-EDIT-07](requirements-spec.md#edit) | <a id="spec-edit-010"></a>**SPEC-EDIT-010** つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる | — | — | 📝 計画 [#21](https://github.com/aztechaz357/plantuml-canvas/issues/21) |
 | [REQ-EDIT-08](requirements-spec.md#edit) | <a id="spec-edit-011"></a>**SPEC-EDIT-011** enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | — | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
 | [REQ-EDIT-09](requirements-spec.md#edit) | <a id="spec-edit-012"></a>**SPEC-EDIT-012** 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | — | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
@@ -67,7 +68,7 @@
 |---|---|---|---|---|
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**SPEC-SAFE-001** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-EOL](../../packages/core/src/parser/parse.test.ts)<br>[UT-UNTOUCHED](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-002"></a>**SPEC-SAFE-002** 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [isExpectedEdit](../../packages/core/src/serializer/check.ts)<br>[planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-ANYEDIT](../../packages/core/src/serializer/random-edits.test.ts)<br>[UT-STORE](../../packages/webview/src/store/editor-store.test.ts) | ✅ |
-| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-003"></a>**SPEC-SAFE-003** メモや hide など、図にしない行がクラスを指しているときは、行番号を出して断る | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[refuseIfNoted](../../packages/core/src/serializer/remove-edits.ts) | [UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-003"></a>**SPEC-SAFE-003** 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[refuseIfNoted](../../packages/core/src/serializer/remove-edits.ts) | [UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-POINTED](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-REMOVE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-004"></a>**SPEC-SAFE-004** 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [nameProblem](../../packages/core/src/names.ts)<br>[memberText](../../packages/core/src/serializer/node-edits.ts) | [ST-EDIT-04](../../packages/webview/tests/editor.spec.ts)<br>[UT-EDITMEMBER](../../packages/core/src/serializer/plan-edit.test.ts)<br>[UT-EDITNODE](../../packages/core/src/serializer/plan-edit.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-005"></a>**SPEC-SAFE-005** 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [planEdit](../../packages/core/src/serializer/plan-edit.ts) | [UT-SEQUENCE](../../packages/core/src/parser/sequence.test.ts) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-006"></a>**SPEC-SAFE-006** 操作の後に逆の操作をすると、本文が元に戻る | — | [UT-ROUNDTRIP](../../packages/core/src/serializer/round-trip.test.ts) | ✅ |
@@ -134,13 +135,15 @@
 | [SPEC-EDIT-006](#spec-edit-006) | ●4 | ●2 |  |  | ○2 | ○1 |  |
 | [SPEC-EDIT-007](#spec-edit-007) | ●1 |  |  |  | ○2 | ○1 |  |
 | [SPEC-EDIT-008](#spec-edit-008) |  | ●1 |  |  |  | ○1 |  |
+| [SPEC-EDIT-009](#spec-edit-009) | ●2 |  |  |  | ○1 |  |  |
+| [SPEC-EDIT-013](#spec-edit-013) | ●2 |  |  |  | ○1 |  |  |
 | [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  |  | ○1 |  |  |
 | [SPEC-MOVE-002](#spec-move-002) | ●3 | ●1 |  |  | ○4 | ○2 |  |
 | [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  |  |  | ○1 |  |
 | [SPEC-MOVE-004](#spec-move-004) |  | ●1 |  |  | ○1 |  |  |
 | [SPEC-SAFE-001](#spec-safe-001) | ●1 |  |  |  | ○3 | ○1 |  |
 | [SPEC-SAFE-002](#spec-safe-002) | ●2 |  |  |  | ○2 |  |  |
-| [SPEC-SAFE-003](#spec-safe-003) | ●2 |  |  |  | ○2 |  |  |
+| [SPEC-SAFE-003](#spec-safe-003) | ●2 |  |  |  | ○3 |  |  |
 | [SPEC-SAFE-004](#spec-safe-004) | ●2 |  |  |  | ○2 | ○1 |  |
 | [SPEC-SAFE-005](#spec-safe-005) | ●1 |  |  |  | ○1 |  |  |
 | [SPEC-SAFE-006](#spec-safe-006) |  |  |  |  | ○1 |  |  |
@@ -173,13 +176,14 @@
 | [packages/core/src/parser/parse.ts](../../packages/core/src/parser/parse.ts) | [SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-001](#spec-view-001)、[SPEC-VIEW-002](#spec-view-002)、[SPEC-VIEW-003](#spec-view-003)、[SPEC-VIEW-004](#spec-view-004)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
 | [packages/core/src/parser/raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [SPEC-VIEW-006](#spec-view-006) |
 | [packages/core/src/parser/sequence.ts](../../packages/core/src/parser/sequence.ts) | [SPEC-VIEW-010](#spec-view-010) |
+| [packages/core/src/parser/targets.ts](../../packages/core/src/parser/targets.ts) | [SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-013](#spec-edit-013) |
 | [packages/core/src/serializer/check.ts](../../packages/core/src/serializer/check.ts) | [SPEC-SAFE-002](#spec-safe-002) |
 | [packages/core/src/serializer/edge-edits.ts](../../packages/core/src/serializer/edge-edits.ts) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-005](#spec-edit-005) |
-| [packages/core/src/serializer/node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-SAFE-003](#spec-safe-003)、[SPEC-SAFE-004](#spec-safe-004) |
+| [packages/core/src/serializer/node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-009](#spec-edit-009)、[SPEC-SAFE-003](#spec-safe-003)、[SPEC-SAFE-004](#spec-safe-004) |
 | [packages/core/src/serializer/package-edits.ts](../../packages/core/src/serializer/package-edits.ts) | [SPEC-EDIT-006](#spec-edit-006) |
 | [packages/core/src/serializer/plan-edit.ts](../../packages/core/src/serializer/plan-edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-SAFE-005](#spec-safe-005) |
 | [packages/core/src/serializer/position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [SPEC-MOVE-002](#spec-move-002) |
-| [packages/core/src/serializer/remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [SPEC-EDIT-007](#spec-edit-007)、[SPEC-SAFE-003](#spec-safe-003) |
+| [packages/core/src/serializer/remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [SPEC-EDIT-007](#spec-edit-007)、[SPEC-EDIT-013](#spec-edit-013)、[SPEC-SAFE-003](#spec-safe-003) |
 | [packages/core/src/serializer/text-edit.ts](../../packages/core/src/serializer/text-edit.ts) | [SPEC-SAFE-001](#spec-safe-001) |
 | [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |

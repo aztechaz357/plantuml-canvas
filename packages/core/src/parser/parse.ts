@@ -31,6 +31,7 @@ import {
 } from './patterns.ts';
 import { knownRawBlock, type RawBlock, unknownRawBlock } from './raw-blocks.ts';
 import { findSequence, SEQUENCE } from './sequence.ts';
+import { withTargets } from './targets.ts';
 
 const NAMESPACE = 'namespace の中は、図からは変えられません';
 const NESTED = '2 階層目以降の package は、図からは変えられません';
@@ -126,6 +127,8 @@ class Reader {
   readonly statements: Statement[] = [];
   readonly problems: Problem[] = [];
   readonly pending: Pending[] = [];
+  /** 何行にもわたる部分の、始まりから終わり */
+  readonly blockEnds = new Map<number, number>();
   /** メモなど、クラスではないものの名前 */
   readonly otherNames = new Set<string>();
   readonly containers: Container[] = [];
@@ -134,7 +137,7 @@ class Reader {
 
   addRaw({ number, start, end, text }: Line, kind: RawLine['kind'], nodeId: string | null = null) {
     if (text.trim() === '') return;
-    this.rawLines.push({ line: number, range: { start, end }, text, kind, nodeId });
+    this.rawLines.push({ line: number, range: { start, end }, text, kind, nodeId, target: null });
   }
 
   /** `at` の行から図にしない部分を読み、次に読む行の番号を返す。 */
@@ -146,7 +149,10 @@ class Reader {
     for (let i = at + 1; i < lines.length; i++) {
       const line = lines[i] as Line;
       this.addRaw(line, block.bodyKind, nodeId);
-      if (block.isEnd(line.text)) return i + 1;
+      if (block.isEnd(line.text)) {
+        this.blockEnds.set(first.start, line.end);
+        return i + 1;
+      }
     }
     this.problems.push({ line: first.number, message: 'この行で始まる部分が、閉じていません' });
     return lines.length;
@@ -490,6 +496,7 @@ export function parse(source: string): GraphIR {
     };
   });
   const byStart = (a: { range: Range }, b: { range: Range }) => a.range.start - b.range.start;
+  const statements = reader.statements.sort(byStart);
   return {
     direction: reader.direction,
     nodes,
@@ -499,9 +506,15 @@ export function parse(source: string): GraphIR {
       close: p.close ?? p.open,
       nodeIds: nodes.filter((n) => n.packageId === p.id).map((n) => n.id),
     })),
-    rawLines: reader.rawLines.sort(byStart),
+    rawLines: withTargets({
+      rawLines: reader.rawLines.sort(byStart),
+      statements,
+      noteEnds: reader.blockEnds,
+      isNode: (id) =>
+        reader.drafts.has(id) && !reader.otherNames.has(id) && !reader.packages.has(id),
+    }),
     positions,
-    statements: reader.statements.sort(byStart),
+    statements,
     diagram,
     problems: reader.problems,
   };

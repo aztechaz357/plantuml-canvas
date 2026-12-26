@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphIR } from '../ir/graph.ts';
+import type { GraphEdge, GraphIR, Target } from '../ir/graph.ts';
 import { normalizeLabel } from './edge-edits.ts';
 import type { GraphOperation, RelationKind } from './operation.ts';
 import { roundPoint } from './position-edits.ts';
@@ -29,9 +29,24 @@ type Facts = {
     | 'isHidden'
   > & { readonly id: string })[];
   packages: { id: string; label: string; parent: string | null }[];
-  rawLines: { text: string; nodeId: string | null }[];
+  /** `target` は、その行を含むメモや hide が指すクラス */
+  rawLines: { text: string; nodeId: string | null; target: string | null }[];
   positions: Map<string, string>;
 };
+
+function rawFactsOf({ rawLines }: GraphIR): Facts['rawLines'] {
+  let block: Target | null = null;
+  return rawLines.map(({ text, nodeId, range, target }) => {
+    if (target) block = target;
+    else if (block && block.block.end <= range.start) block = null;
+    const name = target?.name;
+    // 指す名前は `target` で比べる
+    const shown = name
+      ? `${text.slice(0, name.start - range.start)}\n${text.slice(name.end - range.start)}`
+      : text;
+    return { text: shown.trim(), nodeId, target: block?.nodeId ?? null };
+  });
+}
 
 function factsOf(graph: GraphIR): Facts {
   return {
@@ -41,7 +56,7 @@ function factsOf(graph: GraphIR): Facts {
     })),
     edges: graph.edges.map(({ place, isReversed, ...edge }) => edge),
     packages: graph.packages.map(({ id, label, parent }) => ({ id, label, parent })),
-    rawLines: graph.rawLines.map(({ text, nodeId }) => ({ text: text.trim(), nodeId })),
+    rawLines: rawFactsOf(graph),
     positions: new Map(graph.positions.map((p) => [p.nodeId, `${p.at.x} ${p.at.y}`])),
   };
 }
@@ -81,7 +96,10 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
       const renamed = (id: string) => (id === op.nodeId ? name : id);
       facts.edges = facts.edges.map((e) => ({ ...e, from: renamed(e.from), to: renamed(e.to) }));
       facts.positions = new Map([...facts.positions].map(([id, at]) => [renamed(id), at]));
-      for (const r of facts.rawLines) r.nodeId = r.nodeId && renamed(r.nodeId);
+      for (const r of facts.rawLines) {
+        r.nodeId = r.nodeId && renamed(r.nodeId);
+        r.target = r.target && renamed(r.target);
+      }
       break;
     }
     case 'addMember':
@@ -149,7 +167,9 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
       facts.edges = facts.edges.filter(
         (e) => !op.edgeIds.includes(e.id) && !gone.has(e.from) && !gone.has(e.to),
       );
-      facts.rawLines = facts.rawLines.filter((r) => r.nodeId === null || !gone.has(r.nodeId));
+      facts.rawLines = facts.rawLines.filter(
+        (r) => !gone.has(r.nodeId ?? '') && !gone.has(r.target ?? ''),
+      );
       for (const id of gone) facts.positions.delete(id);
       break;
     }
@@ -175,7 +195,7 @@ function comparable({ direction, nodes, edges, packages, rawLines, positions }: 
       ]),
     ),
     sorted(packages.map((p) => [p.id, p.label, p.parent])),
-    sorted(rawLines.map((r) => [r.text, r.nodeId])),
+    sorted(rawLines.map((r) => [r.text, r.nodeId, r.target])),
     sorted([...positions]),
   ]);
 }

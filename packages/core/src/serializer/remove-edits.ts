@@ -1,19 +1,31 @@
 import type { Statement } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
+import { NOTE_ON_LAST, NOTE_ON_LINK } from '../parser/patterns.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
 import { deleteLines, indentAt, type TextEdit } from './text-edit.ts';
 
 // @trace SPEC-SAFE-003
-/** `note on link` は、すぐ上の線に付く。線を消すと、ほかの線に付いてしまう。 */
-function refuseIfNoted({ source, graph }: Context, statement: Statement) {
-  const next = graph.rawLines.find((r) => r.range.start >= statement.range.end);
-  if (!next || !/^\s*[hr]?note\b.*\bon\s+link\b/.test(next.text)) return;
-  if (source.slice(statement.range.end, next.range.start).trim() !== '') return;
-  refuse(`${next.line + 1} 行目に線のメモがあるので、先にコードで直してください`);
+/** 線のメモと、`of` のないメモは、すぐ前のものに付く。それを消すと、ほかのものに付いてしまう。 */
+function refuseIfNoted({ graph }: Context, removed: ReadonlySet<Statement>) {
+  for (const { kind, text, line, range, target } of graph.rawLines) {
+    if (kind !== 'statement' || target) continue;
+    const isOnLink = NOTE_ON_LINK.test(text);
+    if (!isOnLink && !NOTE_ON_LAST.test(text)) continue;
+    const anchor = graph.statements.findLast(
+      (s) =>
+        s.range.start < range.start &&
+        // `class A extends B` も線を作る
+        (isOnLink
+          ? s.kind === 'relation' || (s.kind === 'class' && s.mentions.length > 1)
+          : s.kind !== 'member'),
+    );
+    if (anchor && removed.has(anchor))
+      refuse(`${line + 1} 行目のメモが、ほかのものに付いてしまうので、先にコードで直してください`);
+  }
 }
 
-// @trace SPEC-EDIT-007
+// @trace SPEC-EDIT-007 SPEC-EDIT-013
 export function planRemove(
   ctx: Context,
   op: Extract<GraphOperation, { kind: 'remove' }>,
@@ -46,7 +58,7 @@ export function planRemove(
         refuse(
           `${s.mentions[0]?.nodeId} の宣言が ${nodeId} を指しているので、先にコードで直してください`,
         );
-  for (const s of removed) if (s.kind === 'relation') refuseIfNoted(ctx, s);
+  refuseIfNoted(ctx, new Set(removed));
 
   // 消す文にだけ現れるノードは、宣言に置き換えて残す
   const written = new Set(kept.flatMap((s) => s.mentions.map((m) => m.nodeId)));
@@ -61,7 +73,13 @@ export function planRemove(
     return { range: s.range, insert };
   });
   const positions = graph.positions.filter((p) => gone.has(p.nodeId));
-  return mergeDeletions([...edits, ...positions.map((p) => deleteLines(source, p.line))]);
+  const targets = graph.rawLines.flatMap(({ target }) =>
+    target && gone.has(target.nodeId) ? target.block : [],
+  );
+  return mergeDeletions([
+    ...edits,
+    ...[...positions.map((p) => p.line), ...targets].map((range) => deleteLines(source, range)),
+  ]);
 }
 
 /** 末尾の行を消すと前の改行も消すので、続けて消す行と範囲が重なる。1 つにまとめる。 */

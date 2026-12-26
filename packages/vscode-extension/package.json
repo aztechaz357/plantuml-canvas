@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",

@@ -90,7 +90,7 @@ describe('UT-STORE 図の画面の状態', () => {
   });
 
   it('断られた操作は、本文を変えずに理由を出す', () => {
-    const source = uml('class A', 'note left of A : x');
+    const source = uml('class A', 'hide A*');
     const { host, state } = open(source);
     expect(state().renameNode('A', 'X')).toBe(false);
     expect(host.getText()).toBe(source);

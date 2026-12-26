@@ -113,6 +113,17 @@ export interface Package {
   readonly locked: string | null;
 }
 
+/** 図にしない行が指すクラス。 */
+export interface Target {
+  readonly nodeId: string;
+  /** 書いてある名前。`note left : x` のように、すぐ前のクラスに付くメモでは `null` */
+  readonly name: Range | null;
+  /** 引用符で囲んだ名前を書ける。`note left of A::run` や `remove A` では書けない */
+  readonly canQuote: boolean;
+  /** メモの終わりまで */
+  readonly block: Range;
+}
+
 /** 図にしない行。本文には、そのまま残る。 */
 export interface RawLine {
   readonly line: number;
@@ -125,6 +136,8 @@ export interface RawLine {
   readonly kind: 'comment' | 'text' | 'setting' | 'statement';
   /** この行が中にあるクラス */
   readonly nodeId: string | null;
+  /** 何行にもわたるメモでは、はじめの行だけにある */
+  readonly target: Target | null;
 }
 
 /** `' @canvas-pos Foo 120 240` */

@@ -1,13 +1,18 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import type { RawLine } from '../ir/graph.ts';
 import { parse } from '../parser/parse.ts';
 import { diagram, operationFor, seed } from '../testing/random-diagram.ts';
 import { planEdit, UNEXPECTED } from './plan-edit.ts';
 
-const rawText = (source: string) =>
-  parse(source)
-    .rawLines.filter((r) => r.nodeId === null)
-    .map((r) => r.text);
+/** クラスの中と、クラスを指すメモや hide を除いた、図にしない行 */
+function rawText(source: string) {
+  const { rawLines } = parse(source);
+  const blocks = rawLines.flatMap((r) => r.target?.block ?? []);
+  const isPointing = ({ range }: RawLine) =>
+    blocks.some((b) => b.start <= range.start && range.start < b.end);
+  return rawLines.filter((r) => r.nodeId === null && !isPointing(r)).map((r) => r.text);
+}
 
 /** 安全のための検査に頼らなくても、書き換えの計算そのものが正しいこと。 */
 // @verifies SPEC-SAFE-001 SPEC-SAFE-002

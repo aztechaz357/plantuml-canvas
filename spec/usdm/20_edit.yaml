@@ -46,11 +46,13 @@ requirements:
   - id: REQ-EDIT-06
     text: メモや hide で指しているクラスも、図から名前を変え、消せること
     reason: note は実際のファイルでよく使うので、断られることが多いため
-    status: planned
-    issue: 19
+    description: 指す相手のいない note や hide が残ると、PlantUML は図の全体をエラーにする。
+    status: implemented
     specs:
       - id: SPEC-EDIT-009
-        text: クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す
+        text: クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない
+      - id: SPEC-EDIT-013
+        text: クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす
   - id: REQ-EDIT-07
     text: 集約・コンポジション・依存の線も、図から引き、変えられること
     reason: クラス図ではよく使う線なのに、今は表示しかできないため
