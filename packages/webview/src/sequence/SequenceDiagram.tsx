@@ -389,10 +389,10 @@ export function SequenceDiagram() {
   );
 }
 
-// @trace SPEC-SEQ-005
+// @trace SPEC-SEQ-005 SPEC-STATE-006
 /** まだ図に出していない行を、種類ごとに知らせる。 */
 export function UndrawnLines() {
-  const undrawn = useEditor((s) => s.sequence?.undrawn);
+  const undrawn = useEditor((s) => (s.sequence ?? s.state)?.undrawn);
   if (!undrawn || undrawn.length === 0) return null;
   const MAX = 3;
   const kinds = [...Map.groupBy(undrawn, (u) => u.what)].map(([what, lines]) => {

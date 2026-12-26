@@ -12,7 +12,7 @@ type Opened = {
 /** 図にできるか、これから書く空のファイル。`skinparam` だけのファイルなどは、図を出しても空になる */
 function isDiagram(text: string): boolean {
   const diagram = readDiagram(text);
-  if (diagram.kind === 'sequence') return true;
+  if (diagram.kind !== 'class') return true;
   const { nodes, packages, rawLines, problems } = diagram.graph;
   return nodes.length + packages.length > 0 || rawLines.length + problems.length === 0;
 }

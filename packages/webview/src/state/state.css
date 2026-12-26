@@ -1,0 +1,149 @@
+.state-node {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  color: #1f2430;
+  font-size: 14px;
+  text-align: center;
+  white-space: pre;
+}
+
+.state-node strong {
+  font-weight: 600;
+}
+
+.state-node .descriptions {
+  margin: 0;
+  padding: 4px 14px;
+  border-top: 1px solid var(--border);
+  text-align: left;
+}
+
+.state-node.state-state {
+  border-radius: 10px;
+  background: #f0f1fe;
+  /* 枠線で中の高さが減らないように、影で描く */
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+
+/* 入れ子の状態 */
+.state-node.composite {
+  background: #fafaff;
+}
+
+.state-node.composite strong {
+  border-radius: 10px 10px 0 0;
+  background: #e8eafc;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+}
+
+.state-node .split {
+  position: absolute;
+  height: 0;
+  border-top: 1.5px dashed var(--border);
+}
+
+.state-node .split.sideways {
+  width: 0;
+  border-top: 0;
+  border-left: 1.5px dashed var(--border);
+}
+
+/* 印だけの状態 */
+.state-start,
+.state-fork,
+.state-join {
+  background: var(--line);
+}
+
+.state-start,
+.state-end,
+.state-history,
+.state-deepHistory,
+.state-entry {
+  border-radius: 50%;
+}
+
+.state-fork,
+.state-join {
+  border-radius: 3px;
+}
+
+.state-end {
+  border: 1.5px solid var(--line);
+  background: radial-gradient(circle, var(--line) 0 6.5px, #fff 7.5px);
+}
+
+.state-history,
+.state-deepHistory {
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--border);
+  background: #f0f1fe;
+  font-size: 13px;
+}
+
+.state-entry {
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+
+.state-node > svg {
+  display: block;
+  overflow: visible;
+  fill: #f0f1fe;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.state-exit > svg {
+  fill: #fff;
+  stroke: var(--line);
+}
+
+.state-node .caption {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  font-size: 12px;
+  translate: -50% 0;
+}
+
+.state-node .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 遷移 */
+.transition .react-flow__edge-path {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.transition .arrow {
+  fill: var(--line);
+}
+
+.transition .mark-cross {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.transition .mark-circle {
+  fill: #fff;
+  stroke: var(--line);
+}
+
+.transition-label {
+  position: absolute;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 88%);
+  font-size: 14px;
+  text-align: center;
+  white-space: pre;
+}

@@ -27,7 +27,7 @@
 | **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
-| **SPEC-VIEW-009** | クラス図とシーケンス図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-009** | クラス図・シーケンス図・状態遷移図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-011** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
 
@@ -71,6 +71,20 @@
 | **SPEC-SEQ-009** | 参加者を左右にドラッグすると、宣言の順が変わる。宣言がなければ、新しい順で宣言を足す | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-018** | メッセージを上下にドラッグすると、文の順が変わる。付いたメモ・活性・create の行・すぐ上のコメントと、& で並べたメッセージも一緒に動く。図の始まりのすぐ下のコメントは、図の見出しとみなして動かさない。参加者もメッセージも、ドラッグの代わりに、操作の欄のボタンで動かせる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-019** | 枠・box・活性・create・destroy を出入りするかまたいで意味が変わる並べ替えは、行番号を出して断る。order で並べた参加者も、理由を出して断る | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+
+## STATE — 状態遷移図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-STATE-001** | PlantUML と同じく、state の宣言か [*]・[H] があり、クラスや参加者など、ほかの図の要素がない本文を状態遷移図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-002** | 状態を、表示名と説明の付いた箱で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-003** | 遷移を、向き・文・実線と破線・端の印と一緒に表示する。[*] は、線の元なら開始、先なら終了とし、囲みと領域ごとに分ける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-004** | 入れ子の状態を、中の状態を囲む箱で表示し、-- と \|\| で分けた領域を、線で仕切って上下か左右に並べる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-005** | 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-006** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-007** | 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-STATE-008** | 状態と遷移を、図から足し、名前と文を変え、つなぎ、消せる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | — | 📝 計画 [#48](https://github.com/aztechaz357/plantuml-canvas/issues/48) |
+| **SPEC-STATE-009** | 状態遷移図のメモを表示し、ドラッグで動かした状態の位置を本文に残す | [REQ-STATE-03](requirements-spec.md#state) | 機能 | — | 📝 計画 [#49](https://github.com/aztechaz357/plantuml-canvas/issues/49) |
 
 ## MOVE — 配置と位置
 

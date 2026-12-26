@@ -238,7 +238,7 @@ test('ST-VIEW-03 書きかけの間は図を残して操作を止め、直すと
 // @verifies SPEC-VIEW-009
 test('ST-VIEW-04 ほかの種類の図は、図にせず、理由を出す', async ({ page }) => {
   await code(page).fill('@startmindmap\n* A\n@endmindmap\n');
-  await expect(page.getByRole('alert')).toContainText('クラス図とシーケンス図だけ');
+  await expect(page.getByRole('alert')).toContainText('クラス図・シーケンス図・状態遷移図だけ');
   await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
 });
 
@@ -566,4 +566,59 @@ test('ST-SAVE-01 Ctrl+S は、VS Code に直接は渡さず、書き換えと同
   await page.keyboard.press('Control+s');
   await page.keyboard.press('Control+Shift+S');
   await expect(page).toHaveTitle('[S]');
+});
+
+// @verifies SPEC-STATE-001 SPEC-STATE-002 SPEC-STATE-003 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-006
+test('ST-STATE-01 状態遷移図を表示し、本文に合わせて変え、ほかの図にも戻る', async ({ page }) => {
+  await code(page).fill(
+    uml(
+      ...[
+        '[*] --> A : 始める',
+        'state "長い名前の状態" as A : 説明の文です',
+        'state X {',
+        '[*] --> B',
+      ],
+      ...['--', 'state C', '}', 'A --> X', 'A -[dashed]-> A : 自分', 'state c <<choice>>'],
+      ...['X --> c', 'c --> [*]', 'c --> X[H]', 'note left of A : メモ'],
+    ),
+  );
+  const states = page.locator('.state-node');
+  await expect(page.locator('.state-state')).toHaveText([
+    ...['長い名前の状態説明の文です', 'X', 'B', 'C'],
+  ]);
+  await expect(page.locator('.state-start')).toHaveCount(2);
+  await expect(page.locator('.state-end')).toHaveCount(1);
+  await expect(page.locator('.state-choice')).toHaveCount(1);
+  await expect(page.locator('.state-history')).toHaveText('H');
+  await expect(page.locator('.split')).toHaveCount(1);
+  await expect(page.locator('.transition')).toHaveCount(7);
+  await expect(page.locator('.transition-label')).toHaveText(['始める', '自分']);
+  await expect(page.locator('footer')).toContainText('メモ（15 行目）');
+  // 文が、箱からはみ出さない
+  const overflows = await states.evaluateAll((all) =>
+    all.flatMap((node) => {
+      const outer = node.getBoundingClientRect();
+      return [...node.querySelectorAll('strong > div, .descriptions > div')].flatMap((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const inner = range.getBoundingClientRect();
+        const isInside =
+          inner.left >= outer.left &&
+          inner.right <= outer.right &&
+          inner.top >= outer.top &&
+          inner.bottom <= outer.bottom + 1;
+        return isInside ? [] : [e.textContent];
+      });
+    }),
+  );
+  expect(overflows).toEqual([]);
+
+  await code(page).fill(uml('[*] --> A', 'A --'));
+  await expect(page.locator('.state-state')).toHaveText(['A']);
+  await expect(page.locator('footer')).toContainText('読めない行（3 行目）');
+  await code(page).fill(uml('A -> B'));
+  await expect(page.locator('.participant')).toHaveCount(2);
+  await expect(states).toHaveCount(0);
+  await code(page).fill(uml('class A'));
+  await expect(node(page, 'A')).toBeVisible();
 });

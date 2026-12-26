@@ -321,6 +321,12 @@ describe('UT-EDITORDER 並べ替え', () => {
       ['A -> B', 'B -> A', 'create C', 'A -> C'],
     ],
     [
+      '付いたメモの行を指しても、次に残る文の前へ動かす',
+      ['A -> A', 'note left : x', 'note over A : y', 'activate A'],
+      message('m0', 2),
+      ['A -> A', 'note left : x', 'activate A', 'note over A : y'],
+    ],
+    [
       '枠を丸ごと越える',
       ['A -> B : 1', 'alt x', '  B -> A', 'end'],
       message('m0', null),
@@ -334,6 +340,7 @@ describe('UT-EDITORDER 並べ替え', () => {
     ['3 行目の box', boxed, participant('A', 'C')],
     ['3 行目の box', boxed, participant('B', null)],
     ['order で', ['participant A order 2', 'A -> B'], participant('A', 'B')],
+    ['何か所も', ['participant A', 'participant B', 'participant A'], participant('A', 'B')],
     ['より後に宣言', ['A -> B', 'participant C'], participant('C', 'A')],
     ['3 行目からの枠', ['A -> B', 'alt x', 'B -> A', 'end'], message('m0', 4)],
     ['2 行目からの枠', ['alt x', 'B -> A', 'else', 'A -> B', 'end'], message('m0', 5)],
