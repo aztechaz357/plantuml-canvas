@@ -1,0 +1,98 @@
+import { encodeName, nameProblem } from '../names.ts';
+import { type Context, refuse } from './context.ts';
+import type { GraphOperation } from './operation.ts';
+import { planMoves } from './position-edits.ts';
+import { deleteLines, indentAt, insertAt, type TextEdit } from './text-edit.ts';
+
+type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kind: K }>;
+
+/** 新しい名前として使えるか確かめ、前後の空白を除いて返す。 */
+export function newName({ graph }: Context, written: string): string {
+  const name = written.trim();
+  const problem = nameProblem(name);
+  if (problem) refuse(problem);
+  if (graph.nodes.some((n) => n.id === name) || graph.packages.some((p) => p.id === name))
+    refuse(`${name} は、もう使われています`);
+  return name;
+}
+
+export function planAddNode(ctx: Context, op: Operation<'addNode'>): TextEdit[] {
+  const name = newName(ctx, op.name);
+  const line = `${op.nodeKind} ${encodeName(name)}`;
+  const edits: TextEdit[] = [];
+  if (op.packageId != null) {
+    const { open, close } = ctx.package(op.packageId);
+    edits.push(ctx.insertInside(open, close.start, [line]));
+  } else edits.push(ctx.append(line));
+  if (op.at) edits.push(...planMoves(ctx, [{ nodeId: name, to: op.at }]));
+  return edits;
+}
+
+export function planRenameNode(ctx: Context, op: Operation<'renameNode'>): TextEdit[] {
+  const node = ctx.editableNode(op.nodeId);
+  const labels = node.declarations.flatMap((d) => d.labelRange ?? []);
+  if (labels.length > 0) {
+    const label = op.name.trim();
+    const problem = nameProblem(label);
+    if (problem) refuse(problem);
+    return label === node.label ? [] : labels.map((range) => ({ range, insert: `"${label}"` }));
+  }
+  if (op.name.trim() === node.id) return [];
+  const name = newName(ctx, op.name);
+  ctx.refuseIfReferenced(node.id);
+  return [...ctx.graph.statements.flatMap((s) => s.mentions), ...ctx.graph.positions]
+    .filter((m) => m.nodeId === node.id)
+    .map(({ range }) => ({ range, insert: encodeName(name) }));
+}
+
+function memberText(written: string): string {
+  const text = written.trim();
+  if (text === '') refuse('メンバーを空にはできません');
+  if (/[\r\n]/.test(text)) refuse('メンバーは 1 行で書いてください');
+  return text;
+}
+
+export function planAddMember(ctx: Context, op: Operation<'addMember'>): TextEdit[] {
+  const node = ctx.editableNode(op.nodeId);
+  const text = memberText(op.text);
+  const { source, eol } = ctx;
+  const target =
+    node.declarations.find((d) => d.body.kind === 'block') ?? node.declarations.at(-1) ?? null;
+  if (!target) {
+    // 線などにだけ現れるクラスには、その文の次に宣言を足す
+    const first = ctx.graph.statements.find((s) => s.mentions.some((m) => m.nodeId === node.id));
+    if (!first) return refuse(`${node.id} が本文にありません`);
+    const indent = indentAt(source, first.range.start);
+    const lines = [`class ${encodeName(node.id)} {`, `  ${text}`, '}'];
+    return [insertAt(first.range.end, lines.map((l) => eol + indent + l).join(''))];
+  }
+  const { body, range, headEnd } = target;
+  const open = { start: range.start, end: headEnd };
+  if (body.kind === 'block') return [ctx.insertInside(open, body.closeLine, [text])];
+  const outer = indentAt(source, range.start);
+  const block = `{${eol}${outer}  ${text}${eol}${outer}}`;
+  if (body.kind === 'inline') return [{ range: body.range, insert: block }];
+  const at = range.start + source.slice(range.start, headEnd).trimEnd().length;
+  return [insertAt(at, ` ${block}`)];
+}
+
+function memberOf(ctx: Context, nodeId: string, memberId: string) {
+  const member = ctx.editableNode(nodeId).members.find((m) => m.id === memberId);
+  return member ?? refuse('メンバーが本文にありません');
+}
+
+export function planEditMember(ctx: Context, op: Operation<'editMember'>): TextEdit[] {
+  const member = memberOf(ctx, op.nodeId, op.memberId);
+  const insert = memberText(op.text);
+  return insert === member.text ? [] : [{ range: member.range, insert }];
+}
+
+export function planRemoveMember(ctx: Context, op: Operation<'removeMember'>): TextEdit[] {
+  const { line } = memberOf(ctx, op.nodeId, op.memberId);
+  const node = ctx.node(op.nodeId);
+  // `Foo : +x` にだけ現れるクラスは、宣言に置き換えて残す
+  const mentions = ctx.graph.statements.filter((s) => s.mentions.some((m) => m.nodeId === node.id));
+  if (mentions.length > 1 || node.declarations.length > 0) return [deleteLines(ctx.source, line)];
+  const insert = `${indentAt(ctx.source, line.start)}class ${encodeName(node.id)}`;
+  return [{ range: line, insert }];
+}

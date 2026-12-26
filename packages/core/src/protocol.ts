@@ -1,0 +1,18 @@
+import type { TextEdit } from './serializer/text-edit.ts';
+
+/** Webview から Extension へ送るもの。 */
+export type WebviewToExtensionMessage =
+  | { readonly type: 'ready' }
+  /** `base` は書き換える前の本文。今の本文と違えば、位置がずれているので書き換えずに断る */
+  | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
+  | { readonly type: 'undo' | 'redo' | 'save' };
+
+/** Extension から Webview へ送るもの。 */
+export type ExtensionToWebviewMessage =
+  /**
+   * 今の本文。文書が変わるたびに送る。図からの書き換えの後にも届くが、
+   * Webview は本文が自分の写しと同じなら何もしないので、ループしない
+   */
+  | { readonly type: 'text'; readonly text: string }
+  /** `edit` への返事。1 つの `edit` に必ず 1 つ返し、最新の本文を付ける */
+  | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
