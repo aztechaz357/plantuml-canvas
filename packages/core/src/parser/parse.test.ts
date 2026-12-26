@@ -1,0 +1,257 @@
+import { describe, expect, it } from 'vitest';
+import { parse } from './parse.ts';
+
+const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
+const node = (source: string, id: string) => parse(source).nodes.find((n) => n.id === id);
+
+describe('ノード', () => {
+  it('class と interface を、メンバーと一緒に読む', () => {
+    const source = uml(
+      'class User {',
+      '  +name: String',
+      '  --',
+      '  +login(): void',
+      '}',
+      'interface Repo',
+    );
+    const { nodes, problems } = parse(source);
+    expect(problems).toEqual([]);
+    expect(nodes.map((n) => [n.id, n.kind])).toEqual([
+      ['User', 'class'],
+      ['Repo', 'interface'],
+    ]);
+    expect(nodes[0]?.members.map((m) => [m.kind, m.text])).toEqual([
+      ['field', '+name: String'],
+      ['separator', '--'],
+      ['method', '+login(): void'],
+    ]);
+  });
+
+  it.each([
+    ['class "ユーザー 情報" as User', 'User', 'ユーザー 情報'],
+    ['class User as "ユーザー 情報"', 'User', 'ユーザー 情報'],
+    ['class "User Info"', 'User Info', 'User Info'],
+    ['class 利用者 {}', '利用者', '利用者'],
+    ['class Box<T extends Item> <<entity>> #pink {', 'Box', 'Box'],
+    ['class my-class', 'my-class', 'my-class'],
+  ])('%s', (line, id, label) => {
+    const source = line.endsWith('{') ? uml(line, '}') : uml(line);
+    expect(parse(source).nodes.map((n) => [n.id, n.label])).toEqual([[id, label]]);
+  });
+
+  it('線や Foo : +x にだけ現れるクラスも読む', () => {
+    const { nodes } = parse(uml('A --> B', 'C : +x'));
+    expect(nodes.map((n) => [n.id, n.declarations.length])).toEqual([
+      ['A', 0],
+      ['B', 0],
+      ['C', 0],
+    ]);
+    expect(nodes[2]?.members.map((m) => m.text)).toEqual(['+x']);
+  });
+
+  it('extends と implements を、線として読む', () => {
+    const { edges, nodes } = parse(uml('class A extends B<T> implements C, D {', '}'));
+    expect(edges.map((e) => [e.from, e.to, e.kind])).toEqual([
+      ['A', 'B', 'inheritance'],
+      ['A', 'C', 'realization'],
+      ['A', 'D', 'realization'],
+    ]);
+    expect(nodes.map((n) => n.id)).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('enum と abstract は、表示だけにする', () => {
+    const source = uml('enum Color {', 'RED', '}', 'abstract class Base', 'abstract Other');
+    expect(parse(source).nodes.map((n) => [n.kind, n.locked !== null])).toEqual([
+      ['enum', true],
+      ['abstract', true],
+      ['abstract', true],
+    ]);
+  });
+});
+
+describe('関係線', () => {
+  it.each([
+    ['A --|> B', 'A', 'B', 'inheritance'],
+    ['A <|-- B', 'B', 'A', 'inheritance'],
+    ['A<|--B', 'B', 'A', 'inheritance'],
+    ['A ..|> B', 'A', 'B', 'realization'],
+    ['A --> B', 'A', 'B', 'association'],
+    ['A <-- B', 'B', 'A', 'association'],
+    ['A ..> B', 'A', 'B', 'dependency'],
+    ['A *-- B', 'A', 'B', 'composition'],
+    ['A --* B', 'B', 'A', 'composition'],
+    ['A o-- B', 'A', 'B', 'aggregation'],
+    ['A --o B', 'B', 'A', 'aggregation'],
+    ['A -- B', 'A', 'B', 'link'],
+    ['A -up-> B', 'A', 'B', 'association'],
+    ['A -[#red,dashed]-> B', 'A', 'B', 'association'],
+    ['A -> B #line:red;line.bold : x', 'A', 'B', 'association'],
+    ['"A" --> "B"', 'A', 'B', 'association'],
+  ])('%s', (line, from, to, kind) => {
+    const { edges, rawLines } = parse(uml(line));
+    expect(rawLines).toEqual([]);
+    expect(edges.map((e) => [e.from, e.to, e.kind])).toEqual([[from, to, kind]]);
+  });
+
+  it('多重度とラベルを、向きに合わせて読む', () => {
+    const [edge] = parse(uml('Order "1" *-- "0..*" Item : 含む > ')).edges;
+    expect(edge).toMatchObject({ from: 'Order', fromText: '1', toText: '0..*', label: '含む >' });
+    const [reversed] = parse(uml('A "1" <|-- "2" B')).edges;
+    expect(reversed).toMatchObject({ from: 'B', fromText: '2', toText: '1' });
+  });
+
+  it('o や x で終わる名前を、記号と取り違えない', () => {
+    const { edges } = parse(uml('foo -- box', 'A -- o'));
+    expect(edges.map((e) => [e.from, e.to])).toEqual([
+      ['foo', 'box'],
+      ['A', 'o'],
+    ]);
+  });
+});
+
+describe('package', () => {
+  it('中のクラスと、名前を読む', () => {
+    const { packages, nodes } = parse(
+      uml('package "注文 管理" as P #eee {', '  class A', '}', 'class B'),
+    );
+    expect(packages).toMatchObject([{ id: 'P', label: '注文 管理', nodeIds: ['A'], locked: null }]);
+    expect(nodes.map((n) => n.packageId)).toEqual(['P', null]);
+  });
+
+  it('2 階層目と namespace は、表示だけにする', () => {
+    const source = uml(
+      'package P {',
+      'package Q {',
+      'class A',
+      '}',
+      '}',
+      'namespace N {',
+      'class B',
+      '}',
+    );
+    const { packages, nodes } = parse(source);
+    expect(packages.map((p) => [p.id, p.parent, p.locked !== null])).toEqual([
+      ['P', null, false],
+      ['Q', 'P', true],
+      ['N', null, true],
+    ]);
+    expect(nodes.map((n) => n.locked !== null)).toEqual([true, true]);
+  });
+
+  it('together の中のクラスも読む', () => {
+    const { nodes, packages } = parse(uml('together {', 'class A', '}'));
+    expect([nodes.map((n) => n.id), packages]).toEqual([['A'], []]);
+  });
+});
+
+describe('図にしない行', () => {
+  it('中身を、クラスや線と取り違えない', () => {
+    const source = uml(
+      "' class Hidden",
+      "/' class Hidden",
+      "A --> B '/",
+      'skinparam class {',
+      '  BackgroundColor<<x>> red',
+      '}',
+      '<style>',
+      'classDiagram { class { FontSize 1 } }',
+      '</style>',
+      '!include ./common.puml',
+      'title',
+      'X --> Y',
+      'end title',
+      'legend right',
+      'X --> Y',
+      'end legend',
+      'class User',
+      'note right of User',
+      'X --> Y',
+      'end note',
+      'note left of User : X --> Y',
+      'note "X --> Y" as N',
+      'N .. User',
+      'hide empty members',
+      '!procedure $p()',
+      'class Hidden',
+      '!endprocedure',
+      'node Server {',
+      'class Hidden',
+      '}',
+    );
+    const { nodes, edges, rawLines, problems } = parse(source);
+    expect(problems).toEqual([]);
+    expect(nodes.map((n) => n.id)).toEqual(['User']);
+    expect(edges).toEqual([]);
+    expect(rawLines).toHaveLength(source.split('\n').length - 4);
+  });
+
+  it('ほかの種類の図は、クラス図として扱わない', () => {
+    for (const source of [
+      uml('actor Bob', 'Bob -> Alice : hi'),
+      uml('start', ':hello;', 'stop'),
+      uml('[*] --> Active'),
+      '@startmindmap\n* A\n@endmindmap\n',
+    ]) {
+      const { nodes, problems } = parse(source);
+      expect(nodes).toEqual([]);
+      expect(problems).toHaveLength(1);
+    }
+  });
+
+  it('1 つのファイルに図がいくつもあれば、はじめの図だけを読む', () => {
+    const source = uml('class A') + uml('class B');
+    expect(parse(source).nodes.map((n) => n.id)).toEqual(['A']);
+  });
+});
+
+describe('座標', () => {
+  it('@enduml の後の座標を読む', () => {
+    const source = `${uml('class A', 'class "B C"')}' @canvas-pos A 120 240\n' @canvas-pos "B C" -5 1.5\n`;
+    expect(parse(source).positions.map((p) => [p.nodeId, p.at])).toEqual([
+      ['A', { x: 120, y: 240 }],
+      ['B C', { x: -5, y: 1.5 }],
+    ]);
+  });
+});
+
+describe('書きかけの本文', () => {
+  it.each([
+    '',
+    '@startuml',
+    '@startuml\nclass A {\n  +x',
+    '@startuml\nclass \nA --\n@enduml',
+    '@startuml\npackage P {\nclass A\n@enduml',
+    '@startuml\n}\n@enduml',
+    '@startuml\nnote left of A\nabc',
+  ])('%j でも止まらない', (source) => {
+    expect(() => parse(source)).not.toThrow();
+  });
+
+  it('閉じていない { を知らせる', () => {
+    expect(parse('@startuml\nclass A {\n +x').problems.map((p) => p.line)).toEqual([1]);
+  });
+
+  it('長い行でも、すぐに終わる', () => {
+    const lines = [
+      `class A${' <<a'.repeat(1200)}`,
+      `A ${'-'.repeat(4900)}`,
+      `class A${'<'.repeat(4900)}`,
+      `A : a${' '.repeat(4800)}b`,
+      `${'a'.repeat(4900)} -`,
+      `class A extends ${'B, '.repeat(1500)}`,
+      'A'.repeat(100000),
+    ];
+    const start = Date.now();
+    parse(uml(...lines));
+    expect(Date.now() - start).toBeLessThan(1000);
+  });
+});
+
+it('CRLF でも、位置がずれない', () => {
+  const source = uml('class A {', '  +x', '}', 'A --> B : 使う').replaceAll('\n', '\r\n');
+  const { edges } = parse(source);
+  const member = node(source, 'A')?.members[0];
+  expect(source.slice(member?.range.start, member?.range.end)).toBe('+x');
+  const arrow = edges[0]?.place?.arrow;
+  expect(source.slice(arrow?.start, arrow?.end)).toBe('-->');
+});

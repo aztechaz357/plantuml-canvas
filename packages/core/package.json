@@ -1,0 +1,21 @@
+{
+  "name": "@plantuml-canvas/core",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "3.1.5"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
+}
