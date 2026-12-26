@@ -118,7 +118,12 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
       });
     } finally {
       await app.close();
-      rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      try {
+        rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+      } catch (error) {
+        // Windows では、閉じた後もしばらく使用中のことがある。一時フォルダなので、残っても困らない
+        console.warn(`一時フォルダを消せなかった: ${error}`);
+      }
     }
   },
 });

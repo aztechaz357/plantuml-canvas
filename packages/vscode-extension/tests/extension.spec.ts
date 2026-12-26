@@ -68,12 +68,15 @@ test('図を変えると文書が変わり、図から元に戻し、やり直�
 test('名前を打っている途中の Ctrl+S は、その名前を入れて保存する', async ({ vscode }) => {
   await vscode.openDiagram();
   const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
+  let attempt = 0;
+  // 開いた直後にカーソルが移ると、欄は Ctrl+S の前に確定して閉じる。そのときは、別の名前でやり直す
   await expect(async () => {
-    if (!(await field.isVisible())) await node(vscode, 'A').locator('header').dblclick();
-    await field.fill('Typed', { timeout: 2_000 });
+    const name = `Typed${++attempt}`;
+    await vscode.diagram.locator('.class-box header').first().dblclick({ timeout: 2_000 });
+    await field.fill(name, { timeout: 2_000 });
     await field.press('Control+s', { timeout: 2_000 });
-    await expect.poll(vscode.saved, { timeout: 2_000 }).toContain('Typed --> B');
-  }).toPass({ timeout: 20_000 });
+    await expect.poll(vscode.saved, { timeout: 2_000 }).toContain(`${name} --> B`);
+  }).toPass({ timeout: 30_000 });
 });
 
 test('ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({ vscode }) => {
@@ -99,7 +102,10 @@ test('ドラッグした位置を文書に保存し、開き直しても同じ�
   const placed = () => node(vscode, 'A').evaluate((e) => (e as HTMLElement).style.transform);
   const before = await placed();
   // タブを隠すと、図の画面は捨てられる。戻すと、文書から作り直す
-  await page.keyboard.press('Control+n');
+  // キーで隠すと、図の画面が応答する前に消えて、Playwright が待ち続けることがある
+  const bar = page.locator('.editor-group-container').nth(1).locator('.tabs-container');
+  const { width, height } = (await bar.boundingBox()) ?? { width: 0, height: 0 };
+  await bar.dblclick({ position: { x: width - 8, y: height / 2 } });
   await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toHaveCount(0);
   await tabs(vscode).filter({ hasText: '図: ' }).click();
   await expect(node(vscode, 'A')).toBeVisible();
@@ -145,8 +151,7 @@ test.describe('CRLF の .plantuml', () => {
 test('図だけを開いた所から、コードを横に開ける', async ({ vscode }) => {
   const { page } = vscode;
   await vscode.openDiagram();
-  await tabs(vscode).first().click();
-  await page.keyboard.press('Control+F4');
+  await tabs(vscode).first().click({ button: 'middle' });
   await expect(tabs(vscode)).toHaveText(['図: sample.puml']);
   await page.getByRole('button', { name: 'コードを横に開く' }).click();
   await expect(tabs(vscode)).toHaveText(['図: sample.puml', 'sample.puml']);
