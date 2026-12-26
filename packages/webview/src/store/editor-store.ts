@@ -3,6 +3,7 @@ import {
   type ExtensionToWebviewMessage,
   type GraphIR,
   type GraphOperation,
+  isNamedKind,
   type Layout,
   layoutGraph,
   layoutSequence,
@@ -11,6 +12,7 @@ import {
   parse,
   planEdit,
   planSequenceEdit,
+  planStateEdit,
   type RelationKind,
   readDiagram,
   type SequenceIR,
@@ -18,6 +20,7 @@ import {
   type SequenceOperation,
   type StateIR,
   type StateLayout,
+  type StateOperation,
   type TextEdit,
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
@@ -28,10 +31,14 @@ import { createLink } from './link.ts';
 /** シーケンス図の中の 1 つ */
 export type SequencePart = { readonly kind: 'participant' | 'message'; readonly id: string };
 
+/** 状態遷移図の中の 1 つ */
+export type StatePart = { readonly kind: 'state' | 'transition'; readonly id: string };
+
 export type Selection =
   | { readonly kind: 'nodes'; readonly ids: readonly string[] }
   | { readonly kind: 'edge' | 'package'; readonly id: string }
   | SequencePart
+  | StatePart
   | null;
 
 /** 文字を書き換えている所。`newMember` は、その `id` のクラスに足すメンバー */
@@ -39,6 +46,7 @@ export type Editing =
   | { readonly kind: 'node' | 'edge' | 'package' | 'newMember'; readonly id: string }
   | { readonly kind: 'member'; readonly id: string; readonly memberId: string }
   | SequencePart
+  | StatePart
   | null;
 
 export interface EditorState {
@@ -85,6 +93,12 @@ export interface EditorState {
   readonly movePart: (part: SequencePart, before: string | number | null) => void;
   /** 1 つ前か後ろへ動かす。そこへ動かせなければ、その先で動かせる所まで */
   readonly stepPart: (part: SequencePart, step: -1 | 1) => void;
+  readonly runState: (operation: StateOperation) => boolean;
+  /** `parent` の中に足す。`null` なら、いちばん外側 */
+  readonly addState: (parent: string | null) => void;
+  readonly renameState: (id: string, name: string) => boolean;
+  /** `from` が `null` なら開始から、`to` が `null` なら終了へ */
+  readonly addTransition: (from: string | null, to: string | null) => void;
 }
 
 type Options = {
@@ -102,7 +116,7 @@ const CONFLICT = '操作の間に本文が変わりました。もう一度操�
 
 /** 図に残っているものだけを、選んだままにする。 */
 function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphIR): Selection {
-  if (isSequencePart(selection)) return null;
+  if (isSequencePart(selection) || isStatePart(selection)) return null;
   if (selection?.kind !== 'nodes') {
     const all: readonly { id: string }[] = selection?.kind === 'edge' ? edges : packages;
     return all.some((x) => x.id === selection?.id) ? selection : null;
@@ -113,7 +127,7 @@ function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphI
 }
 
 function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Editing {
-  if (!editing || isSequencePart(editing)) return null;
+  if (!editing || isSequencePart(editing) || isStatePart(editing)) return null;
   if (editing.kind === 'edge') return edges.some((e) => e.id === editing.id) ? editing : null;
   if (editing.kind === 'package') return packages.some((p) => p.id === editing.id) ? editing : null;
   const node = nodes.find((n) => n.id === editing.id);
@@ -124,7 +138,7 @@ function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Ed
 /** 図から変えられない理由。 */
 function lockOf(
   { nodes, edges, packages }: GraphIR,
-  editing: Exclude<NonNullable<Editing>, SequencePart>,
+  editing: Exclude<NonNullable<Editing>, SequencePart | StatePart>,
 ) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
@@ -143,6 +157,20 @@ export function rowOf({ items, rows }: SequenceLayout, id: string): number {
 
 const isSequencePart = (x: Selection | Editing): x is SequencePart =>
   x?.kind === 'participant' || x?.kind === 'message';
+
+const isStatePart = (x: Selection | Editing): x is StatePart =>
+  x?.kind === 'state' || x?.kind === 'transition';
+
+/** 遷移の番号も順番なので、数が変わったら、選んだままにしない。 */
+function pruneStatePart(
+  part: Selection | Editing,
+  before: StateIR | null,
+  after: StateIR,
+): StatePart | null {
+  if (!isStatePart(part)) return null;
+  if (part.kind === 'state') return after.states.some((s) => s.id === part.id) ? part : null;
+  return before?.transitions.length === after.transitions.length ? part : null;
+}
 
 /** メッセージの番号は順番なので、数が変わったら、選んだままにしない。 */
 function prunePart(
@@ -189,10 +217,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return;
       }
       if (diagram.kind === 'state') {
+        const { selection, editing, state: before } = get();
         const state = { ...diagram.state, layout: layoutState(diagram.state, measure) };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), state, problem: null },
-          ...{ sequence: null, selection: null, editing: null },
+          sequence: null,
+          selection: pruneStatePart(selection, before, state),
+          editing: pruneStatePart(editing, before, state),
         });
         return;
       }
@@ -276,6 +307,17 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const plan = planSequenceEdit(source, operation);
         return plan.ok ? { ...plan, diagram: { kind: 'sequence', sequence: plan.sequence } } : plan;
       });
+    /** 足したか、名前を変えたものの ID を返す。断られたら `null` */
+    const commitState = (operation: StateOperation): string | null => {
+      let target = '';
+      const isDone = commit((source) => {
+        const plan = planStateEdit(source, operation);
+        if (!plan.ok) return plan;
+        target = plan.target ?? '';
+        return { ...plan, diagram: { kind: 'state', state: plan.state } };
+      });
+      return isDone ? target : null;
+    };
     /** `Class1` `Class2` … のうち、本文のどこにも現れない名前 */
     const newName = (base: string) => {
       const source = link.getSource();
@@ -302,13 +344,20 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       save: () => post({ type: 'save' }),
       select: (selection) => set({ selection, notice: null }),
       edit(editing) {
-        const { problem, graph, sequence } = get();
+        const { problem, graph, sequence, state } = get();
         const isBlock =
           editing?.kind === 'participant' &&
           sequence?.participants.find((p) => p.id === editing.id)?.isBlock;
+        const target =
+          editing?.kind === 'state' ? state?.states.find((s) => s.id === editing.id) : null;
         const lock = isBlock
           ? '何行にも書いた名前は、コードで直してください'
-          : editing && !isSequencePart(editing) && lockOf(graph, editing);
+          : target && !isNamedKind(target.kind)
+            ? '名前を図に出さない状態です。変えるときは、コードで直してください'
+            : editing &&
+              !isSequencePart(editing) &&
+              !isStatePart(editing) &&
+              lockOf(graph, editing);
         const reason = editing && (problem ?? lock);
         set(reason ? { notice: reason } : { editing, notice: null });
       },
@@ -354,6 +403,10 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           runSequence({ kind: 'removeParticipant', id: selection.id });
         else if (selection?.kind === 'message')
           runSequence({ kind: 'removeMessage', messageId: selection.id });
+        else if (selection?.kind === 'state')
+          commitState({ kind: 'removeState', id: selection.id });
+        else if (selection?.kind === 'transition')
+          commitState({ kind: 'removeTransition', transitionId: selection.id });
       },
       runSequence,
       // @trace SPEC-SEQ-008
@@ -400,6 +453,30 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         if (!runSequence({ kind: 'addMessage', from, to, before })) return;
         const part = { kind: 'message', id: `m${above?.length ?? 0}` } as const;
         set({ selection: part, editing: part });
+      },
+      runState: (operation) => commitState(operation) !== null,
+      // @trace SPEC-STATE-008
+      addState(parent) {
+        const id = commitState({ kind: 'addState', name: newName('状態'), parent });
+        if (id === null) return;
+        const part = { kind: 'state', id } as const;
+        set({ selection: part, editing: part });
+      },
+      // @trace SPEC-STATE-010
+      renameState(id, name) {
+        const renamed = commitState({ kind: 'renameState', id, name });
+        if (renamed !== null) set({ selection: { kind: 'state', id: renamed } });
+        return renamed !== null;
+      },
+      // @trace SPEC-STATE-011
+      addTransition(from, to) {
+        const id = commitState({ kind: 'addTransition', from, to });
+        if (id === null) return;
+        const part = { kind: 'transition', id } as const;
+        const states = get().state?.states ?? [];
+        const isPlain = [from, to].every((end) => states.find((s) => s.id === end)?.name);
+        // 開始や終了とつなぐ線には、文をあまり書かない
+        set({ selection: part, editing: isPlain ? part : null });
       },
     };
   });

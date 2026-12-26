@@ -1,3 +1,5 @@
+import type { Range } from '../ir/graph.ts';
+
 /** `entry`・`exit` は、入れ子の状態の出入り口 */
 export type StateKind =
   | 'state'
@@ -11,8 +13,40 @@ export type StateKind =
   | 'entry'
   | 'exit';
 
+/** `state` で始まる行 */
+export interface StateDeclaration {
+  readonly line: number;
+  /** 名前の場所。`as` があれば、別名のほう */
+  readonly name: Range;
+  /** `:` に続く説明がある */
+  readonly hasText: boolean;
+}
+
+/** 中を書いた `{` から `}` まで。`--` や `||` で分けていれば、領域ごと */
+export interface StateBlock {
+  readonly region: number;
+  /** 前後の、`{`・仕切り・`}` の行。閉じていなければ `to` は `null` */
+  readonly from: number;
+  readonly to: number | null;
+}
+
+/** 本文の中の、書いた場所 */
+export interface StatePlace {
+  /** この状態の名前を書いた所すべて。`A.B` は、点で分けて数える */
+  readonly names: readonly Range[];
+  /** はじめに現れた行と、そこでの書き方 */
+  readonly first: { readonly line: number; readonly text: string };
+  /** 表示名を、引用符も含めて指す */
+  readonly label: Range | null;
+  readonly declarations: readonly StateDeclaration[];
+  readonly descriptions: readonly number[];
+  readonly blocks: readonly StateBlock[];
+}
+
 export interface StateNode {
   readonly id: string;
+  /** 本文での名前。`[*]` と `[H]` では空 */
+  readonly name: string;
   readonly kind: StateKind;
   /** 図に出す名前 */
   readonly label: readonly string[];
@@ -24,6 +58,7 @@ export interface StateNode {
   readonly regions: number;
   /** `||` なら左右に並べる */
   readonly isSplitSideways: boolean;
+  readonly place: StatePlace;
 }
 
 export interface Transition {
@@ -42,11 +77,22 @@ export interface Transition {
   readonly isUpward: boolean;
   /** 配置にだけ使い、表示しない */
   readonly isHidden: boolean;
+  /** 文の場所。`text` を `lead` に続けて書き換え、`clear` を消すと文がなくなる */
+  readonly place: { readonly text: Range; readonly lead: string; readonly clear: Range };
+  /** 本文に書いたままの文 */
+  readonly written: string;
 }
 
 export interface UndrawnState {
   readonly line: number;
   readonly what: 'メモ' | 'そのほか' | '読めない行';
+}
+
+/** 付ける相手を書いていないメモ。すぐ前の状態か遷移に付く */
+export interface AttachedNote {
+  readonly line: number;
+  readonly state: string | null;
+  readonly transition: string | null;
 }
 
 export interface StateIR {
@@ -55,4 +101,7 @@ export interface StateIR {
   readonly states: readonly StateNode[];
   readonly transitions: readonly Transition[];
   readonly undrawn: readonly UndrawnState[];
+  readonly attached: readonly AttachedNote[];
+  /** `A.B` の点。使わない設定なら `null` */
+  readonly separator: string | null;
 }

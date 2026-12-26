@@ -111,6 +111,25 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().graph.nodes.map((n) => n.id)).toEqual(['B']);
   });
 
+  // @verifies SPEC-STATE-008 SPEC-STATE-010 SPEC-STATE-011
+  it('状態遷移図で、足したものと名前を変えたものを選び、本文が変わったら選び直す', () => {
+    const { host, state } = open(uml('state A', 'state c <<choice>>', 'A --> c'));
+    state().addState(null);
+    expect(state().editing).toEqual({ kind: 'state', id: '状態1' });
+    expect(state().renameState('状態1', 'B')).toBe(true);
+    expect(state().selection).toEqual({ kind: 'state', id: 'B' });
+    state().addTransition('A', 'B');
+    expect(state().editing).toEqual({ kind: 'transition', id: 't1' });
+    state().addTransition(null, 'A');
+    expect(state()).toMatchObject({ selection: { kind: 'transition', id: 't2' }, editing: null });
+    state().edit({ kind: 'state', id: 'c' });
+    expect(state().editing).toBeNull();
+    expect(state().notice).toContain('名前を図に出さない');
+    // 番号がずれるので、ほかの遷移を選んだままにしない
+    host.setText(uml('state A', 'A --> B', 'B --> A'));
+    expect(state().selection).toBeNull();
+  });
+
   it('書きかけの間は、直前の図を残して操作を止める', () => {
     const { host, state } = open(uml('class A'));
     const broken = '@startuml\nclass A {\n';

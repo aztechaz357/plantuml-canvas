@@ -83,7 +83,11 @@
 | **SPEC-STATE-005** | 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-006** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-STATE-007** | 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-STATE-008** | 状態と遷移を、図から足し、名前と文を変え、つなぎ、消せる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | — | 📝 計画 [#48](https://github.com/aztechaz357/plantuml-canvas/issues/48) |
+| **SPEC-STATE-008** | 状態を、いちばん外側か、選んだ状態の中に足せる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-010** | 状態の名前を変えると、本文にあるその名前がすべて変わる。表示名（as）があればそれだけを変え、線に書けない名前は表示名として書く | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-011** | 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-012** | 遷移の文を変えられる。空にすると、文を消す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-STATE-013** | 状態は、中の状態・説明・出入りする遷移ごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。メモが付いているなど、安全に消せないときは行番号を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-STATE-009** | 状態遷移図のメモを表示し、ドラッグで動かした状態の位置を本文に残す | [REQ-STATE-03](requirements-spec.md#state) | 機能 | — | 📝 計画 [#49](https://github.com/aztechaz357/plantuml-canvas/issues/49) |
 
 ## MOVE — 配置と位置
@@ -100,8 +104,8 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 4、ST 1 | ✅ 実装済 |
-| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
+| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 5、ST 1 | ✅ 実装済 |
+| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 4 | ✅ 実装済 |
 | **SPEC-SAFE-003** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | **SPEC-SAFE-004** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SAFE-005** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
@@ -121,7 +125,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 3 | ✅ 実装済 |
+| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 4 | ✅ 実装済 |
 | **SPEC-HIST-002** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
 | **SPEC-HIST-003** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 

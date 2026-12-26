@@ -20,5 +20,6 @@ export * from './sequence/layout.ts';
 export type { GraphOperation, RelationKind } from './serializer/operation.ts';
 export { type EditPlan, planEdit } from './serializer/plan-edit.ts';
 export { applyEdits, type TextEdit } from './serializer/text-edit.ts';
+export { isNamedKind, planStateEdit, type StateOperation } from './state/edit.ts';
 export type * from './state/ir.ts';
 export * from './state/layout.ts';
