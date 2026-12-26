@@ -1,8 +1,8 @@
 {
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
-  "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.4.0",
+  "description": "PlantUML のクラス図を、コードと図の両方から編集します。シーケンス図は表示できます",
+  "version": "0.5.0",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",
@@ -88,7 +88,7 @@
           "type": "boolean",
           "default": true,
           "scope": "resource",
-          "description": "クラス図のファイルを開いたら、右に図も開く"
+          "description": "クラス図かシーケンス図のファイルを開いたら、右に図も開く"
         }
       }
     },

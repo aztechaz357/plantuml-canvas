@@ -30,12 +30,12 @@ code --install-extension plantuml-canvas.vsix
 
 次の 4 種類の図に対応できたら登録する。進み具合は [#34](https://github.com/aztechaz357/plantuml-canvas/issues/34) にまとめる。
 
-| 図               | 状態                                                                    |
-| ---------------- | ----------------------------------------------------------------------- |
-| クラス図         | 対応済み                                                                |
-| シーケンス図     | 計画（[#31](https://github.com/aztechaz357/plantuml-canvas/issues/31)） |
-| アクティビティ図 | 計画（[#32](https://github.com/aztechaz357/plantuml-canvas/issues/32)） |
-| 状態遷移図       | 計画（[#33](https://github.com/aztechaz357/plantuml-canvas/issues/33)） |
+| 図               | 状態                                                                        |
+| ---------------- | --------------------------------------------------------------------------- |
+| クラス図         | 対応済み                                                                    |
+| シーケンス図     | 表示だけ（[#31](https://github.com/aztechaz357/plantuml-canvas/issues/31)） |
+| アクティビティ図 | 計画（[#32](https://github.com/aztechaz357/plantuml-canvas/issues/32)）     |
+| 状態遷移図       | 計画（[#33](https://github.com/aztechaz357/plantuml-canvas/issues/33)）     |
 
 「対応」は、図を表示し、図からも編集でき、操作に関係のない本文が変わらないことをいう。
 

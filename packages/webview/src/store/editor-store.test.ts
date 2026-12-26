@@ -99,6 +99,18 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().notice).toBeNull();
   });
 
+  it('シーケンス図に替わると切り替え、書きかけでも図を残し、クラス図にも戻る', () => {
+    const { host, state } = open(uml('class A'));
+    host.setText(uml('A -> B : x'));
+    expect(state().sequence?.layout.participants).toHaveLength(2);
+    expect(state().graph.nodes).toEqual([]);
+    host.setText(uml('A -> B : x', 'B -'));
+    expect(state().sequence?.undrawn).toEqual([{ line: 2, what: '読めない行' }]);
+    host.setText(uml('class B'));
+    expect(state().sequence).toBeNull();
+    expect(state().graph.nodes.map((n) => n.id)).toEqual(['B']);
+  });
+
   it('書きかけの間は、直前の図を残して操作を止める', () => {
     const { host, state } = open(uml('class A'));
     const broken = '@startuml\nclass A {\n';

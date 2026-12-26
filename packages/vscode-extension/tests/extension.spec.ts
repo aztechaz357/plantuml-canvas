@@ -46,7 +46,7 @@ test.describe('自動で開かない設定', () => {
 
 test.describe('いくつかのファイル', () => {
   test.use({
-    others: { 'second.pu': uml('class Second'), 'talk.puml': uml('Alice -> Bob : hello') },
+    others: { 'second.pu': uml('class Second'), 'map.puml': '@startmindmap\n* A\n@endmindmap\n' },
   });
   // @verifies SPEC-VSC-005 SPEC-VSC-006 SPEC-VSC-007
   test('ST-VSCODE-09 開くと図も右に開き、閉じたら開き直さず、次のファイルの図は同じ列に開く', async ({
@@ -78,8 +78,8 @@ test.describe('いくつかのファイル', () => {
       const code = groups(vscode).first().locator('.tab.active');
       await expect(code).toHaveText(name);
     };
-    // シーケンス図では開かない。後から開いたクラス図の図だけが出る
-    await open('talk.puml');
+    // 図にできないファイルでは開かない。後から開いたクラス図の図だけが出る
+    await open('map.puml');
     await open('second.pu');
     await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
     await open('sample.puml');
@@ -90,7 +90,7 @@ test.describe('いくつかのファイル', () => {
     await typeAndUndo("'");
     await expect(tabs(vscode)).toHaveText([
       'sample.puml',
-      'talk.puml',
+      'map.puml',
       'second.pu',
       '図: second.pu',
       '図: sample.puml',
@@ -237,6 +237,20 @@ test.describe('.pu のファイル', () => {
     await page.getByRole('button', { name: 'コードを横に開く' }).click();
     await expect(tabs(vscode)).toHaveText(['図: sample.pu', 'sample.pu']);
     await expect(codeLines(vscode).first()).toBeVisible();
+  });
+});
+
+test.describe('シーケンス図のファイル', () => {
+  test.use({ content: uml('Alice -> Bob : hello') });
+  // @verifies SPEC-VSC-005 SPEC-SEQ-001
+  test('ST-VSCODE-10 図が自動で開き、コードに合わせて変わる', async ({ vscode }) => {
+    const { page, diagram } = vscode;
+    await expect(diagram.locator('.participant')).toHaveText(['Alice', 'Bob'], { timeout: 45_000 });
+    await codeLines(vscode).filter({ hasText: 'hello' }).click();
+    await page.keyboard.press('End');
+    await page.keyboard.type('\nBob --> Carol : hi');
+    await expect(diagram.locator('.participant')).toHaveText(['Alice', 'Bob', 'Carol']);
+    await expect(diagram.locator('.message')).toHaveCount(2);
   });
 });
 

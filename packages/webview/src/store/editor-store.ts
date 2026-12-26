@@ -4,10 +4,14 @@ import {
   type GraphOperation,
   type Layout,
   layoutGraph,
+  layoutSequence,
   type Package,
   parse,
   planEdit,
   type RelationKind,
+  readDiagram,
+  type SequenceIR,
+  type SequenceLayout,
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import { createStore } from 'zustand/vanilla';
@@ -31,6 +35,8 @@ export interface EditorState {
   /** 図にしている本文。書きかけの間も、読めた最後の本文のまま */
   readonly graph: GraphIR;
   readonly layout: Layout;
+  /** シーケンス図なら、その中身。`graph` は空になる */
+  readonly sequence: (Pick<SequenceIR, 'undrawn'> & { readonly layout: SequenceLayout }) | null;
   /** 本文が書きかけで、図から変えられない理由 */
   readonly problem: string | null;
   /** 操作を断った理由など */
@@ -114,17 +120,29 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return node ? nodeSize(node, measure) : { width: 0, height: 0 };
       });
     };
-    const show = (source: string, graph = parse(source)) => {
+    const show = (source: string, edited?: GraphIR) => {
       clearTimeout(timer);
       timer = undefined;
       shown = source;
+      const diagram = edited ? ({ kind: 'class', graph: edited } as const) : readDiagram(source);
+      if (diagram.kind === 'sequence') {
+        const { undrawn } = diagram.sequence;
+        const sequence = { undrawn, layout: layoutSequence(diagram.sequence, measure) };
+        set({
+          ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), sequence, problem: null },
+          ...{ selection: null, editing: null },
+        });
+        return;
+      }
+      const { graph } = diagram;
       const [first] = graph.problems;
       const problem = first ? `${first.line + 1} 行目: ${first.message}` : null;
       // 書きかけの間は、直前の図を残す
-      if (problem && get().graph.nodes.length > 0) set({ isReady: true, problem });
+      if (problem && (get().graph.nodes.length > 0 || get().sequence))
+        set({ isReady: true, problem });
       else
         set(({ selection, editing }) => ({
-          ...{ isReady: true, graph, problem, layout: layoutOf(graph) },
+          ...{ isReady: true, graph, problem, layout: layoutOf(graph), sequence: null },
           selection: pruneSelection(selection, graph),
           editing: pruneEditing(editing, graph),
         }));
@@ -171,6 +189,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       isReady: false,
       graph: EMPTY,
       layout: { nodes: new Map(), packages: new Map() },
+      sequence: null,
       problem: null,
       notice: null,
       selection: null,
