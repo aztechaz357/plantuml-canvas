@@ -267,10 +267,45 @@ test('ST-SEQ-01 シーケンス図を表示し、本文に合わせて変え、�
 
   await code(page).fill(uml('A -> B : x', 'alt 条件', 'B -> C', 'end', 'C -'));
   await expect(participants).toHaveText(['A', 'B', 'C']);
-  await expect(page.locator('footer')).toContainText('枠（3・5 行目）、読めない行（6 行目）');
+  await expect(page.locator('.frame')).toHaveText('alt[条件]');
+  await expect(page.locator('footer')).toContainText('読めない行（6 行目）');
   await code(page).fill(uml('class A'));
   await expect(node(page, 'A')).toBeVisible();
   await expect(participants).toHaveCount(0);
+});
+
+// @verifies SPEC-SEQ-007 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012
+test('ST-SEQ-02 活性・枠・メモ・囲みを、文がはみ出さずに表示する', async ({ page }) => {
+  await code(page).fill(
+    uml(
+      ...['box 社内', 'participant A', 'end box', 'A -> B ++ : 頼む', 'note left : 左のメモ'],
+      ...['alt とても長い条件の文です', 'B -> C ** : 作る', 'else 別の条件', 'B -> C !!', 'end'],
+      ...['return 済', 'hnote over A, B : 2 人にかかる', 'ref over B', '別の図', 'end ref'],
+    ),
+  );
+  await expect(page.locator('.box')).toHaveText('社内');
+  await expect(page.locator('.frame')).toHaveText('alt[とても長い条件の文です][別の条件]');
+  await expect(page.locator('.note')).toHaveText(['左のメモ', '2 人にかかる', 'ref別の図']);
+  await expect(page.locator('.bar-active')).toHaveCount(1);
+  await expect(page.locator('.destroy')).toHaveCount(1);
+  await expect(page.getByText('図に出していない行')).toHaveCount(0);
+  // 文が、自分の枠やメモの中に収まる
+  const overflows = await page.locator('.frame, .note, .box, .participant').evaluateAll((all) =>
+    all.flatMap((group) => {
+      const outer = group.querySelector('rect, path:not(.icon)')?.getBoundingClientRect();
+      return [...group.querySelectorAll('text')].flatMap((text) => {
+        const inner = text.getBoundingClientRect();
+        const isInside =
+          outer &&
+          inner.left >= outer.left - 1 &&
+          inner.right <= outer.right + 1 &&
+          inner.top >= outer.top - 1 &&
+          inner.bottom <= outer.bottom + 1;
+        return isInside ? [] : [text.textContent];
+      });
+    }),
+  );
+  expect(overflows).toEqual([]);
 });
 
 // @verifies SPEC-SAFE-004

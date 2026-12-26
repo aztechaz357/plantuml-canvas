@@ -21,11 +21,11 @@ export function readDiagram(source: string): Diagram {
   if (!problem) return { kind: 'class', graph };
   const lines = splitLines(source);
   const { diagram, others } = findDiagram(source, lines);
-  const { participants, items, undrawn, unknown } = readSequence(
+  const { participants, items, boxes, undrawn, unknown } = readSequence(
     lines.filter((l) => l.start >= diagram.start && l.start < diagram.end && !others.has(l)),
   );
   const isDraft = participants.length > 0 && !unknown.some((l) => OTHER.test(l.text));
   return problem.diagram === 'sequence' || isDraft
-    ? { kind: 'sequence', sequence: { participants, items, undrawn } }
+    ? { kind: 'sequence', sequence: { participants, items, boxes, undrawn } }
     : { kind: 'class', graph };
 }

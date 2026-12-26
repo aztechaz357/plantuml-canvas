@@ -31,8 +31,68 @@
   stroke-width: 1.5;
 }
 
+/* 枠と囲み */
+.sequence .box rect {
+  fill: #f3f4f8;
+  stroke: #c9cdd8;
+}
+
+.sequence .box text,
+.sequence .label {
+  font-weight: 600;
+}
+
+.sequence .frame rect,
+.sequence .frame .else {
+  fill: none;
+  stroke: #7d8397;
+}
+
+.sequence .frame .else {
+  stroke-dasharray: 5 4;
+}
+
+.sequence .frame .tab {
+  fill: #e4e7ef;
+  stroke: #7d8397;
+}
+
+.sequence .frame text,
+.sequence .label {
+  text-anchor: start;
+}
+
+.sequence .frame text {
+  font-size: 13px;
+}
+
+/* 活性と破棄 */
+.sequence .bar-active {
+  fill: #fff;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.sequence .destroy {
+  fill: none;
+  stroke: #a8321a;
+  stroke-width: 2;
+}
+
+/* メモ */
+.sequence .note path {
+  fill: #fff8d8;
+  stroke: #c2ab55;
+}
+
+.sequence .ref path {
+  fill: #fff;
+  stroke: #7d8397;
+}
+
 /* 線や縦の線と重なっても読めるようにする */
-.sequence .message text {
+.sequence .message text,
+.sequence .frame text:not(.label) {
   paint-order: stroke;
   stroke: #fff;
   stroke-width: 4px;

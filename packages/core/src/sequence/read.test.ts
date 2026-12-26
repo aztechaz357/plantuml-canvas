@@ -163,33 +163,22 @@ describe('UT-SEQOTHER 区切りと、まだ出していない行', () => {
     ]);
   });
 
-  it('まだ図に出していない行を、種類と一緒に知らせる', () => {
+  it('まだ図に出していない行と、読めない行を知らせる', () => {
     const { undrawn, items } = read(
-      ...["' A -> B", 'title X -> Y', 'A -> B ++', 'alt x', 'A -> B', 'end'],
-      ...['note over A, B', 'A -> C', 'end note', 'note left : A -> C', 'ref over A : z'],
-      ...['box "x" #blue', 'participant D', 'end box', 'newpage', 'deactivate B'],
+      ...['note left : 付く先がない', 'A -> B', 'newpage', 'note over A, B', 'A -> C', 'end note'],
+      ...['...', 'activate B'],
     );
-    expect(undrawn.map((u) => [u.line, u.what])).toEqual([
-      ...[
-        [3, '活性'],
-        [4, '枠'],
-        [6, '枠'],
-        [7, 'メモ'],
-        [10, 'メモ'],
-        [11, '参照'],
-      ],
-      ...[
-        [12, '囲み'],
-        [14, '囲み'],
-        [15, 'そのほか'],
-        [16, '活性'],
-      ],
+    expect(undrawn).toEqual([
+      { line: 1, what: 'メモ' },
+      { line: 3, what: 'そのほか' },
+      { line: 8, what: '読めない行' },
     ]);
-    expect(items).toHaveLength(2);
+    expect(items.filter((i) => i.kind === 'message')).toHaveLength(1);
   });
 
   it('長い行でも、すぐに終わる', () => {
-    const start = performance.now();
+    // パソコンが混んでいて待たされた時間は、数えない
+    const start = process.cpuUsage();
     for (const line of [
       `A -> B : ${'**a'.repeat(1500)}`,
       `participant A${' <<a'.repeat(1200)}`,
@@ -198,9 +187,138 @@ describe('UT-SEQOTHER 区切りと、まだ出していない行', () => {
       `A -> B ${'++--'.repeat(1200)}x`,
       `note over ${'A,'.repeat(2400)}`,
       `== ${'= '.repeat(2400)}`,
+      `alt${'#a'.repeat(2400)} [`,
+      `ref over ${'A,'.repeat(2400)}`,
+      `note over A${' '.repeat(4800)}x`,
+      `A -> B${' '.repeat(4800)}x`,
+      `ref over A${' '.repeat(4800)}x`,
+      `participant A${' '.repeat(4800)}x`,
+      `group ${'['.repeat(4800)}`,
+      `box ${'<<'.repeat(2400)}`,
       'A'.repeat(100000),
     ])
       readDiagram(uml('A -> B', line));
-    expect(performance.now() - start).toBeLessThan(1000);
+    expect(process.cpuUsage(start).user / 1000).toBeLessThan(1000);
+  });
+});
+
+const lives = (...lines: string[]) =>
+  read(...lines).items.flatMap((i) => (i.kind === 'life' ? `${i.line} ${i.change} ${i.id}` : []));
+
+// @verifies SPEC-SEQ-007
+describe('UT-SEQLIFE 活性・作成・破棄', () => {
+  it('矢印に付けた印を、向きに合わせて読む', () => {
+    expect(lives('A -> B ++', 'A <- B ++', 'B -> A --', 'A -> B --++')).toEqual([
+      ...['1 activate B', '2 activate A', '3 deactivate B', '4 deactivate A', '4 activate B'],
+    ]);
+    expect(lives('A -> B **', 'A -> B !!')).toEqual(['1 create B', '2 destroy B']);
+  });
+
+  it('単独の行と return を読む', () => {
+    expect(
+      lives('A -> B', 'activate B #red', 'return', 'create actor C', 'A -> C', 'destroy C'),
+    ).toEqual(['2 activate B', '3 deactivate B', '4 create C', '6 destroy C']);
+  });
+
+  it('autoactivate の間は、実線の矢印だけが活性にする', () => {
+    expect(
+      lives(
+        ...['autoactivate on', 'A -> B', 'B ->> C', 'return', 'B --> A', 'A ->x B', 'B <- A'],
+        ...['autoactivate off', 'A -> B'],
+      ),
+    ).toEqual(['2 activate B', '3 activate C', '4 deactivate C', '7 activate B']);
+  });
+});
+
+// @verifies SPEC-SEQ-010
+describe('UT-SEQFRAME 枠', () => {
+  it('入れ子の枠と、条件・仕切り・色を読む', () => {
+    const { items, undrawn } = read(
+      ...['alt#Gold #LightBlue 在庫が ある', 'A -> B', 'loop [10 回]', 'A -> B', 'end loop'],
+      ...['else #Pink ない', 'A -> B', 'else', 'end', 'group 名前 [補足]', 'A -> B', 'end'],
+      ...['group', 'A -> B', 'end'],
+    );
+    expect(undrawn).toEqual([]);
+    expect(
+      items.flatMap((i): (string | string[])[] => {
+        if (i.kind === 'frame') return [[i.label, ...i.text]];
+        return i.kind === 'else' ? [['-', ...i.text]] : i.kind === 'end' ? ['end'] : [];
+      }),
+    ).toEqual([
+      ...[['alt', '在庫が ある'], ['loop', '10 回'], 'end', ['-', 'ない'], ['-'], 'end'],
+      ...[['名前', '補足'], 'end', ['group'], 'end'],
+    ]);
+  });
+
+  // PlantUML もエラーにする
+  test.each([['else x'], ['end'], ['end box'], ['end note']])(
+    '始まりのない %s は、読めない行にする',
+    (line) => {
+      expect(read('A -> B', 'participant A', line).undrawn).toEqual([
+        { line: 3, what: '読めない行' },
+      ]);
+    },
+  );
+});
+
+// @verifies SPEC-SEQ-011
+describe('UT-SEQNOTE メモと ref', () => {
+  test.each([
+    ['note left : x', 'left', []],
+    ['note right #aqua : x', 'right', []],
+    ['note right of A : x', 'right', ['A']],
+    ['note over A, B : x', 'over', ['A', 'B']],
+    ['note over Z #pink: x', 'over', ['Z']],
+    ['note across : x', 'across', []],
+  ])('%s を読む', (line, place, ids) => {
+    const { items, undrawn } = read('A -> B', line);
+    expect(undrawn).toEqual([]);
+    expect(items.at(-1)).toMatchObject({ kind: 'note', shape: 'note', place, ids, text: ['x'] });
+  });
+
+  it('いくつもの行のメモと ref を読む', () => {
+    const { items } = read(
+      ...['A -> B', 'hnote over A', '== 題 ==', '', ' 1 行\\n2 行', 'endhnote'],
+      ...['/ rnote over B : y', 'ref over A, B, C', 'l1', 'l2', 'end ref', 'A -> B'],
+    );
+    expect(items.slice(1, 4)).toMatchObject([
+      { shape: 'hnote', text: ['題 ==', '1 行', '2 行'], isParallel: false },
+      { shape: 'rnote', text: ['y'], isParallel: true },
+      { kind: 'ref', ids: ['A', 'B', 'C'], text: ['l1', 'l2'] },
+    ]);
+    expect(items).toHaveLength(5);
+  });
+});
+
+// @verifies SPEC-SEQ-012
+describe('UT-SEQBOX 囲み', () => {
+  it('中で宣言したか、はじめに現れた参加者を囲む', () => {
+    const { boxes } = read(
+      ...['participant A', 'box "題 名" #LightBlue', 'participant B', 'A -> C', 'end box'],
+      ...['box', 'participant D', 'end box', 'box 空 #red', 'end box'],
+    );
+    expect(boxes).toEqual([
+      { line: 2, label: ['題 名'], ids: ['B', 'C'] },
+      { line: 6, label: [], ids: ['D'] },
+    ]);
+  });
+
+  it('もう一度宣言した参加者は、名前を変えずに、いちばん後ろの囲みへ移す', () => {
+    const { participants, boxes } = read(
+      ...[
+        'box p',
+        'participant A',
+        'participant B',
+        'end box',
+        'box q',
+        'actor "x" as A',
+        'end box',
+      ],
+    );
+    expect(participants.map((p) => [p.id, p.label[0], p.shape])).toEqual([
+      ['B', 'B', 'participant'],
+      ['A', 'A', 'participant'],
+    ]);
+    expect(boxes.map((b) => b.ids)).toEqual([['B'], ['A']]);
   });
 });

@@ -1,11 +1,13 @@
 import type { Line } from '../lines.ts';
 import { unquote } from '../names.ts';
-import { knownRawBlock, type RawBlock } from '../parser/raw-blocks.ts';
+import { knownRawBlock } from '../parser/raw-blocks.ts';
 import { AutoNumber } from './autonumber.ts';
 import type {
+  Life,
   Message,
   MessageEnd,
   MessageHead,
+  NoteShape,
   Participant,
   ParticipantShape,
   SequenceIR,
@@ -16,11 +18,13 @@ import { textLines } from './text.ts';
 
 const MAX_LINE = 5000;
 const NAME = '(?:"[^"]+"|[\\p{L}\\p{M}\\p{N}_.@]+)';
+// 空白の繰り返しを続けて並べると、長い空白で極端に遅くなるので、必ず間に文字を挟む
+const NAMES = new RegExp(NAME, 'gu');
 const SHAPES = 'participant|actor|boundary|control|entity|database|collections|queue';
 
 const PARTICIPANT = new RegExp(
   `^\\s*(?<create>create\\s+)?(?<shape>${SHAPES})\\s+(?<first>${NAME})(?:\\s+as\\s+(?<second>${NAME}))?` +
-    '(?<rest>(?:\\s+order\\s+-?\\d+|\\s*<<.*?>>|\\s*\\[\\[.*?\\]\\]|\\s*#[^\\s\\[]+)*)\\s*(?<open>\\[)?\\s*$',
+    '(?<rest>(?:\\s+order\\s+-?\\d+|\\s*<<.*?>>|\\s*\\[\\[.*?\\]\\]|\\s*#[^\\s\\[]+)*)(?:\\s*(?<open>\\[))?\\s*$',
   'u',
 );
 const CREATE = new RegExp(`^\\s*create\\s+(?<name>${NAME})\\s*$`, 'u');
@@ -31,7 +35,7 @@ const MESSAGE = new RegExp(
     '(?<body>-+)(?:\\[[^\\]]*\\](?<body2>-*))?' +
     '(?<rightHead>>>?|\\/\\/?|\\\\\\\\?)?(?<rightMark>[ox](?=[\\s\\]?]))?' +
     `\\s*(?:(?<right>${NAME})(?:\\s+as\\s+(?<rightAs>${NAME}))?|(?<rightOut>[\\]?]))` +
-    '\\s*(?<activation>(?:\\+\\+|--|\\*\\*|!!)*)\\s*(?:#[^\\s:]+)?\\s*(?::(?<text>.*))?$',
+    '(?:\\s*(?<activation>(?:\\+\\+|--|\\*\\*|!!)+))?(?:\\s*#[^\\s:]+)?\\s*(?::(?<text>.*))?$',
   'u',
 );
 const ACTIVATION = new RegExp(
@@ -43,12 +47,25 @@ const DIVIDER = /^\s*==+(?<text>.*?)=+=\s*$/;
 const DELAY = /^\s*(?:\.\.\.|…)(?:(?<text>.*?)(?:\.\.\.|…))?\s*$/;
 const SPACE = /^\s*\|\|(?:\||(?<height>\d+)\|\|)\s*$/;
 
-const NOTE_START =
-  /^\s*(?:\/\s*)?(?<shape>[hr]?note)\s+(?:over|across|left|right)\b(?![^:]*\bas\b)[^:]*(?<text>:.*)?$/;
-const REF_START = /^\s*ref(?:\s*#\S+)?\s+over\s[^:]*(?<text>:.*)?$/;
-const FRAME = /^\s*(?:alt|else|opt|loop|par2?|also|break|critical|group|end)(?:\s.*|#.*)?$/;
-const BOX = /^\s*(?:box(?:\s.*)?|end\s*box)$/;
-const OTHERS = /^\s*(?:newpage(?:\s.*)?|autoactivate\s+(?:on|off)|\{\w+\}\s*<->\s*\{\w+\}.*)$/;
+const NOTE = new RegExp(
+  '^\\s*(?<parallel>\\/\\s*)?(?<shape>[hr]?note)\\s+' +
+    `(?:(?<side>left|right)(?:\\s+of\\s+(?<of>${NAME}))?|over\\s+(?<first>${NAME})(?:\\s*,\\s*(?<second>${NAME}))?|across)` +
+    '(?:\\s*<<.*?>>)?(?:\\s*#[^\\s:]+)?\\s*(?::(?<text>.*))?$',
+  'u',
+);
+const REF = new RegExp(
+  `^\\s*ref(?:\\s*#\\S+)?\\s+over\\s+(?<ids>${NAME}(?:\\s*,\\s*${NAME})*)(?:\\s*#[^\\s:]+)?\\s*(?::(?<text>.*))?$`,
+  'u',
+);
+const KINDS = 'alt|opt|loop|par2?|break|critical|group';
+const COLORS = '(?:\\s*#[^\\s#]+)*';
+const FRAME = new RegExp(`^\\s*(?<kind>${KINDS})${COLORS}(?:\\s+(?<text>.*))?$`);
+const ELSE = new RegExp(`^\\s*(?:else|also)${COLORS}(?:\\s+(?<text>.*))?$`);
+const END = new RegExp(`^\\s*end(?:\\s+(?:${KINDS}))?\\s*$`);
+const BOX = /^\s*box(?<label>\s.*)?$/;
+const END_BOX = /^\s*end\s*box\s*$/;
+const AUTO_ACTIVATE = /^\s*autoactivate\s+(?<state>on|off)\s*$/;
+const OTHERS = /^\s*(?:newpage(?:\s.*)?|\{\w+\}\s*<->\s*\{\w+\}.*)$/;
 /** 図には関わらない設定 */
 const IGNORED = /^\s*(?:hide|show)\s+\S/;
 /** これがあれば、PlantUML はシーケンス図として読まない */
@@ -64,6 +81,15 @@ function headOf(head: string | undefined, mark: string | undefined, isRight: boo
   if (/^[<>]/.test(head)) return head.length > 1 ? 'open' : 'arrow';
   return head.startsWith('\\') === isRight ? 'upper' : 'lower';
 }
+
+/** 見出しや区切りの飾りを除いた、いくつもの行の文 */
+const bodyLines = (lines: readonly Line[]) =>
+  lines
+    .map(({ text }) => text.trim().replace(/^=+\s*/, ''))
+    .filter((text) => text !== '' && !/^(?:--+|==+|\.\.+|__+)$/.test(text))
+    .flatMap(textLines);
+
+const textOf = (written: string | undefined) => (written?.trim() ? textLines(written) : []);
 
 const isArrow = (head: string | undefined) => head !== undefined;
 
@@ -84,6 +110,10 @@ class Reader {
   last: { readonly from: MessageEnd; readonly to: MessageEnd } | null = null;
   firstLine: number | null = null;
   count = 0;
+  frames = 0;
+  isAutoActive = false;
+  readonly boxes: { line: number; label: string[]; ids: string[] }[] = [];
+  readonly openBoxes: { ids: string[] }[] = [];
 
   skip({ number }: Line, what: Undrawn['what']) {
     if (this.undrawn.at(-1)?.line !== number) this.undrawn.push({ line: number, what });
@@ -99,13 +129,11 @@ class Reader {
     const swapped = second?.startsWith('"') && !first.startsWith('"');
     const id = unquote(swapped ? first : (second ?? first));
     const known = this.drafts.get(id);
+    if (known) return known;
     const label = textLines(unquote((swapped ? second : first) ?? ''));
-    if (known) {
-      if (second !== undefined) known.label = label;
-      return known;
-    }
     const draft: Draft = { id, label, shape: 'participant', order: 0 };
     this.drafts.set(id, draft);
+    this.openBoxes.at(-1)?.ids.push(id);
     return draft;
   }
 
@@ -114,13 +142,18 @@ class Reader {
     return { kind: 'participant', id: this.declare(name, alias).id };
   }
 
-  activate(id: string, by: MessageEnd) {
-    this.active.push({ id, by });
-  }
-
-  deactivate(id: string) {
+  change({ number }: Line, id: string, change: Life['change'], by?: MessageEnd) {
+    this.items.push({ kind: 'life', line: number, id, change });
+    if (change === 'activate') this.active.push({ id, by: by ?? { kind: 'edge' } });
+    if (change !== 'deactivate' && change !== 'destroy') return;
     const at = this.active.findLastIndex((a) => a.id === id);
     if (at >= 0) this.active.splice(at, 1);
+  }
+
+  /** 単独の行に書いた活性や作成。PlantUML は、`...` のすぐ後ではエラーにする */
+  changeByLine(line: Line, id: string, change: Life['change']) {
+    if (this.items.at(-1)?.kind === 'delay') this.skip(line, '読めない行');
+    else this.change(line, id, change, this.last?.from);
   }
 
   add(line: Line, message: Omit<Message, 'kind' | 'id' | 'line' | 'range' | 'number'>) {
@@ -134,37 +167,44 @@ class Reader {
   readMessage(line: Line, { groups: g = {} }: RegExpExecArray) {
     const left = this.endOf(g.left, g.leftAs, g.leftOut);
     const right = this.endOf(g.right, g.rightAs, g.rightOut);
+    const isReversed = isArrow(g.leftHead) && !isArrow(g.rightHead);
+    const [from, to] = isReversed ? [right, left] : [left, right];
+    const marks = [...(g.activation ?? '').matchAll(/\+\+|--|\*\*|!!/g)].map(([mark]) => mark);
+    if (marks.includes('**') && to.kind === 'participant') this.change(line, to.id, 'create');
+    const dotted = ((g.body ?? '') + (g.body2 ?? '')).length > 1;
     this.add(line, {
-      ...{ left, right, dotted: ((g.body ?? '') + (g.body2 ?? '')).length > 1 },
+      ...{ left, right, dotted },
       leftHead: headOf(g.leftHead, g.leftMark, false),
       rightHead: headOf(g.rightHead, g.rightMark, true),
       isParallel: g.parallel !== undefined && this.count > 0,
       text: g.text?.trim() ? textLines(g.text) : [],
     });
-    const isReversed = isArrow(g.leftHead) && !isArrow(g.rightHead);
-    const [from, to] = isReversed ? [right, left] : [left, right];
     this.last = { from, to };
-    if (!g.activation) return;
-    this.skip(line, '活性');
-    for (const [mark] of g.activation.matchAll(/\+\+|--|!!/g)) {
-      if (mark === '++' && to.kind === 'participant') this.activate(to.id, from);
-      if (mark === '--' && from.kind === 'participant') this.deactivate(from.id);
-      if (mark === '!!' && to.kind === 'participant') this.deactivate(to.id);
+    const head = isReversed ? g.leftHead : g.rightHead;
+    const mark = isReversed ? g.leftMark : g.rightMark;
+    if (marks.length === 0 && this.isAutoActive && !dotted && isArrow(head) && mark !== 'x')
+      marks.push('++');
+    for (const mark of marks) {
+      if (mark === '++' && to.kind === 'participant') this.change(line, to.id, 'activate', from);
+      if (mark === '--' && from.kind === 'participant') this.change(line, from.id, 'deactivate');
+      if (mark === '!!' && to.kind === 'participant') this.change(line, to.id, 'destroy');
     }
   }
 
   readReturn(line: Line, text: string) {
     // 活性になっているものがなければ、直前のメッセージに返す
-    const from: MessageEnd | undefined = this.active.at(-1)
-      ? { kind: 'participant', id: this.active.at(-1)?.id ?? '' }
+    const active = this.active.at(-1);
+    const from: MessageEnd | undefined = active
+      ? { kind: 'participant', id: active.id }
       : this.last?.to;
-    const to = this.active.pop()?.by ?? this.last?.from;
+    const to = active?.by ?? this.last?.from;
     if (!from || !to) return this.readUnknown(line);
     this.add(line, {
       ...{ left: from, right: to, leftHead: 'none', rightHead: 'arrow', dotted: true },
       ...{ isParallel: false, text: text.trim() ? textLines(text) : [] },
     });
     this.last = { from, to };
+    if (active) this.change(line, active.id, 'deactivate');
   }
 
   /** `at` の次から、`end` に合う行までを飛ばし、次に読む行の番号を返す。 */
@@ -177,18 +217,101 @@ class Reader {
   readParticipant(lines: readonly Line[], at: number, { groups: g = {} }: RegExpExecArray) {
     const line = lines[at] as Line;
     this.firstLine ??= line.number;
+    const count = this.drafts.size;
     const draft = this.declare(g.first ?? '', g.second);
-    draft.shape = g.shape as ParticipantShape;
-    draft.order = Number(/\border\s+(-?\d+)/.exec(g.rest ?? '')?.[1] ?? 0);
-    if (g.create) this.skip(line, '活性');
+    const isKnown = this.drafts.size === count;
+    if (isKnown) {
+      // PlantUML は、もう一度宣言した参加者を、名前や形は変えずに、いちばん後ろに移す
+      this.drafts.delete(draft.id);
+      this.drafts.set(draft.id, draft);
+      for (const { ids } of this.boxes)
+        if (ids.includes(draft.id)) ids.splice(ids.indexOf(draft.id), 1);
+      this.openBoxes.at(-1)?.ids.push(draft.id);
+    } else {
+      draft.shape = g.shape as ParticipantShape;
+      draft.order = Number(/\border\s+(-?\d+)/.exec(g.rest ?? '')?.[1] ?? 0);
+    }
+    if (g.create) this.changeByLine(line, draft.id, 'create');
     if (!g.open) return at + 1;
     const next = this.readUntil(lines, at, (text) => /^\s*\]\s*$/.test(text));
-    const label = lines
-      .slice(at + 1, next - 1)
-      .map(({ text }) => text.trim().replace(/^=+\s*/, ''))
-      .filter((text) => text !== '' && !/^(?:--+|==+|\.\.+|__+)$/.test(text));
-    if (label.length > 0) draft.label = label.flatMap(textLines);
+    const label = bodyLines(lines.slice(at + 1, next - 1));
+    if (label.length > 0 && !isKnown) draft.label = label;
     return next;
+  }
+
+  /** 文が `:` の後にあればそれを、なければ `end` に合う行までを読む。 */
+  readText(lines: readonly Line[], at: number, written: string | undefined, end: RegExp) {
+    if (written !== undefined) return { next: at + 1, text: textOf(written) };
+    const next = this.readUntil(lines, at, (text) => end.test(text));
+    return { next, text: bodyLines(lines.slice(at + 1, next - 1)) };
+  }
+
+  /** メモか `ref` なら読んで、次に読む行の番号を返す。 */
+  readNote(lines: readonly Line[], at: number): number | null {
+    const line = lines[at] as Line;
+    const idOf = (name: string | undefined) => (name ? [this.declare(name).id] : []);
+    const g = NOTE.exec(line.text)?.groups;
+    if (g) {
+      const { next, text } = this.readText(lines, at, g.text, /^\s*end\s*[hr]?note\s*$/);
+      const place = (g.side as 'left' | 'right' | undefined) ?? (g.first ? 'over' : 'across');
+      const ids = [...idOf(g.of ?? g.first), ...idOf(g.second)];
+      // PlantUML も、付く先のメッセージがないメモは出さない
+      if (g.side && !g.of && !this.last) this.skip(line, 'メモ');
+      else
+        this.items.push({
+          ...{ kind: 'note', line: line.number, shape: g.shape as NoteShape, place, ids, text },
+          isParallel: g.parallel !== undefined,
+        });
+      return next;
+    }
+    const ref = REF.exec(line.text)?.groups;
+    if (!ref) return null;
+    const { next, text } = this.readText(lines, at, ref.text, /^\s*end\s*ref\s*$/);
+    const ids = [...(ref.ids ?? '').matchAll(NAMES)].flatMap(([name]) => idOf(name));
+    this.items.push({ kind: 'ref', line: line.number, ids, text });
+    return next;
+  }
+
+  /** 枠と囲みの、始まり・仕切り・終わりなら読む。 */
+  readGroup(line: Line): boolean {
+    const { text, number } = line;
+    const box = BOX.exec(text);
+    if (box) {
+      const label = (box.groups?.label ?? '').replace(/<<.*?>>/g, '').replace(/\s#\S*\s*$/, '');
+      const opened = { line: number, label: textOf(unquote(label.trim())), ids: [] };
+      this.boxes.push(opened);
+      this.openBoxes.push(opened);
+      return true;
+    }
+    if (END_BOX.test(text)) {
+      if (!this.openBoxes.pop()) this.readUnknown(line);
+      return true;
+    }
+    const start = FRAME.exec(text)?.groups;
+    if (start) {
+      this.frames++;
+      const written = (start.text ?? '').trim();
+      // `group 名前 [補足]` と書ける
+      const named = start.kind === 'group' ? /^([^[]*)(?:\[(.*)\])?$/.exec(written) : null;
+      const label = named?.[1]?.trim() || (start.kind ?? '');
+      const condition = named ? named[2] : written.replace(/^\[(.*)\]$/, '$1');
+      this.items.push({
+        ...{ kind: 'frame', line: number, label: textLines(label).join(' ') },
+        text: textOf(condition),
+      });
+      return true;
+    }
+    const divided = ELSE.exec(text);
+    if (!divided && !END.test(text)) return false;
+    if (this.frames === 0) this.readUnknown(line);
+    else if (divided) {
+      const condition = divided.groups?.text?.trim().replace(/^\[(.*)\]$/, '$1');
+      this.items.push({ kind: 'else', line: number, text: textOf(condition) });
+    } else {
+      this.frames--;
+      this.items.push({ kind: 'end', line: number });
+    }
+    return true;
   }
 
   /** 1 つの文を読み、次に読む行の番号を返す。 */
@@ -201,7 +324,9 @@ class Reader {
       this.readUnknown(line);
       return at + 1;
     }
-    const block = this.#blockOf(line);
+    const noted = this.readNote(lines, at);
+    if (noted !== null) return noted;
+    const block = NOT_SEQUENCE.test(text) ? null : knownRawBlock(text);
     if (block) {
       if (!block.isEnd || (/^\s*\/'/.test(text) && /'\//.test(text))) return at + 1;
       return this.readUntil(lines, at, block.isEnd);
@@ -210,8 +335,7 @@ class Reader {
     if (participant) return this.readParticipant(lines, at, participant);
     const created = CREATE.exec(text)?.groups?.name;
     if (created) {
-      this.declare(created);
-      this.skip(line, '活性');
+      this.changeByLine(line, this.declare(created).id, 'create');
       return at + 1;
     }
     const message = MESSAGE.exec(text);
@@ -222,9 +346,7 @@ class Reader {
     const activation = ACTIVATION.exec(text)?.groups;
     if (activation) {
       const { id } = this.declare(activation.name ?? '');
-      if (activation.verb === 'activate') this.activate(id, this.last?.from ?? { kind: 'edge' });
-      else this.deactivate(id);
-      this.skip(line, '活性');
+      this.changeByLine(line, id, activation.verb as Life['change']);
       return at + 1;
     }
     const returned = RETURN.exec(text)?.groups;
@@ -242,26 +364,12 @@ class Reader {
     else if (space) {
       const height = space.groups?.height;
       this.items.push({ kind: 'space', line: number, height: height ? Number(height) : null });
-    } else if (BOX.test(text)) this.skip(line, '囲み');
-    else if (FRAME.test(text)) this.skip(line, '枠');
+    } else if (AUTO_ACTIVATE.test(text))
+      this.isAutoActive = AUTO_ACTIVATE.exec(text)?.groups?.state === 'on';
+    else if (this.readGroup(line)) return at + 1;
     else if (OTHERS.test(text)) this.skip(line, 'そのほか');
     else if (!this.numbers.read(text) && !IGNORED.test(text)) this.readUnknown(line);
     return at + 1;
-  }
-
-  #blockOf(line: Line): RawBlock | null {
-    const note = NOTE_START.exec(line.text)?.groups;
-    const ref = REF_START.exec(line.text)?.groups;
-    if (note || ref) {
-      this.skip(line, note ? 'メモ' : '参照');
-      const end = note ? /^\s*end\s*[hr]?note\s*$/ : /^\s*end\s*ref\s*$/;
-      const isSingle = (note ?? ref)?.text !== undefined;
-      return {
-        ...{ kind: 'statement', bodyKind: 'text' },
-        isEnd: isSingle ? null : (text) => end.test(text),
-      };
-    }
-    return NOT_SEQUENCE.test(line.text) ? null : knownRawBlock(line.text);
   }
 
   read(lines: readonly Line[]): SequenceRead {
@@ -270,10 +378,11 @@ class Reader {
       .sort((a, b) => a.order - b.order)
       .map(({ id, label, shape }): Participant => ({ id, label, shape }));
     const { items, undrawn, unknown, firstLine } = this;
-    return { participants, items, undrawn, unknown, firstLine };
+    const boxes = this.boxes.filter((b) => b.ids.length > 0);
+    return { participants, items, boxes, undrawn, unknown, firstLine };
   }
 }
 
-// @trace SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-005
+// @trace SPEC-SEQ-002 SPEC-SEQ-003 SPEC-SEQ-004 SPEC-SEQ-005 SPEC-SEQ-007 SPEC-SEQ-010 SPEC-SEQ-011 SPEC-SEQ-012
 /** シーケンス図として読む。読めない行があっても止まらない。 */
 export const readSequence = (lines: readonly Line[]): SequenceRead => new Reader().read(lines);
