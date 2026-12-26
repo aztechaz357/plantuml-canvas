@@ -28,14 +28,15 @@ code --install-extension plantuml-canvas.vsix
 
 ## Marketplace に登録する条件
 
-次の 4 種類の図に対応できたら登録する。進み具合は [#34](https://github.com/aztechaz357/plantuml-canvas/issues/34) にまとめる。
+次の 5 種類の図に対応できたら登録する。進み具合は [#34](https://github.com/aztechaz357/plantuml-canvas/issues/34) にまとめる。
 
-| 図               | 状態                                                                    |
-| ---------------- | ----------------------------------------------------------------------- |
-| クラス図         | 対応済み                                                                |
-| シーケンス図     | 対応済み                                                                |
-| アクティビティ図 | 計画（[#32](https://github.com/aztechaz357/plantuml-canvas/issues/32)） |
-| 状態遷移図       | 対応済み                                                                |
+| 図               | 状態                                                                               |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| クラス図         | 対応済み                                                                           |
+| シーケンス図     | 対応済み                                                                           |
+| アクティビティ図 | 表示だけ（編集は [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54)） |
+| 状態遷移図       | 対応済み                                                                           |
+| コンポーネント図 | 計画（[#55](https://github.com/aztechaz357/plantuml-canvas/issues/55)）            |
 
 「対応」は、図を表示し、図からも編集でき、操作に関係のない本文が変わらないことをいう。
 

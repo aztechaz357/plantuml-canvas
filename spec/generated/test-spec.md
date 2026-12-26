@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 195 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 40 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 214 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 42 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -20,6 +20,11 @@
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
+| UT-ACTKIND | **図の見分け**<br>・…: …<br>・ほかの図と混ざった本文は、アクティビティ図とみなさない<br>・書きかけの行があっても、アクティビティ図のまま<br>・古い書き方には、理由を出す | [SPEC-ACT-001](traceability-matrix.md#spec-act-001) | [read.test.ts](../../packages/core/src/activity/read.test.ts) |
+| UT-ACTLANE | **レーン**<br>・現れた順に並べ、同じ名前なら同じレーンに戻る<br>・処理の後ではじめて書いたレーンは、PlantUML と同じく読まない | [SPEC-ACT-006](traceability-matrix.md#spec-act-006) | [read.test.ts](../../packages/core/src/activity/read.test.ts) |
+| UT-ACTLAYOUT | **アクティビティ図の配置**<br>・上から順に、中央をそろえて並べる<br>・枝を左から順に横へ並べ、下で合わせる<br>・終わった枝からは、線を出さない<br>・繰り返しは、下から条件へ戻る線を引く<br>・並行は、帯の間に横に並べる<br>・レーンが 1 つだけなら、PlantUML と同じく、分けずに描く<br>・レーンごとに列を分け、それぞれの処理が自分の列に収まる<br>・どう入れ子にしても、箱と文が重ならず、線が箱を横切らず、図からはみ出さない | [SPEC-ACT-009](traceability-matrix.md#spec-act-009) | [layout.test.ts](../../packages/core/src/activity/layout.test.ts) |
+| UT-ACTREAD | **アクティビティ図の読み取り**<br>・値を変えて繰り返す確認<br>・何行目から何行目までかを覚える<br>・正しい本文なら、どう入れ子にしても、すべての行を読む | [SPEC-ACT-002](traceability-matrix.md#spec-act-002)<br>[SPEC-ACT-003](traceability-matrix.md#spec-act-003)<br>[SPEC-ACT-004](traceability-matrix.md#spec-act-004)<br>[SPEC-ACT-005](traceability-matrix.md#spec-act-005)<br>[SPEC-ACT-007](traceability-matrix.md#spec-act-007) | [read.test.ts](../../packages/core/src/activity/read.test.ts) |
+| UT-ACTUNDRAWN | **図に出さない行**<br>・種類と行番号で知らせる<br>・長い行でも、すぐに読み終える | [SPEC-ACT-008](traceability-matrix.md#spec-act-008) | [read.test.ts](../../packages/core/src/activity/read.test.ts) |
 | UT-ANYEDIT | **でたらめな操作**<br>・続けて操作しても、ほかの所が変わる書き換えを作らない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002) | [random-edits.test.ts](../../packages/core/src/serializer/random-edits.test.ts) |
 | UT-ANYTEXT | **でたらめな本文**<br>・どんな文字列でも、解析が止まらない | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [random-text.test.ts](../../packages/core/src/parser/random-text.test.ts) |
 | UT-AUTOOPEN | **図を自動で開くファイル**<br>・… では開く<br>・… では開かない | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [auto-open.test.ts](../../packages/vscode-extension/src/auto-open.test.ts) |
@@ -81,6 +86,8 @@
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
+| ST-ACT-01 | アクティビティ図を表示し、本文に合わせて変え、ほかの図にも戻る | [SPEC-ACT-001](traceability-matrix.md#spec-act-001)<br>[SPEC-ACT-002](traceability-matrix.md#spec-act-002)<br>[SPEC-ACT-004](traceability-matrix.md#spec-act-004)<br>[SPEC-ACT-005](traceability-matrix.md#spec-act-005)<br>[SPEC-ACT-006](traceability-matrix.md#spec-act-006)<br>[SPEC-ACT-008](traceability-matrix.md#spec-act-008) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-ACT-02 | 処理とメモの文が、自分の箱からはみ出さない | [SPEC-ACT-002](traceability-matrix.md#spec-act-002)<br>[SPEC-ACT-003](traceability-matrix.md#spec-act-003)<br>[SPEC-ACT-007](traceability-matrix.md#spec-act-007)<br>[SPEC-ACT-009](traceability-matrix.md#spec-act-009) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-EDIT-01 | クラスを足して名前を付け、メンバーを足し、変え、消す | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-EDIT-02 | ドラッグでつなぎ、種類とラベルを変え、消す | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-EDIT-03 | 選んだクラスを package で囲み、出し入れし、枠を外す | [SPEC-EDIT-006](traceability-matrix.md#spec-edit-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |

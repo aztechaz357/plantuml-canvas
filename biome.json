@@ -11,6 +11,7 @@
       "!**/media",
       "!**/test-results",
       "!**/.vscode-test",
+      "!.claude/worktrees",
       "!pnpm-lock.yaml",
       "!*.code-workspace"
     ]

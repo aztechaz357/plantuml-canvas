@@ -1,0 +1,95 @@
+.activity {
+  display: block;
+  overflow: visible;
+  font-size: 14px;
+}
+
+.activity text {
+  fill: #1f2430;
+  text-anchor: middle;
+  white-space: pre;
+}
+
+.activity .mark circle,
+.activity .mark path,
+.activity .mark rect {
+  fill: #f0f1fe;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.activity .mark .solid {
+  fill: var(--line);
+  stroke: none;
+}
+
+.activity .stop circle,
+.activity .end circle,
+.activity .end path {
+  fill: #fff;
+  stroke: var(--line);
+}
+
+.activity .test path,
+.activity .merge path {
+  fill: #fff;
+}
+
+.activity .note path {
+  fill: #fff8d8;
+  stroke: #c2ab55;
+  stroke-width: 1;
+}
+
+.activity .bar {
+  fill: var(--line);
+}
+
+/* 線 */
+.activity .wire .line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.activity .wire .head {
+  fill: var(--line);
+}
+
+.activity .dashed .line {
+  stroke-dasharray: 6 5;
+}
+
+.activity .dotted .line {
+  stroke-dasharray: 2 4;
+}
+
+.activity .wire text,
+.activity .bar-label text,
+.activity .group text {
+  text-anchor: start;
+}
+
+/* 囲みとレーン */
+.activity .group rect {
+  fill: rgb(243 244 248 / 60%);
+  stroke: #7d8397;
+}
+
+.activity .group text,
+.activity .lane text {
+  font-weight: 600;
+}
+
+.activity .lane rect {
+  fill: #fff;
+  stroke: #c9cdd8;
+}
+
+.activity .lane.odd .body {
+  fill: #f8f9fc;
+}
+
+.activity .lane .lane-head {
+  fill: #e8eafc;
+}

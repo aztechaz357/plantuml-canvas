@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 79 | 79 |
-| 実装済みの仕様 → 実装（制約を除く） | 74 | 74 |
-| テスト → 仕様 | 97 | 97 |
-| 計画中の仕様 | 6 | — |
+| 実装済みの仕様 → テスト | 88 | 88 |
+| 実装済みの仕様 → 実装（制約を除く） | 83 | 83 |
+| テスト → 仕様 | 104 | 104 |
+| 計画中の仕様 | 7 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -93,6 +93,21 @@
 | [REQ-STATE-02](requirements-spec.md#state) | <a id="spec-state-013"></a>**SPEC-STATE-013** 状態は、中の状態・説明・出入りする遷移・付いたメモごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。囲みの中にほかの状態のことを書いているなど、安全に消せないときは行番号を出して断る | [](../../packages/core/src/state/edit.ts)<br>[planRemoval](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts) | [ST-STATE-02](../../packages/webview/tests/editor.spec.ts)<br>[ST-STATE-03](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEANYEDIT](../../packages/core/src/state/edit.test.ts)<br>[UT-STATEREMOVE](../../packages/core/src/state/edit.test.ts) | ✅ |
 | [REQ-STATE-03](requirements-spec.md#state) | <a id="spec-state-009"></a>**SPEC-STATE-009** 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [linkNoteBoxes](../../packages/core/src/state/layout.ts)<br>[](../../packages/core/src/state/read.ts)<br>[NoteBox](../../packages/webview/src/state/StateDiagram.tsx) | [ST-STATE-04](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATENOTE](../../packages/core/src/state/read.test.ts) | ✅ |
 | [REQ-STATE-03](requirements-spec.md#state) | <a id="spec-state-014"></a>**SPEC-STATE-014** ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [planMove](../../packages/core/src/state/edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts)<br>[layoutState](../../packages/core/src/state/layout.ts)<br>[Canvas](../../packages/webview/src/state/StateDiagram.tsx)<br>[](../../packages/webview/src/store/editor-store.ts) | [ST-STATE-05](../../packages/webview/tests/editor.spec.ts)<br>[UT-STATEMOVE](../../packages/core/src/state/edit.test.ts) | ✅ |
+
+### ACT — アクティビティ図
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-001"></a>**SPEC-ACT-001** PlantUML と同じく、start・:処理;・if などがあり、クラスや参加者など、ほかの図の要素がない本文をアクティビティ図とみなす。古い書き方（(*) -->）には、対応していないことと直し方を出す | [readDiagram](../../packages/core/src/read-diagram.ts) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTKIND](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-002"></a>**SPEC-ACT-002** 開始・終了・処理・1 文字の丸を表示する。処理の箱は、文の終わりの文字（; や \| など）で形を変える | [](../../packages/core/src/activity/read.ts)<br>[Shape](../../packages/webview/src/activity/ActivityDiagram.tsx) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[ST-ACT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTREAD](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-003"></a>**SPEC-ACT-003** 処理と処理をつなぐ線を、向き・文・実線と破線と一緒に表示する。stop・kill・detach の先へは引かない | [](../../packages/core/src/activity/read.ts)<br>[Wire](../../packages/webview/src/activity/ActivityDiagram.tsx) | [ST-ACT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTREAD](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-004"></a>**SPEC-ACT-004** 分岐（if・elseif・switch）を、条件から分かれて下で合わさる枝として、繰り返し（while・repeat）を、条件へ戻る線として表示する。break は、繰り返しの外へ出る線にする | [](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/read.ts)<br>[](../../packages/core/src/activity/read.ts)<br>[](../../packages/core/src/activity/read.ts)<br>[Shape](../../packages/webview/src/activity/ActivityDiagram.tsx) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTREAD](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-005"></a>**SPEC-ACT-005** 並行（fork・split）を、帯の間に横に並べて表示し、partition や group などの囲みを、見出しの付いた枠で表示する | [](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/read.ts)<br>[](../../packages/core/src/activity/read.ts) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTREAD](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-006"></a>**SPEC-ACT-006** レーンを、現れた順に左から並べた列で表示し、処理をそのレーンの列に置く。1 つだけなら、列に分けない | [layoutActivity](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/read.ts) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTLANE](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-007"></a>**SPEC-ACT-007** メモを、すぐ前の処理の左か右に表示する | [](../../packages/core/src/activity/layout.ts)<br>[](../../packages/core/src/activity/read.ts)<br>[Shape](../../packages/webview/src/activity/ActivityDiagram.tsx) | [ST-ACT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTREAD](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-008"></a>**SPEC-ACT-008** まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [](../../packages/core/src/activity/read.ts)<br>[UndrawnLines](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [ST-ACT-01](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTUNDRAWN](../../packages/core/src/activity/read.test.ts) | ✅ |
+| [REQ-ACT-01](requirements-spec.md#act) | <a id="spec-act-009"></a>**SPEC-ACT-009** 処理は、上から下へ、箱と文が重ならないように並べる | [layoutActivity](../../packages/core/src/activity/layout.ts)<br>[ActivityDiagram](../../packages/webview/src/activity/ActivityDiagram.tsx) | [ST-ACT-02](../../packages/webview/tests/editor.spec.ts)<br>[UT-ACTLAYOUT](../../packages/core/src/activity/layout.test.ts) | ✅ |
+| [REQ-ACT-02](requirements-spec.md#act) | <a id="spec-act-010"></a>**SPEC-ACT-010** 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | — | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
 
 ### MOVE — 配置と位置
 
@@ -212,6 +227,15 @@
 | [SPEC-STATE-013](#spec-state-013) | ●3 |  |  |  | ○2 | ○2 |  |
 | [SPEC-STATE-009](#spec-state-009) | ●2 | ●1 |  |  | ○1 | ○1 |  |
 | [SPEC-STATE-014](#spec-state-014) | ●3 | ●2 |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-001](#spec-act-001) | ●1 |  |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-002](#spec-act-002) | ●1 | ●1 |  |  | ○1 | ○2 |  |
+| [SPEC-ACT-003](#spec-act-003) | ●1 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-004](#spec-act-004) | ●6 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-005](#spec-act-005) | ●4 |  |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-006](#spec-act-006) | ●2 |  |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-007](#spec-act-007) | ●2 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-008](#spec-act-008) | ●1 | ●1 |  |  | ○1 | ○1 |  |
+| [SPEC-ACT-009](#spec-act-009) | ●1 | ●1 |  |  | ○1 | ○1 |  |
 | [SPEC-MOVE-001](#spec-move-001) | ●1 |  |  |  | ○1 |  |  |
 | [SPEC-MOVE-002](#spec-move-002) | ●3 | ●1 |  |  | ○4 | ○2 |  |
 | [SPEC-MOVE-003](#spec-move-003) |  | ●1 |  |  |  | ○1 |  |
@@ -245,6 +269,8 @@
 
 | ファイル | 仕様 |
 |---|---|
+| [packages/core/src/activity/layout.ts](../../packages/core/src/activity/layout.ts) | [SPEC-ACT-004](#spec-act-004)、[SPEC-ACT-005](#spec-act-005)、[SPEC-ACT-006](#spec-act-006)、[SPEC-ACT-007](#spec-act-007)、[SPEC-ACT-009](#spec-act-009) |
+| [packages/core/src/activity/read.ts](../../packages/core/src/activity/read.ts) | [SPEC-ACT-002](#spec-act-002)、[SPEC-ACT-003](#spec-act-003)、[SPEC-ACT-004](#spec-act-004)、[SPEC-ACT-005](#spec-act-005)、[SPEC-ACT-006](#spec-act-006)、[SPEC-ACT-007](#spec-act-007)、[SPEC-ACT-008](#spec-act-008) |
 | [packages/core/src/layout/layout.ts](../../packages/core/src/layout/layout.ts) | [SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-003](#spec-view-003) |
 | [packages/core/src/names.ts](../../packages/core/src/names.ts) | [SPEC-SAFE-004](#spec-safe-004) |
 | [packages/core/src/parser/arrow.ts](../../packages/core/src/parser/arrow.ts) | [SPEC-VIEW-002](#spec-view-002) |
@@ -252,7 +278,7 @@
 | [packages/core/src/parser/raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [SPEC-VIEW-006](#spec-view-006) |
 | [packages/core/src/parser/sequence.ts](../../packages/core/src/parser/sequence.ts) | [SPEC-VIEW-010](#spec-view-010) |
 | [packages/core/src/parser/targets.ts](../../packages/core/src/parser/targets.ts) | [SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-013](#spec-edit-013) |
-| [packages/core/src/read-diagram.ts](../../packages/core/src/read-diagram.ts) | [SPEC-SEQ-001](#spec-seq-001)、[SPEC-STATE-001](#spec-state-001) |
+| [packages/core/src/read-diagram.ts](../../packages/core/src/read-diagram.ts) | [SPEC-ACT-001](#spec-act-001)、[SPEC-SEQ-001](#spec-seq-001)、[SPEC-STATE-001](#spec-state-001) |
 | [packages/core/src/sequence/edit.ts](../../packages/core/src/sequence/edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-SEQ-016](#spec-seq-016)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-SEQ-019](#spec-seq-019) |
 | [packages/core/src/sequence/layout.ts](../../packages/core/src/sequence/layout.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-SEQ-007](#spec-seq-007)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-014](#spec-seq-014) |
 | [packages/core/src/sequence/read.ts](../../packages/core/src/sequence/read.ts) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-007](#spec-seq-007)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012) |
@@ -272,6 +298,7 @@
 | [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001) |
 | [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
 | [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
+| [packages/webview/src/activity/ActivityDiagram.tsx](../../packages/webview/src/activity/ActivityDiagram.tsx) | [SPEC-ACT-002](#spec-act-002)、[SPEC-ACT-003](#spec-act-003)、[SPEC-ACT-004](#spec-act-004)、[SPEC-ACT-007](#spec-act-007)、[SPEC-ACT-009](#spec-act-009) |
 | [packages/webview/src/diagram/ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-VIEW-001](#spec-view-001) |
 | [packages/webview/src/diagram/Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-MOVE-002](#spec-move-002) |
 | [packages/webview/src/diagram/PackageNode.tsx](../../packages/webview/src/diagram/PackageNode.tsx) | [SPEC-VIEW-003](#spec-view-003) |
@@ -282,7 +309,7 @@
 | [packages/webview/src/diagram/flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | [SPEC-MOVE-003](#spec-move-003) |
 | [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/sequence/SequenceBar.tsx](../../packages/webview/src/sequence/SequenceBar.tsx) | [SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014) |
-| [packages/webview/src/sequence/SequenceDiagram.tsx](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-006](#spec-state-006) |
+| [packages/webview/src/sequence/SequenceDiagram.tsx](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [SPEC-ACT-008](#spec-act-008)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-006](#spec-state-006) |
 | [packages/webview/src/sequence/lifelines.tsx](../../packages/webview/src/sequence/lifelines.tsx) | [SPEC-SEQ-014](#spec-seq-014) |
 | [packages/webview/src/sequence/reorder.tsx](../../packages/webview/src/sequence/reorder.tsx) | [SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-018](#spec-seq-018) |
 | [packages/webview/src/state/StateBar.tsx](../../packages/webview/src/state/StateBar.tsx) | [SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-011](#spec-state-011) |

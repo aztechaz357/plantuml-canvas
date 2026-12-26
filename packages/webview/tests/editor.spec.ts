@@ -820,3 +820,82 @@ test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き�
   await page.keyboard.press('Control+z');
   await expect(code(page)).toHaveValue(saved);
 });
+
+// @verifies SPEC-ACT-001 SPEC-ACT-002 SPEC-ACT-004 SPEC-ACT-005 SPEC-ACT-006 SPEC-ACT-008
+test('ST-ACT-01 アクティビティ図を表示し、本文に合わせて変え、ほかの図にも戻る', async ({
+  page,
+}) => {
+  const lines = [
+    ...[
+      '|客|',
+      'start',
+      ':注文する;',
+      '|店|',
+      'if (在庫？) then (はい)',
+      ':包む;',
+      'else (いいえ)',
+    ],
+    ...['while (足りない？) is (はい)', ':取り寄せる;', 'endwhile', 'endif', 'fork', ':送る;'],
+    ...['fork again', ':知らせる;', 'end fork', 'note right: メモ', 'goto x', 'stop'],
+  ];
+  await code(page).fill(uml(...lines));
+  const sheet = page.locator('svg.activity');
+  await expect(sheet.locator('.action')).toHaveText([
+    ...['注文する', '包む', '取り寄せる', '送る', '知らせる'],
+  ]);
+  await expect(sheet.locator('.test')).toHaveText(['在庫？', '足りない？']);
+  await expect(sheet.locator('.lane')).toHaveText(['客', '店']);
+  await expect(sheet.locator('.bar')).toHaveCount(2);
+  await expect(sheet.locator('.note')).toHaveText(['メモ']);
+  await expect(sheet.locator('.start, .stop')).toHaveCount(2);
+  await expect(page.locator('footer')).toContainText('そのほか（19 行目）');
+
+  // 本文を変えると、図も変わる。書きかけの間も消えない
+  await code(page).fill(uml(...lines.with(5, ':箱に入れる')));
+  await expect(sheet.locator('.action').first()).toHaveText('注文する');
+  await code(page).fill(uml(...lines.with(5, ':箱に入れる;')));
+  await expect(sheet.locator('.action').nth(1)).toHaveText('箱に入れる');
+
+  await code(page).fill(uml('(*) --> "A"'));
+  await expect(page.getByRole('alert')).toContainText('古い書き方');
+  await expect(sheet).toBeVisible();
+  await code(page).fill(uml('class A'));
+  await expect(node(page, 'A')).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+});
+
+// @verifies SPEC-ACT-002 SPEC-ACT-003 SPEC-ACT-007 SPEC-ACT-009
+test('ST-ACT-02 処理とメモの文が、自分の箱からはみ出さない', async ({ page }) => {
+  await code(page).fill(
+    uml(
+      ...[
+        'start',
+        ':とても長い処理の文です。ABC iiii WWWW',
+        '2 行目;',
+        'note left: 長いメモの文 WWWW',
+      ],
+      ...['->線に付けた文;', ':手続き|', ':入力<', ':出力>', ':斜め/', ':四角]', ':書類}', '(X)'],
+      ...['switch (長い条件の文 WWWW？)', 'case (1)', ':A;', 'case (2)', ':B;', 'endswitch'],
+      ...['partition "囲みの見出し" {', ':C;', '}', 'end'],
+    ),
+  );
+  await expect(page.locator('.activity .action')).toHaveCount(10);
+  await expect(page.locator('.wire', { hasText: '線に付けた文' })).toBeVisible();
+  const problems = await page.locator('.activity .mark').evaluateAll((all) =>
+    all.flatMap((mark) => {
+      const outer = mark.querySelector('rect, path, circle')?.getBoundingClientRect();
+      const isWide = [...mark.querySelectorAll('text')].some((e) => {
+        const inner = e.getBoundingClientRect();
+        return (
+          !outer ||
+          inner.left < outer.left ||
+          inner.right > outer.right ||
+          inner.top < outer.top - 1 ||
+          inner.bottom > outer.bottom + 1
+        );
+      });
+      return isWide ? [mark.textContent] : [];
+    }),
+  );
+  expect(problems).toEqual([]);
+});
