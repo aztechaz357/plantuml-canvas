@@ -1,0 +1,112 @@
+{
+  "name": "plantuml-canvas",
+  "displayName": "PlantUML Canvas",
+  "description": "PlantUML のクラス図を、コードと図の両方から編集します",
+  "version": "0.0.0",
+  "private": true,
+  "publisher": "aztechaz357",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aztechaz357/plantuml-canvas.git",
+    "directory": "packages/vscode-extension"
+  },
+  "engines": {
+    "vscode": "^1.125.0"
+  },
+  "categories": [
+    "Visualization"
+  ],
+  "main": "./dist/extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "plantuml",
+        "aliases": [
+          "PlantUML"
+        ],
+        "extensions": [
+          ".puml",
+          ".plantuml"
+        ]
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "plantumlCanvas.diagram",
+        "displayName": "PlantUML の図エディタ",
+        "selector": [
+          {
+            "filenamePattern": "*.puml"
+          },
+          {
+            "filenamePattern": "*.plantuml"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "plantumlCanvas.openDiagram",
+        "title": "図エディタを横に開く",
+        "category": "PlantUML Canvas",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "plantumlCanvas.openCode",
+        "title": "コードを横に開く",
+        "category": "PlantUML Canvas",
+        "icon": "$(code)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "plantumlCanvas.openDiagram",
+          "when": "resourceExtname =~ /^\\.(puml|plantuml)$/i && activeEditor == workbench.editors.files.textFileEditor",
+          "group": "navigation"
+        },
+        {
+          "command": "plantumlCanvas.openCode",
+          "when": "activeCustomEditorId == plantumlCanvas.diagram",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "plantumlCanvas.openDiagram",
+          "when": "resourceExtname =~ /^\\.(puml|plantuml)$/i && activeEditor == workbench.editors.files.textFileEditor"
+        },
+        {
+          "command": "plantumlCanvas.openCode",
+          "when": "activeCustomEditorId == plantumlCanvas.diagram"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.cjs",
+    "e2e:vscode": "playwright test"
+  },
+  "devDependencies": {
+    "@plantuml-canvas/core": "workspace:*",
+    "@plantuml-canvas/webview": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/vscode": "1.125.0",
+    "@vscode/test-electron": "4.0.0",
+    "esbuild": "0.28.2",
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
+}

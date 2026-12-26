@@ -7,6 +7,7 @@
       "!**/dist",
       "!**/media",
       "!**/test-results",
+      "!**/.vscode-test",
       "!pnpm-lock.yaml",
       "!*.code-workspace"
     ]

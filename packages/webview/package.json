@@ -4,6 +4,9 @@
   "private": true,
   "license": "MIT",
   "type": "module",
+  "exports": {
+    "./link": "./src/store/link.ts"
+  },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc -p .",

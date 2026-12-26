@@ -1,0 +1,126 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import {
+  test as base,
+  _electron as electron,
+  expect,
+  type FrameLocator,
+  type Page,
+} from '@playwright/test';
+
+const SETTINGS = {
+  'workbench.startupEditor': 'none',
+  'security.workspace.trust.enabled': false,
+  'telemetry.telemetryLevel': 'off',
+  'update.mode': 'none',
+  'extensions.autoUpdate': false,
+  'window.titleBarStyle': 'custom',
+  'window.dialogStyle': 'custom',
+  'editor.autoClosingBrackets': 'never',
+  'editor.autoIndent': 'none',
+  'editor.acceptSuggestionOnEnter': 'off',
+  'editor.quickSuggestions': { other: 'off', comments: 'off', strings: 'off' },
+};
+
+export type Workbench = {
+  readonly page: Page;
+  /** 拡張機能の、図の画面 */
+  readonly diagram: FrameLocator;
+  /** 保存したファイルの中身そのもの */
+  readonly saved: () => string;
+  /** コードの右上のボタンで、図を横に開く */
+  readonly openDiagram: () => Promise<void>;
+};
+
+type Options = { content: string; fileName: string };
+
+/**
+ * CI では、同時に動くテストの組ごとに、別の仮の画面を使う。
+ * 同じ画面に 2 つの VS Code を開くと、後から開いた方がカーソルを奪う
+ */
+async function openDisplay() {
+  // 空いている番号を Xvfb に選ばせ、使えるようになったら 3 番の口から受け取る
+  const xvfb = spawn('Xvfb', ['-displayfd', '3', '-screen', '0', '1280x1024x24'], {
+    stdio: ['ignore', 'ignore', 'inherit', 'pipe'],
+  });
+  const ready = xvfb.stdio[3];
+  if (!ready) throw new Error('仮の画面の番号を受け取れない');
+  const [number] = await Promise.race([once(ready, 'data'), once(xvfb, 'exit').then(() => [])]);
+  if (number === undefined) throw new Error('仮の画面を開けない');
+  return { name: `:${String(number).trim()}`, close: () => xvfb.kill() };
+}
+
+/** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
+export const test = base.extend<Options & { vscode: Workbench }, { display: string | undefined }>({
+  display: [
+    // biome-ignore lint/correctness/noEmptyPattern: Playwright は、使う値の一覧を分割代入で受け取る
+    async ({}, use) => {
+      if (process.platform !== 'linux' || !process.env.CI) {
+        await use(process.env.DISPLAY);
+        return;
+      }
+      const display = await openDisplay();
+      await use(display.name);
+      display.close();
+    },
+    { scope: 'worker' },
+  ],
+  content: [
+    '@startuml\nskinparam shadowing false\nclass A\nclass B\nA --> B\n@enduml\n',
+    { option: true },
+  ],
+  fileName: ['sample.puml', { option: true }],
+  vscode: async ({ content, fileName, display }, use) => {
+    const root = mkdtempSync(join(tmpdir(), 'pc-'));
+    const file = join(root, 'work', fileName);
+    mkdirSync(join(root, 'work'));
+    mkdirSync(join(root, 'user', 'User'), { recursive: true });
+    writeFileSync(file, content);
+    writeFileSync(join(root, 'user', 'User', 'settings.json'), JSON.stringify(SETTINGS));
+    // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
+    const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
+    const app = await electron.launch({
+      executablePath: process.env.VSCODE_PATH ?? '',
+      env: { ...env, ...(display && { DISPLAY: display }) } as Record<string, string>,
+      args: [
+        `--extensionDevelopmentPath=${resolve('.')}`,
+        `--user-data-dir=${join(root, 'user')}`,
+        `--extensions-dir=${join(root, 'extensions')}`,
+        '--locale=en',
+        '--disable-workspace-trust',
+        '--skip-welcome',
+        '--skip-release-notes',
+        '--no-sandbox',
+        '--disable-gpu',
+        join(root, 'work'),
+        '--goto',
+        file,
+      ],
+    });
+    try {
+      const page = await app.firstWindow();
+      const diagram = page.frameLocator('iframe.webview').frameLocator('iframe');
+      await use({
+        page,
+        diagram,
+        saved: () => readFileSync(file, 'utf8'),
+        openDiagram: async () => {
+          await page
+            .getByRole('button', { name: '図エディタを横に開く' })
+            .click({ timeout: 30_000 });
+          await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({
+            timeout: 30_000,
+          });
+        },
+      });
+    } finally {
+      await app.close();
+      rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    }
+  },
+});
+
+export { expect };

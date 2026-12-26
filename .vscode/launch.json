@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "拡張機能を動かす",
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/packages/vscode-extension",
+        "${workspaceFolder}/examples",
+        "${workspaceFolder}/examples/order.puml"
+      ],
+      "outFiles": ["${workspaceFolder}/packages/vscode-extension/dist/**/*.cjs"],
+      "preLaunchTask": "build"
+    }
+  ]
+}
