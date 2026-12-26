@@ -2,11 +2,10 @@ import type { SequenceLayout } from '@plantuml-canvas/core';
 import { useReactFlow } from '@xyflow/react';
 import { type PointerEvent, useEffect, useState } from 'react';
 import { useEditorStore } from '../store/context.ts';
+import { MIN_MOVE } from './reorder.tsx';
 
 /** 縦の線をつかめる幅 */
 const GRIP = 22;
-/** 画面でこれより短い移動は、クリックとみなす */
-const MIN_MOVE = 5;
 
 type Pull = {
   readonly from: string;

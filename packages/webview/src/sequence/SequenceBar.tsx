@@ -8,6 +8,7 @@ import {
 import { Panel, useViewport, ViewportPortal } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
 import { useEditor } from '../store/context.ts';
+import type { SequencePart } from '../store/editor-store.ts';
 
 const ARROWS: readonly (readonly [ArrowKind, string])[] = [
   ['solid', '実線 ->'],
@@ -37,8 +38,28 @@ export function SequenceTools() {
       <button type="button" onClick={addParticipant}>
         ＋ 参加者
       </button>
-      <span className="hint">縦の線から線へドラッグすると、メッセージを足せます</span>
+      <span className="hint">
+        縦の線から線へドラッグでメッセージを追加、項目のドラッグで並べ替え
+      </span>
     </div>
+  );
+}
+
+/** ドラッグの代わりに、1 つずつ動かす。 */
+function StepButtons({ part }: { part: SequencePart }) {
+  const stepPart = useEditor((s) => s.stepPart);
+  const [before, after] =
+    part.kind === 'participant' ? (['左', '右'] as const) : (['上', '下'] as const);
+  const signs = { 左: '←', 右: '→', 上: '↑', 下: '↓' };
+  return (
+    <>
+      <button type="button" aria-label={`${before}へ動かす`} onClick={() => stepPart(part, -1)}>
+        {signs[before]}
+      </button>
+      <button type="button" aria-label={`${after}へ動かす`} onClick={() => stepPart(part, 1)}>
+        {signs[after]}
+      </button>
+    </>
   );
 }
 
@@ -85,6 +106,7 @@ function ParticipantActions({ id }: { id: string }) {
           </option>
         ))}
       </select>
+      <StepButtons part={{ kind: 'participant', id }} />
       <RemoveButton />
     </Bar>
   );
@@ -129,6 +151,7 @@ function MessageActions({ message }: { message: Message }) {
       <button type="button" onClick={() => edit({ kind: 'message', id })}>
         文を変える
       </button>
+      <StepButtons part={{ kind: 'message', id }} />
       <RemoveButton />
     </Bar>
   );

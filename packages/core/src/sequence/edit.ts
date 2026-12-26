@@ -46,7 +46,15 @@ export type SequenceOperation =
   | { readonly kind: 'setArrow'; readonly messageId: string; readonly arrow: ArrowKind }
   /** 空なら、文を消す */
   | { readonly kind: 'setMessageText'; readonly messageId: string; readonly text: string }
-  | { readonly kind: 'removeMessage'; readonly messageId: string };
+  | { readonly kind: 'removeMessage'; readonly messageId: string }
+  /** `before` の左へ動かす。`null` なら右端 */
+  | { readonly kind: 'moveParticipant'; readonly id: string; readonly before: string | null }
+  /** `before` の行の前へ、付いたものごと動かす。`null` なら最後 */
+  | {
+      readonly kind: 'moveMessage';
+      readonly messageId: string;
+      readonly before: number | null;
+    };
 
 export type SequencePlan =
   | {
@@ -55,6 +63,8 @@ export type SequencePlan =
       /** 書き換えた後の本文と図 */
       readonly source: string;
       readonly sequence: SequenceIR;
+      /** 動かしたメッセージの、新しい番号 */
+      readonly movedTo?: string | undefined;
     }
   | { readonly ok: false; readonly reason: string };
 
@@ -154,6 +164,8 @@ type Draft = {
   readonly shape?: { readonly id: string; readonly shape: ParticipantShape };
   /** 宣言を足す案だけを試す */
   readonly mustDeclare?: boolean;
+  /** 要る宣言は、もう書いてある */
+  readonly isDeclared?: boolean;
   /** 一緒に足す、新しい参加者の宣言 */
   readonly added?: string;
 };
@@ -208,18 +220,31 @@ class Planner {
     return this.lineAt(at);
   }
 
+  /** `aboveComments` と同じ。図の始まりのすぐ下のコメントは、図の見出しとみなして含めない */
+  commentsOf(number: number): number {
+    const first = this.aboveComments(number);
+    const above = this.lines[first.number - 1];
+    return above && above.start >= this.diagram.start && !/^\s*@start/.test(above.text)
+      ? first.number
+      : number;
+  }
+
+  /** いちばん最後の文の行 */
+  lastLine(): Line {
+    const at = lastLineEnd(this.source, this.diagram.start, this.diagram.end);
+    return this.lines.findLast((l) => l.start <= at) as Line;
+  }
+
   /** いちばん最後の文の次に足す。 */
   append(text: string): TextEdit {
-    const { source, diagram, eol } = this;
-    const at = lastLineEnd(source, diagram.start, diagram.end);
-    const last = this.lines.findLast((l) => l.start <= at) as Line;
-    return insertAt(last.end, eol + indentAt(last.text, 0) + text);
+    const last = this.lastLine();
+    return insertAt(last.end, this.eol + indentAt(last.text, 0) + text);
   }
 
   /** `number` の行の前に足す。枠の仕切りと終わりの前では、枠の中の字下げにそろえる。 */
   insertBefore(number: number, text: string): TextEdit {
     const line = this.lineAt(number);
-    const target = this.aboveComments(number);
+    const target = this.lineAt(this.commentsOf(number));
     let indent = indentAt(line.text, 0);
     if (ELSE.test(line.text) || END.test(line.text)) {
       const above = this.lines.slice(0, target.number).findLast((l) => l.text.trim() !== '');
@@ -257,15 +282,16 @@ class Planner {
     return { at: last.next, indent };
   }
 
+  declarationOf({ id, written, labelRange, shape }: Participant, as = shape): string {
+    return `${as} ${labelRange ? `"${written}" as ${encode(id)}` : encode(id)}`;
+  }
+
   // @trace SPEC-SEQ-015
   /** 宣言のない参加者を、今の順で宣言する。順番や、だれもやり取りしなくなった参加者を保つため。 */
   declare({ edits, gone, shape, added }: Draft): TextEdit | null {
     const lines = this.ir.participants
       .filter((p) => p.declarations.length === 0 && p.id !== gone)
-      .map((p) => {
-        const alias = p.labelRange ? `"${p.written}" as ${encode(p.id)}` : encode(p.id);
-        return `${shape?.id === p.id ? shape.shape : p.shape} ${alias}`;
-      });
+      .map((p) => this.declarationOf(p, shape?.id === p.id ? shape.shape : p.shape));
     if (added) lines.push(added);
     if (lines.length === 0) return null;
     const { at, indent } = this.declarationPlace();
@@ -337,7 +363,11 @@ class Planner {
   }
 }
 
-type Built = { readonly drafts: readonly Draft[]; readonly expected: readonly Shape[] };
+type Built = {
+  readonly drafts: readonly Draft[];
+  readonly expected: readonly Shape[];
+  readonly movedTo?: string | undefined;
+};
 
 function planAdd(p: Planner, op: Operation<'addParticipant'>): Built {
   const name = p.newName(op.name);
@@ -573,6 +603,200 @@ function planRemoveParticipant(p: Planner, { id }: Operation<'removeParticipant'
   };
 }
 
+/** 並べ替えても変わってはいけない、項目の置かれ方 */
+type Place = {
+  /** 囲んでいる枠の、始まりか else */
+  readonly frames: readonly SequenceItem[];
+  /** やり取りする参加者の、続いている活性と、作るか消した所 */
+  readonly lives: readonly SequenceItem[];
+  /** 活性やメモが付くメッセージ */
+  readonly owner: SequenceItem | null;
+};
+
+function placesOf(items: readonly SequenceItem[]): Map<SequenceItem, Place> {
+  const places = new Map<SequenceItem, Place>();
+  const frames: SequenceItem[] = [];
+  const open = new Map<string, SequenceItem[]>();
+  const made = new Map<string, SequenceItem>();
+  let owner: SequenceItem | null = null;
+  for (const [i, item] of items.entries()) {
+    const ids =
+      item.kind === 'message'
+        ? [item.left, item.right].flatMap((e) => (e.kind === 'participant' ? [e.id] : []))
+        : [];
+    const lives = ids.flatMap((id) => [...(open.get(id) ?? []), made.get(id) ?? []].flat());
+    const isOwned =
+      (item.kind === 'life' && item.change !== 'create') ||
+      (item.kind === 'note' && item.place !== 'across' && item.ids.length === 0);
+    // `create` は、次のメッセージに付く
+    const next = isMade(item) ? (items.slice(i).find((x) => x.kind === 'message') ?? null) : null;
+    places.set(item, { frames: [...frames], lives, owner: isOwned ? owner : next });
+    if (item.kind === 'message') owner = item;
+    else if (item.kind === 'frame') frames.push(item);
+    else if (item.kind === 'else') frames.splice(-1, 1, item);
+    else if (item.kind === 'end') frames.pop();
+    else if (item.kind === 'life') {
+      if (item.change === 'activate') open.set(item.id, [...(open.get(item.id) ?? []), item]);
+      else if (item.change !== 'create') open.get(item.id)?.pop();
+      if (item.change === 'create' || item.change === 'destroy') made.set(item.id, item);
+    }
+  }
+  return places;
+}
+
+/** 2 つの並びの、はじめに違うもの。同じなら `undefined` */
+const firstChange = (a: readonly SequenceItem[], b: readonly SequenceItem[]) =>
+  a.find((x, i) => x !== b[i]) ?? b.find((x, i) => x !== a[i]);
+
+// @trace SPEC-SEQ-018 SPEC-SEQ-019
+function planMoveMessage(p: Planner, { messageId, before }: Operation<'moveMessage'>): Built {
+  const { items } = p.ir;
+  const message = p.message(messageId);
+  // `&` で並べたものは、まとめて動かす
+  const messages = items.filter((i): i is Message => i.kind === 'message');
+  let head = messages.indexOf(message);
+  while (head > 0 && messages[head]?.isParallel) head--;
+  let tail = head + 1;
+  while (messages[tail]?.isParallel) tail++;
+  const group = new Set<SequenceItem>(messages.slice(head, tail));
+  const notes = new Set(p.notesOn(group));
+  const unit = new Set<SequenceItem>();
+  let owner: SequenceItem | null = null;
+  items.forEach((item, i) => {
+    if (item.kind === 'message') owner = item;
+    // `create` は、次のメッセージに付く
+    const target = isMade(item) ? items.slice(i).find((x) => x.kind === 'message') : owner;
+    const isPart = item === target || item.kind === 'life' || notes.has(item);
+    if (isPart && target && group.has(target)) unit.add(item);
+  });
+
+  const rest = items.filter((i) => !unit.has(i));
+  const found = before === null ? -1 : rest.findIndex((i) => i.line >= before);
+  const moved = rest.toSpliced(found < 0 ? rest.length : found, 0, ...unit);
+  const shape = shapeOf(p.ir);
+  const movedTo = `m${moved.filter((i) => i.kind === 'message').indexOf(message)}`;
+  if (moved.every((item, i) => item === items[i]))
+    return { drafts: [{ edits: [] }], expected: [shape], movedTo };
+
+  const [was, now] = [placesOf(items), placesOf(moved)];
+  for (const item of moved) {
+    const [a, b] = [was.get(item), now.get(item)];
+    if (!a || !b) continue;
+    const frame = firstChange(a.frames, b.frames);
+    if (frame)
+      refuse(`${frame.line + 1} 行目からの枠を出入りして意味が変わるので、コードで直してください`);
+    const life = firstChange(a.lives, b.lives);
+    if (life)
+      refuse(`${life.line + 1} 行目の活性などをまたいで意味が変わるので、コードで直してください`);
+    if (a.owner !== b.owner) refuse(SEQUENCE_UNEXPECTED);
+  }
+
+  const lines = new Set<Line>();
+  for (const item of unit) {
+    const range = 'range' in item ? item.range : p.lineAt(item.line);
+    for (const line of p.lines)
+      if (range.start <= line.start && line.end <= range.end) lines.add(line);
+  }
+  // すぐ上のコメントも一緒に動かす。図の始まりのすぐ下なら、図の見出しとみなして残す
+  const first = Math.min(...[...lines].map((l) => l.number));
+  for (let n = p.commentsOf(first); n < first; n++) lines.add(p.lineAt(n));
+  const sorted = [...lines].sort((a, b) => a.number - b.number);
+  const text = sorted.map((l) => l.text).join(p.eol);
+  const end = p.lastLine().number;
+  const last = p.lines.findLast((l) => l.number <= end && l.text.trim() !== '' && !lines.has(l));
+  if (!last) return refuse(SEQUENCE_UNEXPECTED);
+  const insert =
+    before === null
+      ? insertAt(last.end, p.eol + text)
+      : insertAt(p.lineAt(p.commentsOf(before)).start, text + p.eol);
+  return {
+    drafts: [{ edits: [insert, ...p.removeLines(sorted)] }],
+    expected: [
+      { ...shape, items: moved.map((i) => shape.items[items.indexOf(i)] as Shape['items'][0]) },
+    ],
+    movedTo,
+  };
+}
+
+// @trace SPEC-SEQ-009 SPEC-SEQ-019
+function planMoveParticipant(p: Planner, { id, before }: Operation<'moveParticipant'>): Built {
+  const { participants, boxes, items } = p.ir;
+  const target = p.participant(id);
+  const shape = shapeOf(p.ir);
+  const rest = participants.filter((x) => x !== target);
+  const at = before === null ? rest.length : rest.indexOf(p.participant(before));
+  // `before` が自分なら、動かさない
+  const order = at < 0 ? participants : rest.toSpliced(at, 0, target);
+  if (order.every((x, i) => x === participants[i]))
+    return { drafts: [{ edits: [] }], expected: [shape] };
+
+  for (const { declarations } of participants)
+    for (const { start, end } of declarations)
+      if (/\sorder\s+-?\d/.test(p.source.slice(start, end)))
+        refuse('order で並べているので、コードで直してください');
+  const boxOf = (x: Participant) => boxes.find((b) => b.ids.includes(x.id));
+  const isWhole = (all: readonly Participant[], ids: readonly string[]) => {
+    const places = ids.map((i) => all.findIndex((x) => x.id === i));
+    return Math.max(...places) - Math.min(...places) === ids.length - 1;
+  };
+  for (const box of boxes)
+    if (isWhole(participants, box.ids) && !isWhole(order, box.ids))
+      refuse(`${box.line + 1} 行目の box を出入りするので、コードで直してください`);
+
+  const firstLine = Math.min(...items.map((i) => i.line));
+  const isLeading = (x: Participant) =>
+    x.declarations.some((d) => d.start < (p.lines[firstLine]?.start ?? Number.POSITIVE_INFINITY));
+  if (participants.some((x) => x.declarations.length > 0 && !isLeading(x)))
+    refuse('はじめのやり取りより後に宣言した参加者があるので、コードで直してください');
+
+  /** 動かす参加者と、`declares` なら宣言のない参加者を、動かさない宣言の間に書く */
+  const draftOf = (declares: boolean): Draft => {
+    const isFixed = (x: Participant) => x !== target && x.declarations.length > 0;
+    const edits: TextEdit[] = [];
+    const place = p.declarationPlace();
+    order.forEach((x, i) => {
+      if (isFixed(x) || (x !== target && !declares)) return;
+      const written = x.declarations[0];
+      const box = boxOf(x);
+      const next = order.slice(i + 1).find(isFixed);
+      const previous = order.slice(0, i).findLast(isFixed);
+      let start = place.at;
+      let indent = place.indent;
+      const besideOf = (d: Range | undefined, isAfter: boolean) => {
+        const line = p.lines.find((l) => (isAfter ? l.end === d?.end : l.start === d?.start));
+        if (!line || !d) return;
+        start = isAfter ? line.next : line.start;
+        indent = indentAt(p.source, d.start);
+      };
+      if (next && boxOf(next) === box) besideOf(next.declarations[0], false);
+      else if (box && previous && boxOf(previous) === box) besideOf(previous.declarations[0], true);
+      else if (next) {
+        // 隣は囲みの中なので、囲みの前に書く
+        const line = p.lineAt(boxOf(next)?.line ?? firstLine);
+        start = line.start;
+        indent = indentAt(line.text, 0);
+      }
+      const text = written
+        ? p.source.slice(written.start, written.end)
+        : indent + p.declarationOf(x);
+      const isAfterText = start === p.source.length && !/[\r\n]$/.test(p.source);
+      edits.push(insertAt(start, (isAfterText ? p.eol : '') + text + p.eol));
+    });
+    return { edits: [...edits, ...p.removeLines(target.declarations)], isDeclared: true };
+  };
+  const rank = (x: string) => order.findIndex((o) => o.id === x);
+  return {
+    drafts: [draftOf(false), draftOf(true)],
+    expected: [
+      {
+        ...shape,
+        participants: order.map((x) => ({ id: x.id, label: x.label, shape: x.shape })),
+        boxes: shape.boxes.map((b) => ({ ...b, ids: b.ids.toSorted((a, c) => rank(a) - rank(c)) })),
+      },
+    ],
+  };
+}
+
 function build(p: Planner, op: SequenceOperation): Built {
   switch (op.kind) {
     case 'addParticipant':
@@ -591,6 +815,10 @@ function build(p: Planner, op: SequenceOperation): Built {
       return planText(p, op);
     case 'removeMessage':
       return planRemoveMessage(p, op);
+    case 'moveParticipant':
+      return planMoveParticipant(p, op);
+    case 'moveMessage':
+      return planMoveMessage(p, op);
   }
 }
 
@@ -612,21 +840,21 @@ export function planSequenceEdit(source: string, op: SequenceOperation): Sequenc
   if (read.kind !== 'sequence') return { ok: false, reason: 'シーケンス図ではありません' };
   const planner = new Planner(source, read.sequence);
   try {
-    const { drafts, expected } = build(planner, op);
+    const { drafts, expected, movedTo } = build(planner, op);
     const wanted = new Set(expected.map(textOfShape));
     const isBroken = hasBrokenCreate(read.sequence.items);
     const plans = drafts.flatMap((draft) => {
-      const declared = planner.declare(draft);
+      const declared = draft.isDeclared ? null : planner.declare(draft);
       const all = draft.mustDeclare ? [] : [draft.edits];
       return declared ? [...all, [declared, ...draft.edits]] : all;
     });
     for (const edits of plans) {
-      if (edits.length === 0) return { ok: true, edits, source, sequence: read.sequence };
+      if (edits.length === 0) return { ok: true, edits, source, sequence: read.sequence, movedTo };
       const edited = applyEdits(source, edits);
       const after = readDiagram(edited);
       if (after.kind !== 'sequence' || !wanted.has(textOfShape(shapeOf(after.sequence)))) continue;
       if (!isBroken && hasBrokenCreate(after.sequence.items)) continue;
-      return { ok: true, edits, source: edited, sequence: after.sequence };
+      return { ok: true, edits, source: edited, sequence: after.sequence, movedTo };
     }
     return { ok: false, reason: SEQUENCE_UNEXPECTED };
   } catch (error) {

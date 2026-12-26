@@ -76,6 +76,10 @@ export interface EditorState {
   readonly renameParticipant: (id: string, name: string) => boolean;
   /** `before` の行の前に足す。`null` なら最後 */
   readonly addMessage: (from: string, to: string, before: number | null) => void;
+  /** `before` の左か上へ動かす。`null` なら右端か最後 */
+  readonly movePart: (part: SequencePart, before: string | number | null) => void;
+  /** 1 つ前か後ろへ動かす。そこへ動かせなければ、その先で動かせる所まで */
+  readonly stepPart: (part: SequencePart, step: -1 | 1) => void;
 }
 
 type Options = {
@@ -124,6 +128,12 @@ function lockOf(
   const all: readonly Pick<Package, 'id' | 'locked'>[] =
     editing.kind === 'package' ? packages : nodes;
   return all.find((x) => x.id === editing.id)?.locked ?? null;
+}
+
+/** メッセージが属する、`rows` の番号。`&` で並べたものは、はじめのものと同じ */
+export function rowOf({ items, rows }: SequenceLayout, id: string): number {
+  const item = items.find((i) => i.kind === 'message' && i.message.id === id);
+  return item?.kind === 'message' ? rows.findLastIndex((r) => r.line <= item.message.line) : -1;
 }
 
 const isSequencePart = (x: Selection | Editing): x is SequencePart =>
@@ -228,6 +238,24 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const plan = planEdit(source, operation);
         return plan.ok ? { ...plan, diagram: { kind: 'class', graph: plan.graph } } : plan;
       });
+    const moveOf = (
+      { kind, id }: SequencePart,
+      before: string | number | null,
+    ): SequenceOperation =>
+      kind === 'participant'
+        ? { kind: 'moveParticipant', id, before: before === null ? null : `${before}` }
+        : { kind: 'moveMessage', messageId: id, before: before === null ? null : Number(before) };
+    const movePart = (part: SequencePart, before: string | number | null) => {
+      let id = part.id;
+      const isMoved = commit((source) => {
+        const plan = planSequenceEdit(source, moveOf(part, before));
+        if (!plan.ok) return plan;
+        id = plan.movedTo ?? id;
+        return { ...plan, diagram: { kind: 'sequence', sequence: plan.sequence } };
+      });
+      // 断られたときも、動かそうとしたものを選んでおく
+      if (get().sequence) set({ selection: { kind: part.kind, id: isMoved ? id : part.id } });
+    };
     const runSequence = (operation: SequenceOperation) =>
       commit((source) => {
         const plan = planSequenceEdit(source, operation);
@@ -325,6 +353,28 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const isSame = get().sequence?.participants.some((p) => p.id === id);
         set({ selection: { kind: 'participant', id: isSame ? id : name.trim() } });
         return true;
+      },
+      // @trace SPEC-SEQ-009 SPEC-SEQ-018
+      movePart,
+      stepPart(part, step) {
+        const { sequence } = get();
+        if (!sequence) return;
+        const { layout } = sequence;
+        const places: (string | number | null)[] =
+          part.kind === 'participant'
+            ? [...layout.participants.map((p) => p.participant.id), null]
+            : [...layout.rows.map((r) => r.line), null];
+        const own = part.kind === 'participant' ? places.indexOf(part.id) : rowOf(layout, part.id);
+        if (own < 0) return;
+        const ahead = step < 0 ? places.slice(0, own).reverse() : places.slice(own + 2);
+        const [nearest] = ahead;
+        if (nearest === undefined) return;
+        const source = link.getSource();
+        const open = ahead.find((before) => {
+          const plan = planSequenceEdit(source, moveOf(part, before));
+          return plan.ok && plan.edits.length > 0;
+        });
+        movePart(part, open === undefined ? nearest : open);
       },
       // @trace SPEC-SEQ-014
       addMessage(from, to, before) {

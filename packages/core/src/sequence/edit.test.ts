@@ -235,12 +235,128 @@ describe('UT-EDITMESSAGE メッセージの書き換え', () => {
   });
 });
 
+// @verifies SPEC-SEQ-009 SPEC-SEQ-018 SPEC-SEQ-019
+describe('UT-EDITORDER 並べ替え', () => {
+  const participant = (id: string, before: string | null): SequenceOperation => ({
+    ...{ kind: 'moveParticipant', id, before },
+  });
+  const message = (messageId: string, before: number | null): SequenceOperation => ({
+    ...{ kind: 'moveMessage', messageId, before },
+  });
+  const boxed = [
+    'participant A',
+    'box x',
+    '  actor B',
+    '  participant C',
+    'end box',
+    'participant D',
+  ];
+  test.each<Case>([
+    [
+      '宣言の行を動かす',
+      ["' 人", 'actor A #red', 'participant B [', 'x', ']', 'participant C', 'A -> B'],
+      participant('B', 'A'),
+      ["' 人", 'participant B [', 'x', ']', 'actor A #red', 'participant C', 'A -> B'],
+    ],
+    [
+      '宣言がなければ、新しい順で宣言する',
+      ['A -> B', 'B -> C'],
+      participant('A', null),
+      ['participant B', 'participant C', 'participant A', 'A -> B', 'B -> C'],
+    ],
+    [
+      '一部だけ宣言してあれば、残りを足す',
+      ['actor A', 'A -> B', 'B -> C'],
+      participant('C', 'A'),
+      ['participant C', 'actor A', 'A -> B', 'B -> C'],
+    ],
+    [
+      '囲みの前へ',
+      boxed,
+      participant('D', 'B'),
+      [boxed[0], boxed[5], ...boxed.slice(1, 5)] as string[],
+    ],
+    ['囲みを越えて右端へ', boxed, participant('A', null), [...boxed.slice(1), 'participant A']],
+    [
+      '囲みの中で',
+      boxed,
+      participant('B', 'D'),
+      ['participant A', 'box x', '  participant C', '  actor B', 'end box', 'participant D'],
+    ],
+    ['同じ所なら変えない', boxed, participant('A', 'B'), boxed],
+    [
+      '付いたメモ・活性・コメントごと動かす',
+      ['A -> B', "' 二", 'B -> C', 'note left : x', 'activate C', 'deactivate C', 'C -> A', ''],
+      message('m1', null),
+      [
+        ...['participant A', 'participant B', 'participant C'],
+        ...[
+          'A -> B',
+          'C -> A',
+          "' 二",
+          'B -> C',
+          'note left : x',
+          'activate C',
+          'deactivate C',
+          '',
+        ],
+      ].slice(3),
+    ],
+    [
+      '参加者の順が変わるなら、宣言して保つ',
+      ["' 見出し", 'A -> B', 'B -> C'],
+      message('m1', 2),
+      ['participant A', 'participant B', 'participant C', "' 見出し", 'B -> C', 'A -> B'],
+    ],
+    [
+      '& で並べたものは、まとめて動かす',
+      ['A -> B : 1', 'A -> B : 2', '& B -> A : 3'],
+      message('m2', 1),
+      ['A -> B : 2', '& B -> A : 3', 'A -> B : 1'],
+    ],
+    [
+      'create の行も一緒に動かす',
+      ['A -> B', 'create C', 'A -> C', 'B -> A'],
+      message('m1', null),
+      ['A -> B', 'B -> A', 'create C', 'A -> C'],
+    ],
+    [
+      '枠を丸ごと越える',
+      ['A -> B : 1', 'alt x', '  B -> A', 'end'],
+      message('m0', null),
+      ['participant A', 'participant B', 'alt x', '  B -> A', 'end', 'A -> B : 1'],
+    ],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each<readonly [string, readonly string[], SequenceOperation]>([
+    ['3 行目の box', boxed, participant('A', 'C')],
+    ['3 行目の box', boxed, participant('B', null)],
+    ['order で', ['participant A order 2', 'A -> B'], participant('A', 'B')],
+    ['より後に宣言', ['A -> B', 'participant C'], participant('C', 'A')],
+    ['3 行目からの枠', ['A -> B', 'alt x', 'B -> A', 'end'], message('m0', 4)],
+    ['2 行目からの枠', ['alt x', 'B -> A', 'else', 'A -> B', 'end'], message('m0', 5)],
+    ['2 行目の活性', ['A -> B ++', 'B -> C', 'B --> A --'], message('m1', null)],
+    ['2 行目の活性', ['A -> B ++', 'B -> C', 'return'], message('m0', 4)],
+    ['3 行目の活性', ['A -> B', 'create C', 'A -> C', 'C -> A'], message('m2', 2)],
+    [SEQUENCE_UNEXPECTED, ['A -> B', 'create C', 'A -> C', 'C -> A'], message('m2', 3)],
+  ])('%s と断る', (reason, lines, op) => {
+    expect(refusal(lines, op)).toContain(reason);
+  });
+
+  it('動かしたメッセージの、新しい番号を返す', () => {
+    const plan = planSequenceEdit(uml(['A -> B', 'A -> B', 'A -> B']), message('m0', 3));
+    expect(plan.ok && plan.movedTo).toBe('m1');
+  });
+});
+
 /** 安全のための検査に頼らなくても、書き換えの計算そのものが正しいこと。 */
 // @verifies SPEC-SAFE-001 SPEC-SAFE-002 SPEC-SEQ-008 SPEC-SEQ-013
 describe('UT-SEQANYEDIT でたらめな操作', () => {
   it('続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない', async () => {
     const counts = new Map<string, { ok: number; unexpected: number }>();
-    const seed = fc.tuple(fc.nat(7), fc.nat(), fc.nat(), fc.nat());
+    const seed = fc.tuple(fc.nat(9), fc.nat(), fc.nat(), fc.nat());
     const text = fc.constantFrom("' コメント", '  ', 'skinparam x 1');
     await fc.assert(
       fc.property(
@@ -265,7 +381,12 @@ describe('UT-SEQANYEDIT でたらめな操作', () => {
               expect(isInside(before, after)).toBe(true);
             else if (op.kind === 'setMessageText' || op.kind === 'setArrow')
               expect(before.filter((l, i) => l !== after[i]).length).toBeLessThanOrEqual(1);
-            else if (op.kind.startsWith('remove')) {
+            else if (op.kind.startsWith('move')) {
+              const added = [...after];
+              for (const line of before) added.splice(added.indexOf(line), 1);
+              expect(added.length).toBe(after.length - before.length);
+              expect(added.filter((l) => !/^(participant|actor|queue) /.test(l))).toEqual([]);
+            } else if (op.kind.startsWith('remove')) {
               const kept = after.filter((l) => !l.startsWith('participant') && l !== 'A -> B');
               expect(
                 isInside(
@@ -280,7 +401,7 @@ describe('UT-SEQANYEDIT でたらめな操作', () => {
       ),
       { numRuns: 1500 },
     );
-    expect(counts.size).toBe(8);
+    expect(counts.size).toBe(10);
     for (const [kind, { ok, unexpected }] of counts) {
       expect(ok, kind).toBeGreaterThan(50);
       // 閉じていない囲みなどでは、理由を言い当てられないことがある
@@ -307,7 +428,7 @@ function operationFor(
   const name = ['New', '新しい 名前', 'x', 'end', 'A'][c % 5] ?? '';
   const messages = items.filter((i): i is Message => i.kind === 'message');
   const messageId = messages[a % Math.max(1, messages.length)]?.id;
-  if (kind === 0 || (kind > 3 && !messageId)) return { kind: 'addParticipant', name };
+  if (kind === 0 || (kind > 3 && kind < 9 && !messageId)) return { kind: 'addParticipant', name };
   if (kind === 1) return { kind: 'renameParticipant', id, name };
   if (kind === 2)
     return {
@@ -316,8 +437,15 @@ function operationFor(
       shape: (['actor', 'queue', 'participant'] as const)[c % 3] ?? 'actor',
     };
   if (kind === 3) return { kind: 'removeParticipant', id };
+  const rows = [...items.filter((i) => i.kind !== 'life').map((i) => i.line), null];
+  if (kind === 8)
+    return {
+      kind: 'moveMessage',
+      messageId: messageId ?? '',
+      before: rows[c % rows.length] ?? null,
+    };
+  if (kind === 9) return { kind: 'moveParticipant', id, before: c % 3 === 0 ? null : to };
   if (kind === 4) {
-    const rows = [...items.filter((i) => i.kind !== 'life').map((i) => i.line), null];
     return { kind: 'addMessage', from: id, to, before: rows[c % rows.length] ?? null };
   }
   if (kind === 5) {

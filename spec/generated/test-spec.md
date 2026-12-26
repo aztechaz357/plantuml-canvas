@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 152 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 34 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 155 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 35 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -31,6 +31,7 @@
 | UT-EDITMEMBER | **メンバーの書き換え**<br>・… に足す<br>・変える・消す<br>・A : +x にだけ現れるクラスは、メンバーを消しても残す<br>・クラスを閉じてしまう文字や、コメントになる文字は断る | [SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | UT-EDITMESSAGE | **メッセージの書き換え**<br>・値を変えて繰り返す確認<br>・… の矢印を … にすると …<br>・… と断る<br>・改行の種類を保つ | [SPEC-SEQ-013](traceability-matrix.md#spec-seq-013)<br>[SPEC-SEQ-014](traceability-matrix.md#spec-seq-014)<br>[SPEC-SEQ-015](traceability-matrix.md#spec-seq-015)<br>[SPEC-SEQ-016](traceability-matrix.md#spec-seq-016) | [edit.test.ts](../../packages/core/src/sequence/edit.test.ts) |
 | UT-EDITNODE | **クラスの書き換え**<br>・最後の文の次に足す<br>・package の中に、字下げをそろえて足す<br>・座標と一緒に足す<br>・同じ名前・空の名前・引用符は断る<br>・名前を、書いてあるすべての場所で変える<br>・別名があれば、表示名だけを変える<br>・図にしない行が指していれば、行番号を出して断る | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
+| UT-EDITORDER | **並べ替え**<br>・値を変えて繰り返す確認<br>・… と断る<br>・動かしたメッセージの、新しい番号を返す | [SPEC-SEQ-009](traceability-matrix.md#spec-seq-009)<br>[SPEC-SEQ-018](traceability-matrix.md#spec-seq-018)<br>[SPEC-SEQ-019](traceability-matrix.md#spec-seq-019) | [edit.test.ts](../../packages/core/src/sequence/edit.test.ts) |
 | UT-EDITPACKAGE | **package の書き換え**<br>・選んだクラスを囲む<br>・空の package を足した後でも、つないだクラスを入れられる<br>・クラスを先に使っていれば、入れずに断る<br>・名前を変え、枠を外す | [SPEC-EDIT-006](traceability-matrix.md#spec-edit-006) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | UT-EDITPART | **参加者の書き換え**<br>・値を変えて繰り返す確認<br>・… と断る | [SPEC-SEQ-008](traceability-matrix.md#spec-seq-008)<br>[SPEC-SEQ-015](traceability-matrix.md#spec-seq-015) | [edit.test.ts](../../packages/core/src/sequence/edit.test.ts) |
 | UT-EDITRELATION | **関係線の書き換え**<br>・種類ごとの書き方でつなぐ<br>・… を … にする<br>・ラベルを足す・変える・消す<br>・宣言に書いた線は断る<br>・namespace の中のクラスには、つながない | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)<br>[SPEC-EDIT-010](traceability-matrix.md#spec-edit-010) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
@@ -83,6 +84,7 @@
 | ST-SEQ-03 | 参加者を足し、名前と種類を変え、消し、元に戻せる | [SPEC-SEQ-008](traceability-matrix.md#spec-seq-008)<br>[SPEC-SEQ-015](traceability-matrix.md#spec-seq-015) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-SEQ-04 | 線から線へのドラッグでメッセージを足し、変え、消せる | [SPEC-SEQ-013](traceability-matrix.md#spec-seq-013)<br>[SPEC-SEQ-014](traceability-matrix.md#spec-seq-014)<br>[SPEC-SEQ-016](traceability-matrix.md#spec-seq-016) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-SEQ-05 | マウスを使わずに、メッセージを足せる | [SPEC-SEQ-008](traceability-matrix.md#spec-seq-008)<br>[SPEC-SEQ-014](traceability-matrix.md#spec-seq-014) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| ST-SEQ-06 | ドラッグで並べ替え、枠を出入りするときは断り、元に戻せる | [SPEC-SEQ-009](traceability-matrix.md#spec-seq-009)<br>[SPEC-SEQ-018](traceability-matrix.md#spec-seq-018)<br>[SPEC-SEQ-019](traceability-matrix.md#spec-seq-019) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |

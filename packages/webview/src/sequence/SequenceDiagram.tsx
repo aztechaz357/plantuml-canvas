@@ -23,12 +23,19 @@ import {
   ReactFlowProvider,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { type KeyboardEvent, type MouseEvent, type SVGProps, useMemo } from 'react';
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type SVGProps,
+  useMemo,
+} from 'react';
 import { LabelField } from '../diagram/LabelField.tsx';
 import { useEditor, useEditorStore } from '../store/context.ts';
 import type { SequencePart } from '../store/editor-store.ts';
 import '../diagram/diagram.css';
 import { Lifelines } from './lifelines.tsx';
+import { useReorder } from './reorder.tsx';
 import { SequenceBar, SequenceTools } from './SequenceBar.tsx';
 import { MessageHeadMark, ParticipantIcon } from './shapes.tsx';
 import './sequence.css';
@@ -43,15 +50,25 @@ function Lines({ lines, x, y }: { lines: readonly string[]; x: number; y: number
   ));
 }
 
-/** 押すと選び、ダブルクリックで文字を変えるための属性。 */
-function usePart(part: SequencePart, name: string): SVGProps<SVGGElement> {
+type Movable = {
+  readonly grab: (part: SequencePart, event: PointerEvent) => void;
+  readonly isMoving: boolean;
+};
+
+/** 押すと選び、ダブルクリックで文字を変え、ドラッグで並べ替えるための属性。 */
+function usePart(
+  part: SequencePart,
+  name: string,
+  { grab, isMoving }: Movable,
+): SVGProps<SVGGElement> {
   const store = useEditorStore();
   const isSelected = useEditor(
     ({ selection: s }) => s?.kind === part.kind && 'id' in s && s.id === part.id,
   );
   return {
-    className: `${part.kind} nopan${isSelected ? ' selected' : ''}`,
+    className: `${part.kind} nopan${isSelected || isMoving ? ' selected' : ''}`,
     ...{ role: 'button', tabIndex: 0, 'aria-label': name, 'aria-pressed': isSelected },
+    onPointerDown: (event: PointerEvent) => grab(part, event),
     onClick(event: MouseEvent) {
       event.stopPropagation();
       store.getState().select(part);
@@ -69,11 +86,11 @@ function usePart(part: SequencePart, name: string): SVGProps<SVGGElement> {
 }
 
 // @trace SPEC-SEQ-002
-function Head({ participant, x, width, top }: PlacedParticipant) {
+function Head({ participant, x, width, top, ...movable }: PlacedParticipant & Movable) {
   const { id, label, shape } = participant;
   const height = label.length * TEXT_LINE;
   const isBox = shape === 'participant';
-  const props = usePart({ kind: 'participant', id }, `参加者 ${label.join(' ')}`);
+  const props = usePart({ kind: 'participant', id }, `参加者 ${label.join(' ')}`, movable);
   return (
     <g {...props} data-participant={id} data-shape={shape}>
       {/* 絵のすき間でも押せるようにする */}
@@ -95,7 +112,8 @@ function Head({ participant, x, width, top }: PlacedParticipant) {
 }
 
 // @trace SPEC-SEQ-003
-function MessageItem({ message, x1, x2, y, isSelf, textX }: PlacedItem & { kind: 'message' }) {
+type MessageProps = PlacedItem & { kind: 'message' } & Movable;
+function MessageItem({ message, x1, x2, y, isSelf, textX, grab, isMoving }: MessageProps) {
   const lines = messageLines(message);
   const toRight = x2 >= x1;
   const turn = Math.max(x1, x2) + SELF_WIDTH;
@@ -103,6 +121,7 @@ function MessageItem({ message, x1, x2, y, isSelf, textX }: PlacedItem & { kind:
   const props = usePart(
     { kind: 'message', id: message.id },
     `メッセージ ${lines.join(' ')}`.trim(),
+    { grab, isMoving },
   );
   return (
     <g {...props} data-message={message.id}>
@@ -254,9 +273,17 @@ type SheetNode = Node<{ layout: SequenceLayout }, 'sheet'>;
 function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
   const { width, height, participants, items, boxes, frames, bars, crosses, notes } = layout;
   const bands = items.filter((i) => i.kind !== 'message');
+  const { grab, moving, mark } = useReorder(layout);
+  const isMoving = (kind: SequencePart['kind'], id: string) =>
+    moving?.kind === kind && moving.id === id;
   return (
     <>
-      <svg className="sequence" width={width} height={height} aria-label="シーケンス図">
+      <svg
+        className={`sequence${moving ? ` moving-${moving.kind}` : ''}`}
+        width={width}
+        height={height}
+        aria-label="シーケンス図"
+      >
         {boxes.map(({ line, label, ...rect }) => (
           <g key={line} className="box">
             <rect {...rect} rx={4} />
@@ -281,12 +308,28 @@ function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
         ))}
         <Lifelines layout={layout} />
         {participants.map((p) => (
-          <Head key={p.participant.id} {...p} />
+          <Head
+            key={p.participant.id}
+            {...p}
+            grab={grab}
+            isMoving={isMoving('participant', p.participant.id)}
+          />
         ))}
         {notes.map((n) => (
           <NoteItem key={n.line} note={n} />
         ))}
-        {items.map((i) => i.kind === 'message' && <MessageItem key={i.message.id} {...i} />)}
+        {items.map(
+          (i) =>
+            i.kind === 'message' && (
+              <MessageItem
+                key={i.message.id}
+                {...i}
+                grab={grab}
+                isMoving={isMoving('message', i.message.id)}
+              />
+            ),
+        )}
+        {mark && <path className="mark" d={mark} />}
       </svg>
       <PartField layout={layout} />
     </>
