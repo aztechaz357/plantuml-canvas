@@ -63,8 +63,9 @@ describe('UT-STATEADD 状態を足す', () => {
     ['もうあります', ['state A'], add('A')],
     ['空にはできません', ['state A'], add(' ')],
     ['2 行目が B を', ['json B {', '}', 'state A'], add('B')],
+    ['4 行目のメモは', ['state X {', '}', 'note right : x'], add('A', 'X')],
     ['状態を足せません', ['state c <<choice>>'], add('A', 'c')],
-    [STATE_UNEXPECTED, ['state X {', 'state A'], add('B')],
+    ['2 行目の囲み', ['state X {', 'state A'], add('B')],
   ])('%s と断る', (reason, lines, op) => {
     expect(refusal(lines, op)).toContain(reason);
   });
@@ -121,7 +122,8 @@ describe('UT-STATENAME 状態の名前を変える', () => {
 
   test.each<Refused>([
     ['もうあります', ['A --> B', 'state A'], rename('A', 'B')],
-    ['3 行目が A を', ['state A', 'note left of A : x'], rename('A', 'B')],
+    ['3 行目が A を', ['state A', 'remove A'], rename('A', 'B')],
+    ['メモの名前', ['state A', 'note "x" as N'], rename('A', 'N')],
     ['引用符と改行', ['state A'], rename('A', 'a"b')],
     ['X の中を', ['X.A --> B', 'state B'], rename('X', 'a b')],
     ['名前を図に出さない', ['state c <<choice>>'], rename('c', 'd')],
@@ -233,6 +235,30 @@ describe('UT-STATEREMOVE 状態と遷移を消す', () => {
       remove('X'),
       ['state C', 'C --> D'],
     ],
+    [
+      '付いたメモも消す',
+      ['state B', 'A --> B', 'note on link : x', 'note left of A', 'y', 'end note', "' 残す"],
+      remove('A'),
+      ['state B', "' 残す"],
+    ],
+    [
+      '遷移に付いたメモも消す',
+      ['state A', 'A --> A', 'note on link', 'x', 'end note', 'note right of A : y'],
+      cut('t0'),
+      ['state A', 'note right of A : y'],
+    ],
+    [
+      '浮いたメモは残し、つなぐ線は消す',
+      ['state B', 'note "x" as N', 'N --> A', 'B --> N'],
+      remove('A'),
+      ['state B', 'note "x" as N', 'B --> N'],
+    ],
+    [
+      '残す状態がいくつもあれば、どれも宣言する',
+      ['state A', 'C : 文', 'A.B --> D'],
+      remove('A'),
+      ['state C', 'C : 文', 'state D'],
+    ],
     ['つないだ相手は残す', ['[*] --> A', 'A --> B'], remove('A'), ['state B']],
     ['開始を、出ていく遷移ごと消す', ['[*] --> A', 'A --> [*]'], remove('#0#start'), ['A --> [*]']],
   ])('%s', (_, lines, op, expected) => {
@@ -241,14 +267,57 @@ describe('UT-STATEREMOVE 状態と遷移を消す', () => {
 
   test.each<Refused>([
     ['最後の状態', ['[*] --> A'], remove('A')],
-    ['3 行目が A を', ['A --> B', 'note left of A', 'x', 'end note', 'state A'], remove('A')],
-    ['4 行目のメモ', ['state B', 'state A', 'note right : x'], remove('A')],
-    ['4 行目のメモ', ['state B', 'A --> B', 'note on link : x'], cut('t0')],
+    ['3 行目が A を', ['A --> B', 'remove A', 'state A'], remove('A')],
+    ['4 行目のメモは', ['state B', 'C --> A', 'note right : x', 'state A'], remove('C')],
     ['4 行目に、ほかの状態', ['state C', 'state X {', 'C : 文', '}'], remove('X')],
     ['4 行目に、ほかの状態', ['state C', 'state X {', '???', '}'], remove('X')],
     ['3 行目の囲み', ['state C', 'state X {', 'state A'], remove('X')],
   ])('%s と断る', (reason, lines, op) => {
     expect(refusal(lines, op)).toContain(reason);
+  });
+});
+
+const move = (id: string, x: number, y: number) =>
+  ({ kind: 'moveState', id, to: { x, y } }) as const;
+const pos = (...lines: readonly string[]) => lines.map((l) => `' @canvas-pos ${l}\n`).join('');
+function after(source: string, op: StateOperation) {
+  const plan = planStateEdit(source, op);
+  return plan.ok ? plan.source : plan.reason;
+}
+
+// @verifies SPEC-STATE-014
+describe('UT-STATEMOVE 状態の位置', () => {
+  const source = uml(['state X {', '[*] --> A', '}']);
+
+  it('末尾にコメントで残し、もう一度動かすと書き換える', () => {
+    const first = after(source, move('A', 20.4, -0.2));
+    expect(first).toBe(source + pos('A 20 0'));
+    expect(after(first, move('A', 1, 2))).toBe(source + pos('A 1 2'));
+    expect(after(first, move('X#0#start', 5, 6))).toBe(source + pos('A 20 0', '"X#0#start" 5 6'));
+  });
+
+  it('末尾に改行がなければ足し、改行コードをそろえる', () => {
+    const crlf = uml(['state A'], '\r\n').trimEnd();
+    expect(after(crlf, move('A', 1, 2))).toBe(`${crlf}\r\n' @canvas-pos A 1 2`);
+  });
+
+  it('名前を変えると位置の行も変え、消すと一緒に消し、ほかは残す', () => {
+    const saved = source + pos('A 1 2', 'X 3 4', '"X#0#start" 5 6', 'Y 7 8');
+    expect(after(saved, rename('X', 'Z'))).toBe(
+      uml(['state Z {', '[*] --> A', '}']) + pos('A 1 2', 'Z 3 4', '"Z#0#start" 5 6', 'Y 7 8'),
+    );
+    expect(after(saved, cut('t0'))).toBe(
+      uml(['state X {', 'state A', '}']) + pos('A 1 2', 'X 3 4', 'Y 7 8'),
+    );
+    expect(after(saved, remove('A'))).toBe(uml(['state X {', '}']) + pos('X 3 4', 'Y 7 8'));
+  });
+
+  it('前に消えた状態と同じ名前にしても、古い位置に出さない', () => {
+    expect(after(uml(['state A']) + pos('B 1 2'), rename('A', 'B'))).toBe(uml(['state B']));
+  });
+
+  it('自動の配置に戻す', () => {
+    expect(after(source + pos('A 1 2', 'X 3 4'), { kind: 'resetStatePositions' })).toBe(source);
   });
 });
 
@@ -263,6 +332,9 @@ function isInside(part: readonly string[], whole: readonly string[]) {
 // @verifies SPEC-SAFE-001 SPEC-SAFE-002 SPEC-STATE-008 SPEC-STATE-013
 describe('UT-STATEANYEDIT でたらめな操作', () => {
   it('続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない', async () => {
+    // 操作で呼び名の変わる状態があるので、位置の行は、名前を除いて比べる
+    const linesOf = (text: string) =>
+      text.split('\n').map((l) => l.replace(/^(' @canvas-pos ).* (?=-?\d+ -?\d+$)/, '$1'));
     const counts = new Map<string, { ok: number; unexpected: number }>();
     const seed = fc.tuple(fc.nat(9), fc.nat(), fc.nat(), fc.nat());
     const text = fc.constantFrom(
@@ -278,9 +350,6 @@ describe('UT-STATEANYEDIT でたらめな操作', () => {
         fc.array(seed, { minLength: 1, maxLength: 5 }),
         (lines, seeds) => {
           let source = uml(['state A', ...lines]);
-          // 閉じていない囲みは、断り方の数に入れない
-          const isOpen =
-            lines.filter((l) => l.endsWith('{')).length > lines.filter((l) => l === '}').length;
           for (const s of seeds) {
             const read = readDiagram(source);
             if (read.kind !== 'state') throw new Error('状態遷移図でなくなった');
@@ -289,18 +358,18 @@ describe('UT-STATEANYEDIT でたらめな操作', () => {
             const count = counts.get(op.kind) ?? { ok: 0, unexpected: 0 };
             counts.set(op.kind, count);
             if (!plan.ok) {
-              if (plan.reason === STATE_UNEXPECTED && !isOpen) count.unexpected++;
+              if (plan.reason === STATE_UNEXPECTED) count.unexpected++;
               continue;
             }
             count.ok++;
-            const [before, after] = [source.split('\n'), plan.source.split('\n')];
+            const [before, after] = [linesOf(source), linesOf(plan.source)];
             if (op.kind === 'addTransition')
               expect(isInside(before, after) || after.length > before.length + 1).toBe(true);
             else if (op.kind === 'setTransitionText')
               expect(before.filter((l, i) => l !== after[i]).length).toBeLessThanOrEqual(1);
             else if (op.kind.startsWith('remove')) {
               const added = after.filter((l) => !before.includes(l));
-              expect(added.filter((l) => !/^state [\p{L}\p{N}.]+$/u.test(l))).toEqual([]);
+              expect(added.filter((l) => !/^\s*state [\p{L}\p{N}.]+$/u.test(l))).toEqual([]);
             }
             source = plan.source;
           }
@@ -308,7 +377,7 @@ describe('UT-STATEANYEDIT でたらめな操作', () => {
       ),
       { numRuns: 1500 },
     );
-    expect(counts.size).toBe(6);
+    expect(counts.size).toBe(7);
     for (const [kind, { ok, unexpected }] of counts) {
       expect(ok, kind).toBeGreaterThan(50);
       expect(unexpected / (ok + unexpected), kind).toBeLessThan(0.1);

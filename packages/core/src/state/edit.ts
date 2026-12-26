@@ -1,11 +1,18 @@
-import type { Range } from '../ir/graph.ts';
-import { mentionsName, nameProblem } from '../names.ts';
+import type { Point, Range } from '../ir/graph.ts';
+import { encodeName, mentionsName, nameProblem } from '../names.ts';
 import { readDiagram } from '../read-diagram.ts';
 import { textLines } from '../sequence/text.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
-import { applyEdits, indentAt, insertAt, type TextEdit } from '../serializer/text-edit.ts';
-import type { StateIR, StateKind, StateNode, Transition } from './ir.ts';
+import { planMoves, planResetPositions, roundPoint } from '../serializer/position-edits.ts';
+import {
+  applyEdits,
+  deleteLines,
+  indentAt,
+  insertAt,
+  type TextEdit,
+} from '../serializer/text-edit.ts';
+import type { StateIR, StateKind, StateNode, StateNote, Transition } from './ir.ts';
 
 /** 状態遷移図での 1 回の操作。 */
 export type StateOperation =
@@ -13,7 +20,7 @@ export type StateOperation =
   | { readonly kind: 'addState'; readonly name: string; readonly parent: string | null }
   /** 表示名があればそれだけを、ほかは本文にある名前をすべて変える */
   | { readonly kind: 'renameState'; readonly id: string; readonly name: string }
-  /** 中の状態と、出入りする遷移と、説明も消す */
+  /** 中の状態と、出入りする遷移と、説明と、付いたメモも消す */
   | { readonly kind: 'removeState'; readonly id: string }
   /** `from` が `null` なら開始から、`to` が `null` なら終了へ */
   | {
@@ -23,7 +30,11 @@ export type StateOperation =
     }
   /** 空なら、文を消す */
   | { readonly kind: 'setTransitionText'; readonly transitionId: string; readonly text: string }
-  | { readonly kind: 'removeTransition'; readonly transitionId: string };
+  | { readonly kind: 'removeTransition'; readonly transitionId: string }
+  /** `to` は、囲む状態の領域の左上から数える */
+  | { readonly kind: 'moveState'; readonly id: string; readonly to: Point }
+  /** 動かした位置をすべて消し、自動の配置に戻す */
+  | { readonly kind: 'resetStatePositions' };
 
 export type StatePlan =
   | {
@@ -42,6 +53,10 @@ type Operation<K extends StateOperation['kind']> = Extract<StateOperation, { kin
 /** 書き換えると、操作したところ以外も変わるとき。 */
 export const STATE_UNEXPECTED =
   'この操作では、ほかの状態や遷移の意味まで変わってしまうので、コードで直してください';
+const NOTE_MOVED = (line: number) =>
+  `${line + 1} 行目のメモは付ける相手を書いていないので、別の状態に付いてしまいます。先にコードで of を足してください`;
+const UNCLOSED = (line: number) =>
+  `${line + 1} 行目の囲みが閉じていないので、コードで直してください`;
 const OTHER_REGION =
   '-- や || で分けた、別の領域の状態とはつなげません（PlantUML がエラーにします）';
 
@@ -55,10 +70,12 @@ export const isNamedKind = (kind: StateKind) =>
   kind === 'state' || kind === 'entry' || kind === 'exit';
 
 /** 比べるときに使う、本文中の場所を除いた図 */
-type Model = Pick<StateIR, 'direction' | 'attached'> & {
+type Model = Pick<StateIR, 'direction'> & {
   readonly states: readonly Omit<StateNode, 'place'>[];
   readonly transitions: readonly Omit<Transition, 'place' | 'line' | 'written'>[];
   readonly undrawn: readonly { readonly what: string }[];
+  readonly notes: readonly Omit<StateNote, 'line' | 'endLine'>[];
+  readonly positions: readonly { readonly nodeId: string; readonly at: Point }[];
 };
 
 /** ID は書き方で変わるので、囲む状態からの名前の並びで見分ける。 */
@@ -71,14 +88,21 @@ function pathsOf({ states }: Model): Map<string, string> {
   return paths;
 }
 
-/** 状態の並びによらずに比べるための文字列 */
-function textOf(model: Model): string {
+/** 状態の並びによらずに比べるための文字列。`ignores` のものは比べない */
+function textOf(model: Model, ignores?: 'positions' | 'notes'): string {
   const paths = pathsOf(model);
   const pathOf = (id: string | null) => (id === null ? null : (paths.get(id) ?? '?'));
-  const endsOf = (id: string | null) => {
-    const found = model.transitions.find((t) => t.id === id);
-    return found ? [pathOf(found.from), pathOf(found.to), found.label] : null;
-  };
+  const targetOf = (target: StateNote['target']) =>
+    target?.kind === 'transition'
+      ? model.transitions.findIndex((t) => t.id === target.id)
+      : pathOf(target?.id ?? null);
+  // 同じ状態の行がいくつもあれば、最後のものが効く
+  const positions = new Map(
+    model.positions.flatMap((p) => {
+      const path = paths.get(p.nodeId);
+      return path === undefined ? [] : [[path, [p.at.x, p.at.y]] as const];
+    }),
+  );
   return JSON.stringify([
     model.direction,
     model.states
@@ -93,14 +117,14 @@ function textOf(model: Model): string {
       ...[t.isUpward, t.isHidden],
     ]),
     model.undrawn.map((u) => u.what),
-    model.attached.map((a) => [pathOf(a.state), endsOf(a.transition)]),
+    ignores !== undefined ? null : [...positions].sort(([a], [b]) => (a < b ? -1 : 1)),
+    ignores === 'notes'
+      ? null
+      : model.notes.map((n) => [
+          ...[targetOf(n.target), n.side, n.text, n.name],
+          ...[n.links.map((l) => pathOf(l.state)), n.target ? null : [pathOf(n.parent), n.region]],
+        ]),
   ]);
-}
-
-/** 線の付いていない `[*]` と `[H]` を除く。線がなければ、本文のどこにも現れない。 */
-function withoutLoose(model: Model): Model {
-  const used = new Set(model.transitions.flatMap((t) => [t.from, t.to]));
-  return { ...model, states: model.states.filter((s) => s.name || used.has(s.id)) };
 }
 
 /** 1 回の操作の、書き換えの案と、そのとき期待する図 */
@@ -141,6 +165,7 @@ class Planner extends LineContext {
     const problem = nameProblem(name);
     if (problem) refuse(problem);
     if (this.ir.states.some((s) => s.name === name)) refuse(`${name} は、もうあります`);
+    if (this.ir.notes.some((n) => n.name === name)) refuse(`${name} は、メモの名前に使っています`);
     this.refuseIfMentioned(name);
     return name;
   }
@@ -152,12 +177,6 @@ class Planner extends LineContext {
       if (mentionsName(what === 'メモ' ? text.replace(/:.*/, '') : text, name))
         refuse(`${line + 1} 行目が ${name} を指しているので、先にコードで直してください`);
     }
-  }
-
-  /** 消すものにメモが付いていれば断る。残すと、別のものに付いてしまう。 */
-  refuseIfNoted(ids: ReadonlySet<string>) {
-    const note = this.ir.attached.find((a) => ids.has(a.state ?? a.transition ?? ''));
-    if (note) refuse(`${note.line + 1} 行目のメモが付いているので、先にコードで直してください`);
   }
 
   /** `line` の次に足す。 */
@@ -206,15 +225,9 @@ class Planner extends LineContext {
    * そうなる状態は、もとの所で宣言する。
    */
   keep({ edits, expected }: Draft): readonly TextEdit[] {
-    const after = readDiagram(applyEdits(this.source, edits));
     const paths = pathsOf(expected);
-    const known = new Set(after.kind === 'state' ? pathsOf(after.state).values() : []);
     const named = expected.states.filter((s) => s.name);
-    const missing =
-      after.kind === 'state'
-        ? named.filter((s) => !known.has(paths.get(s.id) ?? ''))
-        : named.slice(0, 1);
-    const added = missing.map(({ id }) => {
+    const declare = ({ id }: { readonly id: string }) => {
       const { first } = this.state(id).place;
       const line = this.lineAt(first.line);
       const text = `${indentAt(line.text, 0)}state ${first.text}`;
@@ -222,8 +235,17 @@ class Planner extends LineContext {
       const at = gap?.range.start ?? line.start;
       const isLineStart = at === 0 || /[\r\n]/.test(this.source[at - 1] ?? '');
       return insertAt(at, isLineStart ? text + this.eol : this.eol + text);
-    });
-    return [...added, ...edits];
+    };
+    const kept = new Set<(typeof named)[number]>();
+    // 状態遷移図でなくなるなら、1 つ宣言してから、ほかに足りないものを調べる
+    for (let i = 0; i < 2; i++) {
+      const added = named.filter((s) => kept.has(s)).map(declare);
+      const after = readDiagram(applyEdits(this.source, [...added, ...edits]));
+      const known = new Set(after.kind === 'state' ? pathsOf(after.state).values() : []);
+      const missing = named.filter((s) => !known.has(paths.get(s.id) ?? ''));
+      for (const s of after.kind === 'state' ? missing : missing.slice(0, 1)) kept.add(s);
+    }
+    return [...named.filter((s) => kept.has(s)).map(declare), ...edits];
   }
 
   /** 状態を指す書き方。書けなければ断る。 */
@@ -449,46 +471,55 @@ function planText(p: Planner, op: Operation<'setTransitionText'>): Draft[] {
 }
 
 // @trace SPEC-STATE-013
-function planRemoveTransition(p: Planner, op: Operation<'removeTransition'>): Draft[] {
-  const target = p.transition(op.transitionId);
-  p.refuseIfNoted(new Set([target.id]));
-  const transitions = p.ir.transitions.filter((t) => t !== target);
-  const draft = {
-    edits: p.removeLines([p.lineAt(target.line)]),
-    expected: withoutLoose({ ...p.ir, transitions }),
-  };
-  return [draft, { ...draft, edits: p.keep(draft) }];
-}
+/** 状態と遷移を、説明や、付いたメモごと消す。 */
+function planRemoval(
+  p: Planner,
+  goneStates: ReadonlySet<string>,
+  goneTransitions: ReadonlySet<string>,
+): Draft[] {
+  const { states, transitions, undrawn, notes } = p.ir;
+  const isKept = (t: Transition) => !goneTransitions.has(t.id);
+  // 線のなくなった `[*]` と `[H]` は、本文のどこにも現れない
+  const used = new Set(transitions.filter(isKept).flatMap((t) => [t.from, t.to]));
+  const gone = new Set([
+    ...goneStates,
+    ...states.filter((s) => !s.name && !used.has(s.id)).map((s) => s.id),
+  ]);
+  const isGoneNote = ({ target, parent }: StateNote) =>
+    target
+      ? (target.kind === 'state' ? gone : goneTransitions).has(target.id)
+      : parent !== null && gone.has(parent);
 
-// @trace SPEC-STATE-013
-function planRemoveState(p: Planner, op: Operation<'removeState'>): Draft[] {
-  const target = p.state(op.id);
-  const { states, transitions, undrawn } = p.ir;
-  const gone = new Set([target.id]);
-  // 囲む状態は、中の状態より先に並ぶ
-  for (const s of states) if (s.parent !== null && gone.has(s.parent)) gone.add(s.id);
-  if (!states.some((s) => s.name && !gone.has(s.id))) refuse('最後の状態は消せません');
   const inside = states.filter((s) => gone.has(s.id));
-  const isGone = (t: Transition) => gone.has(t.from) || gone.has(t.to);
   for (const { from, to } of inside.flatMap((s) => s.place.blocks))
-    if (to === null) refuse(`${from + 1} 行目の囲みが閉じていないので、コードで直してください`);
+    if (to === null) refuse(UNCLOSED(from));
   for (const { name } of inside) if (name) p.refuseIfMentioned(name);
-  p.refuseIfNoted(new Set([...gone, ...transitions.filter(isGone).map((t) => t.id)]));
 
   const linesOf = ({ place }: StateNode) => [
     ...place.descriptions,
     ...place.declarations.map((d) => d.line),
   ];
-  const lines = new Set([...transitions.filter(isGone).map((t) => t.line)]);
-  for (const s of inside) {
-    for (const line of linesOf(s)) lines.add(line);
-    for (const { from, to } of s.place.blocks)
-      for (let n = from; n <= (to ?? from); n++) lines.add(n);
-  }
+  const noteLines = ({ line, endLine }: StateNote) =>
+    Array.from({ length: endLine - line + 1 }, (_, i) => line + i);
+  const links = notes.flatMap((n) => n.links);
+  const isGoneLink = ({ state }: { state: string }) => gone.has(state);
+  const lines = new Set([
+    ...transitions.filter((t) => !isKept(t)).map((t) => t.line),
+    ...inside.flatMap(linesOf),
+    ...notes.filter(isGoneNote).flatMap((n) => [...noteLines(n), ...n.links.map((l) => l.line)]),
+    ...links.filter(isGoneLink).map((l) => l.line),
+  ]);
+  for (const { from, to } of inside.flatMap((s) => s.place.blocks))
+    for (let n = from; n <= (to ?? from); n++) lines.add(n);
+  const keptNotes = notes.filter((n) => !isGoneNote(n));
   const others = [
-    ...transitions.filter((t) => !isGone(t)).map((t) => t.line),
+    ...transitions.filter(isKept).map((t) => t.line),
     ...states.filter((s) => !gone.has(s.id)).flatMap(linesOf),
     ...undrawn.map((u) => u.line),
+    ...keptNotes.flatMap((n) => [
+      n.line,
+      ...n.links.filter((l) => !isGoneLink(l)).map((l) => l.line),
+    ]),
   ].filter((n) => lines.has(n));
   if (others.length > 0)
     refuse(
@@ -496,13 +527,70 @@ function planRemoveState(p: Planner, op: Operation<'removeState'>): Draft[] {
     );
   const draft = {
     edits: p.removeLines([...lines].map((n): Range => p.lineAt(n))),
-    expected: withoutLoose({
+    expected: {
       ...p.ir,
       states: states.filter((s) => !gone.has(s.id)),
-      transitions: transitions.filter((t) => !isGone(t)),
-    }),
+      transitions: transitions.filter(isKept),
+      notes: keptNotes.map((n) => ({ ...n, links: n.links.filter((l) => !isGoneLink(l)) })),
+      positions: p.ir.positions.filter((x) => !gone.has(x.nodeId)),
+    },
   };
   return [draft, { ...draft, edits: p.keep(draft) }];
+}
+
+function planRemoveState(p: Planner, op: Operation<'removeState'>): Draft[] {
+  const gone = new Set([p.state(op.id).id]);
+  const { states, transitions } = p.ir;
+  // 囲む状態は、中の状態より先に並ぶ
+  for (const s of states) if (s.parent !== null && gone.has(s.parent)) gone.add(s.id);
+  if (!states.some((s) => s.name && !gone.has(s.id))) refuse('最後の状態は消せません');
+  const cut = transitions.filter((t) => gone.has(t.from) || gone.has(t.to));
+  return planRemoval(p, gone, new Set(cut.map((t) => t.id)));
+}
+
+const planRemoveTransition = (p: Planner, op: Operation<'removeTransition'>): Draft[] =>
+  planRemoval(p, new Set(), new Set([p.transition(op.transitionId).id]));
+
+// @trace SPEC-STATE-014
+function planMove(p: Planner, { id, to }: Operation<'moveState'>): Draft[] {
+  p.state(id);
+  const { positions } = p.ir;
+  const at = roundPoint(to);
+  return [
+    {
+      edits: planMoves({ source: p.source, eol: p.eol, graph: { positions } }, [
+        { nodeId: id, to },
+      ]),
+      expected: { ...p.ir, positions: [...positions, { nodeId: id, at }] },
+      target: id,
+    },
+  ];
+}
+
+const planReset = ({ source, ir }: Planner): Draft[] => [
+  { edits: planResetPositions({ source, graph: ir }), expected: { ...ir, positions: [] } },
+];
+
+/** 状態の ID が変わるか、状態がなくなるときに、残した位置の行も合わせる。 */
+function fixPositions(p: Planner, { edits, expected }: Draft, after: StateIR): TextEdit[] {
+  const paths = pathsOf(expected);
+  const idByPath = new Map([...pathsOf(after)].map(([id, path]) => [path, id]));
+  const isTouched = ({ start, end }: Range) =>
+    edits.some(({ range: r }) => r.start < r.end && r.start <= start && end <= r.end);
+  return p.ir.positions.flatMap((saved): TextEdit[] => {
+    if (isTouched(saved.line)) return [];
+    const isKnown = p.ir.states.some((s) => s.id === saved.nodeId);
+    // 今はない状態の位置は、同じ名前の状態ができたときに消す
+    if (!isKnown)
+      return after.states.some((s) => s.id === saved.nodeId)
+        ? [deleteLines(p.source, saved.line)]
+        : [];
+    const id = idByPath.get(paths.get(saved.nodeId) ?? '');
+    if (id === saved.nodeId) return [];
+    return id === undefined
+      ? [deleteLines(p.source, saved.line)]
+      : [{ range: saved.range, insert: encodeName(id) }];
+  });
 }
 
 function build(p: Planner, op: StateOperation): Draft[] {
@@ -519,6 +607,10 @@ function build(p: Planner, op: StateOperation): Draft[] {
       return planText(p, op);
     case 'removeTransition':
       return planRemoveTransition(p, op);
+    case 'moveState':
+      return planMove(p, op);
+    case 'resetStatePositions':
+      return planReset(p);
   }
 }
 
@@ -531,7 +623,7 @@ function targetIn(after: StateIR, { expected, target }: Draft): string | undefin
   return after.states.find((s) => paths.get(s.id) === path)?.id;
 }
 
-// @trace SPEC-STATE-008 SPEC-STATE-010 SPEC-STATE-011 SPEC-STATE-012 SPEC-STATE-013 SPEC-SAFE-002
+// @trace SPEC-STATE-008 SPEC-STATE-010 SPEC-STATE-011 SPEC-STATE-012 SPEC-STATE-013 SPEC-STATE-014 SPEC-SAFE-002
 /**
  * 状態遷移図での操作を、本文の書き換えにする。
  * 書き換えた本文を読み直し、期待する図と同じになる案だけを使う。どれも違えば断る。
@@ -540,15 +632,30 @@ export function planStateEdit(source: string, op: StateOperation): StatePlan {
   const read = readDiagram(source);
   if (read.kind !== 'state') return { ok: false, reason: '状態遷移図ではありません' };
   try {
-    const drafts = build(new Planner(source, read.state), op);
+    const planner = new Planner(source, read.state);
+    const drafts = build(planner, op);
+    let noteReason: string | undefined;
     for (const draft of drafts) {
-      const edited = applyEdits(source, draft.edits);
+      const first = readDiagram(applyEdits(source, draft.edits));
+      if (first.kind !== 'state') continue;
+      if (textOf(first.state, 'positions') !== textOf(draft.expected, 'positions')) {
+        if (textOf(first.state, 'notes') === textOf(draft.expected, 'notes'))
+          noteReason = NOTE_MOVED(read.state.notes.find((n) => n.isImplicit)?.line ?? 0);
+        continue;
+      }
+      const edits = [...draft.edits, ...fixPositions(planner, draft, first.state)];
+      const edited = applyEdits(source, edits);
       const after = readDiagram(edited);
       if (after.kind !== 'state' || textOf(after.state) !== textOf(draft.expected)) continue;
       const target = draft.target === undefined ? undefined : targetIn(after.state, draft);
-      return { ok: true, edits: draft.edits, source: edited, state: after.state, target };
+      return { ok: true, edits, source: edited, state: after.state, target };
     }
-    return { ok: false, reason: drafts[0]?.reason ?? STATE_UNEXPECTED };
+    const open = read.state.states.flatMap((s) => s.place.blocks).find((b) => b.to === null);
+    const openReason = open && UNCLOSED(open.from);
+    return {
+      ok: false,
+      reason: noteReason ?? drafts[0]?.reason ?? openReason ?? STATE_UNEXPECTED,
+    };
   } catch (error) {
     if (error instanceof Refusal) return { ok: false, reason: error.message };
     throw error;

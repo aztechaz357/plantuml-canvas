@@ -1,4 +1,4 @@
-import type { Range } from '../ir/graph.ts';
+import type { Range, SavedPosition } from '../ir/graph.ts';
 
 /** `entry`・`exit` は、入れ子の状態の出入り口 */
 export type StateKind =
@@ -88,11 +88,22 @@ export interface UndrawnState {
   readonly what: 'メモ' | 'そのほか' | '読めない行';
 }
 
-/** 付ける相手を書いていないメモ。すぐ前の状態か遷移に付く */
-export interface AttachedNote {
+export interface StateNote {
+  /** はじめと終わりの行 */
   readonly line: number;
-  readonly state: string | null;
-  readonly transition: string | null;
+  readonly endLine: number;
+  /** 付く相手。`null` なら、浮いたメモ */
+  readonly target: { readonly kind: 'state' | 'transition'; readonly id: string } | null;
+  /** `of` がなく、すぐ前に作った状態に付く */
+  readonly isImplicit: boolean;
+  readonly side: 'left' | 'right' | 'top' | 'bottom';
+  readonly text: readonly string[];
+  /** 浮いたメモの名前。`N1 --> A` のように線でつなげる */
+  readonly name: string | null;
+  readonly links: readonly { readonly state: string; readonly line: number }[];
+  /** 書いた所 */
+  readonly parent: string | null;
+  readonly region: number;
 }
 
 export interface StateIR {
@@ -101,7 +112,9 @@ export interface StateIR {
   readonly states: readonly StateNode[];
   readonly transitions: readonly Transition[];
   readonly undrawn: readonly UndrawnState[];
-  readonly attached: readonly AttachedNote[];
+  readonly notes: readonly StateNote[];
+  /** 動かした位置。`nodeId` は状態の ID で、座標は、囲む状態の領域の左上から数える */
+  readonly positions: readonly SavedPosition[];
   /** `A.B` の点。使わない設定なら `null` */
   readonly separator: string | null;
 }

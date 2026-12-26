@@ -4,12 +4,12 @@ import { unquote } from '../names.ts';
 import { knownRawBlock, type RawBlock, unknownRawBlock } from '../parser/raw-blocks.ts';
 import { textLines } from '../sequence/text.ts';
 import type {
-  AttachedNote,
   StateBlock,
   StateDeclaration,
   StateIR,
   StateKind,
   StateNode,
+  StateNote,
   Transition,
   UndrawnState,
 } from './ir.ts';
@@ -74,11 +74,19 @@ const placeOf = (line: Line, match: RegExpExecArray, ...names: readonly string[]
   }
   return null;
 };
-/** 付ける相手を書いていないメモ */
-const SIDE_NOTE = /^\s*note\s+(?:left|right|top|bottom)\s*(?:[:#].*)?$/;
-const LINK_NOTE = /^\s*note\s+(?:(?:left|right|top|bottom)\s+)?on\s+link\b/;
+const NOTE_STYLE = '(?:\\s*(?:<<[^<>]*>>|#[^\\s:{]+))*';
+const SIDE_NOTE = new RegExp(
+  '^\\s*note\\s+(?=left|right|top|bottom|on)(?:(?<side>left|right|top|bottom)\\b)?' +
+    `(?:\\s*(?<=\\s)(?:of\\s+(?<of>${QUOTED}|${NAME})|(?<link>on\\s+link)))?` +
+    `${NOTE_STYLE}\\s*(?::(?<text>.*)|(?<open>\\{)\\s*)?$`,
+  'du',
+);
+const FREE_NOTE = new RegExp(
+  `^\\s*note\\s+(?:"(?<text>[^"]*)"\\s+)?as\\s+(?<name>${NAME})${NOTE_STYLE}\\s*$`,
+  'u',
+);
 
-export type StateRead = StateIR & {
+export type StateRead = Omit<StateIR, 'positions'> & {
   /** `state` の宣言か `[*]` など、状態遷移図にしかない書き方がある */
   readonly hasState: boolean;
   readonly unknown: readonly Line[];
@@ -92,8 +100,8 @@ class Reader {
   readonly names = new Map<string, Draft>();
   readonly transitions: Transition[] = [];
   readonly undrawn: UndrawnState[] = [];
-  readonly attached: AttachedNote[] = [];
-  /** いちばん後に現れた状態 */
+  readonly notes: (Omit<StateNote, 'links'> & { links: StateNote['links'][number][] })[] = [];
+  /** いちばん後に作った状態。`of` のないメモが付く */
   last: Draft | null = null;
   readonly unknown: Line[] = [];
   readonly open: { readonly state: Draft; readonly line: Line }[] = [];
@@ -124,7 +132,20 @@ class Reader {
       place: { names: [], first, label: null, declarations: [], descriptions: [], blocks: [] },
     };
     this.drafts.set(id, draft);
+    this.last = draft;
     return draft;
+  }
+
+  /** 名前の指す、もうある状態 */
+  known(name: string): boolean {
+    const parts = this.separator && !name.startsWith('"') ? name.split(this.separator) : [name];
+    const [first, ...rest] = parts.filter(Boolean).map(unquote);
+    let found = this.names.get(first ?? '');
+    for (const id of rest) {
+      const inner = this.names.get(id);
+      found = found && (inner?.parent === found.id ? inner : this.drafts.get(`${found.id}.${id}`));
+    }
+    return found !== undefined;
   }
 
   /** 名前の指す状態。はじめて現れたら、今の所に作る。`at` は、名前を書いた位置 */
@@ -150,7 +171,6 @@ class Reader {
       }
       found.place.names.push({ start, end: start + part.length });
     }
-    this.last = found;
     return found as Draft;
   }
 
@@ -241,6 +261,68 @@ class Reader {
     return lines.length;
   }
 
+  // @trace SPEC-STATE-009
+  /** メモを読み、次に読む行の番号を返す。 */
+  readNote(lines: readonly Line[], at: number): number {
+    const line = lines[at] as Line;
+    const attached = SIDE_NOTE.exec(line.text);
+    const { groups: g } = attached ?? FREE_NOTE.exec(line.text) ?? {};
+    if (!g) {
+      this.skip(line, 'メモ');
+      const block = knownRawBlock(line.text.replace(/\bfloating\s+/, ''));
+      return this.skipBlock(lines, at, block ?? unknownRawBlock(line.text));
+    }
+    let next = at + 1;
+    let text = g.text === undefined ? [] : textLines(g.text);
+    if (g.text === undefined) {
+      const end = g.open ? /^\s*\}\s*$/ : /^\s*end\s?note\s*$/;
+      const last = lines.findIndex((l, i) => i > at && end.test(l.text));
+      if (last < 0) {
+        this.readUnknown(line);
+        return lines.length;
+      }
+      next = last + 1;
+      text = lines.slice(at + 1, last).flatMap((l) => textLines(l.text));
+    }
+    const scope = this.open.at(-1)?.state ?? null;
+    const add = (target: StateNote['target']) =>
+      this.notes.push({
+        ...{ line: line.number, endLine: lines[next - 1]?.number ?? line.number, target, text },
+        ...{ side: (g.side as StateNote['side'] | undefined) ?? 'right', name: g.name ?? null },
+        isImplicit: attached !== null && !g.of && !g.link,
+        ...{ links: [], parent: scope?.id ?? null, region: scope ? scope.regions - 1 : 0 },
+      });
+    if (!attached) {
+      add(null);
+      this.last = null;
+      return next;
+    }
+    const isKnown = g.of === undefined || this.known(g.of);
+    const state =
+      g.of && isKnown ? this.find(g.of, line, placeOf(line, attached, 'of')?.start ?? 0) : null;
+    const transition = this.transitions.at(-1);
+    if (state) add({ kind: 'state', id: state.id });
+    else if (g.link && transition) add({ kind: 'transition', id: transition.id });
+    else if (!g.of && !g.link && this.last) add({ kind: 'state', id: this.last.id });
+    else this.skip(line, 'メモ');
+    return next;
+  }
+
+  /** `A --> N1` のように、浮いたメモとつなぐ線なら読む。 */
+  readNoteLink(line: Line, match: RegExpExecArray): boolean {
+    const [left = '', right = ''] = [match.groups?.left, match.groups?.right];
+    const noteOf = (name: string) => this.notes.find((n) => n.name === name);
+    const [a, b] = [noteOf(left), noteOf(right)];
+    if (!a && !b) return false;
+    const [note, other, side] = a ? [a, right, 'right'] : [b, left, 'left'];
+    if ((a && b) || other.startsWith('[') || other.endsWith(']')) this.skip(line, 'そのほか');
+    else {
+      const state = this.find(other, line, placeOf(line, match, side)?.start ?? 0);
+      note?.links.push({ state: state.id, line: line.number });
+    }
+    return true;
+  }
+
   /** 1 つの文を読み、次に読む行の番号を返す。 */
   readStatement(lines: readonly Line[], at: number): number {
     const line = lines[at] as Line;
@@ -256,21 +338,7 @@ class Reader {
     if (direction) this.direction = direction.startsWith('left') ? 'LR' : 'TB';
     else if (separator) this.separator = separator === 'none' ? null : separator;
     if (direction || separator || IGNORED.test(text)) return at + 1;
-    if (NOTE.test(text)) {
-      this.skip(line, 'メモ');
-      const isOnLink = LINK_NOTE.test(text);
-      if (isOnLink || SIDE_NOTE.test(text))
-        this.attached.push({
-          line: line.number,
-          state: isOnLink ? null : (this.last?.id ?? null),
-          transition: isOnLink ? (this.transitions.at(-1)?.id ?? null) : null,
-        });
-      return this.skipBlock(
-        lines,
-        at,
-        knownRawBlock(text.replace(/\bfloating\s+/, '')) ?? unknownRawBlock(text),
-      );
-    }
+    if (NOTE.test(text)) return this.readNote(lines, at);
     if (OTHERS.test(text)) {
       this.skip(line, 'そのほか');
       return this.skipBlock(lines, at, unknownRawBlock(text));
@@ -283,8 +351,9 @@ class Reader {
     const description = state || isOneWay ? null : DESCRIPTION.exec(text);
     const inside = this.open.at(-1)?.state;
     if (state) this.readState(line, state);
-    else if (transition && isOneWay) this.readTransition(line, transition);
-    else if (CLOSE.test(text) && inside) {
+    else if (transition && isOneWay) {
+      if (!this.readNoteLink(line, transition)) this.readTransition(line, transition);
+    } else if (CLOSE.test(text) && inside) {
       this.open.pop();
       const block = inside.place.blocks.at(-1);
       if (block) block.to = line.number;
@@ -314,7 +383,7 @@ class Reader {
   read(lines: readonly Line[]): StateRead {
     for (let i = 0; i < lines.length; ) i = this.readStatement(lines, i);
     for (const { line } of this.open) this.skip(line, '読めない行');
-    const { direction, transitions, undrawn, attached, separator, unknown, hasState } = this;
+    const { direction, transitions, undrawn, notes, separator, unknown, hasState } = this;
     // 中に状態があれば、印ではなく箱で囲む
     for (const { parent } of this.drafts.values())
       if (parent !== null) (this.drafts.get(parent) as Draft).kind = 'state';
@@ -324,7 +393,7 @@ class Reader {
       states: [...this.drafts.values()],
       transitions,
       undrawn,
-      attached,
+      notes,
       separator,
       unknown,
       hasState,

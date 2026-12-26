@@ -579,7 +579,7 @@ test('ST-STATE-01 状態遷移図を表示し、本文に合わせて変え、�
         '[*] --> B',
       ],
       ...['--', 'state C', '}', 'A --> X', 'A -[dashed]-> A : 自分', 'state c <<choice>>'],
-      ...['X --> c', 'c --> [*]', 'c --> X[H]', 'note left of A : メモ'],
+      ...['X --> c', 'c --> [*]', 'c --> X[H]', 'floating note : メモ'],
     ),
   );
   const states = page.locator('.state-node');
@@ -716,9 +716,107 @@ test('ST-STATE-03 ドラッグで遷移を足し、文を変え、消せる', as
   await expect(code(page)).toHaveValue(uml('state A', 'state B', 'A --> [*]', '[*] --> A'));
 
   // 安全に消せないときは、行番号を出して断る
-  await code(page).fill(uml('A --> B', 'state A', 'note right of A : メモ'));
-  await expect(page.locator('footer')).toContainText('メモ（4 行目）');
+  await code(page).fill(uml('A --> B', 'state A', 'remove A'));
+  await expect(page.locator('footer')).toContainText('そのほか（4 行目）');
   await stateBox(page, 'A').click();
   await actions(page).getByRole('button', { name: '消す' }).click();
   await expect(page.getByRole('status')).toContainText('4 行目が A を指している');
+});
+
+// @verifies SPEC-STATE-009
+test('ST-STATE-04 状態に付くメモ、遷移に付くメモ、浮いたメモを表示する', async ({ page }) => {
+  await code(page).fill(
+    uml(
+      ...[
+        '[*] --> A : 始める',
+        'note on link : 遷移のメモ',
+        'note right of A',
+        '長いメモの文です',
+        '2 行目',
+      ],
+      ...['end note', 'state X {', 'state B', 'note "浮いたメモ" as N', 'N --> B', '}', 'A --> X'],
+    ),
+  );
+  const notes = page.locator('.state-note');
+  await expect(notes).toHaveText(['遷移のメモ', '長いメモの文です2 行目', '浮いたメモ']);
+  await expect(page.locator('.note-line')).toHaveCount(2);
+  await expect(page.locator('.transition')).toHaveCount(2);
+  await expect(page.getByText('図に出していない行')).toHaveCount(0);
+  // 文がメモに収まり、メモが状態と重ならない
+  const problems = await notes.evaluateAll((all) =>
+    all.flatMap((note) => {
+      const outer = note.getBoundingClientRect();
+      const texts = [...note.querySelectorAll(':scope > div:not(.react-flow__handle)')];
+      const isWide = texts.some((e) => {
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const inner = range.getBoundingClientRect();
+        return inner.right > outer.right || inner.bottom > outer.bottom;
+      });
+      const isCovered = [...document.querySelectorAll('.state-node:not(.composite)')].some((e) => {
+        const box = e.getBoundingClientRect();
+        return (
+          box.left < outer.right &&
+          outer.left < box.right &&
+          box.top < outer.bottom &&
+          outer.top < box.bottom
+        );
+      });
+      return isWide || isCovered ? [note.textContent] : [];
+    }),
+  );
+  expect(problems).toEqual([]);
+  // メモを押しても、操作の欄は出ない
+  await notes.first().click();
+  await expect(actions(page)).toHaveCount(0);
+});
+
+// @verifies SPEC-STATE-014 SPEC-HIST-001
+test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き直しても同じ所に出る', async ({
+  page,
+}) => {
+  const source = uml('state X {', 'A --> B', 'note right of A : メモ', '}', 'X --> C');
+  await code(page).fill(source);
+  await expect(stateBox(page, 'C')).toBeVisible();
+  await page.getByRole('button', { name: /fit view/i }).click();
+  const at = async (id: string) => {
+    const box = await stateBox(page, id).boundingBox();
+    if (!box) throw new Error(`${id} が見えない`);
+    return { x: Math.round(box.x), y: Math.round(box.y) };
+  };
+  const by = (a: { x: number; y: number }, b: { x: number; y: number }) => [b.x - a.x, b.y - a.y];
+  const grab = async (id: string, dx: number, dy: number) => {
+    const { x, y } = await at(id);
+    await drag(page, { x: x + 20, y: y + 8 }, { x: x + 20 + dx, y: y + 8 + dy });
+  };
+  const [x, a, b, c] = [await at('X'), await at('A'), await at('B'), await at('C')];
+
+  // 囲む状態は、中ごと動く
+  await grab('X', 60, 30);
+  await expect(code(page)).toHaveValue(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
+  await nextFrame(page);
+  expect(by(x, await at('X'))).toEqual([60, 30]);
+  expect(by(b, await at('B'))).toEqual([60, 30]);
+  expect(await at('C')).toEqual(c);
+
+  await grab('A', 40, 20);
+  await expect(code(page)).toHaveValue(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
+  await nextFrame(page);
+  expect(by(a, await at('A'))).toEqual([100, 50]);
+  expect(by(b, await at('B'))).toEqual([60, 30]);
+
+  // 図を作り直しても、同じ所に出る
+  const [saved, moved] = [await code(page).inputValue(), await at('A')];
+  await code(page).fill(uml('class Z'));
+  await expect(node(page, 'Z')).toBeVisible();
+  await code(page).fill(saved);
+  await expect(stateBox(page, 'A')).toBeVisible();
+  await page.getByRole('button', { name: /fit view/i }).click();
+  await nextFrame(page);
+  expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
+
+  await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
+  await expect(code(page)).toHaveValue(source);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(saved);
 });

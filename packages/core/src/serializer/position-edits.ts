@@ -1,6 +1,5 @@
-import type { Point } from '../ir/graph.ts';
+import type { GraphIR, Point } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
-import type { Context } from './context.ts';
 import { deleteLines, insertAt, type TextEdit } from './text-edit.ts';
 
 export const roundPoint = ({ x, y }: Point): Point => ({
@@ -9,10 +8,17 @@ export const roundPoint = ({ x, y }: Point): Point => ({
   y: Math.round(y) + 0,
 });
 
+/** 位置の行を書き換えるのに要るもの */
+type Positioned = {
+  readonly source: string;
+  readonly graph: Pick<GraphIR, 'positions'>;
+  readonly eol: string;
+};
+
 // @trace SPEC-MOVE-002
 /** 座標の行があれば書き換え、なければファイルの末尾に足す。 */
 export function planMoves(
-  { source, graph, eol }: Context,
+  { source, graph, eol }: Positioned,
   moves: readonly { readonly nodeId: string; readonly to: Point }[],
 ): TextEdit[] {
   const edits: TextEdit[] = [];
@@ -32,5 +38,5 @@ export function planMoves(
   return edits;
 }
 
-export const planResetPositions = ({ source, graph }: Context): TextEdit[] =>
+export const planResetPositions = ({ source, graph }: Omit<Positioned, 'eol'>): TextEdit[] =>
   graph.positions.map(({ line }) => deleteLines(source, line));

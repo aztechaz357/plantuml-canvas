@@ -5,8 +5,9 @@ import { readDiagram } from '../read-diagram.ts';
 import { stateLine } from '../testing/random-state.ts';
 import { layoutState, type StateLayout } from './layout.ts';
 
-function arrange(lines: readonly string[]) {
-  const diagram = readDiagram(['@startuml', ...lines, '@enduml'].join('\n'));
+function arrange(lines: readonly string[], positions: readonly string[] = []) {
+  const saved = positions.map((p) => `' @canvas-pos ${p}`);
+  const diagram = readDiagram(['@startuml', ...lines, '@enduml', ...saved].join('\n'));
   if (diagram.kind !== 'state') throw new Error('状態遷移図とみなされない');
   return { ir: diagram.state, layout: layoutState(diagram.state, (text) => text.length * 10) };
 }
@@ -85,5 +86,57 @@ describe('UT-STATELAYOUT 状態遷移図の配置', () => {
       }),
       { numRuns: 500 },
     );
+  });
+
+  // @verifies SPEC-STATE-009
+  it('メモを相手の横に置き、どの状態とも、ほかのメモとも重ねない', () => {
+    for (const direction of ['top to bottom', 'left to right']) {
+      const { ir, layout } = arrange([
+        ...[`${direction} direction`, 'A --> B : 文', 'A --> C', 'state C', 'note left of A : 左'],
+        ...[
+          'note right of A : 右',
+          'note right of A : 右 2',
+          'note top of B : 上',
+          'note bottom of B : 下',
+        ],
+        ...['note "浮いた" as N', 'N --> C'],
+      ]);
+      const side = (n: number) => layout.notes.get(n) as LayoutBox;
+      expect(right(side(5))).toBeLessThan(box(layout, 'A').x);
+      expect(side(6).x).toBeGreaterThan(right(box(layout, 'A')));
+      expect(bottom(side(8))).toBeLessThan(box(layout, 'B').y);
+      expect(side(9).y).toBeGreaterThan(bottom(box(layout, 'B')));
+      const all = [...layout.states.values(), ...layout.notes.values()];
+      expect(all).toHaveLength(ir.states.length + 6);
+      for (const [i, a] of all.entries())
+        for (const b of all.slice(i + 1)) expect(meets(a, b)).toBe(false);
+    }
+  });
+
+  // @verifies SPEC-STATE-014
+  it('動かした状態だけを残した位置に置き、中の状態とメモも一緒に動かす', () => {
+    const lines = ['state X {', 'A --> B', 'note right of A : メモ', '}', 'X --> C', 'C --> D'];
+    const before = arrange(lines).layout;
+    const moved = arrange(lines, ['X 200 -50']).layout;
+    expect(box(moved, 'X')).toMatchObject({ x: 200, y: -50 });
+    const by = { x: 200 - box(before, 'X').x, y: -50 - box(before, 'X').y };
+    expect(box(moved, 'B').x - box(before, 'B').x).toBeCloseTo(by.x);
+    expect((moved.notes.get(3)?.y ?? 0) - (before.notes.get(3)?.y ?? 0)).toBeCloseTo(by.y);
+    for (const id of ['C', 'D']) expect(box(moved, id)).toEqual(box(before, id));
+    // 動かした状態とつなぐ線は、道筋を決めずにまっすぐ引く
+    expect([...moved.routes.keys()]).toEqual(['t0', 't2']);
+  });
+
+  // @verifies SPEC-STATE-014
+  it('中の状態を動かすと、囲みを右と下へ広げ、左と上にははみ出さない', () => {
+    const lines = ['state X {', 'state A', 'state B', '--', 'state C', '}'];
+    const before = arrange(lines).layout;
+    const { layout } = arrange(lines, ['A 300 200', 'B -90 -90']);
+    const origin = layout.origins.get('A') ?? { x: 0, y: 0 };
+    expect(origin).toEqual(before.origins.get('A'));
+    expect(box(layout, 'A')).toMatchObject({ x: origin.x + 300, y: origin.y + 200 });
+    expect(box(layout, 'B')).toMatchObject({ x: origin.x + 16, y: origin.y + 16 });
+    for (const id of ['A', 'B', 'C']) expect(holds(box(layout, 'X'), box(layout, id))).toBe(true);
+    expect(layout.splits[0]?.from.y).toBeGreaterThan(bottom(box(layout, 'A')));
   });
 });

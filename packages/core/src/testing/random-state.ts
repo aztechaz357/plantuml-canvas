@@ -25,7 +25,13 @@ export const stateLine = fc.oneof(
   fc.constantFrom(
     'left to right direction',
     'state "とても長い\\n名前" as D',
-    'note left of A : x',
+    ...[
+      'note left of A : x',
+      'note right of A : 長いメモの文です',
+      'note top of A : x',
+      'note bottom of A : a\\nb',
+    ],
+    ...['note "f" as N1', 'N1 --> A', 'note on link : x', 'note right : x'],
   ),
 );
 
@@ -39,7 +45,7 @@ export function stateOperationFor(
   const name = pick(['新しい', '長い 名前', 'note', 'remove', 'A', 'Z.Z', 'x', 'B2'], c);
   const transitionId = pick(transitions, a)?.id;
   const ends = [...states.map((s) => s.id), null];
-  switch ((kind ?? 0) % 8) {
+  switch ((kind ?? 0) % 9) {
     case 0:
       return { kind: 'addState', name, parent: pick([null, id], b) };
     case 1:
@@ -52,6 +58,9 @@ export function stateOperationFor(
     case 4:
       if (transitionId)
         return { kind: 'setTransitionText', transitionId, text: pick(['', 'x : y', '二\n行'], c) };
+      break;
+    case 5:
+      return { kind: 'moveState', id, to: { x: (b ?? 0) % 300, y: (c ?? 0) % 300 } };
   }
   return { kind: 'addTransition', from: pick(ends, a), to: pick(ends, b) };
 }

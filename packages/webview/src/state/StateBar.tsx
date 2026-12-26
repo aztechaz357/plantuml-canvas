@@ -10,10 +10,20 @@ import type { StatePath } from './route.ts';
 export function StateTools() {
   const addState = useEditor((s) => s.addState);
   const isStopped = useEditor((s) => s.problem !== null);
+  const runState = useEditor((s) => s.runState);
+  const hasPositions = useEditor((s) => (s.state?.positions.length ?? 0) > 0);
   return (
     <div role="toolbar" aria-label="図への操作" className="bar">
       <button type="button" disabled={isStopped} onClick={() => addState(null)}>
         ＋ 状態
+      </button>
+      <button
+        type="button"
+        disabled={isStopped || !hasPositions}
+        title="動かした位置をすべて消す"
+        onClick={() => runState({ kind: 'resetStatePositions' })}
+      >
+        自動配置に戻す
       </button>
       <span className="hint">状態の縁の丸から、別の状態へドラッグでつなぐ</span>
     </div>
