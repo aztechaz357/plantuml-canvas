@@ -36,7 +36,7 @@ requirements:
     status: implemented
     specs:
       - id: SPEC-VIEW-009
-        text: クラス図・シーケンス図・状態遷移図以外の図は、図にせずに理由を出す
+        text: クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す
       - id: SPEC-VIEW-010
         text: PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない
   - id: REQ-VIEW-04

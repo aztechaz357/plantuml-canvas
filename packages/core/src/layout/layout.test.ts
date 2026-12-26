@@ -49,6 +49,22 @@ describe('UT-LAYOUT 自動配置', () => {
     expect(get(packages, 'Empty').width).toBeGreaterThan(0);
   });
 
+  it('package をまたぐ線が多くても、並べられる', () => {
+    const packages = Array.from({ length: 10 }, (_, p) => [
+      ...[`package P${p} {`, ...Array.from({ length: 5 }, (_, i) => `class c${p * 5 + i}`), '}'],
+    ]);
+    // 線の付け方によって、dagre が並べ損ねたり、並べられたりする
+    const isPlaced = [0, 1, 2, 3, 4, 5].map((seed) => {
+      const line = (i: number) => `c${(i * 7 + seed) % 50} --> c${(i * 11 + 3) % 50}`;
+      const { nodes } = layoutOf(
+        ...packages.flat(),
+        ...Array.from({ length: 70 }, (_, i) => line(i)),
+      );
+      return [...nodes.values()].every((b) => Number.isFinite(b.x + b.y));
+    });
+    expect(isPlaced).toEqual([true, true, true, true, true, true]);
+  });
+
   it('保存した座標に置く', () => {
     const { nodes, packages } = layoutOf('package P {', 'class A', '}', "' @canvas-pos A 500 -40");
     expect(nodes.get('A')).toEqual({ x: 500, y: -40, width: 100, height: 60 });

@@ -17,7 +17,7 @@ const angleOf = (from: Point, to: Point) =>
 const middleOf = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
 /** 折れ目を丸めた線 */
-function smooth(points: readonly Point[]): string {
+export function smooth(points: readonly Point[]): string {
   const [first, ...rest] = points;
   if (!first) return '';
   const parts = [`M${first.x} ${first.y}`];
@@ -37,7 +37,7 @@ const contains = (a: LayoutBox, b: LayoutBox) =>
   a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height;
 
 /** 中の状態と、囲む状態の近いほうの縁を、横にまっすぐ結ぶ。 */
-function nestedPath(from: LayoutBox, to: LayoutBox, offset: number): StatePath {
+export function nestedPath(from: LayoutBox, to: LayoutBox, offset: number): StatePath {
   const isOutward = contains(to, from);
   const [inner, outer] = isOutward ? [from, to] : [to, from];
   const y = inner.y + inner.height / 2 + Math.max(-1, Math.min(1, offset / PARALLEL_GAP)) * 8;

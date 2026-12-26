@@ -10,6 +10,7 @@ describe('UT-AUTOOPEN 図を自動で開くファイル', () => {
     ['クラス図', {}],
     ['シーケンス図', { text: uml('A -> B') }],
     ['アクティビティ図', { text: uml('start', ':A;') }],
+    ['コンポーネント図', { text: uml('[A] --> [B]') }],
     ['状態遷移図', { text: uml('[*] --> A') }],
     ['大文字の拡張子', { path: '/work/A.PU' }],
     ['書きかけのクラス図', { text: '@startuml\nclass A {\n' }],

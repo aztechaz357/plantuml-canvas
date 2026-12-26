@@ -27,7 +27,7 @@
 | **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
-| **SPEC-VIEW-009** | クラス図・シーケンス図・状態遷移図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-VIEW-009** | クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-VIEW-011** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
 
@@ -105,6 +105,20 @@
 | **SPEC-ACT-008** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-ACT-009** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-ACT-010** | 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-ACT-02](requirements-spec.md#act) | 機能 | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
+
+## COMP — コンポーネント図
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| **SPEC-COMP-001** | PlantUML と同じく、[部品] や component・node などがあり、クラスや参加者など、ほかの図の要素がない本文をコンポーネント図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-COMP-002** | 部品を、種類ごとの形に、表示名と型（&lt;&lt;…>>）を付けて表示する。線の端にだけ書いた名前は、アクターかユースケースのある図ではアクター、ほかではインターフェースとする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-COMP-003** | package・node・database などの囲みを、中の部品を囲む枠で表示する。入れ子にもでき、ポートは囲みの縁に置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-COMP-004** | 線を、文・両端の文・実線と破線と太線・端と途中の印と一緒に表示する | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-COMP-005** | 部品と囲みを、重ならないように自動で並べる。囲みには、中の部品と見出しが収まる | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| **SPEC-COMP-006** | 1 本の線（->）と left・right は横に、2 本以上の線（-->）と up・down は縦に並べる。長い線は、その分だけ離す | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-COMP-007** | メモを、部品か線の文の横に表示する。浮いたメモは、線でつないだ部品の近くに置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-COMP-008** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-COMP-009** | 部品と線を、図から足し、変え、つなぎ、消せて、動かした位置が残る。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | — | 📝 計画 [#58](https://github.com/aztechaz357/plantuml-canvas/issues/58) |
 
 ## MOVE — 配置と位置
 

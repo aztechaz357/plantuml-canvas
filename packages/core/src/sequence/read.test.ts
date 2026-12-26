@@ -39,17 +39,17 @@ describe('UT-SEQKIND 図の種類の見分け', () => {
   });
 
   test.each([
-    ['entity A {', '}', 'A -> B'],
-    ['entity A', 'A --> B', 'A ..> B'],
-    ['A -> B', 'A : +x'],
-    ['A -> B', 'left to right direction'],
-    ['actor A', 'A --> (use)'],
-    ['usecase X', 'A -> X'],
-    ['database D', 'A -> D : x', 'left to right direction'],
-    ['class A', 'A -> B'],
-    [''],
-  ])('シーケンス図とみなさない: %s', (...lines) => {
-    expect(readDiagram(uml(...lines)).kind).toBe('class');
+    ['class', 'entity A {', '}', 'A -> B'],
+    ['class', 'entity A', 'A --> B', 'A ..> B'],
+    ['class', 'A -> B', 'A : +x'],
+    ['class', 'A -> B', 'left to right direction'],
+    ['component', 'actor A', 'A --> (use)'],
+    ['component', 'usecase X', 'A -> X'],
+    ['component', 'database D', 'A -> D : x', 'left to right direction'],
+    ['class', 'class A', 'A -> B'],
+    ['class', ''],
+  ])('シーケンス図ではなく %s とみなす: %s', (kind, ...lines) => {
+    expect(readDiagram(uml(...lines)).kind).toBe(kind);
   });
 
   it('書きかけの行があっても、シーケンス図のまま読む', () => {
@@ -64,7 +64,7 @@ describe('UT-SEQKIND 図の種類の見分け', () => {
   it('ほかの図では、理由を出す', () => {
     const diagram = readDiagram('@startmindmap\n* A\n@endmindmap\n');
     expect(diagram.kind === 'class' && diagram.graph.problems[0]?.message).toContain(
-      'クラス図・シーケンス図・状態遷移図だけ',
+      '状態遷移図・コンポーネント図だけ',
     );
   });
 });

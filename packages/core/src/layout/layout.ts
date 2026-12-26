@@ -1,5 +1,6 @@
 import { Graph, layout } from '@dagrejs/dagre';
 import type { GraphIR, Point } from '../ir/graph.ts';
+import { steadyOrder } from './order.ts';
 
 export type Size = { readonly width: number; readonly height: number };
 /** `x` と `y` は左上 */
@@ -81,7 +82,7 @@ export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): L
     const [above, below] = isReversed !== isUpward ? [to, from] : [from, to];
     if (above !== below) g.setEdge(nodeKey(above), nodeKey(below), {}, id);
   }
-  layout(g);
+  layout(g, steadyOrder());
 
   const boxOf = (key: string, { width, height }: Size): LayoutBox => {
     const { x = 0, y = 0 } = g.node(key) as Partial<Point>;

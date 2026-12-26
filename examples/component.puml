@@ -1,0 +1,33 @@
+@startuml
+' コンポーネント図の見本
+actor "客" as Customer
+
+package "画面" as UI {
+  [Web アプリ] as Web
+  [管理画面] as Admin
+}
+
+node "サーバー" as Server {
+  component "API" as Api {
+    portin "HTTP" as http
+    [注文] as Order
+    [認証] as Auth
+    http --> Order
+    Order -> Auth : 確かめる
+  }
+  database "注文 DB" as Db
+  queue "通知" as Queue
+}
+
+interface "決済 API" as Pay
+cloud "決済サービス" as Payment
+
+Customer --> Web
+Web --> http : HTTPS
+Admin --> http
+Order --> Queue : 注文した
+Order --> Db : 読み書き
+Order -( Pay
+Pay -- Payment
+note bottom of Db : 毎晩バックアップする
+@enduml
