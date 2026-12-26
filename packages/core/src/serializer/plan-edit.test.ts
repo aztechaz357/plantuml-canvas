@@ -104,8 +104,8 @@ describe('UT-EDITNODE クラスの書き換え', () => {
 
   it('図にしない行が指していれば、行番号を出して断る', () => {
     const op = { kind: 'renameNode', nodeId: 'User', name: 'X' } as const;
-    expect(refusal(REAL, op)).toMatch(/^25 行目/);
-    expect(refusal(uml('class User', 'hide User members'), op)).toMatch(/^3 行目/);
+    for (const line of ['hide User*', 'User .. N1', 'note left of X.User : x', 'unknown User'])
+      expect(refusal(uml('class User', 'note "x" as N1', line), op)).toMatch(/^4 行目/);
     // メモの文・題名・include のファイル名は、クラスを指さない
     const free = uml(
       '!include User.puml',
@@ -230,9 +230,70 @@ describe('UT-REMOVE クラスと線を消す', () => {
 
   it('ほかの宣言や、図にしない行が指していれば断る', () => {
     refusal(uml('class A extends B', 'class B'), remove(['B']));
-    refusal(uml('class A', 'note left of A : x'), remove(['A']));
+    refusal(uml('class A', 'hide A*'), remove(['A']));
     const noted = uml('class A', 'class B', 'A --> B', 'note on link : x');
     expect(refusal(noted, remove([], [edgeId(noted)]))).toMatch(/^5 行目/);
+  });
+});
+
+// @verifies SPEC-EDIT-009 SPEC-EDIT-013 SPEC-SAFE-003
+describe('UT-POINTED クラスを指すメモと hide', () => {
+  const rename = (name: string) => ({ kind: 'renameNode', nodeId: 'A', name }) as const;
+
+  it.each([
+    ['note left of A : A と B', 'note left of X : A と B', 'note left of "X Y" : A と B'],
+    ['hnote right of "A" #A : x', 'hnote right of X #A : x', 'hnote right of "X Y" #A : x'],
+    ['note top of A <<A>> {\n  A\n}', 'note top of X <<A>> {\n  A\n}', null],
+    ['note bottom of A\n  A --> B\nend note', 'note bottom of X\n  A --> B\nend note', null],
+    ['hide A members', 'hide X members', 'hide "X Y" members'],
+    ['  show  A  empty fields', '  show  X  empty fields', '  show  "X Y"  empty fields'],
+    ['remove A', 'remove X', undefined],
+    ['note left of A::run\nx\nend note', 'note left of X::run\nx\nend note', undefined],
+  ])('%j の名前も変え、クラスと一緒に消す', (line, renamed, quoted) => {
+    const source = uml('class A', 'class B', line, 'B : +A');
+    expect(edit(source, rename('X'))).toBe(uml('class X', 'class B', renamed, 'B : +A'));
+    if (quoted) expect(edit(source, rename('X Y'))).toContain(`\n${quoted}\n`);
+    // 引用符で囲んだ名前を書けない所では断る
+    if (quoted === undefined) expect(refusal(source, rename('X Y'))).toMatch(/^4 行目/);
+    expect(edit(source, remove(['A']))).toBe(uml('class B', 'B : +A'));
+    // 指していないクラスを変えても、残る
+    expect(edit(source, remove(['B']))).toBe(uml('class A', line));
+  });
+
+  it('クラスの種類や要素を表す語は、クラスの名前とみなさない', () => {
+    const source = uml('class A', 'hide class members', 'hide empty members', 'hide circle');
+    expect(edit(source, rename('X'))).toBe(source.replace('A', 'X'));
+    const named = uml('class "class"', 'class A', 'hide class members');
+    expect(refusal(named, remove(['class']))).toMatch(/^4 行目/);
+  });
+
+  it(':: の入った名前は、メンバーと取り違えないように引用符で囲む', () => {
+    expect(edit(uml('class A', 'note left of A : x'), rename('n::X'))).toBe(
+      uml('class n::X', 'note left of "n::X" : x'),
+    );
+  });
+
+  it('of のないメモは、すぐ前のクラスやメモと一緒に消す', () => {
+    const own = uml('class B', 'class A', "' c", 'note left : x', 'note right', 'y', 'end note');
+    expect(edit(own, remove(['A']))).toBe(uml('class B', "' c"));
+    expect(edit(own, remove(['B']))).toBe(own.replace('class B\n', ''));
+    const chained = uml('class A', 'class B', 'note left of A : x', 'note left : y');
+    expect(edit(chained, remove(['A']))).toBe(uml('class B'));
+    expect(edit(chained, remove(['B']))).toBe(chained.replace('class B\n', ''));
+  });
+
+  it('of のないメモの付く先が変わるときは断る', () => {
+    const related = uml('class A', 'class B', 'A --> B', 'note left : x');
+    expect(refusal(related, remove(['A']))).toMatch(/^5 行目/);
+    expect(refusal(related, remove([], [edgeId(related)]))).toMatch(/^5 行目/);
+    const own = uml('class B', 'class A', 'note left : x');
+    const wrap = { kind: 'addPackage', name: 'P', nodeIds: ['A'] } as const;
+    expect(refusal(own, wrap)).toMatch(/^4 行目/);
+  });
+
+  it('線のメモは、間にほかのメモがあっても見つける', () => {
+    const source = uml('class A', 'class B', 'A --> B', 'note left of B : x', 'note on link : y');
+    expect(refusal(source, remove(['A']))).toMatch(/^6 行目/);
   });
 });
 
@@ -335,6 +396,22 @@ describe('UT-UNTOUCHED 触っていない行', () => {
         at = lines.indexOf(line, at) + 1;
         expect(at, `残っていない行: ${line}`).toBeGreaterThan(0);
       }
+    }
+  });
+
+  it('メモの付いたクラスを変え、消しても、ほかの行は変わらない', () => {
+    for (const source of [REAL, REAL.replaceAll('\n', '\r\n')]) {
+      const renamed = edit(source, { kind: 'renameNode', nodeId: 'User', name: '利用者' });
+      const text = source
+        .replace('class User', 'class 利用者')
+        .replace('User "1"', '利用者 "1"')
+        .replace('of User', 'of 利用者');
+      expect(renamed).toBe(text);
+      const eol = source === REAL ? '\n' : '\r\n';
+      const cut = (from: string, to: string, text: string) =>
+        text.slice(0, text.indexOf(from)) + text.slice(text.indexOf(to) + to.length + eol.length);
+      const withoutClass = cut('class User', `: bool${eol}}`, source);
+      expect(edit(source, remove(['User']))).toBe(cut('User "1"', 'end note', withoutClass));
     }
   });
 

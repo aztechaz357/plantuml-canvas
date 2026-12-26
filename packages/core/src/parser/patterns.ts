@@ -61,6 +61,30 @@ export const OTHER_ELEMENT = new RegExp(
 export const NOTE = /^\s*[hr]?note\s+(?:left|right|top|bottom|on\s+link|as\s|")/;
 export const NOTE_NAME = /^\s*[hr]?note\s+(?:"[^"]*"\s+)?as\s+(\S+)/;
 
+const TARGET = `(?<name>${QUOTED_NAME}|[\\p{L}\\p{M}\\p{N}_.]+)`;
+export const NOTE_OF = new RegExp(
+  `^\\s*[hr]?note\\s+(?:left|right|top|bottom)\\s+of\\s+${TARGET}(?<member>::(?:"[^"]*"|[^\\s{}"]+))?` +
+    `(?:\\s*(?:${DECORATION}))*\\s*(?::.*|\\{\\s*)?$`,
+  'du',
+);
+/** `of` がなく、すぐ前のものに付くメモ */
+export const NOTE_ON_LAST = /^\s*[hr]?note\s+(?:left|right|top|bottom)\b(?!\s+of\b)/;
+export const NOTE_ON_LINK = /^\s*[hr]?note\b.*\bon\s+link\b/;
+/** クラスの一部を隠す行。`hide A members` */
+export const HIDE_PART = new RegExp(
+  `^\\s*(?:hide|show)\\s+(?<name>${END})\\s+(?:empty\\s+)?` +
+    '(?:members?|attributes?|fields?|methods?|circles?|circled|stereotypes?)\\s*$',
+  'diu',
+);
+/** クラスを丸ごと隠す行。引用符は、名前の一部とみなされる */
+export const HIDE_WHOLE = new RegExp(
+  `^\\s*(?:hide|show|remove|restore)\\s+(?<name>${PLAIN_NAME})\\s*$`,
+  'diu',
+);
+/** `hide` の後では、クラスの名前にならない語 */
+export const HIDE_WORD =
+  /^(?:class|interface|enum|abstract|annotation|entity|package|public|private|protected|empty|unlinked|members?|attributes?|fields?|methods?|circles?|circled|stereotypes?)$/i;
+
 export const SETTING =
   /^\s*(?:(?:skinparam|sprite|scale|allow_?mixing)\s|page\s+\d|left\s+to\s+right\s+direction|top\s+to\s+bottom\s+direction|!(?:include\w*|theme|pragma|import)\b)/;
 export const TITLE =

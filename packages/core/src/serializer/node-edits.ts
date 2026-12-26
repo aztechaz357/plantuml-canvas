@@ -42,9 +42,27 @@ export function planRenameNode(ctx: Context, op: Operation<'renameNode'>): TextE
   if (op.name.trim() === node.id) return [];
   const name = newName(ctx, op.name);
   ctx.refuseIfReferenced(node.id);
-  return [...ctx.graph.statements.flatMap((s) => s.mentions), ...ctx.graph.positions]
-    .filter((m) => m.nodeId === node.id)
-    .map(({ range }) => ({ range, insert: encodeName(name) }));
+  return [
+    ...[...ctx.graph.statements.flatMap((s) => s.mentions), ...ctx.graph.positions]
+      .filter((m) => m.nodeId === node.id)
+      .map(({ range }) => ({ range, insert: encodeName(name) })),
+    ...renameTargets(ctx, node.id, name),
+  ];
+}
+
+// @trace SPEC-EDIT-009
+/** クラスを指すメモや hide の行の名前も変える。 */
+function renameTargets({ graph }: Context, nodeId: string, name: string): TextEdit[] {
+  return graph.rawLines.flatMap(({ line, target }) => {
+    if (target?.nodeId !== nodeId || !target.name) return [];
+    // メモでは、`n::X` を n のメンバー X と読む
+    const written = name.includes('::') ? `"${name}"` : encodeName(name);
+    if (written !== name && !target.canQuote)
+      refuse(
+        `${line + 1} 行目の書き方では、引用符の要る名前を使えないので、先にコードで直してください`,
+      );
+    return { range: target.name, insert: written };
+  });
 }
 
 // @trace SPEC-SAFE-004

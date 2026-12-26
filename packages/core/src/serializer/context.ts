@@ -48,10 +48,10 @@ export class Context {
     return found.locked === null ? found : refuse(found.locked);
   }
 
-  /** 図にしていない行が、その名前を指していたら断る。 */
+  /** 図にしない行が、その名前を指しているかもしれなければ断る。指すと分かっている行は、一緒に直す。 */
   refuseIfReferenced(name: string) {
-    const found = this.graph.rawLines.find(({ kind, text, nodeId }) => {
-      if (kind !== 'statement' || nodeId === name) return false;
+    const found = this.graph.rawLines.find(({ kind, text, nodeId, target }) => {
+      if (kind !== 'statement' || nodeId === name || target) return false;
       const isNote = /^\s*[hr]?note\b/.test(text);
       const checked = isNote ? text.replace(/"[^"]*"\s+as\b.*|(?<!:):(?!:).*/, '') : text;
       return mentionsName(checked, name);

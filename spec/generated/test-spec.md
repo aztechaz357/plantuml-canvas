@@ -10,7 +10,7 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 107 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 114 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 25 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
@@ -42,6 +42,7 @@
 | UT-NODESIZE | **箱の大きさ**<br>・いちばん長い文字に合わせて広がる<br>・メンバーと、種類の行の分だけ高くなる | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [node-size.test.ts](../../packages/webview/src/diagram/node-size.test.ts) |
 | UT-PACKAGE | **package の読み取り**<br>・中のクラスと、名前を読む<br>・2 階層目と namespace は、表示だけにする<br>・together の中のクラスも読む | [SPEC-VIEW-003](traceability-matrix.md#spec-view-003)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-PAGE | **サイトのページ**<br>・…へのリンクを、正しい所へ向ける<br>・見出しを目次にし、図を描き、今のページに印を付ける | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../spec/tests/pages.test.ts) |
+| UT-POINTED | **クラスを指すメモと hide**<br>・… の名前も変え、クラスと一緒に消す<br>・クラスの種類や要素を表す語は、クラスの名前とみなさない<br>・:: の入った名前は、メンバーと取り違えないように引用符で囲む<br>・of のないメモは、すぐ前のクラスやメモと一緒に消す<br>・of のないメモの付く先が変わるときは断る<br>・線のメモは、間にほかのメモがあっても見つける | [SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)<br>[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | UT-POSITION | **座標の読み取り**<br>・@enduml の後の座標を読む | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-RAW | **図にしない行と、ほかの図**<br>・中身を、クラスや線と取り違えない<br>・ほかの種類の図は、クラス図として扱わない<br>・1 つのファイルに図がいくつもあれば、はじめの図だけを読む | [SPEC-VIEW-006](traceability-matrix.md#spec-view-006)<br>[SPEC-VIEW-009](traceability-matrix.md#spec-view-009) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-RELATION | **関係線の読み取り**<br>・値を変えて繰り返す確認<br>・多重度とラベルを、向きに合わせて読む<br>・o や x で終わる名前を、記号と取り違えない | [SPEC-VIEW-002](traceability-matrix.md#spec-view-002) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
@@ -50,7 +51,7 @@
 | UT-SEQUENCE | **シーケンス図との見分け**<br>・シーケンス図とみなす: …<br>・クラス図とみなす: …<br>・呼び出しの中身や、区切りのあるシーケンス図も見分け、その行を指す<br>・線のない書きかけや、メモの中の矢印では、断らない<br>・シーケンス図になってしまう操作は、理由を出して断る | [SPEC-VIEW-010](traceability-matrix.md#spec-view-010)<br>[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005) | [sequence.test.ts](../../packages/core/src/parser/sequence.test.ts) |
 | UT-STORE | **図の画面の状態**<br>・本文を読んで、配置まで求める<br>・クラスを足すと、本文に入り、名前の編集が始まる<br>・名前を変えても、選んだままにする<br>・選んだクラスを package で囲み、名前の編集を始める<br>・つなぐと、その線を選ぶ。種類は、選んでおいたものになる<br>・選んだものを消し、選択も外す<br>・package を選んで消すと、枠だけを外す<br>・断られた操作は、本文を変えずに理由を出す<br>・書きかけの間は、直前の図を残して操作を止める<br>・本文で消えたものは、選択と編集からも外す<br>・操作と本文の変更が行き違ったら、本文を優先して知らせる<br>・動かした位置が本文に入り、元に戻せる | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor-store.test.ts](../../packages/webview/src/store/editor-store.test.ts) |
 | UT-TRACE | **つながりの検査**<br>・そろっていれば、何も言わない<br>・…を見つける<br>・印を、説明の後ろの宣言と結び付ける | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../spec/tests/trace.test.ts) |
-| UT-UNTOUCHED | **触っていない行**<br>・… で、1 文字も変わらない<br>・書きかけの本文と、ほかの種類の図は変えない<br>・2 つ目の図は変えない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
+| UT-UNTOUCHED | **触っていない行**<br>・… で、1 文字も変わらない<br>・メモの付いたクラスを変え、消しても、ほかの行は変わらない<br>・書きかけの本文と、ほかの種類の図は変えない<br>・2 つ目の図は変えない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 
 ## システムテスト（ST）
 

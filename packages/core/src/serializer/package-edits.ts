@@ -13,6 +13,11 @@ function takeOut(ctx: Context, nodeId: string): { lines: string[]; deletion: Tex
   const [declaration, another] = declarations;
   if (another) refuse(`${nodeId} は何か所にも書いてあるので、先にコードでまとめてください`);
   if (!declaration) return { lines: [`class ${encodeName(nodeId)}`], deletion: [] };
+  const note = ctx.graph.rawLines.find((r) => r.target?.nodeId === nodeId && !r.target.name);
+  if (note)
+    refuse(
+      `${note.line + 1} 行目のメモが、ほかのものに付いてしまうので、「of ${encodeName(nodeId)}」を足してください`,
+    );
   const { range } = declaration;
   const indent = indentAt(ctx.source, range.start);
   const lines = splitLines(ctx.source.slice(range.start, range.end)).map(({ text }) =>

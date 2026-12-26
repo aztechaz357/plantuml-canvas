@@ -43,7 +43,8 @@
 | **SPEC-EDIT-006** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-007** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-EDIT-008** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-009** | クラスを指す note・hide・show の行も、名前の変更と削除に合わせて直す | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#19](https://github.com/aztechaz357/plantuml-canvas/issues/19) |
+| **SPEC-EDIT-009** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
+| **SPEC-EDIT-013** | クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、集約・コンポジション・依存も選べる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#21](https://github.com/aztechaz357/plantuml-canvas/issues/21) |
 | **SPEC-EDIT-011** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
 | **SPEC-EDIT-012** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
@@ -64,7 +65,7 @@
 |---|---|---|---|---|---|
 | **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3、ST 1 | ✅ 実装済 |
 | **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2 | ✅ 実装済 |
-| **SPEC-SAFE-003** | メモや hide など、図にしない行がクラスを指しているときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-SAFE-003** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | **SPEC-SAFE-004** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SAFE-005** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
 | **SPEC-SAFE-006** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |

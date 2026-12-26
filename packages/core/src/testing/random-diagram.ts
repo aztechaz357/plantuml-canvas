@@ -28,6 +28,10 @@ export const raw = fc.constantFrom(
   '',
   '   ',
   'some unknown  syntax',
+  'note left of A : A --> B',
+  'note right of 注文 #pink\n  class B\nend note',
+  'hide B members',
+  'remove AB',
 );
 const arrow = fc.constantFrom(
   '-->',
