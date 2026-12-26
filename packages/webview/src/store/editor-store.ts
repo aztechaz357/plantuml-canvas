@@ -1,4 +1,5 @@
 import {
+  type Diagram,
   type ExtensionToWebviewMessage,
   type GraphIR,
   type GraphOperation,
@@ -8,25 +9,33 @@ import {
   type Package,
   parse,
   planEdit,
+  planSequenceEdit,
   type RelationKind,
   readDiagram,
   type SequenceIR,
   type SequenceLayout,
+  type SequenceOperation,
+  type TextEdit,
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import { createStore } from 'zustand/vanilla';
 import { type Measure, nodeSize } from '../diagram/node-size.ts';
 import { createLink } from './link.ts';
 
+/** シーケンス図の中の 1 つ */
+export type SequencePart = { readonly kind: 'participant' | 'message'; readonly id: string };
+
 export type Selection =
   | { readonly kind: 'nodes'; readonly ids: readonly string[] }
   | { readonly kind: 'edge' | 'package'; readonly id: string }
+  | SequencePart
   | null;
 
 /** 文字を書き換えている所。`newMember` は、その `id` のクラスに足すメンバー */
 export type Editing =
   | { readonly kind: 'node' | 'edge' | 'package' | 'newMember'; readonly id: string }
   | { readonly kind: 'member'; readonly id: string; readonly memberId: string }
+  | SequencePart
   | null;
 
 export interface EditorState {
@@ -36,7 +45,7 @@ export interface EditorState {
   readonly graph: GraphIR;
   readonly layout: Layout;
   /** シーケンス図なら、その中身。`graph` は空になる */
-  readonly sequence: (Pick<SequenceIR, 'undrawn'> & { readonly layout: SequenceLayout }) | null;
+  readonly sequence: (SequenceIR & { readonly layout: SequenceLayout }) | null;
   /** 本文が書きかけで、図から変えられない理由 */
   readonly problem: string | null;
   /** 操作を断った理由など */
@@ -62,6 +71,11 @@ export interface EditorState {
   readonly renamePackage: (packageId: string, name: string) => boolean;
   readonly connect: (from: string, to: string) => void;
   readonly removeSelection: () => void;
+  readonly runSequence: (operation: SequenceOperation) => boolean;
+  readonly addParticipant: () => void;
+  readonly renameParticipant: (id: string, name: string) => boolean;
+  /** `before` の行の前に足す。`null` なら最後 */
+  readonly addMessage: (from: string, to: string, before: number | null) => void;
 }
 
 type Options = {
@@ -79,6 +93,7 @@ const CONFLICT = '操作の間に本文が変わりました。もう一度操�
 
 /** 図に残っているものだけを、選んだままにする。 */
 function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphIR): Selection {
+  if (isSequencePart(selection)) return null;
   if (selection?.kind !== 'nodes') {
     const all: readonly { id: string }[] = selection?.kind === 'edge' ? edges : packages;
     return all.some((x) => x.id === selection?.id) ? selection : null;
@@ -89,7 +104,7 @@ function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphI
 }
 
 function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Editing {
-  if (!editing) return null;
+  if (!editing || isSequencePart(editing)) return null;
   if (editing.kind === 'edge') return edges.some((e) => e.id === editing.id) ? editing : null;
   if (editing.kind === 'package') return packages.some((p) => p.id === editing.id) ? editing : null;
   const node = nodes.find((n) => n.id === editing.id);
@@ -98,7 +113,10 @@ function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Ed
 }
 
 /** 図から変えられない理由。 */
-function lockOf({ nodes, edges, packages }: GraphIR, editing: NonNullable<Editing>) {
+function lockOf(
+  { nodes, edges, packages }: GraphIR,
+  editing: Exclude<NonNullable<Editing>, SequencePart>,
+) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
     return isWritten ? null : 'extends や implements で書いた線は、コードで直してください';
@@ -106,6 +124,22 @@ function lockOf({ nodes, edges, packages }: GraphIR, editing: NonNullable<Editin
   const all: readonly Pick<Package, 'id' | 'locked'>[] =
     editing.kind === 'package' ? packages : nodes;
   return all.find((x) => x.id === editing.id)?.locked ?? null;
+}
+
+const isSequencePart = (x: Selection | Editing): x is SequencePart =>
+  x?.kind === 'participant' || x?.kind === 'message';
+
+/** メッセージの番号は順番なので、数が変わったら、選んだままにしない。 */
+function prunePart(
+  part: Selection | Editing,
+  before: SequenceIR | null,
+  after: SequenceIR,
+): SequencePart | null {
+  if (!isSequencePart(part)) return null;
+  if (part.kind === 'participant')
+    return after.participants.some((p) => p.id === part.id) ? part : null;
+  const count = (ir: SequenceIR | null) => ir?.items.filter((i) => i.kind === 'message').length;
+  return count(before) === count(after) ? part : null;
 }
 
 // @trace SPEC-EDIT-001 SPEC-VIEW-007
@@ -120,17 +154,21 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return node ? nodeSize(node, measure) : { width: 0, height: 0 };
       });
     };
-    const show = (source: string, edited?: GraphIR) => {
+    const show = (source: string, edited?: Diagram) => {
       clearTimeout(timer);
       timer = undefined;
       shown = source;
-      const diagram = edited ? ({ kind: 'class', graph: edited } as const) : readDiagram(source);
+      const diagram = edited ?? readDiagram(source);
       if (diagram.kind === 'sequence') {
-        const { undrawn } = diagram.sequence;
-        const sequence = { undrawn, layout: layoutSequence(diagram.sequence, measure) };
+        const { selection, editing, sequence: before } = get();
+        const sequence = {
+          ...diagram.sequence,
+          layout: layoutSequence(diagram.sequence, measure),
+        };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), sequence, problem: null },
-          ...{ selection: null, editing: null },
+          selection: prunePart(selection, before, sequence),
+          editing: prunePart(editing, before, sequence),
         });
         return;
       }
@@ -158,7 +196,15 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         set({ notice: CONFLICT });
       },
     });
-    const run = (operation: GraphOperation): boolean => {
+    type Planned =
+      | {
+          readonly ok: true;
+          readonly edits: readonly TextEdit[];
+          readonly source: string;
+          readonly diagram: Diagram;
+        }
+      | { readonly ok: false; readonly reason: string };
+    const commit = (planOf: (source: string) => Planned): boolean => {
       const source = link.getSource();
       if (source !== shown) {
         // 図がまだ古い。見えていないものを変えないように、先に図を合わせる
@@ -166,17 +212,27 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         set({ notice: CONFLICT });
         return false;
       }
-      const plan = planEdit(source, operation);
+      const plan = planOf(source);
       if (!plan.ok) {
         set({ notice: plan.reason });
         return false;
       }
       set({ notice: null });
       if (plan.edits.length === 0) return true;
-      show(plan.source, plan.graph);
+      show(plan.source, plan.diagram);
       link.apply(plan.edits);
       return true;
     };
+    const run = (operation: GraphOperation) =>
+      commit((source) => {
+        const plan = planEdit(source, operation);
+        return plan.ok ? { ...plan, diagram: { kind: 'class', graph: plan.graph } } : plan;
+      });
+    const runSequence = (operation: SequenceOperation) =>
+      commit((source) => {
+        const plan = planSequenceEdit(source, operation);
+        return plan.ok ? { ...plan, diagram: { kind: 'sequence', sequence: plan.sequence } } : plan;
+      });
     /** `Class1` `Class2` … のうち、本文のどこにも現れない名前 */
     const newName = (base: string) => {
       const source = link.getSource();
@@ -202,7 +258,14 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       save: () => post({ type: 'save' }),
       select: (selection) => set({ selection, notice: null }),
       edit(editing) {
-        const reason = editing && (get().problem ?? lockOf(get().graph, editing));
+        const { problem, graph, sequence } = get();
+        const isBlock =
+          editing?.kind === 'participant' &&
+          sequence?.participants.find((p) => p.id === editing.id)?.isBlock;
+        const lock = isBlock
+          ? '何行にも書いた名前は、コードで直してください'
+          : editing && !isSequencePart(editing) && lockOf(graph, editing);
+        const reason = editing && (problem ?? lock);
         set(reason ? { notice: reason } : { editing, notice: null });
       },
       setRelation: (relation) => set({ relation }),
@@ -243,6 +306,34 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           run({ kind: 'remove', nodeIds: [], edgeIds: [selection.id] });
         else if (selection?.kind === 'nodes')
           run({ kind: 'remove', nodeIds: selection.ids, edgeIds: [] });
+        else if (selection?.kind === 'participant')
+          runSequence({ kind: 'removeParticipant', id: selection.id });
+        else if (selection?.kind === 'message')
+          runSequence({ kind: 'removeMessage', messageId: selection.id });
+      },
+      runSequence,
+      // @trace SPEC-SEQ-008
+      addParticipant() {
+        const name = newName('参加者');
+        if (!runSequence({ kind: 'addParticipant', name })) return;
+        const part = { kind: 'participant', id: name } as const;
+        set({ selection: part, editing: part });
+      },
+      renameParticipant(id, name) {
+        if (!runSequence({ kind: 'renameParticipant', id, name })) return false;
+        // 別名があれば ID は変わらない
+        const isSame = get().sequence?.participants.some((p) => p.id === id);
+        set({ selection: { kind: 'participant', id: isSame ? id : name.trim() } });
+        return true;
+      },
+      // @trace SPEC-SEQ-014
+      addMessage(from, to, before) {
+        const above = get().sequence?.items.filter(
+          (i) => i.kind === 'message' && (before === null || i.line < before),
+        );
+        if (!runSequence({ kind: 'addMessage', from, to, before })) return;
+        const part = { kind: 'message', id: `m${above?.length ?? 0}` } as const;
+        set({ selection: part, editing: part });
       },
     };
   });

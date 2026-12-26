@@ -18,13 +18,18 @@ import {
   type Node,
   type NodeProps,
   type NodeTypes,
+  Panel,
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useMemo } from 'react';
-import { useEditor } from '../store/context.ts';
+import { type KeyboardEvent, type MouseEvent, type SVGProps, useMemo } from 'react';
+import { LabelField } from '../diagram/LabelField.tsx';
+import { useEditor, useEditorStore } from '../store/context.ts';
+import type { SequencePart } from '../store/editor-store.ts';
 import '../diagram/diagram.css';
+import { Lifelines } from './lifelines.tsx';
+import { SequenceBar, SequenceTools } from './SequenceBar.tsx';
 import { MessageHeadMark, ParticipantIcon } from './shapes.tsx';
 import './sequence.css';
 
@@ -38,13 +43,47 @@ function Lines({ lines, x, y }: { lines: readonly string[]; x: number; y: number
   ));
 }
 
+/** 押すと選び、ダブルクリックで文字を変えるための属性。 */
+function usePart(part: SequencePart, name: string): SVGProps<SVGGElement> {
+  const store = useEditorStore();
+  const isSelected = useEditor(
+    ({ selection: s }) => s?.kind === part.kind && 'id' in s && s.id === part.id,
+  );
+  return {
+    className: `${part.kind} nopan${isSelected ? ' selected' : ''}`,
+    ...{ role: 'button', tabIndex: 0, 'aria-label': name, 'aria-pressed': isSelected },
+    onClick(event: MouseEvent) {
+      event.stopPropagation();
+      store.getState().select(part);
+    },
+    onDoubleClick(event: MouseEvent) {
+      event.stopPropagation();
+      store.getState().edit(part);
+    },
+    onKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      store.getState().select(part);
+    },
+  };
+}
+
 // @trace SPEC-SEQ-002
 function Head({ participant, x, width, top }: PlacedParticipant) {
   const { id, label, shape } = participant;
   const height = label.length * TEXT_LINE;
   const isBox = shape === 'participant';
+  const props = usePart({ kind: 'participant', id }, `参加者 ${label.join(' ')}`);
   return (
-    <g className="participant" data-participant={id} data-shape={shape}>
+    <g {...props} data-participant={id} data-shape={shape}>
+      {/* 絵のすき間でも押せるようにする */}
+      <rect
+        className="hit"
+        x={x - width / 2}
+        y={top}
+        width={width}
+        height={height + (isBox ? 18 : 44)}
+      />
       {isBox ? (
         <rect x={x - width / 2} y={top} width={width} height={height + 18} rx={4} />
       ) : (
@@ -61,8 +100,13 @@ function MessageItem({ message, x1, x2, y, isSelf, textX }: PlacedItem & { kind:
   const toRight = x2 >= x1;
   const turn = Math.max(x1, x2) + SELF_WIDTH;
   const path = isSelf ? `M${x1} ${y}H${turn}v${SELF_HEIGHT}H${x2}` : `M${x1} ${y}L${x2} ${y}`;
+  const props = usePart(
+    { kind: 'message', id: message.id },
+    `メッセージ ${lines.join(' ')}`.trim(),
+  );
   return (
-    <g className="message" data-message={message.id}>
+    <g {...props} data-message={message.id}>
+      <path className="hit" d={path} />
       <path className="line" d={path} strokeDasharray={message.dotted ? '6 5' : undefined} />
       <MessageHeadMark head={message.leftHead} x={x1} y={y} pointsRight={!isSelf && !toRight} />
       <MessageHeadMark
@@ -149,52 +193,118 @@ function NoteItem({ note }: { note: PlacedNote }) {
   );
 }
 
+// @trace SPEC-SEQ-008 SPEC-SEQ-013
+/** 選んだものの文字を、その場で書き換える欄。 */
+function PartField({ layout }: { layout: SequenceLayout }) {
+  const store = useEditorStore();
+  const editing = useEditor((s) => s.editing);
+  const onClose = () => store.getState().edit(null);
+  if (editing?.kind === 'participant') {
+    const placed = layout.participants.find((p) => p.participant.id === editing.id);
+    if (!placed) return null;
+    const { participant, x, top, width } = placed;
+    const size = Math.max(width, 160);
+    return (
+      <div
+        className="part-field"
+        style={{
+          left: x - size / 2,
+          top: top + (participant.shape === 'participant' ? 6 : 41),
+          width: size,
+        }}
+      >
+        <LabelField
+          key={participant.id}
+          label="参加者の名前"
+          initial={participant.written}
+          onCommit={(name) => store.getState().renameParticipant(participant.id, name)}
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
+  if (editing?.kind !== 'message') return null;
+  for (const item of layout.items) {
+    if (item.kind !== 'message' || item.message.id !== editing.id) continue;
+    const { message, isSelf, textX, y } = item;
+    const size = 220;
+    return (
+      <div
+        className="part-field"
+        style={{ left: isSelf ? textX - 4 : textX - size / 2, top: y - 27, width: size }}
+      >
+        <LabelField
+          key={message.id}
+          label="メッセージの文"
+          initial={message.written}
+          placeholder="文"
+          onCommit={(text) =>
+            store.getState().runSequence({ kind: 'setMessageText', messageId: message.id, text })
+          }
+          onClose={onClose}
+        />
+      </div>
+    );
+  }
+  return null;
+}
+
 type SheetNode = Node<{ layout: SequenceLayout }, 'sheet'>;
 
 function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
   const { width, height, participants, items, boxes, frames, bars, crosses, notes } = layout;
   const bands = items.filter((i) => i.kind !== 'message');
   return (
-    <svg className="sequence" width={width} height={height} aria-label="シーケンス図">
-      {boxes.map(({ line, label, ...rect }) => (
-        <g key={line} className="box">
-          <rect {...rect} rx={4} />
-          <Lines lines={label} x={rect.x + rect.width / 2} y={rect.y + 18} />
-        </g>
-      ))}
-      {bands.map((b) => (
-        <Band key={b.line} item={b} width={width} />
-      ))}
-      {participants.map(({ participant, x, lifeTop, lifeBottom }) => (
-        <path key={participant.id} className="lifeline" d={`M${x} ${lifeTop}V${lifeBottom}`} />
-      ))}
-      {bars.map((b) => (
-        <rect key={`${b.x},${b.y}`} className="bar-active" {...b} />
-      ))}
-      {/* 見出しと条件が、活性の帯に隠れないようにする */}
-      {frames.map((f) => (
-        <FrameLines key={f.line} frame={f} />
-      ))}
-      {crosses.map(({ x, y }) => (
-        <path key={`${x},${y}`} className="destroy" d={`M${x - 8} ${y - 8}l16 16m0 -16l-16 16`} />
-      ))}
-      {participants.map((p) => (
-        <Head key={p.participant.id} {...p} />
-      ))}
-      {notes.map((n) => (
-        <NoteItem key={n.line} note={n} />
-      ))}
-      {items.map((i) => i.kind === 'message' && <MessageItem key={i.message.id} {...i} />)}
-    </svg>
+    <>
+      <svg className="sequence" width={width} height={height} aria-label="シーケンス図">
+        {boxes.map(({ line, label, ...rect }) => (
+          <g key={line} className="box">
+            <rect {...rect} rx={4} />
+            <Lines lines={label} x={rect.x + rect.width / 2} y={rect.y + 18} />
+          </g>
+        ))}
+        {bands.map((b) => (
+          <Band key={b.line} item={b} width={width} />
+        ))}
+        {participants.map(({ participant, x, lifeTop, lifeBottom }) => (
+          <path key={participant.id} className="lifeline" d={`M${x} ${lifeTop}V${lifeBottom}`} />
+        ))}
+        {bars.map((b) => (
+          <rect key={`${b.x},${b.y}`} className="bar-active" {...b} />
+        ))}
+        {/* 見出しと条件が、活性の帯に隠れないようにする */}
+        {frames.map((f) => (
+          <FrameLines key={f.line} frame={f} />
+        ))}
+        {crosses.map(({ x, y }) => (
+          <path key={`${x},${y}`} className="destroy" d={`M${x - 8} ${y - 8}l16 16m0 -16l-16 16`} />
+        ))}
+        <Lifelines layout={layout} />
+        {participants.map((p) => (
+          <Head key={p.participant.id} {...p} />
+        ))}
+        {notes.map((n) => (
+          <NoteItem key={n.line} note={n} />
+        ))}
+        {items.map((i) => i.kind === 'message' && <MessageItem key={i.message.id} {...i} />)}
+      </svg>
+      <PartField layout={layout} />
+    </>
   );
 }
 
 const nodeTypes: NodeTypes = { sheet: Sheet };
-const FIT = { padding: '24px', maxZoom: 1 } as const;
+/** 上と右下の欄に重ならないように、上と下を広く空ける */
+const FIT = {
+  padding: { top: '80px', right: '24px', bottom: '70px', left: '24px' },
+  maxZoom: 1,
+} as const;
 
-/** 順番で位置が決まる図なので、クラス図と違って、動かせない 1 枚の絵として出す。 */
+/** 順番で位置が決まる図なので、クラス図と違って、1 枚の絵として出す。 */
 export function SequenceDiagram() {
+  const store = useEditorStore();
   const layout = useEditor((s) => s.sequence?.layout);
+  const deselect = () => store.getState().select(null);
   const nodes = useMemo(
     (): SheetNode[] =>
       layout
@@ -219,12 +329,18 @@ export function SequenceDiagram() {
         selectionKeyCode={null}
         multiSelectionKeyCode={null}
         zoomOnDoubleClick={false}
+        onNodeClick={deselect}
+        onPaneClick={deselect}
         fitView
         fitViewOptions={FIT}
         minZoom={0.1}
       >
         <Background />
         <Controls showInteractive={false} fitViewOptions={FIT} />
+        <Panel position="top-left">
+          <SequenceTools />
+        </Panel>
+        <SequenceBar />
       </ReactFlow>
     </ReactFlowProvider>
   );

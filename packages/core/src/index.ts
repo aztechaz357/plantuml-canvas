@@ -9,6 +9,12 @@ export {
 export { parse } from './parser/parse.ts';
 export type * from './protocol.ts';
 export { type Diagram, readDiagram } from './read-diagram.ts';
+export {
+  type ArrowKind,
+  arrowKindOf,
+  planSequenceEdit,
+  type SequenceOperation,
+} from './sequence/edit.ts';
 export type * from './sequence/ir.ts';
 export * from './sequence/layout.ts';
 export type { GraphOperation, RelationKind } from './serializer/operation.ts';

@@ -1,0 +1,334 @@
+import * as fc from 'fast-check';
+import { describe, expect, it, test } from 'vitest';
+import { readDiagram } from '../read-diagram.ts';
+import { sequenceLine } from '../testing/random-sequence.ts';
+import {
+  arrowKindOf,
+  planSequenceEdit,
+  SEQUENCE_UNEXPECTED,
+  type SequenceOperation,
+} from './edit.ts';
+import type { Message } from './ir.ts';
+
+const uml = (lines: readonly string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
+/** 書き換えた後の、`@startuml` と `@enduml` の間の行 */
+function edit(lines: readonly string[], op: SequenceOperation): string[] {
+  const plan = planSequenceEdit(uml(lines), op);
+  if (!plan.ok) throw new Error(plan.reason);
+  return plan.source.split('\n').slice(1, -2);
+}
+function refusal(lines: readonly string[], op: SequenceOperation): string {
+  const plan = planSequenceEdit(uml(lines), op);
+  if (plan.ok) throw new Error(`断られない:\n${plan.source}`);
+  return plan.reason;
+}
+type Case = readonly [string, readonly string[], SequenceOperation, readonly string[]];
+
+// @verifies SPEC-SEQ-008 SPEC-SEQ-015
+describe('UT-EDITPART 参加者の書き換え', () => {
+  const add: SequenceOperation = { kind: 'addParticipant', name: 'New one' };
+  const rename = (id: string, name: string): SequenceOperation => ({
+    ...{ kind: 'renameParticipant', id, name },
+  });
+  const remove = (id: string): SequenceOperation => ({ kind: 'removeParticipant', id });
+  test.each<Case>([
+    [
+      '先に並ぶ宣言の後に足す',
+      ["' 人", 'actor A', '  participant B', '', 'A -> B'],
+      add,
+      ["' 人", 'actor A', '  participant B', '  participant "New one"', '', 'A -> B'],
+    ],
+    [
+      '囲みの中には足さない',
+      ['box x', '  participant A', 'end box', 'A -> A'],
+      add,
+      ['box x', '  participant A', 'end box', 'participant "New one"', 'A -> A'],
+    ],
+    [
+      '宣言がなければ、今の順で宣言してから足す',
+      ['autonumber', "' はじめ", 'B -> A', 'A -> "C c" as C'],
+      add,
+      [
+        ...['autonumber', 'participant B', 'participant A', 'participant "C c" as C'],
+        ...['participant "New one"', "' はじめ", 'B -> A', 'A -> "C c" as C'],
+      ],
+    ],
+    [
+      '書いた名前を、すべて変える',
+      [
+        ...['participant A order 2', 'A->B:A に x', 'B --> A --: y', 'activate A', 'deactivate A'],
+        ...['note over A,B : A', 'note left of A', 'A', 'end note', 'ref over B, A : A', '[-> A'],
+      ],
+      rename('A', '利用 者'),
+      [
+        ...['participant "利用 者" order 2', '"利用 者"->B:A に x', 'B --> "利用 者" --: y'],
+        ...['activate "利用 者"', 'deactivate "利用 者"', 'note over "利用 者",B : A'],
+        ...[
+          'note left of "利用 者"',
+          'A',
+          'end note',
+          'ref over B, "利用 者" : A',
+          '[-> "利用 者"',
+        ],
+      ],
+    ],
+    [
+      '別名があれば、表示名だけを変える',
+      ['participant "長い 名前" as A', 'participant B as "b"', 'A -> B'],
+      rename('B', 'バー'),
+      ['participant "長い 名前" as A', 'participant B as "バー"', 'A -> B'],
+    ],
+    [
+      '命令や矢印と間違えられる名前は、引用符で囲む',
+      ['A ->B', 'B -> A'],
+      rename('B', 'x'),
+      ['A ->"x"', '"x" -> A'],
+    ],
+    [
+      '種類は、宣言の語だけを変える',
+      ['participant A #red', 'A -> B'],
+      { kind: 'setShape', id: 'A', shape: 'database' },
+      ['database A #red', 'A -> B'],
+    ],
+    [
+      '宣言がなければ、宣言して種類を付ける',
+      ['A -> B'],
+      { kind: 'setShape', id: 'B', shape: 'actor' },
+      ['participant A', 'actor B', 'A -> B'],
+    ],
+    [
+      'やり取りとメモも一緒に消す',
+      [
+        ...['participant A', 'participant B', "' 残す", 'participant C', 'A -> B ++ : x'],
+        ...[
+          'note left',
+          'メモ',
+          'end note',
+          'B -> C : 残る',
+          'return y',
+          'note over A : z',
+          'C -> B',
+        ],
+      ],
+      remove('A'),
+      ['participant B', "' 残す", 'participant C', 'B -> C : 残る', 'C -> B'],
+    ],
+    [
+      '消した相手とだけやり取りしていた参加者も残す',
+      ['A -> B', 'B -> C', 'C -> C'],
+      remove('B'),
+      ['participant A', 'participant C', 'C -> C'],
+    ],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each<readonly [string, readonly string[], SequenceOperation]>([
+    ['もうあります', ['A -> B'], rename('A', 'B')],
+    ['もうあります', ['A -> B'], { kind: 'addParticipant', name: ' A ' }],
+    ['空には', ['A -> B'], rename('A', ' ')],
+    ['引用符', ['A -> B'], rename('A', 'a"b')],
+    ['何行にも', ['participant A [', 'x', ']', 'A -> B'], rename('A', 'C')],
+    ['3 行目が A を指している', ['A -> B', 'A ~~ B'], rename('A', 'C')],
+    ['最後の参加者', ['A -> A'], remove('A')],
+    ['3 行目は、ほかの参加者にも', ['A -> B', 'note over A, B : x'], remove('A')],
+    ['ほかの参加者を作っている', ['A -> B', 'A -> C **', 'B -> C'], remove('A')],
+    ['活性が変わって', ['A -> B ++', 'B -> C --'], remove('C')],
+  ])('%s と断る', (reason, lines, op) => {
+    expect(refusal(lines, op)).toContain(reason);
+  });
+});
+
+// @verifies SPEC-SEQ-013 SPEC-SEQ-014 SPEC-SEQ-015 SPEC-SEQ-016
+describe('UT-EDITMESSAGE メッセージの書き換え', () => {
+  const add = (before: number | null, from = 'A', to = 'B'): SequenceOperation => ({
+    ...{ kind: 'addMessage', from, to, before },
+  });
+  const text = (messageId: string, written: string): SequenceOperation => ({
+    ...{ kind: 'setMessageText', messageId, text: written },
+  });
+  const remove = (messageId: string): SequenceOperation => ({ kind: 'removeMessage', messageId });
+  test.each<Case>([
+    [
+      '最後に足す',
+      ['A -> B', 'alt x', '  B -> A', 'end', ''],
+      add(null),
+      ['A -> B', 'alt x', '  B -> A', 'end', 'A -> B', ''],
+    ],
+    [
+      'コメントの上に、字下げをそろえて足す',
+      ['A -> B', 'alt x', "  ' 返す", '  B -> A', 'end'],
+      add(4),
+      ['A -> B', 'alt x', '  A -> B', "  ' 返す", '  B -> A', 'end'],
+    ],
+    [
+      '枠の仕切りと終わりの前では、中にそろえる',
+      ['A -> B', 'alt x', '  B -> A', 'else', 'end'],
+      add(5),
+      ['A -> B', 'alt x', '  B -> A', 'else', '  A -> B', 'end'],
+    ],
+    [
+      '参加者の順が変わるなら、先に宣言する',
+      ['A -> B', 'B -> C'],
+      add(1, 'C', 'A'),
+      ['participant A', 'participant B', 'participant C', 'C -> A', 'A -> B', 'B -> C'],
+    ],
+    ['文を変える', ['A->B:  x : y  '], text('m0', 'z'), ['A->B:  z  ']],
+    [
+      '文を足す',
+      ['A -> B #red ', 'A -> B'],
+      text('m0', 'a\nb'),
+      ['A -> B #red : a\\nb ', 'A -> B'],
+    ],
+    ['文を消す', ['A -> B ++  : x'], text('m0', ' '), ['A -> B ++']],
+    ['return の文を変える', ['A -> B', 'return x'], text('m1', 'y'), ['A -> B', 'return y']],
+    ['return に文を足す', ['A -> B', 'return'], text('m1', 'y'), ['A -> B', 'return y']],
+    [
+      '付いたメモも一緒に消し、参加者は残す',
+      ['A -> B', 'note right : x', "' 残す", 'B -> C'],
+      remove('m0'),
+      ['participant A', 'participant B', 'participant C', "' 残す", 'B -> C'],
+    ],
+    [
+      '次の & を外して、ほかのメッセージと並ばないようにする',
+      ['A -> B', 'A -> B', '& B -> A', '& A -> A'],
+      remove('m1'),
+      ['A -> B', 'B -> A', '& A -> A'],
+    ],
+    ['return を消すと、活性は続く', ['A -> B ++', 'return x'], remove('m1'), ['A -> B ++']],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each([
+    ['A->B', 'lost', 'A->x B'],
+    ['A<-B : x', 'lost', 'A x<-B : x'],
+    ['A -[#red]> B', 'dotted', 'A -[#red]-> B'],
+    ['A <--- B', 'openDotted', 'A <<-- B'],
+    ['A ->o B ++', 'both', 'A <-> B ++'],
+    ['A x<- B', 'solid', 'A <- B'],
+    ['A <<-- B', 'both', 'A <-> B'],
+    ['[-> A', 'open', '[->> A'],
+  ] as const)('%s の矢印を %s にすると %s', (line, arrow, expected) => {
+    const op: SequenceOperation = { kind: 'setArrow', messageId: 'm0', arrow };
+    const plan = planSequenceEdit(uml([line]), op);
+    if (!plan.ok) throw new Error(plan.reason);
+    expect(plan.source).toBe(uml([expected]));
+    expect(arrowKindOf(plan.sequence.items.find((i) => i.kind === 'message') as Message)).toBe(
+      arrow,
+    );
+  });
+
+  test.each<readonly [string, readonly string[], SequenceOperation]>([
+    ['3 行目で終えている', ['A -> B ++', 'return'], remove('m0')],
+    ['2 行目の create', ['create C', 'A -> C'], remove('m0')],
+    ['return の矢印', ['A -> B', 'return'], { kind: 'setArrow', messageId: 'm1', arrow: 'lost' }],
+    [SEQUENCE_UNEXPECTED, ['create C', 'A -> C'], add(2, 'A', 'A')],
+    ['本文にありません', ['A -> B'], remove('m9')],
+  ])('%s と断る', (reason, lines, op) => {
+    expect(refusal(lines, op)).toContain(reason);
+  });
+
+  it('改行の種類を保つ', () => {
+    const plan = planSequenceEdit('@startuml\r\nA -> B\r\n@enduml', add(null));
+    expect(plan.ok && plan.source).toBe('@startuml\r\nA -> B\r\nA -> B\r\n@enduml');
+  });
+});
+
+/** 安全のための検査に頼らなくても、書き換えの計算そのものが正しいこと。 */
+// @verifies SPEC-SAFE-001 SPEC-SAFE-002 SPEC-SEQ-008 SPEC-SEQ-013
+describe('UT-SEQANYEDIT でたらめな操作', () => {
+  it('続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない', async () => {
+    const counts = new Map<string, { ok: number; unexpected: number }>();
+    const seed = fc.tuple(fc.nat(7), fc.nat(), fc.nat(), fc.nat());
+    const text = fc.constantFrom("' コメント", '  ', 'skinparam x 1');
+    await fc.assert(
+      fc.property(
+        fc.array(fc.oneof({ weight: 8, arbitrary: sequenceLine }, text), { maxLength: 12 }),
+        fc.array(seed, { minLength: 1, maxLength: 5 }),
+        (lines, seeds) => {
+          let source = uml(['participant A', ...lines]);
+          for (const s of seeds) {
+            const read = readDiagram(source);
+            if (read.kind !== 'sequence') throw new Error('シーケンス図でなくなった');
+            const op = operationFor(read.sequence, s);
+            const plan = planSequenceEdit(source, op);
+            const count = counts.get(op.kind) ?? { ok: 0, unexpected: 0 };
+            counts.set(op.kind, count);
+            if (!plan.ok) {
+              if (plan.reason === SEQUENCE_UNEXPECTED) count.unexpected++;
+              continue;
+            }
+            count.ok++;
+            const [before, after] = [source.split('\n'), plan.source.split('\n')];
+            if (op.kind === 'addMessage' || op.kind === 'addParticipant')
+              expect(isInside(before, after)).toBe(true);
+            else if (op.kind === 'setMessageText' || op.kind === 'setArrow')
+              expect(before.filter((l, i) => l !== after[i]).length).toBeLessThanOrEqual(1);
+            else if (op.kind.startsWith('remove')) {
+              const kept = after.filter((l) => !l.startsWith('participant') && l !== 'A -> B');
+              expect(
+                isInside(
+                  kept.filter((l) => before.includes(l)),
+                  before,
+                ),
+              ).toBe(true);
+            }
+            source = plan.source;
+          }
+        },
+      ),
+      { numRuns: 1500 },
+    );
+    expect(counts.size).toBe(8);
+    for (const [kind, { ok, unexpected }] of counts) {
+      expect(ok, kind).toBeGreaterThan(50);
+      // 閉じていない囲みなどでは、理由を言い当てられないことがある
+      expect(unexpected / (ok + unexpected), kind).toBeLessThan(0.2);
+    }
+  });
+});
+
+/** `part` の行が、順番どおりに `whole` の中にあるか */
+function isInside(part: readonly string[], whole: readonly string[]) {
+  let at = 0;
+  for (const line of whole) if (line === part[at]) at++;
+  return at === part.length;
+}
+
+type Sequence = Extract<ReturnType<typeof readDiagram>, { kind: 'sequence' }>['sequence'];
+function operationFor(
+  { participants, items }: Sequence,
+  seed: readonly number[],
+): SequenceOperation {
+  const [kind = 0, a = 0, b = 0, c = 0] = seed;
+  const id = participants[a % participants.length]?.id ?? '';
+  const to = participants[b % participants.length]?.id ?? '';
+  const name = ['New', '新しい 名前', 'x', 'end', 'A'][c % 5] ?? '';
+  const messages = items.filter((i): i is Message => i.kind === 'message');
+  const messageId = messages[a % Math.max(1, messages.length)]?.id;
+  if (kind === 0 || (kind > 3 && !messageId)) return { kind: 'addParticipant', name };
+  if (kind === 1) return { kind: 'renameParticipant', id, name };
+  if (kind === 2)
+    return {
+      kind: 'setShape',
+      id,
+      shape: (['actor', 'queue', 'participant'] as const)[c % 3] ?? 'actor',
+    };
+  if (kind === 3) return { kind: 'removeParticipant', id };
+  if (kind === 4) {
+    const rows = [...items.filter((i) => i.kind !== 'life').map((i) => i.line), null];
+    return { kind: 'addMessage', from: id, to, before: rows[c % rows.length] ?? null };
+  }
+  if (kind === 5) {
+    const arrow = (['solid', 'dotted', 'open', 'openDotted', 'lost', 'both'] as const)[c % 6];
+    return { kind: 'setArrow', messageId: messageId ?? '', arrow: arrow ?? 'solid' };
+  }
+  if (kind === 6)
+    return {
+      kind: 'setMessageText',
+      messageId: messageId ?? '',
+      text: ['', '新しい', 'a: b'][c % 3] ?? '',
+    };
+  return { kind: 'removeMessage', messageId: messageId ?? '' };
+}

@@ -145,3 +145,94 @@
   color: #5a6072;
   font-size: 13px;
 }
+
+/* 操作 */
+.sequence .participant,
+.sequence .message {
+  cursor: pointer;
+  outline: none;
+}
+
+.sequence .participant .hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.sequence .message .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.sequence .participant.selected rect:not(.hit),
+.sequence .participant.selected .icon,
+.sequence .participant:focus-visible rect:not(.hit),
+.sequence .participant:focus-visible .icon {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.sequence .message.selected .line,
+.sequence .message.selected .message-head,
+.sequence .message:focus-visible .line {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.sequence .message.selected .message-head-arrow,
+.sequence .message.selected .message-head-arrowCircle {
+  fill: var(--selected);
+}
+
+.sequence .grip {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.sequence .grip:hover,
+.sequence .pull .target {
+  fill: rgb(106 111 220 / 16%);
+}
+
+.sequence .pull {
+  pointer-events: none;
+}
+
+.sequence .pull path {
+  stroke: var(--selected);
+  stroke-width: 2;
+}
+
+.sequence .pull circle {
+  fill: var(--selected);
+}
+
+.part-field {
+  position: absolute;
+}
+
+.part-field .label-field {
+  height: 26px;
+  text-align: center;
+}
+
+.sequence-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: max-content;
+  transform-origin: 0 0;
+  pointer-events: all;
+}
+
+.sequence-bar .bar {
+  width: max-content;
+  max-width: calc(100cqw - 16px);
+}
+
+.bar .hint {
+  padding: 0 6px;
+  color: #5a6072;
+  font-size: 13px;
+}

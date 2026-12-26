@@ -63,7 +63,11 @@
 | **SPEC-SEQ-010** | alt・opt・loop・par・break・critical・group の枠を、条件・else の仕切り・入れ子と一緒に、中のものを囲む大きさで表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-011** | メモと ref を、付けた相手の横か上に、ほかのメモやメッセージの文と重ならないように表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-012** | box の囲みを、見出しと一緒に、中の参加者の後ろに表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-008** | 参加者とメッセージを、図から足し、名前・文・矢印を変え、消せる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#41](https://github.com/aztechaz357/plantuml-canvas/issues/41) |
+| **SPEC-SEQ-008** | 参加者を、図から足し、名前と種類を変え、消せる。名前を変えると、本文でその参加者を指すところがすべて変わる。別名（as）があれば、表示名だけを変える | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 3 | ✅ 実装済 |
+| **SPEC-SEQ-013** | メッセージの文と、矢印の種類（実線・破線・細い矢じり・届かない・両向き）を変えられる。向き・色・活性の印は保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-014** | 参加者の線から線へドラッグすると、その高さに当たる行へメッセージを足す。同じ線の上なら、自分へのメッセージになる。マウスを使わずに、最後へ足すこともできる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-SEQ-015** | 操作のために参加者の並びが変わるか、触っていない参加者が消えるときは、参加者の宣言を足して保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| **SPEC-SEQ-016** | メッセージを消すと、付いたメモも消す。参加者を消すと、やり取りするメッセージも消す。活性の組やほかの参加者のメモなどに響くときは、行番号を出して断る | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | **SPEC-SEQ-009** | 参加者とメッセージをドラッグすると、本文の順番が変わる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | — | 📝 計画 [#42](https://github.com/aztechaz357/plantuml-canvas/issues/42) |
 
 ## MOVE — 配置と位置
@@ -80,8 +84,8 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3、ST 1 | ✅ 実装済 |
-| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2 | ✅ 実装済 |
+| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 4、ST 1 | ✅ 実装済 |
+| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | **SPEC-SAFE-003** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | **SPEC-SAFE-004** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | **SPEC-SAFE-005** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
@@ -91,7 +95,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SYNC-001** | 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2、ST 3 | ✅ 実装済 |
+| **SPEC-SYNC-001** | 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2、ST 4 | ✅ 実装済 |
 | **SPEC-SYNC-002** | 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 4 | ✅ 実装済 |
 | **SPEC-SYNC-003** | 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2 | ✅ 実装済 |
 | **SPEC-SYNC-004** | 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 1 | ✅ 実装済 |

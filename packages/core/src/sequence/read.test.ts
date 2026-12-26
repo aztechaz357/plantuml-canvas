@@ -84,7 +84,7 @@ describe('UT-SEQPART 参加者', () => {
       ...['actor "利用 者" as U', 'participant T as "長い\\n名前" <<st>> #red', 'queue "Q 1"'],
       ...['participant V [', '=Title', '----', '""sub""', ']'],
     );
-    expect(participants).toEqual([
+    expect(participants).toMatchObject([
       { id: 'U', label: ['利用 者'], shape: 'actor' },
       { id: 'T', label: ['長い', '名前'], shape: 'participant' },
       { id: 'Q 1', label: ['Q 1'], shape: 'queue' },
