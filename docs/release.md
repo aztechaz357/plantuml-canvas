@@ -26,15 +26,26 @@ code --install-extension plantuml-canvas.vsix
 
 4. `plantuml-canvas.vsix` を渡す。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがある。
 
-## Marketplace に出すときに要ること
+## Marketplace に登録する条件
 
-まだ用意していないものの一覧。出すと決めたら、Issue にして進める。
+次の 4 種類の図に対応できたら登録する。進み具合は [#34](https://github.com/aztechaz357/plantuml-canvas/issues/34) にまとめる。
 
-| 要ること     | 内容                                                                                                                                         |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| 公開の許可   | `packages/vscode-extension/package.json` の `private` を外す                                                                                 |
-| 変更履歴     | `packages/vscode-extension/CHANGELOG.md` を作り、版ごとの変更点を書く                                                                        |
-| 公開の処理   | タグを push したら、テストを通してから公開する GitHub Actions（`release.yml`）を作る                                                         |
-| 鍵なしの公開 | [Marketplace の管理画面](https://marketplace.visualstudio.com/manage)の **Trusted Publishing** に、このリポジトリと `release.yml` を登録する |
+| 図               | 状態                                                                    |
+| ---------------- | ----------------------------------------------------------------------- |
+| クラス図         | 対応済み                                                                |
+| シーケンス図     | 計画（[#31](https://github.com/aztechaz357/plantuml-canvas/issues/31)） |
+| アクティビティ図 | 計画（[#32](https://github.com/aztechaz357/plantuml-canvas/issues/32)） |
+| 状態遷移図       | 計画（[#33](https://github.com/aztechaz357/plantuml-canvas/issues/33)） |
+
+「対応」は、図を表示し、図からも編集でき、操作に関係のない本文が変わらないことをいう。
+
+登録するときに要ること:
+
+| 要ること     | 内容                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 公開の許可   | `packages/vscode-extension/package.json` の `private` を外す                                                                                                                  |
+| 変更履歴     | `packages/vscode-extension/CHANGELOG.md` を作り、版ごとの変更点を書く                                                                                                         |
+| 公開の処理   | タグを push したら、テストを通してから公開する GitHub Actions（`release.yml`）を作る                                                                                          |
+| 鍵なしの公開 | [Marketplace の管理画面](https://marketplace.visualstudio.com/manage)の **Trusted Publishing** に、このリポジトリと `release.yml` を登録する。発行者 `aztechaz357` は登録済み |
 
 一度公開した版は差し替えられない。間違いを直すだけのときも、番号を上げる。
