@@ -47,6 +47,7 @@ function titleBlock(line: string): RawBlock {
   return alone ? until('text', new RegExp(`^\\s*end\\s*${alone}\\s*$`)) : single('text');
 }
 
+// @trace SPEC-VIEW-006
 /** 図にしないと分かっている行なら、その始まり。 */
 export function knownRawBlock(line: string): RawBlock | null {
   if (/^\s*'/.test(line)) return single('comment');

@@ -6,6 +6,7 @@ import type { EditorStore } from './store/editor-store.ts';
 const isTyping = ({ target }: KeyboardEvent) =>
   target instanceof HTMLElement && target.matches('input, textarea, select');
 
+// @trace SPEC-HIST-001
 function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) return null;
   const key = event.key.toLowerCase();
@@ -13,12 +14,14 @@ function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {
   return key === 'y' && !event.shiftKey ? 'redo' : null;
 }
 
+// @trace SPEC-HIST-002
 const isSaveKey = (event: KeyboardEvent) =>
   (event.ctrlKey || event.metaKey) &&
   !event.shiftKey &&
   !event.altKey &&
   event.key.toLowerCase() === 's';
 
+// @trace SPEC-VIEW-007 SPEC-VIEW-009 SPEC-EDIT-008
 function Editor() {
   const store = useEditorStore();
   const isReady = useEditor((s) => s.isReady);

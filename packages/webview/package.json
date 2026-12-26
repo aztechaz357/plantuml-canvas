@@ -12,6 +12,7 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "build": "vite build",
+    "build:mock": "vite build --mode mock",
     "e2e": "playwright test"
   },
   "dependencies": {

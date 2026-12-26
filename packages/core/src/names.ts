@@ -22,6 +22,7 @@ export const unquote = (written: string) =>
 export const encodeName = (name: string) =>
   PLAIN.test(name) && !RESERVED.has(name.toLowerCase()) ? name : `"${name}"`;
 
+// @trace SPEC-SAFE-004
 /** 名前として使えない理由。使えれば `null` */
 export function nameProblem(name: string): string | null {
   if (name.trim() === '') return '名前を空にはできません';

@@ -4,6 +4,7 @@ import { splitLines } from '../lines.ts';
 /** 本文の 1 か所の書き換え。 */
 export type TextEdit = { readonly range: Range; readonly insert: string };
 
+// @trace SPEC-SAFE-001
 /** 書き換えを本文に適用する。同じ位置の挿入は、置き換えより前に入る。 */
 export function applyEdits(source: string, edits: readonly TextEdit[]): string {
   const sorted = [...edits].sort(

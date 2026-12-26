@@ -1,0 +1,22 @@
+group: SAFE
+title: 本文を守る
+summary: 図からの操作で、利用者が書いた本文を壊さない。
+requirements:
+  - id: REQ-SAFE-01
+    text: 図で操作しても、関係のない本文が変わらないこと
+    reason: コメント・書式・図にしない設定が消えると、安心して図から編集できないため
+    status: implemented
+    specs:
+      - id: SPEC-SAFE-001
+        text: 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない
+      - id: SPEC-SAFE-002
+        text: 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す
+      - id: SPEC-SAFE-003
+        text: メモや hide など、図にしない行がクラスを指しているときは、行番号を出して断る
+      - id: SPEC-SAFE-004
+        text: 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す
+      - id: SPEC-SAFE-005
+        text: 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る
+      - id: SPEC-SAFE-006
+        kind: constraint
+        text: 操作の後に逆の操作をすると、本文が元に戻る

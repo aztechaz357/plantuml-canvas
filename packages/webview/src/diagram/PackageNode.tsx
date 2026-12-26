@@ -5,6 +5,7 @@ import { LabelField } from './LabelField.tsx';
 
 export type PackageFlowNode = Node<{ item: Package; isSelected: boolean }, 'package'>;
 
+// @trace SPEC-VIEW-003
 export function PackageNode({ data: { item, isSelected } }: NodeProps<PackageFlowNode>) {
   const isEditing = useEditor(({ editing: e }) => e?.kind === 'package' && e.id === item.id);
   const edit = useEditor((s) => s.edit);

@@ -180,6 +180,7 @@ function comparable({ direction, nodes, edges, packages, rawLines, positions }: 
   ]);
 }
 
+// @trace SPEC-SAFE-002
 /** 書き換えた本文の図が、操作で決まるとおりになり、ほかは変わっていないか。 */
 export function isExpectedEdit(before: GraphIR, after: GraphIR, op: GraphOperation): boolean {
   return (

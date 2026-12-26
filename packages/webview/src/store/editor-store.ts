@@ -66,6 +66,9 @@ type Options = {
 };
 
 const EMPTY = parse('');
+
+/** 本文の入力が止まってから、図を作り直すまでのミリ秒 */
+export const REDRAW_DELAY = 150;
 const CONFLICT = '操作の間に本文が変わりました。もう一度操作してください';
 
 /** 図に残っているものだけを、選んだままにする。 */
@@ -99,7 +102,8 @@ function lockOf({ nodes, edges, packages }: GraphIR, editing: NonNullable<Editin
   return all.find((x) => x.id === editing.id)?.locked ?? null;
 }
 
-export function createEditorStore({ post, measure, delay = 150 }: Options) {
+// @trace SPEC-EDIT-001 SPEC-VIEW-007
+export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Options) {
   return createStore<EditorState>()((set, get) => {
     let shown = '';
     let timer: ReturnType<typeof setTimeout> | undefined;

@@ -2,6 +2,7 @@ import type { RelationKind } from '@plantuml-canvas/core';
 import { useEditor } from '../store/context.ts';
 import { RELATIONS } from './SelectionBar.tsx';
 
+// @trace SPEC-EDIT-001 SPEC-EDIT-004
 /** 足すものと、図全体への操作。何を選んでも変わらない。 */
 export function Toolbar() {
   const addNode = useEditor((s) => s.addNode);

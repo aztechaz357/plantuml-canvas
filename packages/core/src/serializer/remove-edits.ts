@@ -4,6 +4,7 @@ import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
 import { deleteLines, indentAt, type TextEdit } from './text-edit.ts';
 
+// @trace SPEC-SAFE-003
 /** `note on link` は、すぐ上の線に付く。線を消すと、ほかの線に付いてしまう。 */
 function refuseIfNoted({ source, graph }: Context, statement: Statement) {
   const next = graph.rawLines.find((r) => r.range.start >= statement.range.end);
@@ -12,6 +13,7 @@ function refuseIfNoted({ source, graph }: Context, statement: Statement) {
   refuse(`${next.line + 1} 行目に線のメモがあるので、先にコードで直してください`);
 }
 
+// @trace SPEC-EDIT-007
 export function planRemove(
   ctx: Context,
   op: Extract<GraphOperation, { kind: 'remove' }>,

@@ -1,0 +1,46 @@
+import { globSync, readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/** 使ってよい、外の部品。テストと、画面を試すためのモックは除く。 */
+const ALLOWED = {
+  core: ['@dagrejs/dagre'],
+  webview: ['@plantuml-canvas/core', '@xyflow/react', 'react', 'react-dom', 'zustand'],
+  'vscode-extension': ['@plantuml-canvas/core', 'vscode'],
+};
+
+const packageOf = (specifier: string) =>
+  specifier.split('/', specifier.startsWith('@') ? 2 : 1).join('/');
+
+const importsOf = (code: string) =>
+  [...code.matchAll(/(?:\bfrom\s+|^\s*import\s+|\bimport\()['"]([^'"\n]+)['"]/gm)]
+    .map((m) => m[1] ?? '')
+    .filter((name) => !name.startsWith('.'))
+    .map(packageOf);
+
+// @verifies SPEC-ARCH-001
+describe('SA-LAYER パッケージの依存の向き', () => {
+  it('いろいろな書き方の import を見つける', () => {
+    const code = [
+      "import a from 'react-dom/client';",
+      "import type { B } from '@xyflow/react/x';",
+      "import {\n  c,\n} from 'vscode';",
+      "import 'd';",
+      "export * from 'e';",
+      "const f = await import('f');",
+      "import g from './g.ts';",
+    ].join('\n');
+    expect(importsOf(code)).toEqual(['react-dom', '@xyflow/react', 'vscode', 'd', 'e', 'f']);
+  });
+
+  it.each(Object.entries(ALLOWED))('%s は、決めた部品だけを使う', (name, allowed) => {
+    const files = globSync(`packages/${name}/src/**/*.{ts,tsx}`).filter(
+      (file) => !/\.test\.ts$|[\\/](testing|mock)[\\/]/.test(file),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    const used = files.flatMap((file) =>
+      importsOf(readFileSync(file, 'utf8')).map((specifier) => ({ file, specifier })),
+    );
+    expect(used.length).toBeGreaterThan(0);
+    expect(used.filter(({ specifier }) => !allowed.includes(specifier))).toEqual([]);
+  });
+});

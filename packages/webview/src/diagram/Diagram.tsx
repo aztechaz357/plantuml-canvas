@@ -32,6 +32,7 @@ const FIT = {
   maxZoom: 1,
 } as const;
 
+// @trace SPEC-EDIT-004 SPEC-MOVE-002
 function Canvas() {
   const store = useEditorStore();
   const graph = useEditor((s) => s.graph);

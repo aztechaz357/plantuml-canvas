@@ -1,5 +1,5 @@
 import type { WebviewToExtensionMessage } from '@plantuml-canvas/core';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { createMockHost } from '../mock/mock-host.ts';
 import { createEditorStore } from './editor-store.ts';
 
@@ -29,114 +29,117 @@ function open(source: string) {
   };
 }
 
-it('本文を読んで、配置まで求める', () => {
-  const { state } = open(uml('class A', 'A --> B'));
-  expect(state().graph.nodes.map((n) => n.id)).toEqual(['A', 'B']);
-  expect(state().layout.nodes.size).toBe(2);
-});
+// @verifies SPEC-EDIT-001 SPEC-EDIT-002 SPEC-EDIT-004 SPEC-EDIT-006 SPEC-EDIT-007 SPEC-VIEW-007 SPEC-SAFE-002 SPEC-SYNC-002 SPEC-MOVE-002 SPEC-HIST-001
+describe('UT-STORE 図の画面の状態', () => {
+  it('本文を読んで、配置まで求める', () => {
+    const { state } = open(uml('class A', 'A --> B'));
+    expect(state().graph.nodes.map((n) => n.id)).toEqual(['A', 'B']);
+    expect(state().layout.nodes.size).toBe(2);
+  });
 
-it('クラスを足すと、本文に入り、名前の編集が始まる', () => {
-  const { host, state } = open(uml('class Class1'));
-  state().addNode('interface');
-  expect(host.getText()).toBe(uml('class Class1', 'interface Interface1'));
-  expect(state().selection).toEqual({ kind: 'nodes', ids: ['Interface1'] });
-  expect(state().editing).toEqual({ kind: 'node', id: 'Interface1' });
-  state().addNode('class');
-  expect(host.getText()).toContain('class Class2');
-});
+  it('クラスを足すと、本文に入り、名前の編集が始まる', () => {
+    const { host, state } = open(uml('class Class1'));
+    state().addNode('interface');
+    expect(host.getText()).toBe(uml('class Class1', 'interface Interface1'));
+    expect(state().selection).toEqual({ kind: 'nodes', ids: ['Interface1'] });
+    expect(state().editing).toEqual({ kind: 'node', id: 'Interface1' });
+    state().addNode('class');
+    expect(host.getText()).toContain('class Class2');
+  });
 
-it('名前を変えても、選んだままにする', () => {
-  const { host, state } = open(uml('class A', 'A --> B'));
-  state().select({ kind: 'nodes', ids: ['A'] });
-  expect(state().renameNode('A', 'X')).toBe(true);
-  expect(host.getText()).toBe(uml('class X', 'X --> B'));
-  expect(state().selection).toEqual({ kind: 'nodes', ids: ['X'] });
-});
+  it('名前を変えても、選んだままにする', () => {
+    const { host, state } = open(uml('class A', 'A --> B'));
+    state().select({ kind: 'nodes', ids: ['A'] });
+    expect(state().renameNode('A', 'X')).toBe(true);
+    expect(host.getText()).toBe(uml('class X', 'X --> B'));
+    expect(state().selection).toEqual({ kind: 'nodes', ids: ['X'] });
+  });
 
-it('選んだクラスを package で囲み、名前の編集を始める', () => {
-  const { host, state } = open(uml('class A', 'class B'));
-  state().select({ kind: 'nodes', ids: ['A'] });
-  state().addPackage(['A']);
-  expect(host.getText()).toBe(uml('package Package1 {', '  class A', '}', 'class B'));
-  expect(state().editing).toEqual({ kind: 'package', id: 'Package1' });
-});
+  it('選んだクラスを package で囲み、名前の編集を始める', () => {
+    const { host, state } = open(uml('class A', 'class B'));
+    state().select({ kind: 'nodes', ids: ['A'] });
+    state().addPackage(['A']);
+    expect(host.getText()).toBe(uml('package Package1 {', '  class A', '}', 'class B'));
+    expect(state().editing).toEqual({ kind: 'package', id: 'Package1' });
+  });
 
-it('つなぐと、その線を選ぶ。種類は、選んでおいたものになる', () => {
-  const { host, state } = open(uml('class A', 'class B', 'A --> B'));
-  state().setRelation('inheritance');
-  state().connect('A', 'B');
-  expect(host.getText()).toBe(uml('class A', 'class B', 'A --> B', 'A --|> B'));
-  expect(state().selection).toEqual({ kind: 'edge', id: 'A->B#1' });
-});
+  it('つなぐと、その線を選ぶ。種類は、選んでおいたものになる', () => {
+    const { host, state } = open(uml('class A', 'class B', 'A --> B'));
+    state().setRelation('inheritance');
+    state().connect('A', 'B');
+    expect(host.getText()).toBe(uml('class A', 'class B', 'A --> B', 'A --|> B'));
+    expect(state().selection).toEqual({ kind: 'edge', id: 'A->B#1' });
+  });
 
-it('選んだものを消し、選択も外す', () => {
-  const { host, state } = open(uml('class A', 'class B', 'A --> B'));
-  state().select({ kind: 'edge', id: 'A->B#0' });
-  state().removeSelection();
-  expect(host.getText()).toBe(uml('class A', 'class B'));
-  state().select({ kind: 'nodes', ids: ['A', 'B'] });
-  state().removeSelection();
-  expect(host.getText()).toBe(uml());
-  expect(state().selection).toBeNull();
-});
+  it('選んだものを消し、選択も外す', () => {
+    const { host, state } = open(uml('class A', 'class B', 'A --> B'));
+    state().select({ kind: 'edge', id: 'A->B#0' });
+    state().removeSelection();
+    expect(host.getText()).toBe(uml('class A', 'class B'));
+    state().select({ kind: 'nodes', ids: ['A', 'B'] });
+    state().removeSelection();
+    expect(host.getText()).toBe(uml());
+    expect(state().selection).toBeNull();
+  });
 
-it('package を選んで消すと、枠だけを外す', () => {
-  const { host, state } = open(uml('package P {', '  class A', '}'));
-  state().select({ kind: 'package', id: 'P' });
-  state().removeSelection();
-  expect(host.getText()).toBe(uml('class A'));
-});
+  it('package を選んで消すと、枠だけを外す', () => {
+    const { host, state } = open(uml('package P {', '  class A', '}'));
+    state().select({ kind: 'package', id: 'P' });
+    state().removeSelection();
+    expect(host.getText()).toBe(uml('class A'));
+  });
 
-it('断られた操作は、本文を変えずに理由を出す', () => {
-  const source = uml('class A', 'note left of A : x');
-  const { host, state } = open(source);
-  expect(state().renameNode('A', 'X')).toBe(false);
-  expect(host.getText()).toBe(source);
-  expect(state().notice).toMatch(/3 行目/);
-  state().addNode('class');
-  expect(state().notice).toBeNull();
-});
+  it('断られた操作は、本文を変えずに理由を出す', () => {
+    const source = uml('class A', 'note left of A : x');
+    const { host, state } = open(source);
+    expect(state().renameNode('A', 'X')).toBe(false);
+    expect(host.getText()).toBe(source);
+    expect(state().notice).toMatch(/3 行目/);
+    state().addNode('class');
+    expect(state().notice).toBeNull();
+  });
 
-it('書きかけの間は、直前の図を残して操作を止める', () => {
-  const { host, state } = open(uml('class A'));
-  const broken = '@startuml\nclass A {\n';
-  host.setText(broken);
-  expect(state().problem).toMatch(/2 行目/);
-  expect(state().graph.nodes.map((n) => n.id)).toEqual(['A']);
-  state().addNode('class');
-  expect(host.getText()).toBe(broken);
-  host.setText(uml('class A', 'class B'));
-  expect(state().problem).toBeNull();
-  expect(state().graph.nodes).toHaveLength(2);
-});
+  it('書きかけの間は、直前の図を残して操作を止める', () => {
+    const { host, state } = open(uml('class A'));
+    const broken = '@startuml\nclass A {\n';
+    host.setText(broken);
+    expect(state().problem).toMatch(/2 行目/);
+    expect(state().graph.nodes.map((n) => n.id)).toEqual(['A']);
+    state().addNode('class');
+    expect(host.getText()).toBe(broken);
+    host.setText(uml('class A', 'class B'));
+    expect(state().problem).toBeNull();
+    expect(state().graph.nodes).toHaveLength(2);
+  });
 
-it('本文で消えたものは、選択と編集からも外す', () => {
-  const { host, state } = open(uml('class A', 'class B'));
-  state().select({ kind: 'nodes', ids: ['A', 'B'] });
-  state().edit({ kind: 'node', id: 'A' });
-  host.setText(uml('class B'));
-  expect(state().selection).toEqual({ kind: 'nodes', ids: ['B'] });
-  expect(state().editing).toBeNull();
-});
+  it('本文で消えたものは、選択と編集からも外す', () => {
+    const { host, state } = open(uml('class A', 'class B'));
+    state().select({ kind: 'nodes', ids: ['A', 'B'] });
+    state().edit({ kind: 'node', id: 'A' });
+    host.setText(uml('class B'));
+    expect(state().selection).toEqual({ kind: 'nodes', ids: ['B'] });
+    expect(state().editing).toBeNull();
+  });
 
-it('操作と本文の変更が行き違ったら、本文を優先して知らせる', () => {
-  const { host, state, hold, release } = open(uml('class A'));
-  hold();
-  state().addNode('class');
-  host.setText(uml('class Z'));
-  release();
-  expect(host.getText()).toBe(uml('class Z'));
-  expect(state().graph.nodes.map((n) => n.id)).toEqual(['Z']);
-  expect(state().notice).toMatch(/もう一度/);
-});
+  it('操作と本文の変更が行き違ったら、本文を優先して知らせる', () => {
+    const { host, state, hold, release } = open(uml('class A'));
+    hold();
+    state().addNode('class');
+    host.setText(uml('class Z'));
+    release();
+    expect(host.getText()).toBe(uml('class Z'));
+    expect(state().graph.nodes.map((n) => n.id)).toEqual(['Z']);
+    expect(state().notice).toMatch(/もう一度/);
+  });
 
-it('動かした位置が本文に入り、元に戻せる', () => {
-  const source = uml('class A');
-  const { host, state } = open(source);
-  state().run({ kind: 'moveNodes', moves: [{ nodeId: 'A', to: { x: 300, y: 200 } }] });
-  expect(host.getText()).toBe(`${source}' @canvas-pos A 300 200\n`);
-  expect(state().layout.nodes.get('A')).toMatchObject({ x: 300, y: 200 });
-  state().history('undo');
-  expect(host.getText()).toBe(source);
-  expect(state().layout.nodes.get('A')).not.toMatchObject({ x: 300, y: 200 });
+  it('動かした位置が本文に入り、元に戻せる', () => {
+    const source = uml('class A');
+    const { host, state } = open(source);
+    state().run({ kind: 'moveNodes', moves: [{ nodeId: 'A', to: { x: 300, y: 200 } }] });
+    expect(host.getText()).toBe(`${source}' @canvas-pos A 300 200\n`);
+    expect(state().layout.nodes.get('A')).toMatchObject({ x: 300, y: 200 });
+    state().history('undo');
+    expect(host.getText()).toBe(source);
+    expect(state().layout.nodes.get('A')).not.toMatchObject({ x: 300, y: 200 });
+  });
 });

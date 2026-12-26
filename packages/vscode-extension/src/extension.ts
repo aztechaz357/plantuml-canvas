@@ -11,6 +11,7 @@ function contentOf({ input }: vscode.Tab): { viewType: string; uri: vscode.Uri }
   return null;
 }
 
+// @trace SPEC-VSC-002 SPEC-VSC-003
 /** 今のファイルを、`viewType` のエディタで横に開く。もう開いていれば、そこへ移る。 */
 async function openBeside(viewType: string, chosen?: vscode.Uri) {
   const { activeTabGroup, all } = vscode.window.tabGroups;

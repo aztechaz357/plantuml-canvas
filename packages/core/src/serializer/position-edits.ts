@@ -9,6 +9,7 @@ export const roundPoint = ({ x, y }: Point): Point => ({
   y: Math.round(y) + 0,
 });
 
+// @trace SPEC-MOVE-002
 /** 座標の行があれば書き換え、なければファイルの末尾に足す。 */
 export function planMoves(
   { source, graph, eol }: Context,

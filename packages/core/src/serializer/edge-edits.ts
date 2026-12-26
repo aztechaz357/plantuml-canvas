@@ -19,6 +19,7 @@ function placeOf(edge: GraphEdge) {
   return edge.place ?? refuse('extends や implements で書いた線は、コードで直してください');
 }
 
+// @trace SPEC-EDIT-004
 export function planConnect(ctx: Context, op: Operation<'connect'>): TextEdit[] {
   for (const id of [op.from, op.to])
     if (ctx.node(id).isAmbiguous)
@@ -28,6 +29,7 @@ export function planConnect(ctx: Context, op: Operation<'connect'>): TextEdit[] 
   return [ctx.append(label ? `${line} : ${label}` : line)];
 }
 
+// @trace SPEC-EDIT-005
 /** 線の長さ・向きの指定・色と、つなぐ向きは残して、記号だけを変える。 */
 export function planSetRelation(ctx: Context, op: Operation<'setRelation'>): TextEdit[] {
   const edge = ctx.edge(op.edgeId);
@@ -45,6 +47,7 @@ export function planSetRelation(ctx: Context, op: Operation<'setRelation'>): Tex
   return [{ range: arrow, insert: left + body.join(middle) + right }];
 }
 
+// @trace SPEC-EDIT-005
 export function planRelabelEdge(ctx: Context, op: Operation<'relabelEdge'>): TextEdit[] {
   const edge = ctx.edge(op.edgeId);
   const place = placeOf(edge);

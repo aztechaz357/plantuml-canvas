@@ -13,6 +13,7 @@ export const RELATIONS: readonly (readonly [RelationKind, string])[] = [
 
 const MARGIN = 8;
 
+// @trace SPEC-VIEW-005
 /** 図の外や、上の欄の下に隠れないようにずらす。 */
 function keepInside(bar: HTMLElement | null) {
   const pane = bar?.closest('.react-flow')?.getBoundingClientRect();
@@ -53,6 +54,7 @@ function RemoveButton({ label = '消す' }: { label?: string }) {
   );
 }
 
+// @trace SPEC-EDIT-003 SPEC-EDIT-006
 function NodeActions({ ids }: { ids: readonly string[] }) {
   const graph = useEditor((s) => s.graph);
   const edit = useEditor((s) => s.edit);
@@ -123,6 +125,7 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
   );
 }
 
+// @trace SPEC-EDIT-006
 function PackageActions({ id }: { id: string }) {
   const item = useEditor((s) => s.graph.packages.find((p) => p.id === id));
   const edit = useEditor((s) => s.edit);
@@ -147,6 +150,7 @@ function PackageActions({ id }: { id: string }) {
   );
 }
 
+// @trace SPEC-EDIT-005
 function EdgeActions({ id }: { id: string }) {
   const edge = useEditor((s) => s.graph.edges.find((e) => e.id === id));
   const edit = useEditor((s) => s.edit);

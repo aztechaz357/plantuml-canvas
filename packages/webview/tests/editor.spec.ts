@@ -47,7 +47,8 @@ const head = async (page: Page, id: string) => {
 const nextFrame = (page: Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-test('クラス・メンバー・線・package を表示する', async ({ page }) => {
+// @verifies SPEC-VIEW-001 SPEC-VIEW-002 SPEC-VIEW-003
+test('ST-VIEW-01 クラス・メンバー・線・package を表示する', async ({ page }) => {
   await expect(page.locator('.class-box')).toHaveCount(5);
   await expect(node(page, 'User')).toContainText('+rename(name : String) : void');
   await expect(node(page, 'OrderRepository')).toContainText('«interface»');
@@ -63,7 +64,8 @@ test('クラス・メンバー・線・package を表示する', async ({ page }
   expect(outer && inner && outer.x < inner.x && outer.y < inner.y).toBe(true);
 });
 
-test('文字が、箱からはみ出さない', async ({ page }) => {
+// @verifies SPEC-VIEW-005
+test('ST-VIEW-02 文字が、箱からはみ出さない', async ({ page }) => {
   const overflows = await page.locator('.member span, .class-box strong').evaluateAll(
     (all) =>
       all.filter((e) => {
@@ -77,7 +79,8 @@ test('文字が、箱からはみ出さない', async ({ page }) => {
   expect(overflows).toBe(0);
 });
 
-test('クラスを足して名前を付け、メンバーを足し、変え、消す', async ({ page }) => {
+// @verifies SPEC-EDIT-001 SPEC-EDIT-002 SPEC-EDIT-003
+test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、変え、消す', async ({ page }) => {
   await open(page, uml('class A'), 'A');
   await tools(page).getByRole('button', { name: '＋ インターフェース' }).click();
   await page.getByRole('textbox', { name: 'クラスの名前' }).fill('顧客 台帳');
@@ -99,7 +102,8 @@ test('クラスを足して名前を付け、メンバーを足し、変え、�
   await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '}'));
 });
 
-test('ドラッグでつなぎ、種類とラベルを変え、消す', async ({ page }) => {
+// @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007
+test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
   await node(page, 'A').hover();
   const handle = await node(page, 'A').locator('.react-flow__handle-right').boundingBox();
@@ -120,7 +124,8 @@ test('ドラッグでつなぎ、種類とラベルを変え、消す', async ({
   await expect(code(page)).toHaveValue(uml('class A', 'class B'));
 });
 
-test('ドラッグした位置が本文に入り、Ctrl+Z で戻る', async ({ page }) => {
+// @verifies SPEC-MOVE-002 SPEC-HIST-001
+test('ST-MOVE-01 ドラッグした位置が本文に入り、Ctrl+Z で戻る', async ({ page }) => {
   const source = uml('class A', 'class B', 'A --> B');
   await open(page, source, 'B');
   const from = await head(page, 'A');
@@ -138,7 +143,8 @@ test('ドラッグした位置が本文に入り、Ctrl+Z で戻る', async ({ p
   await expect(code(page)).toHaveValue(source);
 });
 
-test('package を動かすと、中のクラスも一緒に動く', async ({ page }) => {
+// @verifies SPEC-MOVE-003
+test('ST-MOVE-02 package を動かすと、中のクラスも一緒に動く', async ({ page }) => {
   await open(page, uml('package P {', 'class A', 'class B', '}', 'class C'), 'C');
   const [a, b, c] = [await head(page, 'A'), await head(page, 'B'), await head(page, 'C')];
   const box = await frame(page, 'P').boundingBox();
@@ -151,7 +157,8 @@ test('package を動かすと、中のクラスも一緒に動く', async ({ pag
   expect(await head(page, 'C')).toEqual(c);
 });
 
-test('選んだクラスを package で囲み、出し入れし、枠を外す', async ({ page }) => {
+// @verifies SPEC-EDIT-006
+test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、枠を外す', async ({ page }) => {
   await open(page, uml('class A', 'class B', 'A --> B'), 'B');
   await node(page, 'A').click({ position: { x: 20, y: 10 } });
   await node(page, 'B').click({ position: { x: 20, y: 10 }, modifiers: ['Shift'] });
@@ -174,7 +181,8 @@ test('選んだクラスを package で囲み、出し入れし、枠を外す',
   await expect(code(page)).toHaveValue(uml('class B', 'class A', 'A --> B'));
 });
 
-test('書きかけの間は図を残して操作を止め、直すと続けられる', async ({ page }) => {
+// @verifies SPEC-VIEW-007
+test('ST-VIEW-03 書きかけの間は図を残して操作を止め、直すと続けられる', async ({ page }) => {
   await open(page, uml('class A'), 'A');
   await code(page).fill('@startuml\nclass A {\n');
   await expect(page.getByRole('alert')).toContainText('2 行目');
@@ -185,14 +193,16 @@ test('書きかけの間は図を残して操作を止め、直すと続けら�
   await expect(node(page, 'B')).toBeVisible();
 });
 
-test('シーケンス図は、図にせず、理由を出す', async ({ page }) => {
+// @verifies SPEC-VIEW-010
+test('ST-VIEW-04 シーケンス図は、図にせず、理由を出す', async ({ page }) => {
   await code(page).fill(uml('Alice -> Bob : 頼む', 'Bob --> Alice : 返す'));
   await expect(page.getByRole('alert')).toContainText('シーケンス図');
   await expect(node(page, 'Alice')).toHaveCount(0);
   await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
 });
 
-test('断られた名前は、理由を出して欄を残す', async ({ page }) => {
+// @verifies SPEC-SAFE-004
+test('ST-EDIT-04 断られた名前は、理由を出して欄を残す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
   await node(page, 'A').locator('header').dblclick();
   const field = page.getByRole('textbox', { name: 'クラスの名前' });
@@ -205,14 +215,16 @@ test('断られた名前は、理由を出して欄を残す', async ({ page }) 
   await expect(code(page)).toHaveValue(uml('class C', 'class B'));
 });
 
-test('表示だけのクラスは、理由を出す', async ({ page }) => {
+// @verifies SPEC-VIEW-004
+test('ST-VIEW-05 表示だけのクラスは、理由を出す', async ({ page }) => {
   await node(page, 'Status').click({ position: { x: 20, y: 10 } });
   await expect(actions(page)).toContainText('class と interface だけ');
   await node(page, 'Status').dblclick({ position: { x: 20, y: 10 } });
   await expect(page.getByRole('status')).toContainText('class と interface だけ');
 });
 
-test('キーボードだけで、選んで名前を変え、消す', async ({ page }) => {
+// @verifies SPEC-EDIT-008
+test('ST-EDIT-05 キーボードだけで、選んで名前を変え、消す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
   await node(page, 'A').focus();
   await page.keyboard.press('Enter');
@@ -224,7 +236,8 @@ test('キーボードだけで、選んで名前を変え、消す', async ({ pa
   await expect(code(page)).toHaveValue(uml('class B'));
 });
 
-test('コードを続けて打っても、図が追いつく', async ({ page }) => {
+// @verifies SPEC-SYNC-001
+test('ST-VIEW-06 コードを続けて打っても、図が追いつく', async ({ page }) => {
   await open(page, uml('class A'), 'A');
   await code(page).fill('');
   await code(page).pressSequentially('@startuml\nclass A\nA --> Typed\n@enduml');
@@ -232,7 +245,8 @@ test('コードを続けて打っても、図が追いつく', async ({ page }) 
   await expect(code(page)).toHaveValue('@startuml\nclass A\nA --> Typed\n@enduml');
 });
 
-test('多重度・ラベル・操作の欄が、互いに重ならない', async ({ page }) => {
+// @verifies SPEC-VIEW-005
+test('ST-VIEW-07 多重度・ラベル・操作の欄が、互いに重ならない', async ({ page }) => {
   await page.locator('.edge-label', { hasText: '発注する' }).click();
   await expect(actions(page)).toBeVisible();
   const boxes = await Promise.all(
@@ -254,7 +268,8 @@ test('多重度・ラベル・操作の欄が、互いに重ならない', async
   });
 });
 
-test('狭い画面でも、操作の欄がはみ出さない', async ({ page }) => {
+// @verifies SPEC-VIEW-005
+test('ST-VIEW-08 狭い画面でも、操作の欄がはみ出さない', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 600 });
   await page.getByRole('button', { name: /fit view/i }).click();
   for (const target of [node(page, 'User'), node(page, 'OrderRepository'), frame(page, 'domain')]) {
@@ -270,7 +285,10 @@ test('狭い画面でも、操作の欄がはみ出さない', async ({ page }) 
   }
 });
 
-test('Ctrl+S は、VS Code に直接は渡さず、書き換えと同じ順番の列に並べる', async ({ page }) => {
+// @verifies SPEC-HIST-002
+test('ST-SAVE-01 Ctrl+S は、VS Code に直接は渡さず、書き換えと同じ順番の列に並べる', async ({
+  page,
+}) => {
   // VS Code は、画面の中のキーを自分でも受け取る。書き換えが届く前に保存されないように、ここで止める
   await page.evaluate(() => {
     window.addEventListener('keydown', (e) => {

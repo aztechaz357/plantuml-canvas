@@ -2,7 +2,7 @@ set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
 # 手元と CI の共通の入口。互いに依存しないので、同時に動かす（VS Code のテストは重いので e2e-vscode に分ける）
 [parallel]
-all: check typecheck test build e2e
+all: check typecheck test build e2e trace-check
 
 # 依存を入れる
 install:
@@ -36,6 +36,18 @@ package:
 # 配布ファイルを作り、本物の VS Code で、拡張機能のテスト（はじめの 1 回だけ、テスト用の VS Code を取得する）
 e2e-vscode:
     corepack pnpm run e2e:vscode
+
+# 要求仕様書・仕様書・テスト仕様書・トレーサビリティマトリクスを作る
+trace:
+    corepack pnpm run trace
+
+# つながりの抜けと、生成した文書が古くないかを調べる
+trace-check:
+    corepack pnpm run trace --check
+
+# 文書・カバレッジ・ブラウザ版を 1 つのサイトにまとめる（dist-site/index.html）
+site:
+    corepack pnpm run site
 
 # 図の画面を、モックにつないで開く
 dev:

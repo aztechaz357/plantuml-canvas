@@ -5,7 +5,8 @@ const port = Number(process.env.E2E_PORT ?? 5299);
 const outDir = 'node_modules/.cache/mock';
 
 export default defineConfig({
-  timeout: 15_000,
+  // ほかの検査と同時に動くので、余裕を持たせる
+  timeout: 30_000,
   testDir: 'tests',
   outputDir: 'test-results',
   fullyParallel: true,

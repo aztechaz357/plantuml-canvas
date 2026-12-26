@@ -1,0 +1,35 @@
+group: MOVE
+title: 配置と位置
+summary: 図のどこに何を置くかを決める。
+parameters:
+  - name: node_gap
+    value: 50
+    unit: px
+    text: 自動で並べるときの、同じ段のクラスの間隔
+  - name: rank_gap
+    value: 100
+    unit: px
+    text: 自動で並べるときの、段と段の間隔
+requirements:
+  - id: REQ-MOVE-01
+    text: 何もしなくても見やすく並び、動かした所は残ること
+    reason: PlantUML の本文には位置がなく、毎回並べ直すと、前に見た図と変わってしまうため
+    status: implemented
+    specs:
+      - id: SPEC-MOVE-001
+        text: 位置を決めていないクラスは、同じ段では node_gap 、段の間は rank_gap 離して自動で並べる。left to right direction なら横に並べる
+        params: [node_gap, rank_gap]
+      - id: SPEC-MOVE-002
+        text: "ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す"
+      - id: SPEC-MOVE-003
+        text: package を動かすと、中のクラスも一緒に動く
+      - id: SPEC-MOVE-004
+        text: 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る
+  - id: REQ-MOVE-02
+    text: 線が、間にあるクラスに隠れないこと
+    reason: 線がほかのクラスの後ろを通ると、どこをつないでいるか分からないため
+    status: planned
+    issue: 24
+    specs:
+      - id: SPEC-MOVE-005
+        text: 自動で並べた図では、線がほかのクラスの箱と重ならない

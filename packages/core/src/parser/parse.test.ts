@@ -4,7 +4,8 @@ import { parse } from './parse.ts';
 const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
 const node = (source: string, id: string) => parse(source).nodes.find((n) => n.id === id);
 
-describe('ノード', () => {
+// @verifies SPEC-VIEW-001 SPEC-VIEW-004
+describe('UT-NODE クラスの読み取り', () => {
   it('class と interface を、メンバーと一緒に読む', () => {
     const source = uml(
       'class User {',
@@ -69,7 +70,8 @@ describe('ノード', () => {
   });
 });
 
-describe('関係線', () => {
+// @verifies SPEC-VIEW-002
+describe('UT-RELATION 関係線の読み取り', () => {
   it.each([
     ['A --|> B', 'A', 'B', 'inheritance'],
     ['A <|-- B', 'B', 'A', 'inheritance'],
@@ -110,7 +112,8 @@ describe('関係線', () => {
   });
 });
 
-describe('package', () => {
+// @verifies SPEC-VIEW-003 SPEC-VIEW-004
+describe('UT-PACKAGE package の読み取り', () => {
   it('中のクラスと、名前を読む', () => {
     const { packages, nodes } = parse(
       uml('package "注文 管理" as P #eee {', '  class A', '}', 'class B'),
@@ -145,7 +148,8 @@ describe('package', () => {
   });
 });
 
-describe('図にしない行', () => {
+// @verifies SPEC-VIEW-006 SPEC-VIEW-009
+describe('UT-RAW 図にしない行と、ほかの図', () => {
   it('中身を、クラスや線と取り違えない', () => {
     const source = uml(
       "' class Hidden",
@@ -205,7 +209,8 @@ describe('図にしない行', () => {
   });
 });
 
-describe('座標', () => {
+// @verifies SPEC-MOVE-002
+describe('UT-POSITION 座標の読み取り', () => {
   it('@enduml の後の座標を読む', () => {
     const source = `${uml('class A', 'class "B C"')}' @canvas-pos A 120 240\n' @canvas-pos "B C" -5 1.5\n`;
     expect(parse(source).positions.map((p) => [p.nodeId, p.at])).toEqual([
@@ -215,7 +220,8 @@ describe('座標', () => {
   });
 });
 
-describe('書きかけの本文', () => {
+// @verifies SPEC-VIEW-007 SPEC-VIEW-008
+describe('UT-DRAFT 書きかけの本文', () => {
   it.each([
     '',
     '@startuml',
@@ -248,11 +254,14 @@ describe('書きかけの本文', () => {
   });
 });
 
-it('CRLF でも、位置がずれない', () => {
-  const source = uml('class A {', '  +x', '}', 'A --> B : 使う').replaceAll('\n', '\r\n');
-  const { edges } = parse(source);
-  const member = node(source, 'A')?.members[0];
-  expect(source.slice(member?.range.start, member?.range.end)).toBe('+x');
-  const arrow = edges[0]?.place?.arrow;
-  expect(source.slice(arrow?.start, arrow?.end)).toBe('-->');
+// @verifies SPEC-SAFE-001
+describe('UT-EOL 改行コード', () => {
+  it('CRLF でも、位置がずれない', () => {
+    const source = uml('class A {', '  +x', '}', 'A --> B : 使う').replaceAll('\n', '\r\n');
+    const { edges } = parse(source);
+    const member = node(source, 'A')?.members[0];
+    expect(source.slice(member?.range.start, member?.range.end)).toBe('+x');
+    const arrow = edges[0]?.place?.arrow;
+    expect(source.slice(arrow?.start, arrow?.end)).toBe('-->');
+  });
 });
