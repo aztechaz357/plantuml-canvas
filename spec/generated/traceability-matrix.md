@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 41 | 41 |
-| 実装済みの仕様 → 実装（制約を除く） | 36 | 36 |
-| テスト → 仕様 | 55 | 55 |
-| 計画中の仕様 | 9 | — |
+| 実装済みの仕様 → テスト | 44 | 44 |
+| 実装済みの仕様 → 実装（制約を除く） | 39 | 39 |
+| テスト → 仕様 | 57 | 57 |
+| 計画中の仕様 | 8 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -95,10 +95,12 @@
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-001"></a>**SPEC-VSC-001** .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | — | [ST-VSCODE-07](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-MANIFEST](../../packages/vscode-extension/src/manifest.test.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [openBeside](../../packages/vscode-extension/src/extension.ts) | [ST-VSCODE-01](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 図だけを開いた所からも、コードを横に開ける | [openBeside](../../packages/vscode-extension/src/extension.ts) | [ST-VSCODE-07](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**SPEC-VSC-002** エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**SPEC-VSC-003** 図だけを開いた所からも、コードを横に開ける | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-07](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**SPEC-VSC-004** 配布ファイル（.vsix）を入れるだけで使える | — | [ST-VSCODE-08](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
-| [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** PlantUML のファイルを開くと図も横に開く。設定で止められる | — | — | 📝 計画 [#20](https://github.com/aztechaz357/plantuml-canvas/issues/20) |
+| [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**SPEC-VSC-005** PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [openBeside](../../packages/vscode-extension/src/open-beside.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-09](../../packages/vscode-extension/tests/extension.spec.ts) | ✅ |
+| [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**SPEC-VSC-006** 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](../../packages/vscode-extension/tests/extension.spec.ts)<br>[ST-VSCODE-09](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-AUTOOPEN](../../packages/vscode-extension/src/auto-open.test.ts) | ✅ |
+| [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**SPEC-VSC-007** クラス図でないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts) | [ST-VSCODE-09](../../packages/vscode-extension/tests/extension.spec.ts)<br>[UT-AUTOOPEN](../../packages/vscode-extension/src/auto-open.test.ts) | ✅ |
 
 ### ARCH — 構造と文書
 
@@ -152,6 +154,9 @@
 | [SPEC-VSC-002](#spec-vsc-002) |  |  | ●1 |  |  | ○1 |  |
 | [SPEC-VSC-003](#spec-vsc-003) |  |  | ●1 |  |  | ○1 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  |  |  |  |  | ○1 |  |
+| [SPEC-VSC-005](#spec-vsc-005) |  |  | ●2 |  |  | ○1 |  |
+| [SPEC-VSC-006](#spec-vsc-006) |  |  | ●2 |  | ○1 | ○2 |  |
+| [SPEC-VSC-007](#spec-vsc-007) |  |  | ●1 |  | ○1 | ○1 |  |
 | [SPEC-ARCH-001](#spec-arch-001) |  |  |  |  |  |  | ○1 |
 | [SPEC-ARCH-002](#spec-arch-002) |  |  |  | ●1 | ○3 |  |  |
 | [SPEC-ARCH-003](#spec-arch-003) |  |  |  | ●1 | ○1 |  |  |
@@ -176,9 +181,10 @@
 | [packages/core/src/serializer/position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [SPEC-MOVE-002](#spec-move-002) |
 | [packages/core/src/serializer/remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [SPEC-EDIT-007](#spec-edit-007)、[SPEC-SAFE-003](#spec-safe-003) |
 | [packages/core/src/serializer/text-edit.ts](../../packages/core/src/serializer/text-edit.ts) | [SPEC-SAFE-001](#spec-safe-001) |
+| [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
 | [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001) |
-| [packages/vscode-extension/src/extension.ts](../../packages/vscode-extension/src/extension.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003) |
+| [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
 | [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
 | [packages/webview/src/diagram/ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-VIEW-001](#spec-view-001) |
 | [packages/webview/src/diagram/Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-MOVE-002](#spec-move-002) |

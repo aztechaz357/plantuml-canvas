@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 105 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 24 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 107 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 25 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -22,6 +22,7 @@
 |---|---|---|---|
 | UT-ANYEDIT | **でたらめな操作**<br>・続けて操作しても、ほかの所が変わる書き換えを作らない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002) | [random-edits.test.ts](../../packages/core/src/serializer/random-edits.test.ts) |
 | UT-ANYTEXT | **でたらめな本文**<br>・どんな文字列でも、解析が止まらない | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [random-text.test.ts](../../packages/core/src/parser/random-text.test.ts) |
+| UT-AUTOOPEN | **図を自動で開くファイル**<br>・… では開く<br>・… では開かない | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [auto-open.test.ts](../../packages/vscode-extension/src/auto-open.test.ts) |
 | UT-CONSTANT | **仕様の定数**<br>・コードの値と同じ | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [constants.test.ts](../../spec/tests/constants.test.ts) |
 | UT-DOC | **生成する文書の中身**<br>・要求仕様書に、理由・仕様・計画の Issue を書く<br>・仕様書に、定数・種別・検証の方法を書く<br>・テスト仕様書に、中のテストの名前を並べる<br>・data<br>・マトリクスの、仕様とモジュールの交わる所に数を書く | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../spec/tests/trace.test.ts) |
 | UT-DOCSYNC | **文書の側のやり取り**<br>・準備ができたと言われたら、今の本文を送る<br>・書き換えて、最後に最新の本文を付けて返事をする<br>・書き換える前の本文が今と違えば、書き換えずに断る<br>・書き換えに失敗しても必ず返事をし、次の操作も行う<br>・続けて届いた操作は、前のものが終わってから順に行う<br>・図の画面とつなぐと、どう行き違っても同じ本文に落ち着き、ループしない<br>・文字の位置を、行と桁にする | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)<br>[SPEC-SYNC-004](traceability-matrix.md#spec-sync-004) | [document-sync.test.ts](../../packages/vscode-extension/src/document-sync.test.ts) |
@@ -71,7 +72,7 @@
 | ST-VIEW-06 | コードを続けて打っても、図が追いつく | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-07 | 多重度・ラベル・操作の欄が、互いに重ならない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | ST-VIEW-08 | 狭い画面でも、操作の欄がはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
-| ST-VSCODE-01 | ボタンでコードの横に図を開き、もう一度押しても増えない | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| ST-VSCODE-01 | ボタンでコードの横に図を開き、もう一度押しても増えない | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-02 | コードを打つと図が変わり、書きかけの間は直前の図を残す | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-03 | 図を変えると文書が変わり、図から元に戻し、やり直し、保存できる | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)<br>[SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-04 | 名前を打っている途中の Ctrl+S は、その名前を入れて保存する | [SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
@@ -79,6 +80,7 @@
 | ST-VSCODE-06 | 変えた所以外は、改行も含めてそのまま残る | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-07 | 図だけを開いた所から、コードを横に開ける | [SPEC-VSC-001](traceability-matrix.md#spec-vsc-001)<br>[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | ST-VSCODE-08 | 入れると、図が開き、編集して保存できる | [SPEC-VSC-004](traceability-matrix.md#spec-vsc-004) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| ST-VSCODE-09 | 開くと図も右に開き、閉じたら開き直さず、次のファイルの図は同じ列に開く | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

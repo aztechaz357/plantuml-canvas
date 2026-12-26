@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図を、コードと図の両方から編集します",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "publisher": "aztechaz357",
   "license": "MIT",
@@ -24,6 +24,9 @@
   },
   "categories": [
     "Visualization"
+  ],
+  "activationEvents": [
+    "onLanguage:plantuml"
   ],
   "main": "./dist/extension.cjs",
   "files": [
@@ -78,6 +81,17 @@
         "priority": "option"
       }
     ],
+    "configuration": {
+      "title": "PlantUML Canvas",
+      "properties": {
+        "plantumlCanvas.openAutomatically": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "クラス図のファイルを開いたら、右に図も開く"
+        }
+      }
+    },
     "commands": [
       {
         "command": "plantumlCanvas.openDiagram",

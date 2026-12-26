@@ -20,8 +20,12 @@ requirements:
   - id: REQ-VSC-02
     text: ファイルを開くだけで、図も見られること
     reason: 開くたびにボタンを押すのは手間なため
-    status: planned
-    issue: 20
+    description: 設定の名前は plantumlCanvas.openAutomatically。ほかの拡張機能のプレビューと一緒に使う人は、止められる。
+    status: implemented
     specs:
       - id: SPEC-VSC-005
-        text: PlantUML のファイルを開くと図も横に開く。設定で止められる
+        text: PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く
+      - id: SPEC-VSC-006
+        text: 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる
+      - id: SPEC-VSC-007
+        text: クラス図でないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける

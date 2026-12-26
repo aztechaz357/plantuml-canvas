@@ -95,7 +95,9 @@
 | **SPEC-VSC-002** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-003** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
 | **SPEC-VSC-004** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | PlantUML のファイルを開くと図も横に開く。設定で止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | — | 📝 計画 [#20](https://github.com/aztechaz357/plantuml-canvas/issues/20) |
+| **SPEC-VSC-005** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| **SPEC-VSC-006** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| **SPEC-VSC-007** | クラス図でないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と文書
 
