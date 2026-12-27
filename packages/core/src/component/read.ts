@@ -170,7 +170,7 @@ class Reader {
 
   readUnknown(line: Line) {
     this.unknown.push(line);
-    this.skip(line, '読めない行');
+    this.skip(line, 'unreadable');
   }
 
   get parent(): string | null {
@@ -322,7 +322,7 @@ class Reader {
     const noteOf = (name: string) => this.notes.find((n) => n.name === name);
     const [a, b] = [noteOf(left), noteOf(right)];
     if (!a && !b) return false;
-    if (a && b) this.skip(line, 'そのほか');
+    if (a && b) this.skip(line, 'other');
     else {
       const element = this.endOf(line, match, a ? 'right' : 'left');
       (a ?? b)?.links.push({ element, line: line.number });
@@ -346,7 +346,7 @@ class Reader {
     const attached = SIDE_NOTE.exec(line.text);
     const { groups: g } = attached ?? FREE_NOTE.exec(line.text) ?? {};
     if (!g) {
-      this.skip(line, 'メモ');
+      this.skip(line, 'note');
       return this.skipBlock(lines, at, knownRawBlock(line.text) ?? unknownRawBlock(line.text));
     }
     let next = at + 1;
@@ -370,7 +370,7 @@ class Reader {
     const place = attached && target?.kind === 'element' ? placeOf(line, attached, 'of') : null;
     if (place && target) this.drafts.get(target.id)?.place.names.push(place);
     if (attached && !target) {
-      this.skip(line, 'メモ');
+      this.skip(line, 'note');
       return next;
     }
     this.notes.push({
@@ -426,7 +426,7 @@ class Reader {
     if (direction || IGNORED.test(text)) return at + 1;
     if (NOTE.test(text)) return this.readNote(lines, at);
     if (OTHERS.test(text)) {
-      this.skip(line, 'そのほか');
+      this.skip(line, 'other');
       return this.skipBlock(lines, at, unknownRawBlock(text));
     }
     const raw = knownRawBlock(text);
@@ -462,7 +462,7 @@ class Reader {
 
   read(lines: readonly Line[]): ComponentRead {
     for (let i = 0; i < lines.length; ) i = this.readStatement(lines, i);
-    for (const { line } of this.open) this.skip(line, '読めない行');
+    for (const { line } of this.open) this.skip(line, 'unreadable');
     const { direction, links, notes, undrawn, unknown, hasComponent } = this;
     const drafts = [...this.drafts.values()];
     // PlantUML は、名前だけの端を、アクターやユースケースがあればアクター、なければ丸とみなす

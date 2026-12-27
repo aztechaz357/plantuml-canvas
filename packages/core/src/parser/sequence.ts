@@ -1,3 +1,5 @@
+import { text } from '../text.ts';
+
 /** クラス図にしか書けない行。`left to right direction` など */
 const CLASS_ONLY =
   /^\s*(?:(?:left\s+to\s+right|top\s+to\s+bottom)\s+direction|(?:remove|restore)\s|set\s+(?:namespace)?separator\s)/i;
@@ -7,8 +9,10 @@ const SEQUENCE_WORD = /^(?:return|alt|else|opt|loop|par|break|critical|group|ref
 const ARROW = /[<\\/]-|-[>\\/]|\]-*>/;
 const NOTE = /^\s*[hr]?note\b/;
 
-export const SEQUENCE =
-  'この行は、シーケンス図の書き方です。クラス図なら、class の宣言を足してください';
+export const SEQUENCE = text(
+  'This line is sequence diagram syntax. For a class diagram, add a class declaration',
+  'この行は、シーケンス図の書き方です。クラス図なら、class の宣言を足してください',
+);
 
 type Read = {
   /** クラスの宣言・package・ほかの要素など、クラス図にしかないものを読んだ */

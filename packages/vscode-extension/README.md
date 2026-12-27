@@ -4,7 +4,7 @@
 
 Edit PlantUML class, sequence, activity, state and component diagrams visually or as code. Change either one and the other follows.
 
-![Typing code adds components to the diagram. Renaming a component and drawing a line in the diagram update the code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.gif)
+![Typing code adds components to the diagram. Renaming a component and drawing a line in the diagram update the code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.en.gif)
 
 Open a PlantUML file (`.puml`, `.plantuml`, `.pu`, `.iuml` or `.wsd`) and the diagram appears on the right.
 
@@ -14,15 +14,15 @@ Ctrl+Z, Ctrl+Y and Ctrl+S also work on the file from the diagram. Adding an elem
 
 Select a class, line or other element in the diagram, and its line in the code is highlighted and scrolled into view. Move the cursor in the code, and the matching place in the diagram is highlighted. Neither moves your cursor nor changes the file.
 
-The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **明暗を切り替える** (Switch between light and dark) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
+The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **Switch between light and dark** (◐) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
 
 You need neither PlantUML itself nor Java, and your code is never sent anywhere.
 
-> **Note:** The buttons and messages inside the diagram are currently in Japanese only. This page gives the Japanese label of each button with its meaning.
+Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 
 ## Class diagrams
 
-![A class diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.png)
+![A class diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.en.png)
 
 - Add, change and delete classes, interfaces, abstract classes and `enum`s, along with their members, relationships and packages. Select a class to change its kind.
 - Double-click a name, member or line label to change it. To connect classes, drag from a handle on the edge of a class. Choose association, dependency, inheritance, implementation, aggregation or composition. For aggregation and composition, the diamond goes on the class you start from.
@@ -35,11 +35,11 @@ You need neither PlantUML itself nor Java, and your code is never sent anywhere.
 
 ## Sequence diagrams
 
-![A sequence diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.png)
+![A sequence diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.en.png)
 
 Edit participants and messages in the diagram.
 
-- Click **＋ 参加者** (Add participant) above the diagram to add a participant. Select one to rename it, change its kind or delete it.
+- Click **+ Participant** above the diagram to add a participant. Select one to rename it, change its kind or delete it.
 - Drag from one participant's lifeline to another to add a message at that height. Drag down along the same lifeline to add a message to self.
 - Select a message, and a panel appears at the bottom right where you can change its text and arrow or delete it. You can also change names and text by double-clicking or pressing F2.
 - If deleting something would break a pair, such as the start and end of an activation, the edit is refused and the line numbers to fix are shown.
@@ -49,25 +49,25 @@ Edit participants and messages in the diagram.
 
 ## State diagrams
 
-![A state diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.png)
+![A state diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.en.png)
 
-Edit states and transitions in the diagram. Click **＋ 状態** (Add state) to add a state, and drag from a dot on its edge to another state to connect them. To connect to a start or an end, use its circle in the diagram or the panel that appears when you select a state. Double-click names and text to change them, and press Delete to remove an element. Drag states to move them; their positions are kept as comments at the end of the file. **自動配置に戻す** (Reset layout) removes all of these positions at once.
+Edit states and transitions in the diagram. Click **+ State** to add a state, and drag from a dot on its edge to another state to connect them. To connect to a start or an end, use its circle in the diagram or the panel that appears when you select a state. Double-click names and text to change them, and press Delete to remove an element. Drag states to move them; their positions are kept as comments at the end of the file. **Reset layout** removes all of these positions at once.
 
 States, descriptions, transitions, nested states, regions divided by `--` and `||`, choices, `fork` and `join`, history and notes are shown. The numbers of lines that are not shown, such as `json`, are listed below the diagram.
 
 ## Activity diagrams
 
-![An activity diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.png)
+![An activity diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.en.png)
 
-Edit the flow in the diagram. At the top left, choose an action, branch, loop, parallel flow or end and click **＋ 最後に足す** (Add at the end). To add it somewhere else, select a line or an action and use the panel that appears. Double-click text and conditions to change them, and press Delete to remove an element. You can add and remove the branches of conditions and parallel flows. To reorder actions or change swimlanes and notes, edit the code.
+Edit the flow in the diagram. At the top left, choose an action, decision, loop, parallel flow or end and click **+ Add at the end**. To add it somewhere else, select a line or an action and use the panel that appears. Double-click text and conditions to change them, and press Delete to remove an element. You can add and remove the branches of conditions and parallel flows. To reorder actions or change swimlanes and notes, edit the code.
 
 The new syntax (`:action;`) is supported: starts and ends, actions, text on lines, branches (`if`, `switch`), loops (`while`, `repeat`), parallel flows (`fork`, `split`), groups such as `partition`, swimlanes (`|name|`) and notes. For the old syntax (`(*) -->`), the reason it cannot be shown appears instead.
 
 ## Component diagrams
 
-![A component diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.png)
+![A component diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.en.png)
 
-Edit components and lines in the diagram. Choose a kind at the top left and click **＋ 部品** (Add component). To add one inside a container, select the container and click **中に足す** (Add inside). Drag from a dot on the edge of a component to another one to connect them, and select a line to change its kind and direction. Double-click names and text to change them, and press Delete to remove an element. Drag components and containers to move them; their positions are kept as comments at the end of the file. **自動配置に戻す** (Reset layout) removes all of these positions at once.
+Edit components and lines in the diagram. Choose a kind at the top left and click **+ Element**. To add one inside a container, select the container and click **Add inside**. Drag from a dot on the edge of a component to another one to connect them, and select a line to change its kind and direction. Double-click names and text to change them, and press Delete to remove an element. Drag components and containers to move them; their positions are kept as comments at the end of the file. **Reset layout** removes all of these positions at once.
 
 Components, interfaces, elements such as `database` and `actor`, containers such as `package`, `node` and `cloud`, ports, lines and notes are shown. Use case and deployment diagrams are shown too, because PlantUML writes them in the same way. The numbers of lines that are not shown, such as `hide` and `json`, are listed below the diagram.
 

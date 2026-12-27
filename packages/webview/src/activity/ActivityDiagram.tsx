@@ -5,6 +5,8 @@ import {
   activityText,
   type PlacedMark,
   type PlacedWire,
+  type Text,
+  text,
 } from '@plantuml-canvas/core';
 import {
   Background,
@@ -16,7 +18,9 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
+import { useAriaLabels } from '../diagram/aria-labels.ts';
 import { PointedView } from '../diagram/PointedView.tsx';
+import { useSay } from '../language.ts';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, type MouseEvent, type SVGProps, useMemo } from 'react';
 import { LabelField } from '../diagram/LabelField.tsx';
@@ -123,9 +127,19 @@ function useItem(item: ActivityItem | null, name: string, className: string) {
   } satisfies SVGProps<SVGGElement>;
 }
 
-const NAMES: Readonly<Record<PlacedMark['mark'], string>> = {
-  ...{ start: '開始', stop: '終了', end: '終了', action: '処理', connector: '丸' },
-  ...{ note: 'メモ', test: '条件', merge: '合わせる所' },
+const NAMES: Readonly<Record<PlacedMark['mark'], Text>> = {
+  ...{
+    start: text('Start', '開始'),
+    stop: text('End', '終了'),
+    end: text('End', '終了'),
+    action: text('Action', '処理'),
+    connector: text('Connector', '丸'),
+  },
+  ...{
+    note: text('Note', 'メモ'),
+    test: text('Condition', '条件'),
+    merge: text('Merge', '合わせる所'),
+  },
 };
 const itemOf = (step: number, text: string | null): ActivityItem => ({
   kind: 'step',
@@ -133,13 +147,14 @@ const itemOf = (step: number, text: string | null): ActivityItem => ({
 });
 
 const Mark = (placed: PlacedMark) => {
-  const { mark, line, x, y, width, height, text, part } = placed;
+  const say = useSay();
+  const { mark, line, x, y, width, height, text: lines, part } = placed;
   const item = part && itemOf(part.step, part.text);
-  const props = useItem(item, `${NAMES[mark]} ${text.join(' ')}`.trim(), `mark ${mark}`);
+  const props = useItem(item, `${say(NAMES[mark])} ${lines.join(' ')}`.trim(), `mark ${mark}`);
   return (
     <g {...props} data-line={line + 1} transform={`translate(${x} ${y})`}>
       <Shape {...placed} />
-      <Lines lines={text} x={width / 2} y={(height - text.length * ACTIVITY_LINE) / 2} />
+      <Lines lines={lines} x={width / 2} y={(height - lines.length * ACTIVITY_LINE) / 2} />
     </g>
   );
 };
@@ -148,9 +163,14 @@ const ARROW = 9;
 
 // @trace SPEC-ACT-003
 function Wire({ wire, isFirst }: { wire: PlacedWire; isFirst: boolean }) {
+  const say = useSay();
   const { points, label, style, hasHead, flow } = wire;
   const item = flow && ({ kind: 'flow', id: flow.text } as const);
-  const props = useItem(item, `線 ${label?.text.join(' ') ?? ''}`.trim(), `wire ${style}`);
+  const props = useItem(
+    item,
+    `${say(text('Line', '線'))} ${label?.text.join(' ') ?? ''}`.trim(),
+    `wire ${style}`,
+  );
   const [before, last] = [points.at(-2), points.at(-1)];
   if (style === 'hidden') return null;
   const path = points.map(({ x, y }, i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join('');
@@ -174,7 +194,12 @@ function Wire({ wire, isFirst }: { wire: PlacedWire; isFirst: boolean }) {
 
 // @trace SPEC-ACT-005
 function Group({ group: { label, step, ...rect } }: { group: ActivityLayout['groups'][number] }) {
-  const props = useItem(itemOf(step, `${step}.text`), `囲み ${label.join(' ')}`.trim(), 'group');
+  const say = useSay();
+  const props = useItem(
+    itemOf(step, `${step}.text`),
+    `${say(text('Group', '囲み'))} ${label.join(' ')}`.trim(),
+    'group',
+  );
   const { x, y, width, height } = rect;
   return (
     <g {...props}>
@@ -186,8 +211,9 @@ function Group({ group: { label, step, ...rect } }: { group: ActivityLayout['gro
 }
 
 function ForkBar({ bar }: { bar: ActivityLayout['bars'][number] }) {
+  const say = useSay();
   const { step, isThin, x, y, width, height } = bar;
-  const props = useItem(itemOf(step, null), '並行', 'fork');
+  const props = useItem(itemOf(step, null), say(text('Parallel flow', '並行')), 'fork');
   return (
     <g {...props}>
       <rect className="hit" x={x} y={y - 4} width={width} height={height + 8} />
@@ -199,6 +225,7 @@ function ForkBar({ bar }: { bar: ActivityLayout['bars'][number] }) {
 // @trace SPEC-ACT-011
 /** 選んだものの文を、その場で書き換える欄。 */
 function TextField({ layout }: { layout: ActivityLayout }) {
+  const say = useSay();
   const store = useEditorStore();
   const editing = useEditor((s) => s.editing);
   const activity = useEditor((s) => s.activity);
@@ -225,10 +252,16 @@ function TextField({ layout }: { layout: ActivityLayout }) {
     <div className="part-field" style={{ left: at.x - width / 2, top: at.y - 13, width }}>
       <LabelField
         key={id}
-        label={kind === 'flow' ? '線の文' : mark?.mark === 'test' ? '条件' : '処理の文'}
+        label={say(
+          kind === 'flow'
+            ? text('Line text', '線の文')
+            : mark?.mark === 'test'
+              ? text('Condition', '条件')
+              : text('Step text', '処理の文'),
+        )}
         initial={activityText(activity, id)?.written ?? ''}
-        placeholder="文"
-        onCommit={(text) => store.getState().runActivity({ kind: 'setText', id, text })}
+        placeholder={say(text('Text', '文'))}
+        onCommit={(written) => store.getState().runActivity({ kind: 'setText', id, text: written })}
         onClose={() => store.getState().edit(null)}
       />
     </div>
@@ -238,10 +271,16 @@ function TextField({ layout }: { layout: ActivityLayout }) {
 type SheetNode = Node<{ layout: ActivityLayout }, 'sheet'>;
 
 function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
+  const say = useSay();
   const { width, height, marks, wires, groups, bars, texts, lanes, laneHead } = layout;
   return (
     <>
-      <svg className="activity" width={width} height={height} aria-label="アクティビティ図">
+      <svg
+        className="activity"
+        width={width}
+        height={height}
+        aria-label={say(text('Activity diagram', 'アクティビティ図'))}
+      >
         {/* @trace SPEC-ACT-006 */}
         {lanes.map((lane, i) => (
           <g key={lane.name} className={`lane${i % 2 === 1 ? ' odd' : ''}`}>
@@ -288,6 +327,7 @@ const FIT = {
 // @trace SPEC-ACT-009
 /** 順番で位置が決まる図なので、シーケンス図と同じく、1 枚の絵として出す。 */
 export function ActivityDiagram() {
+  const ariaLabels = useAriaLabels();
   const store = useEditorStore();
   const layout = useEditor((s) => s.activity?.layout);
   const deselect = () => store.getState().select(null);
@@ -306,6 +346,7 @@ export function ActivityDiagram() {
   return (
     <ReactFlowProvider>
       <ReactFlow
+        ariaLabelConfig={ariaLabels}
         nodes={nodes}
         nodeTypes={nodeTypes}
         nodesDraggable={false}

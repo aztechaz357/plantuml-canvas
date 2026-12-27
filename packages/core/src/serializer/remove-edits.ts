@@ -1,6 +1,7 @@
 import type { GraphEdge, Mention, Statement } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
 import { NOTE_ON_LAST, NOTE_ON_LINK } from '../parser/patterns.ts';
+import { text } from '../text.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
 import { dropParents, refuseIfParentNoted } from './parent-edits.ts';
@@ -9,10 +10,10 @@ import { deleteLines, indentAt, insertAt, type TextEdit } from './text-edit.ts';
 // @trace SPEC-SAFE-003
 /** 線のメモと、`of` のないメモは、すぐ前のものに付く。それを消すと、ほかのものに付いてしまう。 */
 function refuseIfNoted({ graph }: Context, removed: ReadonlySet<Statement>) {
-  for (const { kind, text, line, range, target } of graph.rawLines) {
+  for (const { kind, text: written, line, range, target } of graph.rawLines) {
     if (kind !== 'statement' || target) continue;
-    const isOnLink = NOTE_ON_LINK.test(text);
-    if (!isOnLink && !NOTE_ON_LAST.test(text)) continue;
+    const isOnLink = NOTE_ON_LINK.test(written);
+    if (!isOnLink && !NOTE_ON_LAST.test(written)) continue;
     const anchor = graph.statements.findLast(
       (s) =>
         s.range.start < range.start &&
@@ -22,7 +23,12 @@ function refuseIfNoted({ graph }: Context, removed: ReadonlySet<Statement>) {
           : s.kind !== 'member'),
     );
     if (anchor && removed.has(anchor))
-      refuse(`${line + 1} 行目のメモが、ほかのものに付いてしまうので、先にコードで直してください`);
+      refuse(
+        text(
+          `The note on line ${line + 1} would move to something else. Edit the code first`,
+          `${line + 1} 行目のメモが、ほかのものに付いてしまうので、先にコードで直してください`,
+        ),
+      );
   }
 }
 

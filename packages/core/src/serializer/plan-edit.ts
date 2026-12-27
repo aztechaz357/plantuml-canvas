@@ -1,6 +1,7 @@
 import type { GraphIR } from '../ir/graph.ts';
 import { parse } from '../parser/parse.ts';
 import { SEQUENCE } from '../parser/sequence.ts';
+import { onLine, type Text, text } from '../text.ts';
 import { isExpectedEdit } from './check.ts';
 import { Context, Refusal } from './context.ts';
 import { planConnect, planRelabelEdge, planSetRelation } from './edge-edits.ts';
@@ -31,14 +32,19 @@ export type EditPlan =
       readonly source: string;
       readonly graph: GraphIR;
     }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
-export const UNEXPECTED = 'この操作では、ほかの所まで変わってしまうので、コードで直してください';
+export const UNEXPECTED = text(
+  'This would also change other parts. Edit the code instead',
+  'この操作では、ほかの所まで変わってしまうので、コードで直してください',
+);
 
 /** 宣言のあるクラスがなく、`A --> B` のような線だけになるとき。 */
-const BECOMES_SEQUENCE =
-  'この操作をすると、PlantUML がシーケンス図とみなしてしまいます。先に、残るクラスの class の宣言をコードに足してください';
+const BECOMES_SEQUENCE = text(
+  'After this, PlantUML would treat the code as a sequence diagram. First add class declarations for the remaining classes to the code',
+  'この操作をすると、PlantUML がシーケンス図とみなしてしまいます。先に、残るクラスの class の宣言をコードに足してください',
+);
 
 function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
   switch (op.kind) {
@@ -86,7 +92,7 @@ function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
 export function planEdit(source: string, op: GraphOperation): EditPlan {
   const before = parse(source);
   const [problem] = before.problems;
-  if (problem) return { ok: false, reason: `${problem.line + 1} 行目: ${problem.message}` };
+  if (problem) return { ok: false, reason: onLine(problem.line, problem.message) };
   const ctx = new Context(source, before);
   try {
     const edits = editsFor(ctx, op);
@@ -99,7 +105,7 @@ export function planEdit(source: string, op: GraphOperation): EditPlan {
       ? { ok: true, edits, source: edited, graph: after }
       : { ok: false, reason: UNEXPECTED };
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.message };
+    if (error instanceof Refusal) return { ok: false, reason: error.reason };
     throw error;
   }
 }

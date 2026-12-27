@@ -8,6 +8,7 @@ import {
   componentShape,
   isDivider,
   type Point,
+  text,
 } from '@plantuml-canvas/core';
 import {
   Background,
@@ -29,7 +30,9 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import { useAriaLabels } from '../diagram/aria-labels.ts';
 import { PointedView } from '../diagram/PointedView.tsx';
+import { type Say, useSay } from '../language.ts';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import { nodeUnder } from '../diagram/connect.ts';
@@ -71,11 +74,12 @@ const isPort = ({ kind }: ComponentElement) => kind === 'port' || kind === 'port
 
 // @trace SPEC-COMP-010
 function NameField({ element }: { element: ComponentElement }) {
+  const say = useSay();
   const edit = useEditor((s) => s.edit);
   const renameElement = useEditor((s) => s.renameElement);
   return (
     <LabelField
-      label="部品の名前"
+      label={say(text('Element name', '部品の名前'))}
       initial={element.label.join('\\n')}
       onCommit={(name) => renameElement(element.id, name)}
       onClose={() => edit(null)}
@@ -83,7 +87,7 @@ function NameField({ element }: { element: ComponentElement }) {
   );
 }
 
-function Text({ element }: { element: ComponentElement }) {
+function Words({ element }: { element: ComponentElement }) {
   const isEditing = useEditor((s) => s.editing?.kind === 'element' && s.editing.id === element.id);
   if (isEditing) return <NameField element={element} />;
   return componentLines(element).map((line, i) =>
@@ -98,6 +102,7 @@ const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 function ElementBox({
   data: { element, isGroup, isRaised, isLR, width, height, isSelected },
 }: NodeProps<ElementNode>) {
+  const say = useSay();
   const { kind } = element;
   const figure = isGroup ? null : componentFigure(kind);
   const { left, right, top, bottom } = componentInsets(kind);
@@ -113,7 +118,7 @@ function ElementBox({
             className={`port-name${kind === 'port' ? '' : ' exit'}${isLR ? ' sideways' : ''}`}
             style={{ lineHeight }}
           >
-            <Text element={element} />
+            <Words element={element} />
           </span>
         </>
       ) : figure ? (
@@ -128,7 +133,7 @@ function ElementBox({
               [isRaised ? 'bottom' : 'top']: height / 2 + figure.height / 2 + 2,
             }}
           >
-            <Text element={element} />
+            <Words element={element} />
           </span>
         </>
       ) : (
@@ -140,13 +145,19 @@ function ElementBox({
               padding: isGroup ? `${top}px 14px 0` : `${top}px ${right}px ${bottom}px ${left}px`,
             }}
           >
-            <Text element={element} />
+            <Words element={element} />
           </strong>
         </>
       )}
       {/* ポートの箱は、名前の分だけ横に長い */}
       {(isPort(element) && !isGroup ? [Position.Top, Position.Bottom] : SIDES).map((side) => (
-        <Handle key={side} id={side} type="source" position={side} title="ドラッグして線をつなぐ" />
+        <Handle
+          key={side}
+          id={side}
+          type="source"
+          position={side}
+          title={say(text('Drag to connect', 'ドラッグして線をつなぐ'))}
+        />
       ))}
     </div>
   );
@@ -166,6 +177,7 @@ function endText({ x, y, angle }: LinkPath['left']) {
 
 // @trace SPEC-COMP-004
 function LinkLine({ id, data }: EdgeProps<LinkEdge>) {
+  const say = useSay();
   const isEditing = useEditor((s) => s.editing?.kind === 'link' && s.editing.id === id);
   const edit = useEditor((s) => s.edit);
   const select = useEditor((s) => s.select);
@@ -198,10 +210,12 @@ function LinkLine({ id, data }: EdgeProps<LinkEdge>) {
           >
             {isEditing ? (
               <LabelField
-                label="線の文"
+                label={say(text('Line text', '線の文'))}
                 initial={link.written}
-                placeholder="文"
-                onCommit={(text) => runComponent({ kind: 'setLinkText', linkId: id, text })}
+                placeholder={say(text('Text', '文'))}
+                onCommit={(written) =>
+                  runComponent({ kind: 'setLinkText', linkId: id, text: written })
+                }
                 onClose={() => edit(null)}
               />
             ) : (
@@ -225,7 +239,11 @@ const FIT = {
 } as const;
 
 /** コンポーネント図と配置を、React Flow に渡す形にする。 */
-function flowItems({ elements, links, notes, direction, layout }: Component, selection: Selection) {
+function flowItems(
+  { elements, links, notes, direction, layout }: Component,
+  selection: Selection,
+  say: Say,
+) {
   const isSelected = (kind: 'element' | 'link', id: string) =>
     selection?.kind === kind && selection.id === id;
   const depths = new Map<string, number>();
@@ -253,18 +271,19 @@ function flowItems({ elements, links, notes, direction, layout }: Component, sel
         },
         // 囲みは線より後ろに、内側ほど手前に描く
         zIndex: isGroup ? depth - 1000 : 0,
-        ariaLabel: [KIND_NAMES[kind], ...label].join(' '),
+        ariaLabel: [say(KIND_NAMES[kind]), ...label].join(' '),
       },
     ];
   });
   const linkEdges = links.flatMap((link): LinkEdge[] => {
     const path = linkPath(link, layout.routes.get(link.id), (id) => layout.elements.get(id));
     if (!path || link.isHidden) return [];
+    const [left, right] = [link.left, link.right].map((id) => nameOf(byId.get(id), say));
     return [
       {
         ...{ id: link.id, type: 'link', source: link.left, target: link.right },
         data: { link, path, isSelected: isSelected('link', link.id) },
-        ariaLabel: `${nameOf(byId.get(link.left))} と ${nameOf(byId.get(link.right))} をつなぐ線`,
+        ariaLabel: say(text(`Line between ${left} and ${right}`, `${left} と ${right} をつなぐ線`)),
       },
     ];
   });
@@ -302,6 +321,8 @@ function flowItems({ elements, links, notes, direction, layout }: Component, sel
 
 // @trace SPEC-COMP-011 SPEC-COMP-014
 function Canvas({ component }: { component: Component }) {
+  const ariaLabels = useAriaLabels();
+  const say = useSay();
   const store = useEditorStore();
   const selection = useEditor((s) => s.selection);
   const isStopped = useEditor((s) => s.problem !== null);
@@ -309,8 +330,8 @@ function Canvas({ component }: { component: Component }) {
   const [isDragging, setIsDragging] = useState(false);
   const [start, setStart] = useState<Point | null>(null);
   const { nodes, edges, pathOf } = useMemo(
-    () => flowItems(component, selection),
-    [component, selection],
+    () => flowItems(component, selection, say),
+    [component, selection, say],
   );
   const { elements, layout } = component;
   const isElement = (id: string) => elements.some((e) => e.id === id);
@@ -335,6 +356,7 @@ function Canvas({ component }: { component: Component }) {
   };
   return (
     <ReactFlow
+      ariaLabelConfig={ariaLabels}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}

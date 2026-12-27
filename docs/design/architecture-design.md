@@ -88,6 +88,10 @@ flowchart LR
 | `EditPlan`                       | `core/src/serializer/plan-edit.ts` | 操作を、書き換える位置と文字列にしたもの。断るときは理由                                                         |
 | `WebviewToExtensionMessage` ほか | `core/src/protocol.ts`             | 画面と拡張機能の本体のやり取り                                                                                   |
 
+### 4.4 表示言語
+
+画面に出す文は、`text('Delete', '消す')`（`core/src/text.ts`）で英語と日本語を並べて持つ。操作を断る理由と本文の誤りも、`core` は両方の言語のまま返し、出す所（`webview` と拡張機能の本体）で言語を選ぶ。言語は、拡張機能の本体が VS Code の表示言語から決め、`<html lang>` で画面に渡す。日本語なら日本語、それ以外なら英語とする。書き忘れは、型検査と `UT-WORDS` が見つける。
+
 ## 5. 解析
 
 1. `@startuml` から `@enduml` までを探す。いくつもあれば、はじめの図だけを扱う。

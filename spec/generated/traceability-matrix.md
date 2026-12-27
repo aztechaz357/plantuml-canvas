@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 123 | 123 |
-| 実装済みの仕様 → 実装（制約を除く） | 116 | 116 |
-| テスト → 仕様 | 165 | 165 |
+| 実装済みの仕様 → テスト | 126 | 126 |
+| 実装済みの仕様 → 実装（制約を除く） | 118 | 118 |
+| テスト → 仕様 | 171 | 171 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -188,6 +188,14 @@
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](specification.md#spec-vsc-006)** 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](test-spec.md#st-vscode-01)<br>[ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[UT-AUTOOPEN](test-spec.md#ut-autoopen) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](specification.md#spec-vsc-007)** 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts) | [ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[UT-AUTOOPEN](test-spec.md#ut-autoopen) | ✅ |
 | [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](specification.md#spec-vsc-008)** 拡張機能・設定・コマンドの説明は英語で、VS Code の表示言語が日本語なら日本語になる。説明のページと変更履歴も英語で、冒頭のリンクから日本語版へ移れる | — | [UT-LANGUAGE](test-spec.md#ut-language) | ✅ |
+
+### LANG — 表示する言語
+
+| 要求 | 仕様 | 実装 | テスト | 状態 |
+|---|---|---|---|---|
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-001"></a>**[SPEC-LANG-001](specification.md#spec-lang-001)** 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・断りの理由・図のタブの名前・足したものの仮の名前を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [languageOf](../../packages/core/src/text.ts)<br>[language](../../packages/vscode-extension/src/editor-provider.ts)<br>[useSay](../../packages/webview/src/language.ts) | [ST-LANG-01](test-spec.md#st-lang-01)<br>[ST-LANG-02](test-spec.md#st-lang-02)<br>[ST-LANG-03](test-spec.md#st-lang-03)<br>[ST-VSCODE-18](test-spec.md#st-vscode-18)<br>[UT-LANG](test-spec.md#ut-lang) | ✅ |
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-002"></a>**[SPEC-LANG-002](specification.md#spec-lang-002)** 読み上げと、吹き出しの文字も、同じ言語で出す | [useAriaLabels](../../packages/webview/src/diagram/aria-labels.ts)<br>[useSay](../../packages/webview/src/language.ts) | [ST-LANG-01](test-spec.md#st-lang-01)<br>[ST-LANG-03](test-spec.md#st-lang-03) | ✅ |
+| [REQ-LANG-01](requirements-spec.md#lang) | <a id="spec-lang-003"></a>**[SPEC-LANG-003](specification.md#spec-lang-003)** 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [text](../../packages/core/src/text.ts) | [UT-WORDS](test-spec.md#ut-words) | ✅ |
 
 ### ARCH — 構造と文書
 
@@ -398,6 +406,16 @@
 | [SPEC-VSC-007](#spec-vsc-007) | ● |  | 1 | 1 |  |
 | [SPEC-VSC-008](#spec-vsc-008) |  |  | 1 |  |  |
 
+### LANG — 表示する言語
+
+<!-- matrix -->
+
+| 仕様 | [text.ts](../../packages/core/src/text.ts) | [editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [aria-labels.ts](../../packages/webview/src/diagram/aria-labels.ts) | [language.ts](../../packages/webview/src/language.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|
+| [SPEC-LANG-001](#spec-lang-001) | ● | ● |  | ● | 1 | 4 |  |
+| [SPEC-LANG-002](#spec-lang-002) |  |  | ● | ● |  | 2 |  |
+| [SPEC-LANG-003](#spec-lang-003) | ● |  |  |  | 1 |  |  |
+
 ### ARCH — 構造と文書
 
 <!-- matrix -->
@@ -449,9 +467,10 @@
 | [packages/core/src/state/edit.ts](../../packages/core/src/state/edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-012](#spec-state-012)、[SPEC-STATE-013](#spec-state-013)、[SPEC-STATE-014](#spec-state-014) |
 | [packages/core/src/state/layout.ts](../../packages/core/src/state/layout.ts) | [SPEC-STATE-007](#spec-state-007)、[SPEC-STATE-009](#spec-state-009)、[SPEC-STATE-014](#spec-state-014) |
 | [packages/core/src/state/read.ts](../../packages/core/src/state/read.ts) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006)、[SPEC-STATE-009](#spec-state-009) |
+| [packages/core/src/text.ts](../../packages/core/src/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
-| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-006](#spec-sync-006)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016) |
+| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-LANG-001](#spec-lang-001)、[SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-006](#spec-sync-006)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016) |
 | [packages/vscode-extension/src/highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [SPEC-SYNC-005](#spec-sync-005) |
 | [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
 | [packages/vscode-extension/src/theme.ts](../../packages/vscode-extension/src/theme.ts) | [SPEC-VIEW-016](#spec-view-016) |
@@ -470,10 +489,12 @@
 | [packages/webview/src/diagram/SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011)、[SPEC-EDIT-012](#spec-edit-012)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/ThemeButton.tsx](../../packages/webview/src/diagram/ThemeButton.tsx) | [SPEC-VIEW-016](#spec-view-016) |
 | [packages/webview/src/diagram/Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011) |
+| [packages/webview/src/diagram/aria-labels.ts](../../packages/webview/src/diagram/aria-labels.ts) | [SPEC-LANG-002](#spec-lang-002) |
 | [packages/webview/src/diagram/detour.ts](../../packages/webview/src/diagram/detour.ts) | [SPEC-MOVE-005](#spec-move-005) |
 | [packages/webview/src/diagram/edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | [SPEC-MOVE-003](#spec-move-003) |
 | [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005) |
+| [packages/webview/src/language.ts](../../packages/webview/src/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [packages/webview/src/main.tsx](../../packages/webview/src/main.tsx) | [SPEC-VIEW-015](#spec-view-015) |
 | [packages/webview/src/sequence/SequenceBar.tsx](../../packages/webview/src/sequence/SequenceBar.tsx) | [SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014) |
 | [packages/webview/src/sequence/SequenceDiagram.tsx](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [SPEC-ACT-008](#spec-act-008)、[SPEC-COMP-008](#spec-comp-008)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-STATE-006](#spec-state-006) |

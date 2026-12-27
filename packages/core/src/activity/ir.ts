@@ -124,7 +124,7 @@ export interface ActivityLane {
 
 export interface UndrawnActivity {
   readonly line: number;
-  readonly what: 'そのほか' | '読めない行';
+  readonly what: 'other' | 'unreadable';
 }
 
 export interface ActivityIR {

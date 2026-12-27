@@ -49,3 +49,4 @@ export { applyEdits, composeEdits, type TextEdit } from './serializer/text-edit.
 export { isNamedKind, planStateEdit, type StateOperation } from './state/edit.ts';
 export type * from './state/ir.ts';
 export * from './state/layout.ts';
+export * from './text.ts';

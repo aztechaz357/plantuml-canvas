@@ -1,5 +1,6 @@
 import type { EditableKind, GraphNode } from '../ir/graph.ts';
 import { encodeName, nameProblem } from '../names.ts';
+import { text } from '../text.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
 import { refuseIfListed } from './parent-edits.ts';
@@ -17,7 +18,7 @@ export function newName({ graph }: Context, written: string): string {
     graph.nodes.some((n) => n.name === name || n.id === name) ||
     graph.packages.some((p) => p.id === name)
   )
-    refuse(`${name} は、もう使われています`);
+    refuse(text(`${name} is already used`, `${name} は、もう使われています`));
   return name;
 }
 
@@ -68,7 +69,10 @@ function renameTargets({ graph }: Context, nodeId: string, name: string): TextEd
     const written = name.includes('::') ? `"${name}"` : encodeName(name);
     if (written !== name && !target.canQuote)
       refuse(
-        `${line + 1} 行目の書き方では、引用符の要る名前を使えないので、先にコードで直してください`,
+        text(
+          `The syntax on line ${line + 1} does not allow a name that needs quotation marks. Edit the code first`,
+          `${line + 1} 行目の書き方では、引用符の要る名前を使えないので、先にコードで直してください`,
+        ),
       );
     return { range: target.name, insert: written };
   });
@@ -77,7 +81,7 @@ function renameTargets({ graph }: Context, nodeId: string, name: string): TextEd
 /** 線などにだけ現れるクラスの宣言を、その文の次に足す。 */
 function declareNode({ graph, source, eol }: Context, node: GraphNode, lines: readonly string[]) {
   const first = graph.statements.find((s) => s.mentions.some((m) => m.nodeId === node.id));
-  if (!first) return refuse(`${node.id} が本文にありません`);
+  if (!first) return refuse(text(`${node.id} is not in the code`, `${node.id} が本文にありません`));
   const indent = indentAt(source, first.range.start);
   return insertAt(first.range.end, lines.map((l) => eol + indent + l).join(''));
 }
@@ -95,10 +99,11 @@ export function planSetNodeKind(ctx: Context, op: Operation<'setNodeKind'>): Tex
 
 // @trace SPEC-SAFE-004
 function memberText(written: string): string {
-  const text = written.trim();
-  if (text === '') refuse('メンバーを空にはできません');
-  if (/[\r\n]/.test(text)) refuse('メンバーは 1 行で書いてください');
-  return text;
+  const member = written.trim();
+  if (member === '') refuse(text('The member cannot be empty', 'メンバーを空にはできません'));
+  if (/[\r\n]/.test(member))
+    refuse(text('Write the member on one line', 'メンバーは 1 行で書いてください'));
+  return member;
 }
 
 // @trace SPEC-EDIT-003
@@ -122,7 +127,7 @@ export function planAddMember(ctx: Context, op: Operation<'addMember'>): TextEdi
 
 function memberOf(ctx: Context, nodeId: string, memberId: string) {
   const member = ctx.editableNode(nodeId).members.find((m) => m.id === memberId);
-  return member ?? refuse('メンバーが本文にありません');
+  return member ?? refuse(text('That member is not in the code', 'メンバーが本文にありません'));
 }
 
 // @trace SPEC-EDIT-003

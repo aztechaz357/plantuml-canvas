@@ -115,7 +115,7 @@ class Reader {
 
   readUnknown(line: Line) {
     this.unknown.push(line);
-    this.skip(line, '読めない行');
+    this.skip(line, 'unreadable');
   }
 
   create(
@@ -268,7 +268,7 @@ class Reader {
     const attached = SIDE_NOTE.exec(line.text);
     const { groups: g } = attached ?? FREE_NOTE.exec(line.text) ?? {};
     if (!g) {
-      this.skip(line, 'メモ');
+      this.skip(line, 'note');
       const block = knownRawBlock(line.text.replace(/\bfloating\s+/, ''));
       return this.skipBlock(lines, at, block ?? unknownRawBlock(line.text));
     }
@@ -304,7 +304,7 @@ class Reader {
     if (state) add({ kind: 'state', id: state.id });
     else if (g.link && transition) add({ kind: 'transition', id: transition.id });
     else if (!g.of && !g.link && this.last) add({ kind: 'state', id: this.last.id });
-    else this.skip(line, 'メモ');
+    else this.skip(line, 'note');
     return next;
   }
 
@@ -315,7 +315,7 @@ class Reader {
     const [a, b] = [noteOf(left), noteOf(right)];
     if (!a && !b) return false;
     const [note, other, side] = a ? [a, right, 'right'] : [b, left, 'left'];
-    if ((a && b) || other.startsWith('[') || other.endsWith(']')) this.skip(line, 'そのほか');
+    if ((a && b) || other.startsWith('[') || other.endsWith(']')) this.skip(line, 'other');
     else {
       const state = this.find(other, line, placeOf(line, match, side)?.start ?? 0);
       note?.links.push({ state: state.id, line: line.number });
@@ -340,7 +340,7 @@ class Reader {
     if (direction || separator || IGNORED.test(text)) return at + 1;
     if (NOTE.test(text)) return this.readNote(lines, at);
     if (OTHERS.test(text)) {
-      this.skip(line, 'そのほか');
+      this.skip(line, 'other');
       return this.skipBlock(lines, at, unknownRawBlock(text));
     }
     const state = STATE.exec(text);
@@ -382,7 +382,7 @@ class Reader {
 
   read(lines: readonly Line[]): StateRead {
     for (let i = 0; i < lines.length; ) i = this.readStatement(lines, i);
-    for (const { line } of this.open) this.skip(line, '読めない行');
+    for (const { line } of this.open) this.skip(line, 'unreadable');
     const { direction, transitions, undrawn, notes, separator, unknown, hasState } = this;
     // 中に状態があれば、印ではなく箱で囲む
     for (const { parent } of this.drafts.values())

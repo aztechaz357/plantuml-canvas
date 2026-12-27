@@ -14,12 +14,12 @@ import { activityText } from './parts.ts';
 const uml = (lines: readonly string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
 function edit(lines: readonly string[], op: ActivityOperation): string[] {
   const plan = planActivityEdit(uml(lines), op);
-  if (!plan.ok) throw new Error(plan.reason);
+  if (!plan.ok) throw new Error(plan.reason.ja);
   return plan.source.split('\n').slice(1, -2);
 }
 function refusal(lines: readonly string[], op: ActivityOperation): string {
   const plan = planActivityEdit(uml(lines), op);
-  return plan.ok ? `通った: ${plan.source}` : plan.reason;
+  return plan.ok ? `通った: ${plan.source}` : plan.reason.ja;
 }
 type Case = readonly [string, readonly string[], ActivityOperation, readonly string[]];
 type Refused = readonly [string, readonly string[], ActivityOperation, string];

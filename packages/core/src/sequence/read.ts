@@ -161,7 +161,7 @@ class Reader {
 
   readUnknown(line: Line) {
     this.unknown.push(line);
-    this.skip(line, '読めない行');
+    this.skip(line, 'unreadable');
   }
 
   /** `"表示名" as A` と `A as "表示名"` の、どちらの順でも読む。 */
@@ -202,7 +202,7 @@ class Reader {
 
   /** 単独の行に書いた活性や作成。PlantUML は、`...` のすぐ後ではエラーにする */
   changeByLine(line: Line, id: string, change: Life['change']) {
-    if (this.items.at(-1)?.kind === 'delay') this.skip(line, '読めない行');
+    if (this.items.at(-1)?.kind === 'delay') this.skip(line, 'unreadable');
     else this.change(line, id, change, this.last?.from);
   }
 
@@ -335,7 +335,7 @@ class Reader {
       const place = (g.side as 'left' | 'right' | undefined) ?? (g.first ? 'over' : 'across');
       const ids = ['of', 'first', 'second'].flatMap((k) => idOf(nameOf(line, note, k)));
       // PlantUML も、付く先のメッセージがないメモは出さない
-      if (g.side && !g.of && !this.last) this.skip(line, 'メモ');
+      if (g.side && !g.of && !this.last) this.skip(line, 'note');
       else
         this.items.push({
           ...{ kind: 'note', line: line.number, shape: g.shape as NoteShape, place, ids, text },
@@ -452,7 +452,7 @@ class Reader {
     } else if (AUTO_ACTIVATE.test(text))
       this.isAutoActive = AUTO_ACTIVATE.exec(text)?.groups?.state === 'on';
     else if (this.readGroup(line)) return at + 1;
-    else if (OTHERS.test(text)) this.skip(line, 'そのほか');
+    else if (OTHERS.test(text)) this.skip(line, 'other');
     else if (!this.numbers.read(text) && !IGNORED.test(text)) this.readUnknown(line);
     return at + 1;
   }

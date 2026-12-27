@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 340 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 68 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 347 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 72 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -62,6 +62,7 @@
 | <a id="ut-eol"></a>UT-EOL | **改行コード**<br>・CRLF でも、位置がずれない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | <a id="ut-facts"></a>UT-FACTS | **サイトにだけ出すもの**<br>・実装のリンクを、宣言の行へ向ける<br>・テストの ID の横に結果を出し、結果のないものには何も付けない<br>・仕様とファイルの表だけに、見出しを固定する印を付ける<br>・同じ ID のテストが 1 つでも失敗か未実行なら、合格にしない | [SPEC-ARCH-005](traceability-matrix.md#spec-arch-005) | [pages.test.ts](../../spec/tests/pages.test.ts) |
 | <a id="ut-follow"></a>UT-FOLLOW | **図の選択と、コードのカーソルの連動**<br>・図で選ぶと、その行を強調し、選ぶのをやめると消す<br>・選んだまま本文が変わると、強調する行もずらす。コードは動かさない<br>・図から足したものも、書き換えた後の本文の行で強調する<br>・コードのカーソルの所にあるものを指し、コードは強調しない<br>・後から操作したほうに合わせる<br>・打っている途中は前のものを指し、読めるようになったら合わせる<br>・図から書き換えると、コードのカーソルは指さなくなる | [SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)<br>[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006) | [editor-store.test.ts](../../packages/webview/src/store/editor-store.test.ts) |
+| <a id="ut-lang"></a>UT-LANG | **言語を選ぶ**<br>・表示言語 … なら …<br>・組から選び、名前のように 1 つしかない文は、そのまま出す<br>・行の番号は、どちらの言語でも 1 から数える<br>・操作を断る理由を、両方の言語で返す | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [text.test.ts](../../packages/core/src/text.test.ts) |
 | <a id="ut-language"></a>UT-LANGUAGE | **説明の言語**<br>・… に説明がそろい、配布ファイルに入る<br>・ふだんは英語、表示言語が日本語なら日本語になる<br>・… の冒頭から、もう一方の言語へ移れる<br>・変更履歴は、英語と日本語で同じ版がそろう | [SPEC-VSC-008](traceability-matrix.md#spec-vsc-008) | [manifest.test.ts](../../packages/vscode-extension/src/manifest.test.ts) |
 | <a id="ut-layout"></a>UT-LAYOUT | **自動配置**<br>・重ならないように、左に書いたほうを上に置く<br>・left to right direction なら、横に並べる<br>・package の枠は、中身を囲む<br>・package をまたぐ線が多くても、並べられる<br>・保存した座標に置く | [SPEC-MOVE-001](traceability-matrix.md#spec-move-001)<br>[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [layout.test.ts](../../packages/core/src/layout/layout.test.ts) |
 | <a id="ut-link"></a>UT-LINK | **図の側のやり取り**<br>・届いた本文を伝え、同じ本文なら何もしない<br>・書き換えを、書き換える前の本文と一緒に送り、返事を待たずに写しを変える<br>・自分の書き換えの通知では、本文が変わったと伝えない<br>・続けて書き換えている間に届く古い本文は使わず、最後の返事に合わせる<br>・まとめている間は送らず、終わったら 1 回で送る<br>・断られたら、今の本文に戻してから知らせる | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)<br>[SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [link.test.ts](../../packages/webview/src/store/link.test.ts) |
@@ -113,6 +114,7 @@
 | <a id="ut-twinedit"></a>UT-TWINEDIT | **同じ名前のクラスがあるときの書き換え**<br>・package の名前を変えると、保存した位置の名前も変わる<br>・枠を外すと 1 つになるときと、package の名前で指しているときは断る<br>・線を消すと指す先が変わるクラスは、宣言して残す | [SPEC-VIEW-014](traceability-matrix.md#spec-view-014)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | <a id="ut-undoonce"></a>UT-UNDOONCE | **足して名前を付ける操作を、1 回で元に戻す**<br>・クラスを足して名前を付けると、1 回で足す前に戻り、1 回でやり直せる<br>・package も同じ<br>・名前を断られても、付け直した名前だけが入る<br>・名前を付けた後の操作は、分けて戻せる<br>・保存や、次に足す操作の前には、付ける途中のものを本文に入れる<br>・付ける途中でコードが変わったら、足すのをやめて知らせる<br>・ほかの種類の図でも、足して付けた名前や文を 1 回で戻せる | [SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [editor-store.test.ts](../../packages/webview/src/store/editor-store.test.ts) |
 | <a id="ut-untouched"></a>UT-UNTOUCHED | **触っていない行**<br>・… で、1 文字も変わらない<br>・メモの付いたクラスを変え、消しても、ほかの行は変わらない<br>・書きかけの本文と、ほかの種類の図は変えない<br>・2 つ目の図は変えない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
+| <a id="ut-words"></a>UT-WORDS | **英語と日本語の文言の抜け**<br>・見つける: …<br>・見逃してよい: …<br>・… の文言が、両方の言語でそろう | [SPEC-LANG-003](traceability-matrix.md#spec-lang-003) | [language.test.ts](../../spec/tests/language.test.ts) |
 
 ## システムテスト（ST）
 
@@ -136,6 +138,9 @@
 | <a id="st-edit-07"></a>ST-EDIT-07 | enum と抽象クラスを足し、値を変え、種類を変えて、元に戻す | [SPEC-EDIT-011](traceability-matrix.md#spec-edit-011)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-08"></a>ST-EDIT-08 | 宣言に書いた線の種類を変え、消し、元に戻す | [SPEC-EDIT-012](traceability-matrix.md#spec-edit-012)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-hist-01"></a>ST-HIST-01 | クラスや package を足して名前を付けた操作を、1 回で元に戻す | [SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-lang-01"></a>ST-LANG-01 | 5 種類の図の文言が、読み上げと吹き出しも含めて英語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.md#spec-lang-002) | [language.spec.ts](../../packages/webview/tests/language.spec.ts) |
+| <a id="st-lang-02"></a>ST-LANG-02 | 日本語でも英語でもない表示言語では、英語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [language.spec.ts](../../packages/webview/tests/language.spec.ts) |
+| <a id="st-lang-03"></a>ST-LANG-03 | 5 種類の図の文言が、読み上げと吹き出しも含めて日本語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.md#spec-lang-002) | [language.spec.ts](../../packages/webview/tests/language.spec.ts) |
 | <a id="st-move-01"></a>ST-MOVE-01 | ドラッグした位置が本文に入り、Ctrl+Z で戻る | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-move-02"></a>ST-MOVE-02 | package を動かすと、中のクラスも一緒に動く | [SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-move-04"></a>ST-MOVE-04 | 線とラベルが、間のクラスに隠れず、ドラッグの間もよける | [SPEC-MOVE-005](traceability-matrix.md#spec-move-005)<br>[SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -186,6 +191,7 @@
 | <a id="st-vscode-15"></a>ST-VSCODE-15 | 設定で選んだ配色で開き、設定を変えるとすぐに変わる | [SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-16"></a>ST-VSCODE-16 | ボタンで図だけの明暗が変わって設定に残り、戻すとテーマに合わせる | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-17"></a>ST-VSCODE-17 | ボタンは、効いているワークスペースの設定を書き換える | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| <a id="st-vscode-18"></a>ST-VSCODE-18 | 図のタブの名前と、図の画面の文言が日本語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

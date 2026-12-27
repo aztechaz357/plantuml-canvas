@@ -6,7 +6,7 @@ export const EditorContext = createContext<EditorStore | null>(null);
 
 export function useEditorStore(): EditorStore {
   const store = useContext(EditorContext);
-  if (!store) throw new Error('EditorContext がありません');
+  if (!store) throw new Error('EditorContext is missing');
   return store;
 }
 

@@ -11,6 +11,9 @@ import {
   SELF_WIDTH,
   type SequenceLayout,
   TEXT_LINE,
+  type Text,
+  text,
+  type Undrawn,
 } from '@plantuml-canvas/core';
 import {
   Background,
@@ -22,7 +25,9 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
+import { useAriaLabels } from '../diagram/aria-labels.ts';
 import { PointedView } from '../diagram/PointedView.tsx';
+import { useSay } from '../language.ts';
 import '@xyflow/react/dist/style.css';
 import {
   type KeyboardEvent,
@@ -88,10 +93,15 @@ function usePart(
 
 // @trace SPEC-SEQ-002
 function Head({ participant, x, width, top, ...movable }: PlacedParticipant & Movable) {
+  const say = useSay();
   const { id, label, shape } = participant;
   const height = label.length * TEXT_LINE;
   const isBox = shape === 'participant';
-  const props = usePart({ kind: 'participant', id }, `参加者 ${label.join(' ')}`, movable);
+  const props = usePart(
+    { kind: 'participant', id },
+    `${say(text('Participant', '参加者'))} ${label.join(' ')}`,
+    movable,
+  );
   return (
     <g {...props} data-participant={id} data-shape={shape}>
       {/* 絵のすき間でも押せるようにする */}
@@ -115,13 +125,14 @@ function Head({ participant, x, width, top, ...movable }: PlacedParticipant & Mo
 // @trace SPEC-SEQ-003
 type MessageProps = PlacedItem & { kind: 'message' } & Movable;
 function MessageItem({ message, x1, x2, y, isSelf, textX, grab, isMoving }: MessageProps) {
+  const say = useSay();
   const lines = messageLines(message);
   const toRight = x2 >= x1;
   const turn = Math.max(x1, x2) + SELF_WIDTH;
   const path = isSelf ? `M${x1} ${y}H${turn}v${SELF_HEIGHT}H${x2}` : `M${x1} ${y}L${x2} ${y}`;
   const props = usePart(
     { kind: 'message', id: message.id },
-    `メッセージ ${lines.join(' ')}`.trim(),
+    `${say(text('Message', 'メッセージ'))} ${lines.join(' ')}`.trim(),
     { grab, isMoving },
   );
   return (
@@ -216,6 +227,7 @@ function NoteItem({ note }: { note: PlacedNote }) {
 // @trace SPEC-SEQ-008 SPEC-SEQ-013
 /** 選んだものの文字を、その場で書き換える欄。 */
 function PartField({ layout }: { layout: SequenceLayout }) {
+  const say = useSay();
   const store = useEditorStore();
   const editing = useEditor((s) => s.editing);
   const onClose = () => store.getState().edit(null);
@@ -235,7 +247,7 @@ function PartField({ layout }: { layout: SequenceLayout }) {
       >
         <LabelField
           key={participant.id}
-          label="参加者の名前"
+          label={say(text('Participant name', '参加者の名前'))}
           initial={participant.written}
           onCommit={(name) => store.getState().renameParticipant(participant.id, name)}
           onClose={onClose}
@@ -255,11 +267,13 @@ function PartField({ layout }: { layout: SequenceLayout }) {
       >
         <LabelField
           key={message.id}
-          label="メッセージの文"
+          label={say(text('Message text', 'メッセージの文'))}
           initial={message.written}
-          placeholder="文"
-          onCommit={(text) =>
-            store.getState().runSequence({ kind: 'setMessageText', messageId: message.id, text })
+          placeholder={say(text('Text', '文'))}
+          onCommit={(written) =>
+            store
+              .getState()
+              .runSequence({ kind: 'setMessageText', messageId: message.id, text: written })
           }
           onClose={onClose}
         />
@@ -272,6 +286,7 @@ function PartField({ layout }: { layout: SequenceLayout }) {
 type SheetNode = Node<{ layout: SequenceLayout }, 'sheet'>;
 
 function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
+  const say = useSay();
   const { width, height, participants, items, boxes, frames, bars, crosses, notes } = layout;
   const bands = items.filter((i) => i.kind !== 'message');
   const { grab, moving, mark } = useReorder(layout);
@@ -283,7 +298,7 @@ function Sheet({ data: { layout } }: NodeProps<SheetNode>) {
         className={`sequence${moving ? ` moving-${moving.kind}` : ''}`}
         width={width}
         height={height}
-        aria-label="シーケンス図"
+        aria-label={say(text('Sequence diagram', 'シーケンス図'))}
       >
         {boxes.map(({ line, label, ...rect }) => (
           <g key={line} className="box">
@@ -346,6 +361,7 @@ const FIT = {
 
 /** 順番で位置が決まる図なので、クラス図と違って、1 枚の絵として出す。 */
 export function SequenceDiagram() {
+  const ariaLabels = useAriaLabels();
   const store = useEditorStore();
   const layout = useEditor((s) => s.sequence?.layout);
   const deselect = () => store.getState().select(null);
@@ -364,6 +380,7 @@ export function SequenceDiagram() {
   return (
     <ReactFlowProvider>
       <ReactFlow
+        ariaLabelConfig={ariaLabels}
         nodes={nodes}
         nodeTypes={nodeTypes}
         nodesDraggable={false}
@@ -391,15 +408,36 @@ export function SequenceDiagram() {
   );
 }
 
+const UNDRAWN: Readonly<Record<Undrawn['what'], Text>> = {
+  note: text('notes', 'メモ'),
+  other: text('other', 'そのほか'),
+  unreadable: text('unreadable', '読めない行'),
+};
+
 // @trace SPEC-SEQ-005 SPEC-STATE-006 SPEC-ACT-008 SPEC-COMP-008
 /** まだ図に出していない行を、種類ごとに知らせる。 */
 export function UndrawnLines() {
+  const say = useSay();
   const undrawn = useEditor((s) => (s.sequence ?? s.state ?? s.activity ?? s.component)?.undrawn);
   if (!undrawn || undrawn.length === 0) return null;
   const MAX = 3;
   const kinds = [...Map.groupBy(undrawn, (u) => u.what)].map(([what, lines]) => {
     const numbers = lines.slice(0, MAX).map((l) => l.line + 1);
-    return `${what}（${numbers.join('・')} 行目${lines.length > MAX ? 'など' : ''}）`;
+    const isMore = lines.length > MAX;
+    const { en, ja } = UNDRAWN[what];
+    return text(
+      `${en} (line${lines.length > 1 ? 's' : ''} ${numbers.join(', ')}${isMore ? ' and more' : ''})`,
+      `${ja}（${numbers.join('・')} 行目${isMore ? 'など' : ''}）`,
+    );
   });
-  return <p className="undrawn">図に出していない行があります: {kinds.join('、')}</p>;
+  return (
+    <p className="undrawn">
+      {say(
+        text(
+          `Some lines are not shown in the diagram: ${kinds.map((k) => k.en).join(', ')}`,
+          `図に出していない行があります: ${kinds.map((k) => k.ja).join('、')}`,
+        ),
+      )}
+    </p>
+  );
 }

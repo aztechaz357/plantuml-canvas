@@ -186,6 +186,14 @@
 | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007)** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](traceability-matrix.md#spec-vsc-008)** | 拡張機能・設定・コマンドの説明は英語で、VS Code の表示言語が日本語なら日本語になる。説明のページと変更履歴も英語で、冒頭のリンクから日本語版へ移れる | [REQ-VSC-03](requirements-spec.md#vsc) | 制約 | UT 1 | ✅ 実装済 |
 
+## LANG — 表示する言語
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| <a id="spec-lang-001"></a>**[SPEC-LANG-001](traceability-matrix.md#spec-lang-001)** | 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・断りの理由・図のタブの名前・足したものの仮の名前を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| <a id="spec-lang-002"></a>**[SPEC-LANG-002](traceability-matrix.md#spec-lang-002)** | 読み上げと、吹き出しの文字も、同じ言語で出す | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-lang-003"></a>**[SPEC-LANG-003](traceability-matrix.md#spec-lang-003)** | 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [REQ-LANG-01](requirements-spec.md#lang) | 制約 | UT 1 | ✅ 実装済 |
+
 ## ARCH — 構造と文書
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

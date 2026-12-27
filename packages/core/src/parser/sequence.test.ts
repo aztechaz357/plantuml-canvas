@@ -34,7 +34,7 @@ describe('UT-SEQUENCE シーケンス図との見分け', () => {
     const { nodes, edges, problems } = parse(uml(body));
     expect(nodes).toEqual([]);
     expect(edges).toEqual([]);
-    expect(problems[0]?.message).toContain('シーケンス図');
+    expect(problems[0]?.message.ja).toContain('シーケンス図');
   });
 
   test.each([
@@ -73,7 +73,11 @@ describe('UT-SEQUENCE シーケンス図との見分け', () => {
       'return : ok',
     ].join('\n');
     expect(parse(uml(body)).problems).toEqual([
-      { line: 4, message: expect.stringContaining('シーケンス図'), diagram: 'sequence' },
+      {
+        line: 4,
+        message: expect.objectContaining({ ja: expect.stringContaining('シーケンス図') }),
+        diagram: 'sequence',
+      },
     ]);
   });
 
@@ -85,6 +89,9 @@ describe('UT-SEQUENCE シーケンス図との見分け', () => {
 
   test('シーケンス図になってしまう操作は、理由を出して断る', () => {
     const plan = planEdit(uml('class A\nB --> C'), { kind: 'remove', nodeIds: ['A'], edgeIds: [] });
-    expect(plan).toEqual({ ok: false, reason: expect.stringContaining('シーケンス図') });
+    expect(plan).toEqual({
+      ok: false,
+      reason: expect.objectContaining({ ja: expect.stringContaining('シーケンス図') }),
+    });
   });
 });

@@ -72,7 +72,7 @@ describe('UT-ACTKIND 図の見分け', () => {
 
   it('書きかけの行があっても、アクティビティ図のまま', () => {
     const { undrawn, body } = read('start', ':B;', 'endif', 'if (x', ':A');
-    expect(undrawn).toEqual([3, 4, 5].map((line) => ({ line, what: '読めない行' })));
+    expect(undrawn).toEqual([3, 4, 5].map((line) => ({ line, what: 'unreadable' })));
     expect(outline(body)).toBe('start B');
   });
 
@@ -80,7 +80,7 @@ describe('UT-ACTKIND 図の見分け', () => {
     for (const lines of [['(*) --> "A"'], ['"A" --> B', 'B --> (*)'], ['(*top) -> A']]) {
       const diagram = readDiagram(uml(["' c", ...lines]));
       const problems = diagram.kind === 'class' ? diagram.graph.problems : [];
-      expect(problems[0]?.message).toContain('古い書き方');
+      expect(problems[0]?.message.ja).toContain('古い書き方');
     }
   });
 });
@@ -191,7 +191,7 @@ describe('UT-ACTLANE レーン', () => {
   it('処理の後ではじめて書いたレーンは、PlantUML と同じく読まない', () => {
     const { lanes, undrawn } = read('start', '|a|', ':A;');
     expect(lanes).toEqual([]);
-    expect(undrawn).toEqual([{ line: 2, what: '読めない行' }]);
+    expect(undrawn).toEqual([{ line: 2, what: 'unreadable' }]);
   });
 });
 
@@ -213,10 +213,10 @@ describe('UT-ACTUNDRAWN 図に出さない行', () => {
       ],
     );
     expect(undrawn).toEqual([
-      { line: 7, what: 'そのほか' },
-      { line: 8, what: '読めない行' },
-      { line: 9, what: '読めない行' },
-      { line: 10, what: 'そのほか' },
+      { line: 7, what: 'other' },
+      { line: 8, what: 'unreadable' },
+      { line: 9, what: 'unreadable' },
+      { line: 10, what: 'other' },
     ]);
   });
 

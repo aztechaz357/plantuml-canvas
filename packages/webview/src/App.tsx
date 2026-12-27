@@ -1,8 +1,10 @@
+import { text } from '@plantuml-canvas/core';
 import { useEffect } from 'react';
 import { ActivityDiagram } from './activity/ActivityDiagram.tsx';
 import { ComponentDiagram } from './component/ComponentDiagram.tsx';
 import { Diagram } from './diagram/Diagram.tsx';
 import { ToggleThemeContext } from './diagram/ThemeButton.tsx';
+import { useSay } from './language.ts';
 import { SequenceDiagram, UndrawnLines } from './sequence/SequenceDiagram.tsx';
 import { StateDiagram } from './state/StateDiagram.tsx';
 import { EditorContext, useEditor, useEditorStore } from './store/context.ts';
@@ -29,6 +31,7 @@ const isSaveKey = (event: KeyboardEvent) =>
 
 // @trace SPEC-VIEW-007 SPEC-VIEW-009 SPEC-EDIT-008
 function Editor() {
+  const say = useSay();
   const store = useEditorStore();
   const isReady = useEditor((s) => s.isReady);
   const problem = useEditor((s) => s.problem);
@@ -75,7 +78,11 @@ function Editor() {
   // はじめの本文が届くまで、空の図を見せない
   if (!isReady) return null;
   return (
-    <section className="editor" aria-label="図" data-stale={problem !== null}>
+    <section
+      className="editor"
+      aria-label={say(text('Diagram', '図'))}
+      data-stale={problem !== null}
+    >
       {isSequence ? (
         <SequenceDiagram />
       ) : isState ? (
@@ -89,8 +96,17 @@ function Editor() {
       )}
       <footer>
         <UndrawnLines />
-        {problem && <p role="alert">{problem}（直るまで、図からは変えられません）</p>}
-        {notice && notice !== problem && <p role="status">{notice}</p>}
+        {problem && (
+          <p role="alert">
+            {say(
+              text(
+                `${problem.en} (The diagram cannot be edited until this is fixed)`,
+                `${problem.ja}（直るまで、図からは変えられません）`,
+              ),
+            )}
+          </p>
+        )}
+        {notice && notice.en !== problem?.en && <p role="status">{say(notice)}</p>}
       </footer>
     </section>
   );

@@ -1,6 +1,7 @@
 import type { Range } from '../ir/graph.ts';
 import { type Line, splitLines } from '../lines.ts';
 import { findDiagram } from '../parser/parse.ts';
+import { text } from '../text.ts';
 import { refuse } from './context.ts';
 import { deleteLines, eolOf, indentAt, insertAt, lastLineEnd, type TextEdit } from './text-edit.ts';
 
@@ -19,7 +20,9 @@ export class LineContext {
   }
 
   lineAt(number: number): Line {
-    return this.lines[number] ?? refuse('その行が本文にありません');
+    return (
+      this.lines[number] ?? refuse(text('That line is not in the code', 'その行が本文にありません'))
+    );
   }
 
   /** すぐ上に続くコメントの、はじめの行 */

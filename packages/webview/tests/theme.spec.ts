@@ -84,7 +84,7 @@ async function expectReadable(page: Page) {
     const text = readFileSync(`../../examples/${example}.puml`, 'utf8');
     await page.getByRole('textbox', { name: 'コード' }).fill(text);
     await expect(page.locator('.editor').getByText(shown, { exact: true }).first()).toBeVisible();
-    await page.getByRole('button', { name: /fit view/i }).click();
+    await page.getByRole('button', { name: '全体を表示' }).click();
     await page.waitForTimeout(300);
     const measured = await contrasts(page);
     expect(measured.length, example).toBeGreaterThan(10);
@@ -114,7 +114,7 @@ test('ST-THEME-03 VS Code のテーマの印を、OS の設定より優先する
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const seen: Record<string, string> = {};
-  const button = page.getByRole('button', { name: /fit view/i });
+  const button = page.getByRole('button', { name: '全体を表示' });
   for (const kind of ['light', 'dark', 'high-contrast', 'high-contrast-light']) {
     await page.evaluate((k) => {
       document.body.dataset.vscodeThemeKind = `vscode-${k}`;

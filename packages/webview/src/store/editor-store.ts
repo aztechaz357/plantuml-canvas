@@ -15,12 +15,14 @@ import {
   type GraphOperation,
   isNamedKind,
   itemAt,
+  type Language,
   type Layout,
   layoutActivity,
   layoutGraph,
   layoutSequence,
   layoutState,
   type NewStep,
+  onLine,
   type Package,
   type Place,
   type Point,
@@ -40,8 +42,11 @@ import {
   type StateIR,
   type StateLayout,
   type StateOperation,
+  say,
   stepsOf,
+  type Text,
   type TextEdit,
+  text,
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import { createStore } from 'zustand/vanilla';
@@ -99,9 +104,9 @@ export interface EditorState {
   /** コンポーネント図なら、その中身。`graph` は空になる */
   readonly component: (ComponentIR & { readonly layout: ComponentLayout }) | null;
   /** 本文が書きかけで、図から変えられない理由 */
-  readonly problem: string | null;
+  readonly problem: Text | null;
   /** 操作を断った理由など */
-  readonly notice: string | null;
+  readonly notice: Text | null;
   readonly selection: Selection;
   /** `selection` は、図で選んだものではなく、コードのカーソルの所にあるもの */
   readonly isPointed: boolean;
@@ -164,6 +169,8 @@ export interface EditorState {
 type Options = {
   readonly post: (message: WebviewToExtensionMessage) => void;
   readonly measure: Measure;
+  /** 足したものに付ける、仮の名前の言語 */
+  readonly language?: Language;
   /** 本文の入力が止まってから、図を作り直すまでの長さ。0 ならすぐ */
   readonly delay?: number;
 };
@@ -173,7 +180,12 @@ const EMPTY_BODY = { steps: [], tail: null };
 
 /** 本文の入力が止まってから、図を作り直すまでのミリ秒 */
 export const REDRAW_DELAY = 150;
-const CONFLICT = '操作の間に本文が変わりました。もう一度操作してください';
+const CONFLICT = text(
+  'The code changed in the meantime. Try again',
+  '操作の間に本文が変わりました。もう一度操作してください',
+);
+
+const NEW_CONDITION = text('Condition', '条件');
 
 /** 図に残っているものだけを、選んだままにする。 */
 function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphIR): Selection {
@@ -203,7 +215,12 @@ function lockOf(
 ) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
-    return isWritten ? null : 'extends や implements で書いた線には、ラベルを付けられません';
+    return isWritten
+      ? null
+      : text(
+          'Lines written with extends or implements cannot have labels',
+          'extends や implements で書いた線には、ラベルを付けられません',
+        );
   }
   const all: readonly Pick<Package, 'id' | 'locked'>[] =
     editing.kind === 'package' ? packages : nodes;
@@ -290,7 +307,12 @@ const isPlaceOf = ({ item }: Place, selection: NonNullable<Selection>) =>
     : item.kind === selection.kind && item.id === selection.id;
 
 // @trace SPEC-EDIT-001 SPEC-VIEW-007
-export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Options) {
+export function createEditorStore({
+  post,
+  measure,
+  language = 'en',
+  delay = REDRAW_DELAY,
+}: Options) {
   /** 名前を付け終えたら書き換えを送り、選んだものが変わったら、その行を伝える */
   let settle = () => {};
   const store = createStore<EditorState>()((set, get) => {
@@ -367,7 +389,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       }
       const { graph } = diagram;
       const [first] = graph.problems;
-      const problem = first ? `${first.line + 1} 行目: ${first.message}` : null;
+      const problem = first ? onLine(first.line, first.message) : null;
       // 書きかけの間は、直前の図を残す
       const { graph: before, sequence, state, activity, component } = get();
       if (problem && (before.nodes.length > 0 || sequence || state || activity || component))
@@ -458,7 +480,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           readonly source: string;
           readonly diagram: Diagram;
         }
-      | { readonly ok: false; readonly reason: string };
+      | { readonly ok: false; readonly reason: Text };
     /** 途中の状態で、書き換えを送らないための印 */
     let depth = 0;
     const whole = <T>(action: () => T): T => {
@@ -566,7 +588,9 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       return isDone ? step : null;
     };
     /** `Class1` `Class2` … のうち、本文のどこにも現れない名前 */
-    const newName = (base: string) => {
+    const newName = (words: Text | string) => {
+      // 空白があると、引用符の要る名前になる
+      const base = say(words, language).replaceAll(' ', '');
       const source = link.getSource();
       let n = 1;
       while (source.includes(`${base}${n}`)) n++;
@@ -621,11 +645,20 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const isUnwritable =
           activity && isActivityItem(editing) && activityText(activity, editing.id) === null;
         const lock = isBlock
-          ? '何行にも書いた名前は、コードで直してください'
+          ? text(
+              'A name written over several lines can only be changed in the code',
+              '何行にも書いた名前は、コードで直してください',
+            )
           : isLong || isUnwritable
-            ? '何行にも書いた文は、コードで直してください'
+            ? text(
+                'Text written over several lines can only be changed in the code',
+                '何行にも書いた文は、コードで直してください',
+              )
             : target && !isNamedKind(target.kind)
-              ? '名前を図に出さない状態です。変えるときは、コードで直してください'
+              ? text(
+                  'The name of this state is not shown in the diagram. Edit the code instead',
+                  '名前を図に出さない状態です。変えるときは、コードで直してください',
+                )
               : editing && !isOther(editing) && lockOf(graph, editing);
         const reason = editing && (problem ?? lock);
         set(reason ? { notice: reason } : { editing, notice: null });
@@ -689,14 +722,20 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           const { activity } = get();
           if (activity && activityText(activity, selection.id)?.written)
             commitActivity({ kind: 'setText', id: selection.id, text: '' });
-          else set({ notice: '線は、処理の並びから決まるので消せません' });
+          else
+            set({
+              notice: text(
+                'Lines follow from the order of the steps, so they cannot be deleted',
+                '線は、処理の並びから決まるので消せません',
+              ),
+            });
         }
       },
       runSequence,
       // @trace SPEC-SEQ-008
       addParticipant: () =>
         adding(() => {
-          const name = newName('参加者');
+          const name = newName(text('Participant', '参加者'));
           if (!runSequence({ kind: 'addParticipant', name })) return;
           const part = { kind: 'participant', id: name } as const;
           set({ selection: part, editing: part });
@@ -753,7 +792,11 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       // @trace SPEC-STATE-008
       addState: (parent) =>
         adding(() => {
-          const id = commitState({ kind: 'addState', name: newName('状態'), parent });
+          const id = commitState({
+            kind: 'addState',
+            name: newName(text('State', '状態')),
+            parent,
+          });
           if (id === null) return;
           const part = { kind: 'state', id } as const;
           set({ selection: part, editing: part });
@@ -814,8 +857,9 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       addStep: (at) =>
         adding(() => {
           const { stepKind } = get();
-          const text = newName(stepKind === 'if' || stepKind === 'while' ? '条件' : '処理');
-          const step = commitActivity({ kind: 'addStep', at, stepKind, text });
+          const isTest = stepKind === 'if' || stepKind === 'while';
+          const name = newName(isTest ? NEW_CONDITION : text('Action', '処理'));
+          const step = commitActivity({ kind: 'addStep', at, stepKind, text: name });
           if (step === null) return;
           const key = { action: '.text', if: '.test0', while: '.test', fork: '', stop: '' }[
             stepKind
@@ -828,7 +872,8 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         adding(() => {
           const owner = () => stepsOf(get().activity?.body ?? EMPTY_BODY)[step]?.step;
           const before = owner();
-          if (commitActivity({ kind: 'addBranch', step, text: newName('条件') }) === null) return;
+          if (commitActivity({ kind: 'addBranch', step, text: newName(NEW_CONDITION) }) === null)
+            return;
           const after = owner();
           if (after?.kind !== 'if' && after?.kind !== 'switch') return;
           const last = after.branches.length - 1;

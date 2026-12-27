@@ -32,7 +32,7 @@ requirements:
   - id: REQ-VSC-03
     text: 日本語を読めない人にも、何ができる拡張機能かが分かること
     reason: 世界中の人に使ってもらうため
-    description: 図の画面の文言は、まだ日本語だけである。
+    description: 図の画面の文言は、表示する言語（LANG）で決める。
     status: implemented
     specs:
       - id: SPEC-VSC-008

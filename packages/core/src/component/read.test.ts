@@ -55,16 +55,16 @@ describe('UT-COMPKIND 図の見分け', () => {
     );
     expect(undrawn).toEqual([
       ...[
-        { line: 2, what: '読めない行' },
-        { line: 3, what: '読めない行' },
+        { line: 2, what: 'unreadable' },
+        { line: 3, what: 'unreadable' },
       ],
       ...[
-        { line: 5, what: 'そのほか' },
-        { line: 6, what: 'そのほか' },
+        { line: 5, what: 'other' },
+        { line: 6, what: 'other' },
       ],
       ...[
-        { line: 9, what: 'メモ' },
-        { line: 10, what: '読めない行' },
+        { line: 9, what: 'note' },
+        { line: 10, what: 'unreadable' },
       ],
     ]);
   });
