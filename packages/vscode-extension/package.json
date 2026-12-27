@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します",
-  "version": "0.21.2",
+  "version": "0.22.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -89,6 +89,22 @@
           "default": true,
           "scope": "resource",
           "description": "クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図のファイルを開いたら、右に図も開く"
+        },
+        "plantumlCanvas.theme": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "enumDescriptions": [
+            "VS Code のテーマに合わせる",
+            "いつも明るい配色にする",
+            "いつも暗い配色にする"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "description": "図の配色"
         }
       }
     },

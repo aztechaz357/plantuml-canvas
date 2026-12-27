@@ -30,18 +30,34 @@
 }
 
 /* VS Code では、OS の設定でなく、VS Code のテーマに合わせる。テーマを変えると、VS Code がこの印を書き換える */
-:root:has(
-  > body:is(
-      [data-vscode-theme-kind="vscode-light"],
-      [data-vscode-theme-kind="vscode-high-contrast-light"]
-    )
+:root:where(
+  :has(
+    > body:is(
+        [data-vscode-theme-kind="vscode-light"],
+        [data-vscode-theme-kind="vscode-high-contrast-light"]
+      )
+  )
 ) {
   color-scheme: light;
 }
 
-:root:has(
-  > body:is([data-vscode-theme-kind="vscode-dark"], [data-vscode-theme-kind="vscode-high-contrast"])
+:root:where(
+  :has(
+    > body:is(
+        [data-vscode-theme-kind="vscode-dark"],
+        [data-vscode-theme-kind="vscode-high-contrast"]
+      )
+  )
 ) {
+  color-scheme: dark;
+}
+
+/* 設定 `plantumlCanvas.theme` で選んだ配色は、VS Code のテーマより優先する。上を `:where()` で弱めてある */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
 }
 

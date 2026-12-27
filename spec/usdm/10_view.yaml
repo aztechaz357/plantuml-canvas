@@ -59,3 +59,5 @@ requirements:
       - id: SPEC-VIEW-012
         kind: constraint
         text: どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く
+      - id: SPEC-VIEW-015
+        text: VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる

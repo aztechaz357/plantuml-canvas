@@ -32,6 +32,8 @@ export type Workbench = {
   readonly diagram: FrameLocator;
   /** 保存したファイルの中身そのもの */
   readonly saved: () => string;
+  /** 利用者の設定を、動いている間に変える */
+  readonly changeSettings: (changed: Record<string, unknown>) => void;
   /** 図が自動で開くのを待つ */
   readonly waitForDiagram: () => Promise<void>;
 };
@@ -108,10 +110,12 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
     for (const [name, text] of Object.entries({ ...others, [fileName]: content }))
       writeFileSync(join(root, 'work', name), text);
-    writeFileSync(
-      join(root, 'user', 'User', 'settings.json'),
-      JSON.stringify({ ...SETTINGS, ...settings }),
-    );
+    const changeSettings = (changed: Record<string, unknown>) =>
+      writeFileSync(
+        join(root, 'user', 'User', 'settings.json'),
+        JSON.stringify({ ...SETTINGS, ...settings, ...changed }),
+      );
+    changeSettings({});
     if (isInstalled) install(root);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
@@ -139,6 +143,7 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
       await use({
         page,
         diagram,
+        changeSettings,
         saved: () => readFileSync(file, 'utf8'),
         waitForDiagram: async () => {
           await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({

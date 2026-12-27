@@ -331,6 +331,35 @@ test.describe('暗いテーマ', () => {
   });
 });
 
+test.describe('暗いテーマで、図だけ明るい配色', () => {
+  test.use({
+    settings: { 'workbench.colorTheme': 'Default Dark Modern', 'plantumlCanvas.theme': 'light' },
+    others: { 'second.pu': uml('class Second') },
+  });
+  // @verifies SPEC-VIEW-015
+  test('ST-VSCODE-15 設定で選んだ配色で開き、設定を変えるとすぐに変わる', async ({ vscode }) => {
+    const { page, diagram, changeSettings } = vscode;
+    const body = diagram.locator('body');
+    const [white, dark] = ['rgb(255, 255, 255)', 'rgb(31, 31, 31)'];
+    await vscode.waitForDiagram();
+    await expect(body).toHaveCSS('background-color', white);
+    changeSettings({ 'plantumlCanvas.theme': 'auto' });
+    await expect(body).toHaveCSS('background-color', dark);
+    changeSettings({ 'plantumlCanvas.theme': 'light' });
+    await expect(body).toHaveCSS('background-color', white);
+
+    // 隠れている間に設定を変えても、見せたときに合っている
+    await page.getByRole('treeitem', { name: 'second.pu' }).dblclick();
+    await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
+    changeSettings({ 'plantumlCanvas.theme': 'dark' });
+    await expect(body).toHaveCSS('background-color', dark);
+    await tabs(vscode).filter({ hasText: '図: sample.puml' }).click();
+    await expect(node(vscode, 'A')).toBeVisible({ timeout: 20_000 });
+    await expect(body).toHaveCSS('background-color', dark);
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
+
 test.describe('長いファイル', () => {
   test.use({
     content: uml(
