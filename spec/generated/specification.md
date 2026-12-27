@@ -188,3 +188,5 @@
 | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](traceability-matrix.md#spec-arch-003)** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](traceability-matrix.md#spec-arch-004)** | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-arch-005"></a>**[SPEC-ARCH-005](traceability-matrix.md#spec-arch-005)** | サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 2 | ✅ 実装済 |
+| <a id="spec-arch-006"></a>**[SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)** | 今の版の変更点が変更履歴にない、または説明の画像がないときは、CI を失敗させる | [REQ-ARCH-02](requirements-spec.md#arch) | 機能 | SA 2 | ✅ 実装済 |
+| <a id="spec-arch-007"></a>**[SPEC-ARCH-007](traceability-matrix.md#spec-arch-007)** | 版のタグを push すると、テストした配布ファイルを Marketplace に鍵なしで公開する。タグと版の番号が違うとき、変更履歴にその版がないとき、main にないコミットのとき、テストに失敗したときは公開しない | [REQ-ARCH-02](requirements-spec.md#arch) | 機能 | SA 2 | ✅ 実装済 |

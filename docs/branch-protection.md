@@ -17,7 +17,7 @@ GitHub の[ルールセット](https://github.com/aztechaz357/plantuml-canvas/ru
 
 ## 鍵の管理
 
-**この保護に鍵は要らない。** GitHub Pages への公開も GitHub Actions の仕組みだけで行うので、今は管理する鍵がなく、`.env` も作っていない。
+**この保護に鍵は要らない。** GitHub Pages と Marketplace への公開も、GitHub Actions の仕組みだけで行うので、今は管理する鍵がなく、`.env` も作っていない。
 
 鍵が必要になったときは、次のように置き場所を決める。
 

@@ -37,6 +37,10 @@ package:
 e2e-vscode:
     corepack pnpm run e2e:vscode
 
+# README の画像と GIF を、今の画面から作り直す（ffmpeg が要る。終わるまでマウスとキーボードに触らない）
+images:
+    corepack pnpm run images
+
 # 要求仕様書・仕様書・テスト仕様書・トレーサビリティマトリクスを作る
 trace:
     corepack pnpm run trace

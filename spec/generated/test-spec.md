@@ -12,7 +12,7 @@
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 277 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 49 |
-| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
+| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 11 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
 
@@ -159,4 +159,7 @@
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
+| <a id="sa-images"></a>SA-IMAGES | **説明の画像**<br>・… の画像がある | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006) | [release.test.ts](../../spec/tests/release.test.ts) |
 | <a id="sa-layer"></a>SA-LAYER | **パッケージの依存の向き**<br>・いろいろな書き方の import を見つける<br>・… は、決めた部品だけを使う | [SPEC-ARCH-001](traceability-matrix.md#spec-arch-001) | [layers.test.ts](../../spec/tests/layers.test.ts) |
+| <a id="sa-notes"></a>SA-NOTES | **公開する前の確認**<br>・その版の変更点だけを取り出す<br>・版の番号と違うタグ「…」では止まる<br>・… の変更点がなければ止まる<br>・今の版の変更点が書いてあり、配布ファイルに入る | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)<br>[SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |
+| <a id="sa-release"></a>SA-RELEASE | **公開の仕組み**<br>・版のタグを付けたときだけ動く<br>・公開できる権限は、公開する処理だけに渡す<br>・main にあるコミットで、版がそろい、テストに通ったものだけを公開する<br>・作り直さず、テストした配布ファイルそのものを、鍵を使わずに公開する | [SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |
