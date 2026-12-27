@@ -7,6 +7,7 @@ import {
 } from '@plantuml-canvas/core';
 import { Panel, useViewport, ViewportPortal } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import type { SequencePart } from '../store/editor-store.ts';
 
@@ -38,6 +39,7 @@ export function SequenceTools() {
       <button type="button" onClick={addParticipant}>
         ＋ 参加者
       </button>
+      <ThemeButton />
       <span className="hint">
         縦の線から線へドラッグでメッセージを追加、項目のドラッグで並べ替え
       </span>

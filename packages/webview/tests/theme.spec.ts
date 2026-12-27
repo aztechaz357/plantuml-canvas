@@ -131,6 +131,26 @@ test('ST-THEME-03 VS Code のテーマの印を、OS の設定より優先する
   expect(seen).toEqual({ light, dark, 'high-contrast': dark, 'high-contrast-light': light });
 });
 
+// @verifies SPEC-VIEW-016
+test('ST-THEME-05 どの種類の図でも、上の欄のボタンで明暗を切り替えられる', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  const code = page.getByRole('textbox', { name: 'コード' });
+  const button = page
+    .getByRole('toolbar', { name: '図への操作' })
+    .getByRole('button', { name: '明暗を切り替える' });
+  for (const [example, shown] of EXAMPLES) {
+    const text = readFileSync(`../../examples/${example}.puml`, 'utf8');
+    await code.fill(text);
+    await expect(page.locator('.editor').getByText(shown, { exact: true }).first()).toBeVisible();
+    await button.click();
+    expect(await paperOf(page), example).toBe(WHITE);
+    await button.click();
+    expect(await paperOf(page), example).toBe(DARK);
+    await expect(code).toHaveValue(text.replaceAll('\r\n', '\n'));
+  }
+});
+
 // @verifies SPEC-VIEW-015
 test('ST-THEME-04 設定で選んだ配色を、VS Code のテーマの印より優先する', async ({ page }) => {
   await page.goto('/');

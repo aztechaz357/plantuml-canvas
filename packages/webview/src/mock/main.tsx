@@ -27,6 +27,15 @@ const host = createMockHost(
 );
 const store = createEditorStore({ post: later((m) => host.receive(m)), measure: measureText });
 
+/** ブラウザ版では、開いている間だけ覚える */
+function toggleTheme() {
+  const { dataset } = document.documentElement;
+  const isDark = dataset.theme
+    ? dataset.theme === 'dark'
+    : matchMedia('(prefers-color-scheme: dark)').matches;
+  dataset.theme = isDark ? 'light' : 'dark';
+}
+
 function CodeEditor() {
   const [text, setText] = useState(host.getText());
   onText = setText;
@@ -51,7 +60,7 @@ createRoot(root).render(
   <StrictMode>
     <main className="mock">
       <CodeEditor />
-      <App store={store} />
+      <App store={store} onToggleTheme={toggleTheme} />
     </main>
   </StrictMode>,
 );
