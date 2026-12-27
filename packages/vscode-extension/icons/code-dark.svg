@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>コードを横に開く</title>
+  <rect width="16" height="16" rx="3" fill="#a83a83" />
+  <g fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5L2.5 8L5 11M11 5l2.5 3L11 11" stroke="#fff" />
+    <path d="M9 4l-2 8" stroke="#efc6de" />
+  </g>
+</svg>

@@ -13,7 +13,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 121 | 121 |
 | 実装済みの仕様 → 実装（制約を除く） | 115 | 115 |
-| テスト → 仕様 | 159 | 159 |
+| テスト → 仕様 | 160 | 160 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -180,8 +180,8 @@
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-001"></a>**[SPEC-VSC-001](specification.md#spec-vsc-001)** .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | — | [ST-VSCODE-07](test-spec.md#st-vscode-07)<br>[UT-MANIFEST](test-spec.md#ut-manifest) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**[SPEC-VSC-002](specification.md#spec-vsc-002)** エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](test-spec.md#st-vscode-01) | ✅ |
-| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**[SPEC-VSC-003](specification.md#spec-vsc-003)** 図だけを開いた所からも、コードを横に開ける | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-07](test-spec.md#st-vscode-07) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-002"></a>**[SPEC-VSC-002](specification.md#spec-vsc-002)** エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](test-spec.md#st-vscode-01)<br>[UT-TITLEICON](test-spec.md#ut-titleicon) | ✅ |
+| [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-003"></a>**[SPEC-VSC-003](specification.md#spec-vsc-003)** 図だけを開いた所からも、コードを横に開ける | [openBeside](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-07](test-spec.md#st-vscode-07)<br>[UT-TITLEICON](test-spec.md#ut-titleicon) | ✅ |
 | [REQ-VSC-01](requirements-spec.md#vsc) | <a id="spec-vsc-004"></a>**[SPEC-VSC-004](specification.md#spec-vsc-004)** 配布ファイル（.vsix）を入れるだけで使える | — | [ST-VSCODE-08](test-spec.md#st-vscode-08) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](specification.md#spec-vsc-005)** PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [openBeside](../../packages/vscode-extension/src/open-beside.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[ST-VSCODE-10](test-spec.md#st-vscode-10) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](specification.md#spec-vsc-006)** 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](test-spec.md#st-vscode-01)<br>[ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[UT-AUTOOPEN](test-spec.md#ut-autoopen) | ✅ |
@@ -387,8 +387,8 @@
 | 仕様 | [auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | UT | ST | SA |
 |---|---|---|---|---|---|
 | [SPEC-VSC-001](#spec-vsc-001) |  |  | 1 | 1 |  |
-| [SPEC-VSC-002](#spec-vsc-002) |  | ● |  | 1 |  |
-| [SPEC-VSC-003](#spec-vsc-003) |  | ● |  | 1 |  |
+| [SPEC-VSC-002](#spec-vsc-002) |  | ● | 1 | 1 |  |
+| [SPEC-VSC-003](#spec-vsc-003) |  | ● | 1 | 1 |  |
 | [SPEC-VSC-004](#spec-vsc-004) |  |  |  | 1 |  |
 | [SPEC-VSC-005](#spec-vsc-005) |  | ● |  | 2 |  |
 | [SPEC-VSC-006](#spec-vsc-006) | ● | ● | 1 | 2 |  |

@@ -31,6 +31,7 @@
   "files": [
     "dist/extension.cjs",
     "media",
+    "icons",
     "LICENSE",
     "CHANGELOG.md",
     "icon.png"
@@ -113,13 +114,19 @@
         "command": "plantumlCanvas.openDiagram",
         "title": "図エディタを横に開く",
         "category": "PlantUML Canvas",
-        "icon": "$(type-hierarchy)"
+        "icon": {
+          "light": "icons/diagram-light.svg",
+          "dark": "icons/diagram-dark.svg"
+        }
       },
       {
         "command": "plantumlCanvas.openCode",
         "title": "コードを横に開く",
         "category": "PlantUML Canvas",
-        "icon": "$(code)"
+        "icon": {
+          "light": "icons/code-light.svg",
+          "dark": "icons/code-dark.svg"
+        }
       }
     ],
     "menus": {
