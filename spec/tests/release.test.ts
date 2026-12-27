@@ -73,7 +73,8 @@ describe('SA-RELEASE 公開の仕組み', () => {
     const publish = commands('publish').find((run) => run.includes('vsce publish')) ?? '';
     const vsce = publish.slice(0, publish.indexOf(' publish '));
     expect(execSync(`${vsce} --version`, { cwd: root, encoding: 'utf8' })).toMatch(/^\d+\.\d+/);
-  }, 30_000);
+    // ふだんは数秒。ほかの検査と同時に動いて、PC が混むと延びる
+  }, 120_000);
 });
 
 // @verifies SPEC-ARCH-006

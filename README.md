@@ -1,6 +1,6 @@
 # plantuml-canvas
 
-PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、テキストと図の両方から編集する VS Code 拡張機能（開発中）。
+PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、テキストと図の両方から編集する VS Code 拡張機能。
 
 ![コードを打つと図に部品が増え、図で名前を変えて線を引くと、コードが変わる](docs/images/guide.gif)
 
@@ -12,14 +12,13 @@ PlantUML のクラス図・シーケンス図・アクティビティ図・状�
 
 ## 入れ方
 
-配布ファイル（`plantuml-canvas.vsix`）を作り、VS Code に入れます。入れた後は、開いている VS Code のウィンドウを読み込み直します。
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) から入れます。VS Code の拡張機能の画面で「PlantUML Canvas」を探すか、次を実行します。
 
 ```sh
-just package
-code --install-extension plantuml-canvas.vsix
+code --install-extension aztechaz357.plantuml-canvas
 ```
 
-VS Code の拡張機能の画面の「…」から「VSIX からのインストール…」を選んでも入れられます。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.plantuml-canvas` を実行します。
+まだ公開していない版を試すときは、`just package` で配布ファイル（`plantuml-canvas.vsix`）を作り、`code --install-extension plantuml-canvas.vsix` で入れて、ウィンドウを読み込み直します。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.plantuml-canvas` を実行します。
 
 ## 文書
 
