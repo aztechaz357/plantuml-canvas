@@ -56,7 +56,7 @@ const ACTIONS: Readonly<Record<Exclude<ActionShape, ';'>, (w: number, h: number)
 
 const FOLD = 8;
 
-// @trace SPEC-ACT-002 SPEC-ACT-004 SPEC-ACT-007
+// @trace SPEC-ACT-002 SPEC-ACT-004 SPEC-ACT-007 SPEC-ACT-014
 function Shape({ mark, shape, width: w, height: h }: PlacedMark) {
   const [cx, cy] = [w / 2, h / 2];
   switch (mark) {
@@ -82,11 +82,8 @@ function Shape({ mark, shape, width: w, height: h }: PlacedMark) {
     case 'connector':
       return <circle cx={cx} cy={cy} r={cx - 1} />;
     case 'merge':
+    case 'test':
       return <path d={`M${cx} 0L${w} ${cy}L${cx} ${h}L0 ${cy}Z`} />;
-    case 'test': {
-      const tip = Math.min(12, w / 2);
-      return <path d={`M${tip} 0H${w - tip}L${w} ${cy}L${w - tip} ${h}H${tip}L0 ${cy}Z`} />;
-    }
     case 'note':
       return <path d={`M0 0H${w - FOLD}L${w} ${FOLD}V${h}H0ZM${w - FOLD} 0V${FOLD}H${w}`} />;
     case 'action':
@@ -161,7 +158,7 @@ const Mark = (placed: PlacedMark) => {
 
 const ARROW = 9;
 
-// @trace SPEC-ACT-003
+// @trace SPEC-ACT-003 SPEC-ACT-014
 function Wire({ wire, isFirst }: { wire: PlacedWire; isFirst: boolean }) {
   const say = useSay();
   const { points, label, style, hasHead, flow } = wire;
@@ -183,7 +180,7 @@ function Wire({ wire, isFirst }: { wire: PlacedWire; isFirst: boolean }) {
       {hasHead && before && last && (
         <path
           className="head"
-          d={`M0 0L${-ARROW} -5L${-ARROW} 5Z`}
+          d={`M${-ARROW} -5L0 0L${-ARROW} 5`}
           transform={`translate(${last.x} ${last.y}) rotate(${angle})`}
         />
       )}

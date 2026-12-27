@@ -2,6 +2,14 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.27.0
+
+- Diagrams now follow the [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) notation. Your code is not changed
+  - Class diagrams: abstract class names are in italics, `enum` is shown as `«enumeration»`, attributes and operations are in separate compartments, and the names of static members are underlined
+  - Component diagrams: dependencies and associations have open arrowheads, and a package with contents has its name in the tab at the top left
+  - Activity diagrams: conditions are diamonds, and the text on their branches is in square brackets, such as `[yes]`
+  - Arrows in state and activity diagrams have open arrowheads
+
 ## 0.26.0
 
 - A new button above the diagram, **Check with PlantUML**, shows how PlantUML itself draws your code, along with any errors it reports. PlantUML is built into the extension, so you need neither Java nor a server, and your code is never sent anywhere. This makes the download about 2.5 MB

@@ -148,7 +148,7 @@ function StateBox({ data: { state, header, splits, isSelected } }: NodeProps<Sta
   );
 }
 
-const ARROW = 'M0 0L-11 -5L-8 0L-11 5Z';
+const ARROW = 'M-11 -5.5L0 0L-11 5.5';
 const CROSS = 'M-12 -5L-2 5M-12 5L-2 -5';
 const at = ({ x, y, angle }: StatePath['start']) => `translate(${x} ${y}) rotate(${angle})`;
 
@@ -161,7 +161,7 @@ function EndMark({ mark, tip }: { mark: Transition['fromMark']; tip: StatePath['
   );
 }
 
-// @trace SPEC-STATE-003 SPEC-STATE-012
+// @trace SPEC-STATE-003 SPEC-STATE-012 SPEC-STATE-015
 function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
   const say = useSay();
   const isEditing = useEditor((s) => s.editing?.kind === 'transition' && s.editing.id === id);

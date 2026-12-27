@@ -18,6 +18,7 @@ function cloudPath({ width: w, height: h }: Size): string {
   return `M${left} ${top}${side([left, top], [right, top])}${side([right, top], [right, bottom])}${side([right, bottom], [left, bottom])}${side([left, bottom], [left, top])}Z`;
 }
 
+const rect = ({ width: w, height: h }: Size) => `M0 0H${w}V${h}H0Z`;
 const roundRect = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}h${w - r * 2}a${r} ${r} 0 0 1 ${r} ${r}v${h - r * 2}a${r} ${r} 0 0 1 ${-r} ${r}h${r * 2 - w}a${r} ${r} 0 0 1 ${-r} ${-r}v${r * 2 - h}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
 
@@ -27,12 +28,13 @@ const componentIcon = (w: number) =>
 const pageIcon = (w: number) => `M${w - 22} 6h8l5 5v10h-13zM${w - 14} 6v5h5`;
 
 /** 種類ごとの形。はじめの 1 本が、塗りつぶす縁 */
-function pathsOf(kind: ComponentKind, { width: w, height: h }: Size): readonly string[] {
+function pathsOf(kind: ComponentKind, size: Size, tab?: Size): readonly string[] {
+  const { width: w, height: h } = size;
   switch (kind) {
     case 'component':
-      return [roundRect(0, 0, w, h, 3), componentIcon(w)];
+      return [rect(size), componentIcon(w)];
     case 'artifact':
-      return [roundRect(0, 0, w, h, 3), pageIcon(w)];
+      return [rect(size), pageIcon(w)];
     case 'database':
       return [
         `M0 8C0 -2.6 ${w} -2.6 ${w} 8V${h - 8}C${w} ${h + 2.6} 0 ${h + 2.6} 0 ${h - 8}Z`,
@@ -52,15 +54,12 @@ function pathsOf(kind: ComponentKind, { width: w, height: h }: Size): readonly s
       return [cloudPath({ width: w, height: h })];
     case 'folder':
     case 'package': {
-      const tab = Math.min(w * 0.45, 70);
-      return [
-        `M0 3a3 3 0 0 1 3 -3H${tab - 8}L${tab} 14H${w - 3}a3 3 0 0 1 3 3V${h - 3}a3 3 0 0 1 -3 3H3a3 3 0 0 1 -3 -3Z`,
-        `M0 14H${tab}`,
-      ];
+      const { width: right, height: low } = tab ?? { width: Math.min(w * 0.45, 70), height: 14 };
+      return [`M0 0H${right - 8}L${right} ${low}H${w}V${h}H0Z`, `M0 ${low}H${right}`];
     }
     case 'frame': {
-      const tab = Math.min(w * 0.35, 48);
-      return [roundRect(0, 0, w, h, 2), `M0 14H${tab - 8}L${tab} 6V0`];
+      const label = Math.min(w * 0.35, 48);
+      return [rect(size), `M0 14H${label - 8}L${label} 6V0`];
     }
     case 'file':
       return [`M0 0H${w - 12}L${w} 12V${h}H0Z`, `M${w - 12} 0V12H${w}`];
@@ -87,7 +86,7 @@ function pathsOf(kind: ComponentKind, { width: w, height: h }: Size): readonly s
     case 'label':
       return [];
     default:
-      return [roundRect(0, 0, w, h, 3)];
+      return [rect(size)];
   }
 }
 
@@ -106,8 +105,9 @@ export function ComponentShapeView({
   width,
   height,
   isFigure,
-}: Size & { kind: ComponentKind; isFigure: boolean }) {
-  const paths = (isFigure ? FIGURES[kind] : undefined) ?? pathsOf(kind, { width, height });
+  tab,
+}: Size & { kind: ComponentKind; isFigure: boolean; tab?: Size }) {
+  const paths = (isFigure ? FIGURES[kind] : undefined) ?? pathsOf(kind, { width, height }, tab);
   return (
     <svg className="shape" width={width} height={height} aria-hidden="true">
       {paths.map((d, i) => (
@@ -132,7 +132,7 @@ const socket = (x: number, r: number) => {
 };
 /** 右を向いた矢印の頭。先が (0, 0) */
 const HEADS: Record<Exclude<LinkHead, 'none'>, HeadShape> = {
-  arrow: { trim: 6, path: 'M0 0L-11 -5L-8 0L-11 5Z', style: 'filled' },
+  arrow: { trim: 0, path: 'M-11 -5.5L0 0L-11 5.5', style: 'line' },
   thinArrow: { trim: 0, path: 'M-10 -5L0 0L-10 5', style: 'line' },
   triangle: { trim: 13, path: 'M0 0L-13 -7V7Z', style: 'hollow' },
   diamond: { trim: 16, path: 'M0 0L-8 -5L-16 0L-8 5Z', style: 'hollow' },
@@ -147,7 +147,7 @@ const HEADS: Record<Exclude<LinkHead, 'none'>, HeadShape> = {
 };
 export const headTrim = (head: LinkHead) => (head === 'none' ? 0 : HEADS[head].trim);
 
-// @trace SPEC-COMP-004
+// @trace SPEC-COMP-004 SPEC-COMP-015
 export function Head({ head, transform }: { head: LinkHead; transform: string }) {
   if (head === 'none') return null;
   const { path, style } = HEADS[head];

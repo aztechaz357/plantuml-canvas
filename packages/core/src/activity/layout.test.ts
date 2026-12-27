@@ -61,6 +61,43 @@ describe('UT-ACTLAYOUT アクティビティ図の配置', () => {
     expect(layout.marks.filter((m) => m.mark === 'merge')).toHaveLength(1);
   });
 
+  // @verifies SPEC-ACT-014
+  it('分かれる線の文だけを角括弧で囲み、囲んであれば重ねない', () => {
+    const texts = (...lines: string[]) =>
+      labels(arrange(lines))
+        .map((l) => l.text.join('|'))
+        .sort();
+    expect(
+      texts(
+        'if (q) then (y)',
+        ':A;',
+        '(e) elseif (r) then ([z])',
+        'else (n)',
+        'endif',
+        '-> 次;',
+        ':B;',
+      ),
+    ).toEqual(['[e]', '[n]', '[y]', '[z]', '次']);
+    expect(texts('while (q) is (y)', ':A;', 'endwhile (n)')).toEqual(['[n]', '[y]']);
+    expect(texts('repeat', ':A;', 'repeat while (q) is (y\\nz) not (n)')).toEqual(['[n]', '[y|z]']);
+    expect(texts('switch (q)', 'case (1)', ':A;', 'case (2)', ':B;', 'endswitch')).toEqual([
+      '[1]',
+      '[2]',
+    ]);
+  });
+
+  // @verifies SPEC-ACT-014
+  it('条件の文の四隅が、ひし形の内側に入る', () => {
+    for (const q of ['q', '長い条件の文です？', '1 行目\\n2 行目\\n3 行目']) {
+      const layout = arrange([`if (${q}) then (y)`, ':A;', 'endif']);
+      const mark = layout.marks.find((m) => m.mark === 'test');
+      if (!mark) throw new Error('条件がない');
+      const width = Math.max(...mark.text.map(measure));
+      const height = mark.text.length * ACTIVITY_LINE;
+      expect(width / mark.width + height / mark.height).toBeLessThan(1);
+    }
+  });
+
   it('終わった枝からは、線を出さない', () => {
     const layout = arrange(['if (q) then (y)', 'stop', 'else (n)', ':B;', 'endif', ':C;']);
     expect(layout.marks.some((m) => m.mark === 'merge')).toBe(false);

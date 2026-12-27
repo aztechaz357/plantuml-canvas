@@ -195,7 +195,9 @@ describe('UT-ACTTEXT 文を変える', () => {
       id ? (activityText(read.activity, id)?.written ?? null) : null;
     const tests = marks.filter((m) => m.mark === 'test' || m.mark === 'action');
     expect(tests.map((m) => textOf(m.part?.text))).toEqual(['a', 'd', 'h']);
-    for (const { label, flow } of wires) if (label) expect(textOf(flow?.text)).toBe(label.text[0]);
+    // 分かれる線の文は、図では角括弧で囲む
+    for (const { label, flow } of wires)
+      if (label) expect([`[${textOf(flow?.text)}]`, textOf(flow?.text)]).toContain(label.text[0]);
     // 本文に当たる所がないのは、elseif の枝を合わせた後の線だけ
     expect(wires.filter((w) => !w.flow)).toHaveLength(1);
   });

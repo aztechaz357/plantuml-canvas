@@ -151,6 +151,13 @@ type Block = {
   breaks: Spot[];
 };
 
+// @trace SPEC-ACT-014
+/** 分かれる線の文を、UML のガードの形 `[はい]` にする。本文で囲んであれば、そのまま */
+const guard = (text: Texts): Texts =>
+  text.length === 0 || (text[0]?.startsWith('[') && text.at(-1)?.endsWith(']'))
+    ? text
+    : text.map((t, i) => (i === 0 ? '[' : '') + t + (i === text.length - 1 ? ']' : ''));
+
 const emptyBlock = (): Block => ({
   ...{ height: 0, extents: new Map(), entry: null, exit: null },
   ...{ marks: [], wires: [], bars: [], groups: [], breaks: [] },
@@ -287,7 +294,8 @@ class Arranger {
   testSize(text: Texts): Size {
     if (text.length === 0) return { width: MERGE, height: MERGE };
     const { width, height } = this.textSize(text);
-    return { width: width + 36, height: height + 12 };
+    // 文の四隅が、ひし形の辺の内側に入る大きさ
+    return { width: Math.ceil(width / 0.6) + 12, height: Math.ceil(height / 0.4) + 4 };
   }
 
   /** 縦の線だけを足す。文があれば、入る長さにする。 */
@@ -452,12 +460,12 @@ class Arranger {
     const [first, second] = branches.slice(index);
     const bodyOf = (branch: ActivityBranch | undefined, i: number) =>
       this.body(branch?.body ?? NOTHING, lane, branch ? this.startOf(step, i, `label${i}`) : null);
-    const own = { label: first?.label ?? [], block: bodyOf(first, index) };
+    const own = { label: guard(first?.label ?? []), block: bodyOf(first, index) };
     const next = index + 1;
     const other =
       second?.test == null
-        ? { label: second?.label ?? [], block: bodyOf(second, next) }
-        : { label: second.lead, block: this.branches(step, branches, next) };
+        ? { label: guard(second?.label ?? []), block: bodyOf(second, next) }
+        : { label: guard(second.lead), block: this.branches(step, branches, next) };
     // `elseif` へ入る線には、処理を足せない
     if (second?.test != null && other.block.entry)
       other.block.entry = {
@@ -472,7 +480,7 @@ class Arranger {
 
   fan(step: ActivityStep & { readonly kind: 'switch' }): Block {
     const columns = step.branches.map(({ label, body }, i) => ({
-      label,
+      label: guard(label),
       block: this.body(body, step.lane, this.startOf(step, i, `label${i}`)),
     }));
     const at = { ...step, part: this.partOf(step, 'test') };
@@ -649,7 +657,8 @@ class Arranger {
 
   // @trace SPEC-ACT-004
   whileLoop(step: ActivityStep & { readonly kind: 'while' }): Block {
-    const { lane, test, yes, no, body } = step;
+    const { lane, test, body } = step;
+    const [yes, no] = [guard(step.yes), guard(step.no)];
     const inner = this.body(body, lane, this.startOf(step, 0, 'yes'));
     const { breaks } = inner;
     inner.breaks = [];
@@ -706,7 +715,8 @@ class Arranger {
 
   // @trace SPEC-ACT-004
   repeatLoop(step: ActivityStep & { readonly kind: 'repeat' }): Block {
-    const { lane, line, first, test, yes, no, body } = step;
+    const { lane, line, first, test, body } = step;
+    const [yes, no] = [guard(step.yes), guard(step.no)];
     const inner = this.body(body, lane, this.startOf(step, 0));
     const { breaks } = inner;
     inner.breaks = [];
