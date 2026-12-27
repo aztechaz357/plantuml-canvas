@@ -5,7 +5,7 @@
 }
 
 .activity text {
-  fill: #1f2430;
+  fill: var(--ink);
   text-anchor: middle;
   white-space: pre;
 }
@@ -13,7 +13,7 @@
 .activity .mark circle,
 .activity .mark path,
 .activity .mark rect {
-  fill: #f0f1fe;
+  fill: var(--shape);
   stroke: var(--border);
   stroke-width: 1.5;
 }
@@ -26,18 +26,18 @@
 .activity .stop circle,
 .activity .end circle,
 .activity .end path {
-  fill: #fff;
+  fill: var(--paper);
   stroke: var(--line);
 }
 
 .activity .test path,
 .activity .merge path {
-  fill: #fff;
+  fill: var(--paper);
 }
 
 .activity .note path {
-  fill: #fff8d8;
-  stroke: #c2ab55;
+  fill: var(--note);
+  stroke: var(--note-edge);
   stroke-width: 1;
 }
 
@@ -72,8 +72,8 @@
 
 /* 囲みとレーン */
 .activity .group rect {
-  fill: rgb(243 244 248 / 60%);
-  stroke: #7d8397;
+  fill: color-mix(in srgb, var(--panel) 60%, transparent);
+  stroke: var(--edge-strong);
 }
 
 .activity .group text,
@@ -82,16 +82,16 @@
 }
 
 .activity .lane rect {
-  fill: #fff;
-  stroke: #c9cdd8;
+  fill: var(--paper);
+  stroke: var(--edge);
 }
 
 .activity .lane.odd .body {
-  fill: #f8f9fc;
+  fill: var(--panel);
 }
 
 .activity .lane .lane-head {
-  fill: #e8eafc;
+  fill: var(--shape-head);
 }
 
 /* 押せるもの。線の間は、図を動かせるように残す */

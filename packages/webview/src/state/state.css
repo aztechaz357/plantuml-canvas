@@ -5,7 +5,7 @@
   flex-direction: column;
   width: 100%;
   height: 100%;
-  color: #1f2430;
+  color: var(--ink);
   font-size: 14px;
   text-align: center;
   white-space: pre;
@@ -24,19 +24,19 @@
 
 .state-node.state-state {
   border-radius: 10px;
-  background: #f0f1fe;
+  background: var(--shape);
   /* 枠線で中の高さが減らないように、影で描く */
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
 
 /* 入れ子の状態 */
 .state-node.composite {
-  background: #fafaff;
+  background: var(--shape-group);
 }
 
 .state-node.composite strong {
   border-radius: 10px 10px 0 0;
-  background: #e8eafc;
+  background: var(--shape-head);
   box-shadow: inset 0 0 0 1.5px var(--border);
 }
 
@@ -74,7 +74,7 @@
 
 .state-end {
   border: 1.5px solid var(--line);
-  background: radial-gradient(circle, var(--line) 0 6.5px, #fff 7.5px);
+  background: radial-gradient(circle, var(--line) 0 6.5px, var(--paper) 7.5px);
 }
 
 .state-history,
@@ -82,25 +82,25 @@
   align-items: center;
   justify-content: center;
   border: 1.5px solid var(--border);
-  background: #f0f1fe;
+  background: var(--shape);
   font-size: 13px;
 }
 
 .state-entry {
   border: 1.5px solid var(--line);
-  background: #fff;
+  background: var(--paper);
 }
 
 .state-node > svg {
   display: block;
   overflow: visible;
-  fill: #f0f1fe;
+  fill: var(--shape);
   stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .state-exit > svg {
-  fill: #fff;
+  fill: var(--paper);
   stroke: var(--line);
 }
 
@@ -123,7 +123,7 @@
 .component-node .react-flow__handle {
   width: 11px;
   height: 11px;
-  border: 1.5px solid #fff;
+  border: 1.5px solid var(--paper);
   background: var(--border);
   opacity: 0;
 }
@@ -163,7 +163,7 @@
 }
 
 .transition .mark-circle {
-  fill: #fff;
+  fill: var(--paper);
   stroke: var(--line);
 }
 
@@ -171,7 +171,7 @@
   position: absolute;
   padding: 1px 5px;
   border-radius: 3px;
-  background: rgb(255 255 255 / 88%);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
   font-size: 14px;
   text-align: center;
   white-space: pre;
@@ -180,7 +180,7 @@
 }
 
 .transition-label.selected {
-  color: #a34f06;
+  color: var(--accent);
 }
 
 .transition-label .label-field {
@@ -202,10 +202,10 @@
   box-sizing: border-box;
   height: 100%;
   padding: 5px 13px;
-  border: 1px solid #c2ab55;
-  color: #1f2430;
+  border: 1px solid var(--note-edge);
+  color: var(--ink);
   /* 右上の折り目 */
-  background: linear-gradient(225deg, #c2ab55 0 7px, #fff8d8 7px);
+  background: linear-gradient(225deg, var(--note-edge) 0 7px, var(--note) 7px);
   font-size: 14px;
   white-space: pre;
 }
@@ -216,6 +216,6 @@
 }
 
 .note-line .react-flow__edge-path {
-  stroke: #c2ab55;
+  stroke: var(--note-edge);
   stroke-dasharray: 3 3;
 }

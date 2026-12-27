@@ -1,0 +1,56 @@
+/* 色は、ここだけに書く。それぞれ、明るい配色の色と暗い配色の色 */
+:root {
+  color-scheme: light dark;
+  /* 文字 */
+  --ink: light-dark(#1f2430, #e3e6ee);
+  --muted: light-dark(#5a6072, #a9afbf);
+  --danger: light-dark(#9a2a00, #ff9d7d);
+  --accent: light-dark(#a34f06, #ffb26b);
+  /* 図の背景 */
+  --paper: light-dark(#ffffff, #1f1f1f);
+  /* 囲みや欄の背景 */
+  --panel: light-dark(#f6f7f9, #2a2b31);
+  --panel-strong: light-dark(#e4e7ef, #3a3c46);
+  /* 箱と印 */
+  --shape: light-dark(#f0f1fe, #2c2e48);
+  --shape-group: light-dark(#fafaff, #25262d);
+  --shape-head: light-dark(#e8eafc, #363959);
+  --interface: light-dark(#e6f5ee, #213c31);
+  /* メモ */
+  --note: light-dark(#fff8d8, #40391d);
+  --note-edge: light-dark(#c2ab55, #a18d45);
+  /* 枠の線 */
+  --edge: light-dark(#c5cad4, #4d505c);
+  --edge-strong: light-dark(#7d8397, #8b91a4);
+  /* 選んだもの・線・箱の枠 */
+  --selected: light-dark(#e07a1f, #f0913c);
+  --line: light-dark(#4a5063, #b6bccc);
+  --border: light-dark(#6a6fdc, #8d92f2);
+  --shadow: light-dark(rgb(31 36 48 / 12%), rgb(0 0 0 / 45%));
+}
+
+/* VS Code では、OS の設定でなく、VS Code のテーマに合わせる。テーマを変えると、VS Code がこの印を書き換える */
+:root:has(
+  > body:is(
+      [data-vscode-theme-kind="vscode-light"],
+      [data-vscode-theme-kind="vscode-high-contrast-light"]
+    )
+) {
+  color-scheme: light;
+}
+
+:root:has(
+  > body:is([data-vscode-theme-kind="vscode-dark"], [data-vscode-theme-kind="vscode-high-contrast"])
+) {
+  color-scheme: dark;
+}
+
+/* React Flow の部品も、同じ配色にする */
+.react-flow {
+  --xy-background-color: var(--paper);
+  color-scheme: inherit;
+}
+
+.react-flow__attribution a {
+  color: var(--muted);
+}

@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 110 | 110 |
-| 実装済みの仕様 → 実装（制約を除く） | 105 | 105 |
-| テスト → 仕様 | 133 | 133 |
-| 計画中の仕様 | 6 | — |
+| 実装済みの仕様 → テスト | 112 | 112 |
+| 実装済みの仕様 → 実装（制約を除く） | 106 | 106 |
+| テスト → 仕様 | 137 | 137 |
+| 計画中の仕様 | 5 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -32,7 +32,8 @@
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-008"></a>**[SPEC-VIEW-008](specification.md#spec-view-008)** どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | — | [UT-ANYTEXT](test-spec.md#ut-anytext)<br>[UT-DRAFT](test-spec.md#ut-draft) | ✅ |
 | [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-009"></a>**[SPEC-VIEW-009](specification.md#spec-view-009)** クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [findDiagram](../../packages/core/src/parser/parse.ts)<br>[Editor](../../packages/webview/src/App.tsx) | [ST-VIEW-04](test-spec.md#st-view-04)<br>[UT-RAW](test-spec.md#ut-raw) | ✅ |
 | [REQ-VIEW-03](requirements-spec.md#view) | <a id="spec-view-010"></a>**[SPEC-VIEW-010](specification.md#spec-view-010)** PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [findSequence](../../packages/core/src/parser/sequence.ts) | [ST-SEQ-01](test-spec.md#st-seq-01)<br>[UT-SEQUENCE](test-spec.md#ut-sequence) | ✅ |
-| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-011"></a>**[SPEC-VIEW-011](specification.md#spec-view-011)** VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | — | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-011"></a>**[SPEC-VIEW-011](specification.md#spec-view-011)** VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [App](../../packages/webview/src/App.tsx) | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02)<br>[ST-THEME-03](test-spec.md#st-theme-03)<br>[ST-VSCODE-12](test-spec.md#st-vscode-12) | ✅ |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-012"></a>**[SPEC-VIEW-012](specification.md#spec-view-012)** どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | — | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -214,6 +215,8 @@
 | [SPEC-VIEW-008](#spec-view-008) |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |
 | [SPEC-VIEW-009](#spec-view-009) |  |  | ● |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-VIEW-010](#spec-view-010) |  |  |  |  | ● |  |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  | ● |  |  |  |  |  |  |  | 4 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 
 ### EDIT — 図からの編集
 
@@ -431,7 +434,7 @@
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
 | [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001) |
 | [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
-| [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009) |
+| [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-011](#spec-view-011) |
 | [packages/webview/src/activity/ActivityBar.tsx](../../packages/webview/src/activity/ActivityBar.tsx) | [SPEC-ACT-010](#spec-act-010) |
 | [packages/webview/src/activity/ActivityDiagram.tsx](../../packages/webview/src/activity/ActivityDiagram.tsx) | [SPEC-ACT-002](#spec-act-002)、[SPEC-ACT-003](#spec-act-003)、[SPEC-ACT-004](#spec-act-004)、[SPEC-ACT-005](#spec-act-005)、[SPEC-ACT-007](#spec-act-007)、[SPEC-ACT-009](#spec-act-009)、[SPEC-ACT-011](#spec-act-011) |
 | [packages/webview/src/component/ComponentBar.tsx](../../packages/webview/src/component/ComponentBar.tsx) | [SPEC-COMP-009](#spec-comp-009)、[SPEC-COMP-012](#spec-comp-012)、[SPEC-COMP-014](#spec-comp-014) |

@@ -287,3 +287,20 @@ test.describe('シーケンス図', () => {
     await expect(page.locator('.tab.dirty')).toHaveCount(0);
   });
 });
+
+test.describe('暗いテーマ', () => {
+  test.use({ settings: { 'workbench.colorTheme': 'Default Dark Modern' } });
+  // @verifies SPEC-VIEW-011
+  test('ST-VSCODE-12 テーマに合わせた配色で開き、切り替えるとすぐに変わる', async ({ vscode }) => {
+    const { page, diagram } = vscode;
+    await vscode.waitForDiagram();
+    const body = diagram.locator('body');
+    await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
+    await page.keyboard.press('F1');
+    await page.keyboard.type('Toggle between Light/Dark Themes');
+    await page.keyboard.press('Enter');
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(node(vscode, 'A')).toBeVisible();
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});

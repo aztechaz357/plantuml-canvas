@@ -11,7 +11,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 278 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 49 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 53 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -134,6 +134,9 @@
 | <a id="st-state-03"></a>ST-STATE-03 | ドラッグで遷移を足し、文を変え、消せる | [SPEC-STATE-011](traceability-matrix.md#spec-state-011)<br>[SPEC-STATE-012](traceability-matrix.md#spec-state-012)<br>[SPEC-STATE-013](traceability-matrix.md#spec-state-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-state-04"></a>ST-STATE-04 | 状態に付くメモ、遷移に付くメモ、浮いたメモを表示する | [SPEC-STATE-009](traceability-matrix.md#spec-state-009) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-state-05"></a>ST-STATE-05 | 状態をドラッグした位置が本文に残り、開き直しても同じ所に出る | [SPEC-STATE-014](traceability-matrix.md#spec-state-014)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-theme-01"></a>ST-THEME-01 | 明るい配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
+| <a id="st-theme-02"></a>ST-THEME-02 | 暗い配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
+| <a id="st-theme-03"></a>ST-THEME-03 | VS Code のテーマの印を、OS の設定より優先する | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-view-01"></a>ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-02"></a>ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-03"></a>ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -154,6 +157,7 @@
 | <a id="st-vscode-09"></a>ST-VSCODE-09 | 開くと図も右に開き、閉じたら開き直さず、次のファイルの図は同じ列に開く | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-10"></a>ST-VSCODE-10 | 図が自動で開き、コードに合わせて変わる | [SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)<br>[SPEC-SEQ-001](traceability-matrix.md#spec-seq-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-11"></a>ST-VSCODE-11 | シーケンス図を変えると文書が変わり、保存できる | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SEQ-008](traceability-matrix.md#spec-seq-008)<br>[SPEC-SEQ-013](traceability-matrix.md#spec-seq-013) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| <a id="st-vscode-12"></a>ST-VSCODE-12 | テーマに合わせた配色で開き、切り替えるとすぐに変わる | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 
