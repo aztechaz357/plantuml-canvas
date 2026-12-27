@@ -10,7 +10,7 @@ const tabs = ({ page }: Workbench) => page.locator('.tab');
 
 /** 図のクラスの名前を変える。図を開いた直後は、カーソルが移って欄が閉じることがあるので、やり直す */
 async function rename(vscode: Workbench, id: string, name: string) {
-  const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
+  const field = vscode.diagram.getByRole('textbox', { name: 'Class name' });
   await expect(async () => {
     // 欄は、閉じるときに名前を確定する。Enter の前に閉じても、変わっていればよい
     if (await node(vscode, name).isVisible()) return;
@@ -28,13 +28,13 @@ test.describe('自動で開かない設定', () => {
   test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({
     vscode,
   }) => {
-    const button = vscode.page.getByRole('button', { name: '図エディタを横に開く' });
+    const button = vscode.page.getByRole('button', { name: 'Open Diagram Editor to the Side' });
     await expect(button).toBeVisible({ timeout: 30_000 });
     await vscode.page.waitForTimeout(2_000);
     await expect(tabs(vscode)).toHaveText(['sample.puml']);
     await button.click();
     await vscode.waitForDiagram();
-    await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
+    await expect(tabs(vscode)).toHaveText(['sample.puml', 'Diagram: sample.puml']);
     await expect(groups(vscode)).toHaveCount(2);
     await expect(node(vscode, 'A')).toBeVisible();
     await expect(vscode.diagram.locator('.react-flow__edge')).toHaveCount(1);
@@ -63,13 +63,13 @@ test.describe('いくつかのファイル', () => {
       await expect(page.locator('.tab.dirty')).toHaveCount(0);
     };
     await vscode.waitForDiagram();
-    await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
+    await expect(tabs(vscode)).toHaveText(['sample.puml', 'Diagram: sample.puml']);
     await expect(groups(vscode)).toHaveCount(2);
     // カーソルを動かさずに、コードを打てる
     await expect(node(vscode, 'A')).toBeVisible();
     await typeAndUndo("'");
 
-    await tabs(vscode).filter({ hasText: '図: ' }).click({ button: 'middle' });
+    await tabs(vscode).filter({ hasText: 'Diagram: ' }).click({ button: 'middle' });
     await expect(tabs(vscode)).toHaveText(['sample.puml']);
     await codeLines(vscode).first().click();
     await typeAndUndo("'");
@@ -86,7 +86,7 @@ test.describe('いくつかのファイル', () => {
     await open('second.pu');
     await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
     await open('sample.puml');
-    await expect(tabs(vscode).filter({ hasText: '図: sample.puml' })).toBeVisible();
+    await expect(tabs(vscode).filter({ hasText: 'Diagram: sample.puml' })).toBeVisible();
     // 図の列がもうあるときも、カーソルはコードに残る
     await page.waitForTimeout(1_000);
     await expect(groups(vscode).first()).toHaveClass(/(^| )active( |$)/);
@@ -95,8 +95,8 @@ test.describe('いくつかのファイル', () => {
       'sample.puml',
       'map.puml',
       'second.pu',
-      '図: second.pu',
-      '図: sample.puml',
+      'Diagram: second.pu',
+      'Diagram: sample.puml',
     ]);
     await expect(groups(vscode)).toHaveCount(2);
   });
@@ -144,8 +144,8 @@ test('ST-VSCODE-14 クラスを足して名前を付けた操作を、Ctrl+Z 1 �
   const { page, diagram, saved } = vscode;
   await vscode.waitForDiagram();
   const dirty = page.locator('.tab.dirty');
-  await diagram.getByRole('button', { name: '＋ クラス' }).click();
-  const field = diagram.getByRole('textbox', { name: 'クラスの名前' });
+  await diagram.getByRole('button', { name: '+ Class' }).click();
+  const field = diagram.getByRole('textbox', { name: 'Class name' });
   await field.fill('Order');
   await field.press('Enter');
   await expect(codeLines(vscode).filter({ hasText: 'class Order' })).toBeVisible();
@@ -157,7 +157,7 @@ test('ST-VSCODE-14 クラスを足して名前を付けた操作を、Ctrl+Z 1 �
   await expect(dirty).toHaveCount(0);
 
   // 名前を付けている途中で、コードの側を押しても、足したものは残る
-  await diagram.getByRole('button', { name: '＋ クラス' }).click();
+  await diagram.getByRole('button', { name: '+ Class' }).click();
   await field.fill('Item');
   await codeLines(vscode).filter({ hasText: 'class A' }).click();
   await expect(codeLines(vscode).filter({ hasText: 'class Item' })).toBeVisible();
@@ -170,7 +170,7 @@ test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前�
   vscode,
 }) => {
   await vscode.waitForDiagram();
-  const field = vscode.diagram.getByRole('textbox', { name: 'クラスの名前' });
+  const field = vscode.diagram.getByRole('textbox', { name: 'Class name' });
   let attempt = 0;
   // 開いた直後にカーソルが移ると、欄は Ctrl+S の前に確定して閉じる。そのときは、別の名前でやり直す
   await expect(async () => {
@@ -182,40 +182,49 @@ test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前�
   }).toPass({ timeout: 30_000 });
 });
 
-// @verifies SPEC-MOVE-002
-test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({
-  vscode,
-}) => {
-  const { page, diagram, saved } = vscode;
-  await vscode.waitForDiagram();
-  // 横に開いた直後は、列の幅が決まるまで図が動く
-  const at = async () => (await node(vscode, 'A').boundingBox()) ?? { x: 0, y: 0, width: 0 };
-  await expect(async () => {
-    const first = await at();
-    await page.waitForTimeout(200);
-    expect(await at()).toEqual(first);
-  }).toPass();
-  const { x, y } = await at();
-  await page.mouse.move(x + 20, y + 10);
-  await page.mouse.down();
-  await page.mouse.move(x + 60, y + 40, { steps: 5 });
-  await page.mouse.move(x + 90, y + 60, { steps: 5 });
-  await page.mouse.up();
-  await expect(codeLines(vscode).filter({ hasText: '@canvas-pos' })).toHaveCount(1);
-  await page.keyboard.press('Control+s');
-  await expect.poll(saved).toMatch(/@enduml\n' @canvas-pos A -?\d+ -?\d+\n$/);
+test.describe('幅を決めたタブ', () => {
+  // 窓が狭いと、図のタブが列の右端まで届き、空いた所をダブルクリックできない
+  test.use({
+    settings: {
+      'workbench.editor.tabSizing': 'fixed',
+      'workbench.editor.tabSizingFixedMaxWidth': 100,
+    },
+  });
+  // @verifies SPEC-MOVE-002
+  test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({
+    vscode,
+  }) => {
+    const { page, diagram, saved } = vscode;
+    await vscode.waitForDiagram();
+    // 横に開いた直後は、列の幅が決まるまで図が動く
+    const at = async () => (await node(vscode, 'A').boundingBox()) ?? { x: 0, y: 0, width: 0 };
+    await expect(async () => {
+      const first = await at();
+      await page.waitForTimeout(200);
+      expect(await at()).toEqual(first);
+    }).toPass();
+    const { x, y } = await at();
+    await page.mouse.move(x + 20, y + 10);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 40, { steps: 5 });
+    await page.mouse.move(x + 90, y + 60, { steps: 5 });
+    await page.mouse.up();
+    await expect(codeLines(vscode).filter({ hasText: '@canvas-pos' })).toHaveCount(1);
+    await page.keyboard.press('Control+s');
+    await expect.poll(saved).toMatch(/@enduml\n' @canvas-pos A -?\d+ -?\d+\n$/);
 
-  const placed = () => node(vscode, 'A').evaluate((e) => (e as HTMLElement).style.transform);
-  const before = await placed();
-  // タブを隠すと、図の画面は捨てられる。戻すと、文書から作り直す
-  // キーで隠すと、図の画面が応答する前に消えて、Playwright が待ち続けることがある
-  const bar = page.locator('.editor-group-container').nth(1).locator('.tabs-container');
-  const { width, height } = (await bar.boundingBox()) ?? { width: 0, height: 0 };
-  await bar.dblclick({ position: { x: width - 8, y: height / 2 } });
-  await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toHaveCount(0);
-  await tabs(vscode).filter({ hasText: '図: ' }).click();
-  await expect(node(vscode, 'A')).toBeVisible();
-  expect(await placed()).toBe(before);
+    const placed = () => node(vscode, 'A').evaluate((e) => (e as HTMLElement).style.transform);
+    const before = await placed();
+    // タブを隠すと、図の画面は捨てられる。戻すと、文書から作り直す
+    // キーで隠すと、図の画面が応答する前に消えて、Playwright が待ち続けることがある
+    const bar = page.locator('.editor-group-container').nth(1).locator('.tabs-container');
+    const { width, height } = (await bar.boundingBox()) ?? { width: 0, height: 0 };
+    await bar.dblclick({ position: { x: width - 8, y: height / 2 } });
+    await expect(diagram.getByRole('toolbar', { name: 'Diagram tools' })).toHaveCount(0);
+    await tabs(vscode).filter({ hasText: 'Diagram: ' }).click();
+    await expect(node(vscode, 'A')).toBeVisible();
+    expect(await placed()).toBe(before);
+  });
 });
 
 test.describe('CRLF の .plantuml', () => {
@@ -231,8 +240,8 @@ test.describe('CRLF の .plantuml', () => {
     await vscode.waitForDiagram();
     await rename(vscode, '乙', '注文');
     await node(vscode, '注文').click({ position: { x: 20, y: 10 } });
-    await vscode.diagram.getByRole('button', { name: 'メンバーを足す' }).click();
-    const field = vscode.diagram.getByRole('textbox', { name: '新しいメンバー' });
+    await vscode.diagram.getByRole('button', { name: 'Add member' }).click();
+    const field = vscode.diagram.getByRole('textbox', { name: 'New member' });
     await field.fill('+合計()');
     await field.press('Enter');
     await expect(node(vscode, '注文')).toContainText('+合計()');
@@ -262,9 +271,9 @@ test.describe('.pu のファイル', () => {
     const { page } = vscode;
     await vscode.waitForDiagram();
     await tabs(vscode).first().click({ button: 'middle' });
-    await expect(tabs(vscode)).toHaveText(['図: sample.pu']);
-    await page.getByRole('button', { name: 'コードを横に開く' }).click();
-    await expect(tabs(vscode)).toHaveText(['図: sample.pu', 'sample.pu']);
+    await expect(tabs(vscode)).toHaveText(['Diagram: sample.pu']);
+    await page.getByRole('button', { name: 'Open Code to the Side' }).click();
+    await expect(tabs(vscode)).toHaveText(['Diagram: sample.pu', 'sample.pu']);
     await expect(codeLines(vscode).first()).toBeVisible();
   });
 });
@@ -296,13 +305,13 @@ test.describe('配布ファイル', () => {
   });
 
   // @verifies SPEC-CHECK-001 SPEC-CHECK-002 SPEC-CHECK-005
-  test('ST-VSCODE-18 本物の PlantUML で描いた図を見て、コードを変えると描き直す', async ({
+  test('ST-VSCODE-20 本物の PlantUML で描いた図を見て、コードを変えると描き直す', async ({
     vscode,
   }) => {
     const { diagram, page } = vscode;
     await vscode.waitForDiagram();
-    await diagram.getByRole('button', { name: 'PlantUML で確認' }).click();
-    const picture = diagram.getByRole('img', { name: 'PlantUML で描いた図' });
+    await diagram.getByRole('button', { name: 'Check with PlantUML' }).click();
+    const picture = diagram.getByRole('img', { name: 'Diagram drawn by PlantUML' });
     await expect(picture).toBeVisible({ timeout: 30_000 });
     const width = () => picture.evaluate((img: HTMLImageElement) => img.naturalWidth);
     await expect.poll(width).toBeGreaterThan(20);
@@ -323,12 +332,12 @@ test.describe('シーケンス図', () => {
   test('ST-VSCODE-11 シーケンス図を変えると文書が変わり、保存できる', async ({ vscode }) => {
     const { page, diagram, saved } = vscode;
     await vscode.waitForDiagram();
-    const actions = diagram.getByRole('toolbar', { name: '選んだものへの操作' });
+    const actions = diagram.getByRole('toolbar', { name: 'Selection tools' });
     await diagram.locator('[data-message="m0"] text').click();
-    await actions.getByRole('combobox', { name: '矢印の種類' }).selectOption('破線 -->');
+    await actions.getByRole('combobox', { name: 'Arrow kind' }).selectOption('Dashed -->');
     await expect(codeLines(vscode).filter({ hasText: 'A --> B : 頼む' })).toBeVisible();
     await diagram.locator('[data-participant="B"]').click();
-    await actions.getByRole('combobox', { name: '参加者の種類' }).selectOption('人');
+    await actions.getByRole('combobox', { name: 'Participant kind' }).selectOption('Person');
     await page.keyboard.press('Control+s');
     await expect.poll(saved).toBe(uml('participant A', 'actor B', "' 残す", 'A --> B : 頼む'));
     await expect(page.locator('.tab.dirty')).toHaveCount(0);
@@ -352,6 +361,77 @@ test.describe('暗いテーマ', () => {
   });
 });
 
+test.describe('暗いテーマで、明暗を切り替えるボタン', () => {
+  test.use({ settings: { 'workbench.colorTheme': 'Default Dark Modern' } });
+  // @verifies SPEC-VIEW-016
+  test('ST-VSCODE-16 ボタンで図だけの明暗が変わって設定に残り、戻すとテーマに合わせる', async ({
+    vscode,
+  }) => {
+    const { page, diagram, savedSettings } = vscode;
+    await vscode.waitForDiagram();
+    const body = diagram.locator('body');
+    const button = diagram.getByRole('button', { name: 'Switch between light and dark' });
+    const saved = () => savedSettings()['plantumlCanvas.theme'];
+    await button.click();
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect.poll(saved).toBe('light');
+    await button.click();
+    await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
+    await expect.poll(saved).not.toBe('light');
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
+
+test.describe('更新した直後で、VS Code が配色の設定項目を知らないとき', () => {
+  test.use({
+    settings: { 'workbench.colorTheme': 'Default Dark Modern' },
+    lacksThemeSetting: true,
+  });
+  // @verifies SPEC-VIEW-017
+  test('ST-VSCODE-19 ボタンで図の明暗はその場で変わり、案内のボタンで再読み込みできる', async ({
+    vscode,
+  }) => {
+    const { page, diagram } = vscode;
+    const [white, dark] = ['rgb(255, 255, 255)', 'rgb(31, 31, 31)'];
+    await vscode.waitForDiagram();
+    const body = diagram.locator('body');
+    const button = diagram.getByRole('button', { name: 'Switch between light and dark' });
+    await button.click();
+    await expect(body).toHaveCSS('background-color', white);
+    await button.click();
+    await expect(body).toHaveCSS('background-color', dark);
+    await button.click();
+    await expect(body).toHaveCSS('background-color', white);
+
+    // 閉じて開き直しても、選んだ配色のまま
+    await tabs(vscode).filter({ hasText: 'Diagram: ' }).click({ button: 'middle' });
+    await expect(tabs(vscode)).toHaveCount(1);
+    await page.getByRole('button', { name: 'Open Diagram Editor to the Side' }).click();
+    await vscode.waitForDiagram();
+    await expect(body).toHaveCSS('background-color', white);
+
+    // 再読み込みすると、覚えていた配色は消え、テーマに合わせて開く
+    await page.getByRole('button', { name: 'Reload Window' }).first().click();
+    await expect(body).toHaveCSS('background-color', dark, { timeout: 45_000 });
+  });
+});
+
+test.describe('ワークスペースで配色を決めているとき', () => {
+  test.use({
+    settings: { 'workbench.colorTheme': 'Default Dark Modern' },
+    others: { '.vscode/settings.json': '{ "plantumlCanvas.theme": "light" }' },
+  });
+  // @verifies SPEC-VIEW-016
+  test('ST-VSCODE-17 ボタンは、効いているワークスペースの設定を書き換える', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    const body = vscode.diagram.locator('body');
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await vscode.diagram.getByRole('button', { name: 'Switch between light and dark' }).click();
+    await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
+    expect(vscode.savedSettings()).not.toHaveProperty(['plantumlCanvas.theme']);
+  });
+});
+
 test.describe('暗いテーマで、図だけ明るい配色', () => {
   test.use({
     settings: { 'workbench.colorTheme': 'Default Dark Modern', 'plantumlCanvas.theme': 'light' },
@@ -362,22 +442,36 @@ test.describe('暗いテーマで、図だけ明るい配色', () => {
     const { page, diagram, changeSettings } = vscode;
     const body = diagram.locator('body');
     const [white, dark] = ['rgb(255, 255, 255)', 'rgb(31, 31, 31)'];
+    /** VS Code は、設定ファイルを続けて書き換えると、見落とすことがある。図に出るまで書き直す */
+    const change = (theme: string, color: string) =>
+      expect(async () => {
+        changeSettings({ 'plantumlCanvas.theme': theme });
+        await expect(body).toHaveCSS('background-color', color, { timeout: 3_000 });
+      }).toPass({ timeout: 20_000 });
     await vscode.waitForDiagram();
     await expect(body).toHaveCSS('background-color', white);
-    changeSettings({ 'plantumlCanvas.theme': 'auto' });
-    await expect(body).toHaveCSS('background-color', dark);
-    changeSettings({ 'plantumlCanvas.theme': 'light' });
-    await expect(body).toHaveCSS('background-color', white);
+    await change('auto', dark);
+    await change('light', white);
 
     // 隠れている間に設定を変えても、見せたときに合っている
     await page.getByRole('treeitem', { name: 'second.pu' }).dblclick();
     await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
-    changeSettings({ 'plantumlCanvas.theme': 'dark' });
-    await expect(body).toHaveCSS('background-color', dark);
-    await tabs(vscode).filter({ hasText: '図: sample.puml' }).click();
+    await change('dark', dark);
+    await tabs(vscode).filter({ hasText: 'Diagram: sample.puml' }).click();
     await expect(node(vscode, 'A')).toBeVisible({ timeout: 20_000 });
     await expect(body).toHaveCSS('background-color', dark);
     await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
+
+test.describe('日本語の表示言語', () => {
+  test.use({ language: 'ja' });
+  // @verifies SPEC-LANG-001
+  test('ST-VSCODE-18 図のタブの名前と、図の画面の文言が日本語になる', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    await expect(tabs(vscode)).toHaveText(['sample.puml', '図: sample.puml']);
+    await expect(vscode.diagram.getByRole('button', { name: '＋ クラス' })).toBeVisible();
+    await expect(vscode.diagram.locator('html')).toHaveAttribute('lang', 'ja');
   });
 });
 

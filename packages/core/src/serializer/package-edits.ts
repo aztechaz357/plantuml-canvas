@@ -1,6 +1,7 @@
 import type { GraphIR, GraphNode } from '../ir/graph.ts';
 import { splitLines } from '../lines.ts';
 import { encodeName, nameProblem, unquote } from '../names.ts';
+import { text } from '../text.ts';
 import { type Context, refuse } from './context.ts';
 import { newName } from './node-edits.ts';
 import type { GraphOperation } from './operation.ts';
@@ -24,12 +25,21 @@ type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kin
 function takeOut(ctx: Context, nodeId: string): { lines: string[]; deletion: TextEdit[] } {
   const { declarations, keyword } = ctx.editableNode(nodeId);
   const [declaration, another] = declarations;
-  if (another) refuse(`${nodeId} は何か所にも書いてあるので、先にコードでまとめてください`);
+  if (another)
+    refuse(
+      text(
+        `${nodeId} is written in several places. Combine them in the code first`,
+        `${nodeId} は何か所にも書いてあるので、先にコードでまとめてください`,
+      ),
+    );
   if (!declaration) return { lines: [`${keyword} ${encodeName(nodeId)}`], deletion: [] };
   const note = ctx.graph.rawLines.find((r) => r.target?.nodeId === nodeId && !r.target.name);
   if (note)
     refuse(
-      `${note.line + 1} 行目のメモが、ほかのものに付いてしまうので、「of ${encodeName(nodeId)}」を足してください`,
+      text(
+        `The note on line ${note.line + 1} would move to something else. Add "of ${encodeName(nodeId)}" to it`,
+        `${note.line + 1} 行目のメモが、ほかのものに付いてしまうので、「of ${encodeName(nodeId)}」を足してください`,
+      ),
     );
   const { range } = declaration;
   const indent = indentAt(ctx.source, range.start);
@@ -48,7 +58,10 @@ function refuseIfParted({ graph }: Context, nodeIds: readonly string[], packageI
   for (const { from, to, parent } of graph.edges)
     if (parent && (moved.has(from) || moved.has(to)) && placeOf(from) !== placeOf(to))
       refuse(
-        `${from} の宣言が ${parent.word} で ${to} を指しているので、両方を同じ package に入れてください`,
+        text(
+          `The declaration of ${from} refers to ${to} with ${parent.word}. Put both in the same package`,
+          `${from} の宣言が ${parent.word} で ${to} を指しているので、両方を同じ package に入れてください`,
+        ),
       );
 }
 
@@ -94,7 +107,10 @@ export function planPlaceInPackage(ctx: Context, op: Operation<'placeInPackage'>
     if (early) {
       const line = splitLines(ctx.source).findLast((l) => l.start <= early.range.start);
       refuse(
-        `${(line?.number ?? 0) + 1} 行目で ${id} を先に使っているので、package ${op.packageId} をそれより前に書いてください`,
+        text(
+          `Line ${(line?.number ?? 0) + 1} uses ${id} first. Write the package ${op.packageId} before that line`,
+          `${(line?.number ?? 0) + 1} 行目で ${id} を先に使っているので、package ${op.packageId} をそれより前に書いてください`,
+        ),
       );
     }
   }
@@ -116,7 +132,12 @@ function refuseIfQualified({ graph, source }: Context, packageId: string) {
       const node = graph.nodes.find((n) => n.id === nodeId);
       const written = source.slice(range.start, range.end);
       if (node && unquote(written) !== node.name && isWithin(graph, node.packageId, packageId))
-        refuse(`${written} と書いた所があるので、先にコードで直してください`);
+        refuse(
+          text(
+            `The code contains ${written}. Edit the code first`,
+            `${written} と書いた所があるので、先にコードで直してください`,
+          ),
+        );
     }
 }
 
@@ -153,7 +174,12 @@ export function planRemovePackage(ctx: Context, op: Operation<'removePackage'>):
   refuseIfQualified(ctx, id);
   const twin = ctx.graph.nodes.find((n) => n.packageId === id && n.id !== n.name);
   if (twin)
-    refuse(`同じ名前の ${twin.name} がほかの所にもあるので、先にコードで名前を変えてください`);
+    refuse(
+      text(
+        `Another class is also named ${twin.name}. Rename one of them in the code first`,
+        `同じ名前の ${twin.name} がほかの所にもあるので、先にコードで名前を変えてください`,
+      ),
+    );
   const outer = indentAt(source, open.start);
   const extra = innerIndent(source, open, close.start).slice(outer.length);
   const inside = splitLines(source).filter((l) => l.start > open.end && l.end < close.start);

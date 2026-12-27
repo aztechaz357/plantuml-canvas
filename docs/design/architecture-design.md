@@ -89,6 +89,10 @@ flowchart LR
 | `EditPlan`                       | `core/src/serializer/plan-edit.ts` | 操作を、書き換える位置と文字列にしたもの。断るときは理由                                                         |
 | `WebviewToExtensionMessage` ほか | `core/src/protocol.ts`             | 画面と拡張機能の本体のやり取り                                                                                   |
 
+### 4.4 表示言語
+
+画面に出す文は、`text('Delete', '消す')`（`core/src/text.ts`）で英語と日本語を並べて持つ。操作を断る理由と本文の誤りも、`core` は両方の言語のまま返し、出す所（`webview` と拡張機能の本体）で言語を選ぶ。言語は、拡張機能の本体が VS Code の表示言語から決め、`<html lang>` で画面に渡す。日本語なら日本語、それ以外なら英語とする。書き忘れは、型検査と `UT-WORDS` が見つける。
+
 ## 5. 解析
 
 1. `@startuml` から `@enduml` までを探す。いくつもあれば、はじめの図だけを扱う。
@@ -181,6 +185,7 @@ flowchart TD
 | 画面 → 本体 | `edit`                 | 書き換え。書き換える前の本文（`base`）を付ける         |
 | 画面 → 本体 | `highlight`            | 図で選んだものの行。行を数えた本文（`base`）を付ける   |
 | 画面 → 本体 | `undo`・`redo`・`save` | 文書への操作                                           |
+| 画面 → 本体 | `toggleTheme`          | 図の明暗を逆にして、設定に残す                         |
 | 本体 → 画面 | `text`                 | 今の本文。文書が変わるたびに送る                       |
 | 本体 → 画面 | `answer`               | `edit` への返事。必ず 1 つ返し、最新の本文を付ける     |
 | 本体 → 画面 | `cursor`               | 利用者がコードで動かしたカーソルの行                   |

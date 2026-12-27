@@ -14,7 +14,7 @@ export function applyEdits(source: string, edits: readonly TextEdit[]): string {
   let result = '';
   let at = 0;
   for (const { range, insert } of sorted) {
-    if (range.start < at) throw new Error('書き換える範囲が重なっています');
+    if (range.start < at) throw new Error('The ranges to edit overlap');
     result += source.slice(at, range.start) + insert;
     at = range.end;
   }

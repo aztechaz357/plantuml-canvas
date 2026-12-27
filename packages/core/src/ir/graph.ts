@@ -1,3 +1,4 @@
+import type { Text } from '../text.ts';
 /** 本文中の範囲。先頭からの文字数で、`end` は含まない。 */
 export type Range = { readonly start: number; readonly end: number };
 
@@ -60,7 +61,7 @@ export interface GraphNode {
   /** 関係線などにだけ現れるノードでは、空 */
   readonly declarations: readonly Declaration[];
   /** 図から変えられない理由。位置を動かすことと、線をつなぐことはできる */
-  readonly locked: string | null;
+  readonly locked: Text | null;
   /** 名前だけでは、どのノードか決まらない。線もつなげない */
   readonly isAmbiguous: boolean;
 }
@@ -128,7 +129,7 @@ export interface Package {
   readonly hasAlias: boolean;
   readonly open: Range;
   readonly close: Range;
-  readonly locked: string | null;
+  readonly locked: Text | null;
 }
 
 /** 図にしない行が指すクラス。 */
@@ -177,7 +178,7 @@ export interface Statement {
 export interface Problem {
   /** 0 から数えた行 */
   readonly line: number;
-  readonly message: string;
+  readonly message: Text;
   /** クラス図ではないとき。`other` は、シーケンス図かどうか決まらない */
   readonly diagram?: 'sequence' | 'other';
 }

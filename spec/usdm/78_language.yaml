@@ -1,0 +1,17 @@
+group: LANG
+title: 表示する言語
+summary: 図の画面を、英語と日本語で出し分ける。
+requirements:
+  - id: REQ-LANG-01
+    text: 英語の利用者も日本語の利用者も、図の画面を自分の言語で使えること
+    reason: 世界中の人に使ってもらうため。日本語を読めない人には、ボタンの意味も、断られた理由も分からない
+    description: 言語は、図を開いたときに決める。アクティビティ図で足した分岐と繰り返しの線の文は、どちらの言語でも yes と no にする（SPEC-ACT-010）。
+    status: implemented
+    specs:
+      - id: SPEC-LANG-001
+        text: 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・断りの理由・図のタブの名前・足したものの仮の名前を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる
+      - id: SPEC-LANG-002
+        text: 読み上げと、吹き出しの文字も、同じ言語で出す
+      - id: SPEC-LANG-003
+        text: 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる
+        kind: constraint

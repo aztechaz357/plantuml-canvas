@@ -1,4 +1,6 @@
+import { text } from '@plantuml-canvas/core';
 import { useEffect, useRef, useState } from 'react';
+import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';
 import { notesOf } from './notes.ts';
 import { type Drawn, drawWithPlantUml } from './plantuml.ts';
@@ -6,22 +8,27 @@ import './preview.css';
 
 // @trace SPEC-CHECK-001
 export function PreviewButton() {
+  const say = useSay();
   const openPreview = useEditor((s) => s.openPreview);
+  const name = say(text('Check with PlantUML', 'PlantUML で確認'));
   return (
     <button
       type="button"
       className="preview-button"
-      aria-label="PlantUML で確認"
-      title="本物の PlantUML で描いた図を見る"
+      aria-label={name}
+      title={say(
+        text('See the diagram drawn by PlantUML itself', '本物の PlantUML で描いた図を見る'),
+      )}
       onClick={openPreview}
     >
-      ✓<span> PlantUML で確認</span>
+      ✓<span> {name}</span>
     </button>
   );
 }
 
 // @trace SPEC-CHECK-001 SPEC-CHECK-002 SPEC-CHECK-004
 function PreviewDialog({ source }: { source: string }) {
+  const say = useSay();
   const closePreview = useEditor((s) => s.closePreview);
   const dialog = useRef<HTMLDialogElement>(null);
   const [drawn, setDrawn] = useState<Drawn | null>(null);
@@ -48,31 +55,41 @@ function PreviewDialog({ source }: { source: string }) {
   return (
     <dialog ref={dialog} className="preview" aria-labelledby="preview-title" onClose={closePreview}>
       <header className="bar">
-        <h2 id="preview-title">PlantUML での見え方</h2>
+        <h2 id="preview-title">{say(text('How PlantUML draws it', 'PlantUML での見え方'))}</h2>
         <button type="button" onClick={() => dialog.current?.close()}>
-          閉じる
+          {say(text('Close', '閉じる'))}
         </button>
       </header>
       {notesOf(source).map((note) => (
-        <p key={note}>{note}</p>
+        <p key={note.en}>{say(note)}</p>
       ))}
-      {error !== null && <p role="alert">PlantUML で描けませんでした: {error}</p>}
+      {error !== null && (
+        <p role="alert">
+          {say(
+            text(`PlantUML could not draw this: ${error}`, `PlantUML で描けませんでした: ${error}`),
+          )}
+        </p>
+      )}
       {drawn ? (
         <>
           {/* 本文に何が書かれていても、この画面に影響しないように、画像として出す */}
           <div className="preview-picture">
             <img
               src={`data:image/svg+xml,${encodeURIComponent(drawn.svg)}`}
-              alt="PlantUML で描いた図"
+              alt={say(text('Diagram drawn by PlantUML', 'PlantUML で描いた図'))}
             />
           </div>
           <p>
-            PlantUML {drawn.version}{' '}
-            で描いています。貼り付け先の版や設定によって、少し違って見えます。
+            {say(
+              text(
+                `Drawn with PlantUML ${drawn.version}. It may look a little different elsewhere, depending on the version and settings.`,
+                `PlantUML ${drawn.version} で描いています。貼り付け先の版や設定によって、少し違って見えます。`,
+              ),
+            )}
           </p>
         </>
       ) : (
-        error === null && <p role="status">描いています…</p>
+        error === null && <p role="status">{say(text('Drawing…', '描いています…'))}</p>
       )}
     </dialog>
   );

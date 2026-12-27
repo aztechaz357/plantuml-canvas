@@ -1,14 +1,23 @@
-import type {
-  DiagramTheme,
-  ExtensionToWebviewMessage,
-  ThemeMessage,
-  WebviewToExtensionMessage,
+import {
+  type DiagramTheme,
+  type ExtensionToWebviewMessage,
+  languageOf,
+  say,
+  type ThemeMessage,
+  type ToggleThemeMessage,
+  text,
+  type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
 import type { CodeHighlighter } from './highlight.ts';
+import { toggled, toTheme } from './theme.ts';
 
 export const VIEW_TYPE = 'plantumlCanvas.diagram';
+
+// @trace SPEC-LANG-001
+/** VS Code の表示言語。変えると VS Code が起動し直すので、途中では変わらない */
+const language = languageOf(vscode.env.language);
 
 /** 使用中の列が替わるのを待つ長さ。替わらないときに、後の操作まで止めないため */
 const ACTIVATE_TIMEOUT_MS = 1000;
@@ -80,10 +89,69 @@ function syncedDocument(
   };
 }
 
-/** 設定 `plantumlCanvas.theme`。設定ファイルには何でも書けるので、知らない値は `auto` とみなす */
-function themeOf(uri: vscode.Uri): DiagramTheme {
-  const theme = vscode.workspace.getConfiguration('plantumlCanvas', uri).get('theme');
-  return theme === 'light' || theme === 'dark' ? theme : 'auto';
+const settingsOf = (uri: vscode.Uri) => vscode.workspace.getConfiguration('plantumlCanvas', uri);
+// @trace SPEC-VIEW-017
+/** 設定に書けなかった、選んだ配色。設定が変わるか、VS Code を閉じるまで、設定の代わりに使う */
+let unsavedTheme: DiagramTheme | null = null;
+/** 開いている図のすべてに、今の配色を伝える */
+const themeChosen = new vscode.EventEmitter<void>();
+
+/** 設定 `plantumlCanvas.theme` */
+const themeOf = (uri: vscode.Uri): DiagramTheme =>
+  unsavedTheme ?? toTheme(settingsOf(uri).get('theme'));
+
+// @trace SPEC-VIEW-016 SPEC-VIEW-017
+/** 図の明暗を逆にして、設定に残す。書けなくても、開いている図の明暗は変える。 */
+async function toggleTheme(uri: vscode.Uri): Promise<void> {
+  const { kind } = vscode.window.activeColorTheme;
+  const isEditorDark =
+    kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast;
+  const settings = settingsOf(uri);
+  const written = settings.inspect('theme');
+  // フォルダやワークスペースで決めていれば、利用者の設定を変えても効かない
+  const target =
+    written?.workspaceFolderValue !== undefined
+      ? vscode.ConfigurationTarget.WorkspaceFolder
+      : written?.workspaceValue !== undefined
+        ? vscode.ConfigurationTarget.Workspace
+        : vscode.ConfigurationTarget.Global;
+  const theme = toggled(themeOf(uri), isEditorDark);
+  try {
+    await settings.update('theme', theme, target);
+    unsavedTheme = null;
+    themeChosen.fire();
+  } catch (error) {
+    unsavedTheme = theme;
+    themeChosen.fire();
+    // 項目があれば既定の値もある。拡張機能を更新した直後のウィンドウは、増えた項目をまだ知らない
+    if (written?.defaultValue === undefined) await offerReload();
+    // 設定ファイルが書きかけのときなど
+    else
+      void vscode.window.showErrorMessage(
+        say(
+          text(
+            `Could not save the diagram colors to the settings: ${error}`,
+            `図の配色を設定に書けませんでした: ${error}`,
+          ),
+          language,
+        ),
+      );
+  }
+}
+
+async function offerReload(): Promise<void> {
+  const reload = say(text('Reload Window', 'ウィンドウを再読み込み'), language);
+  const chosen = await vscode.window.showWarningMessage(
+    say(
+      text(
+        'The diagram colors changed, but could not be saved because PlantUML Canvas was just updated. Reload the window, then choose the colors again.',
+        '図の配色を変えましたが、PlantUML Canvas を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
+      ),
+      language,
+    ),
+    reload,
+  );
+  if (chosen === reload) await vscode.commands.executeCommand('workbench.action.reloadWindow');
 }
 
 function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme): string {
@@ -97,7 +165,7 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme)
     `img-src ${webview.cspSource} data:`,
   ].join('; ');
   return `<!doctype html>
-<html lang="ja" data-theme="${theme}">
+<html lang="${language}" data-theme="${theme}">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${policy}" />
@@ -121,7 +189,8 @@ export function diagramEditorProvider(
     resolveCustomTextEditor(document, panel) {
       const { webview } = panel;
       // コードのタブと同じ名前では、どちらが図か分からない
-      panel.title = `図: ${document.uri.path.split('/').at(-1)}`;
+      const name = document.uri.path.split('/').at(-1);
+      panel.title = say(text(`Diagram: ${name}`, `図: ${name}`), language);
       webview.options = { enableScripts: true, localResourceRoots: [media] };
 
       let isClosed = false;
@@ -136,14 +205,21 @@ export function diagramEditorProvider(
         void webview.postMessage(message);
       };
       const listeners = [
-        webview.onDidReceiveMessage((message: WebviewToExtensionMessage) => {
+        webview.onDidReceiveMessage((message: WebviewToExtensionMessage | ToggleThemeMessage) => {
+          if (message.type === 'toggleTheme') {
+            void toggleTheme(document.uri);
+            return;
+          }
           // 隠れた図は、次に見せるときに初めの HTML から読み直される。その間に設定が変わっていることがある
           if (message.type === 'ready') sendTheme();
           sync.receive(message);
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
-          if (event.affectsConfiguration('plantumlCanvas.theme', document.uri)) sendTheme();
+          if (!event.affectsConfiguration('plantumlCanvas.theme', document.uri)) return;
+          unsavedTheme = null;
+          sendTheme();
         }),
+        themeChosen.event(sendTheme),
         vscode.workspace.onDidChangeTextDocument((event) => {
           // 未保存の印が変わっただけでも届く
           if (event.document === document && event.contentChanges.length > 0) sync.changed();

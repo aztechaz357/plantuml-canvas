@@ -1,8 +1,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import {
   test as base,
   _electron as electron,
@@ -34,6 +34,8 @@ export type Workbench = {
   readonly saved: () => string;
   /** 利用者の設定を、動いている間に変える */
   readonly changeSettings: (changed: Record<string, unknown>) => void;
+  /** 利用者の設定ファイルの、今の中身 */
+  readonly savedSettings: () => Record<string, unknown>;
   /** 図が自動で開くのを待つ */
   readonly waitForDiagram: () => Promise<void>;
 };
@@ -44,8 +46,12 @@ type Options = {
   /** 同じフォルダに置く、ほかのファイル */
   others: Record<string, string>;
   settings: Record<string, unknown>;
+  /** VS Code の表示言語 */
+  language: string;
   /** 開発用のフォルダからではなく、配布ファイルを入れて動かす */
   isInstalled: boolean;
+  /** 更新した直後のように、VS Code が、図の配色の設定項目を知らない */
+  lacksThemeSetting: boolean;
 };
 
 /** 利用者と同じように、`code --install-extension` で配布ファイルを入れる。 */
@@ -65,6 +71,20 @@ function install(root: string) {
 }
 
 /**
+ * VS Code は、言語パックがなければ英語に戻す。中身が空のものを、入れてあることにする。
+ * VS Code 自身の文言は英語のままで、表示言語だけが変わる
+ */
+function addLanguage(userData: string, language: string) {
+  const file = join(userData, `${language}.json`);
+  writeFileSync(file, JSON.stringify({ version: '1.0.0', contents: {} }));
+  const pack = {
+    ...{ hash: language, label: language, translations: { vscode: file } },
+    extensions: [{ extensionIdentifier: { id: `test.language-${language}` }, version: '1.0.0' }],
+  };
+  writeFileSync(join(userData, 'languagepacks.json'), JSON.stringify({ [language]: pack }));
+}
+
+/**
  * CI では、同時に動くテストの組ごとに、別の仮の画面を使う。
  * 同じ画面に 2 つの VS Code を開くと、後から開いた方がカーソルを奪う
  */
@@ -78,6 +98,16 @@ async function openDisplay() {
   const [number] = await Promise.race([once(ready, 'data'), once(xvfb, 'exit').then(() => [])]);
   if (number === undefined) throw new Error('仮の画面を開けない');
   return { name: `:${String(number).trim()}`, close: () => xvfb.kill() };
+}
+
+/** 設定項目 `plantumlCanvas.theme` だけを除いた、拡張機能の写しを作る。 */
+function copyWithoutTheme(folder: string) {
+  for (const name of ['dist', 'media', 'icons', 'package.nls.json', 'package.nls.ja.json'])
+    cpSync(name, join(folder, name), { recursive: true });
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  delete manifest.contributes.configuration.properties['plantumlCanvas.theme'];
+  writeFileSync(join(folder, 'package.json'), JSON.stringify(manifest));
+  return folder;
 }
 
 /** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
@@ -102,31 +132,40 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
   fileName: ['sample.puml', { option: true }],
   others: [{}, { option: true }],
   settings: [{}, { option: true }],
+  language: ['en', { option: true }],
   isInstalled: [false, { option: true }],
-  vscode: async ({ content, fileName, others, settings, isInstalled, display }, use) => {
+  lacksThemeSetting: [false, { option: true }],
+  vscode: async (
+    { content, fileName, others, settings, language, isInstalled, lacksThemeSetting, display },
+    use,
+  ) => {
     const root = mkdtempSync(join(tmpdir(), 'pc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
-    for (const [name, text] of Object.entries({ ...others, [fileName]: content }))
+    for (const [name, text] of Object.entries({ ...others, [fileName]: content })) {
+      mkdirSync(dirname(join(root, 'work', name)), { recursive: true });
       writeFileSync(join(root, 'work', name), text);
+    }
     const changeSettings = (changed: Record<string, unknown>) =>
       writeFileSync(
         join(root, 'user', 'User', 'settings.json'),
         JSON.stringify({ ...SETTINGS, ...settings, ...changed }),
       );
     changeSettings({});
+    if (language !== 'en') addLanguage(join(root, 'user'), language);
     if (isInstalled) install(root);
+    const source = lacksThemeSetting ? copyWithoutTheme(join(root, 'source')) : resolve('.');
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const app = await electron.launch({
       executablePath: process.env.VSCODE_PATH ?? '',
       env: { ...env, ...(display && { DISPLAY: display }) } as Record<string, string>,
       args: [
-        ...(isInstalled ? [] : [`--extensionDevelopmentPath=${resolve('.')}`]),
+        ...(isInstalled ? [] : [`--extensionDevelopmentPath=${source}`]),
         `--user-data-dir=${join(root, 'user')}`,
         `--extensions-dir=${join(root, 'extensions')}`,
-        '--locale=en',
+        `--locale=${language}`,
         '--disable-workspace-trust',
         '--skip-welcome',
         '--skip-release-notes',
@@ -144,9 +183,12 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         page,
         diagram,
         changeSettings,
+        savedSettings: () =>
+          JSON.parse(readFileSync(join(root, 'user', 'User', 'settings.json'), 'utf8')),
         saved: () => readFileSync(file, 'utf8'),
         waitForDiagram: async () => {
-          await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({
+          const name = language === 'ja' ? '図への操作' : 'Diagram tools';
+          await expect(diagram.getByRole('toolbar', { name })).toBeVisible({
             timeout: 45_000,
           });
         },

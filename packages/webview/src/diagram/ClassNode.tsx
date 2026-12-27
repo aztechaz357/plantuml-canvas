@@ -1,5 +1,7 @@
 import type { GraphNode, Member } from '@plantuml-canvas/core';
+import { text } from '@plantuml-canvas/core';
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
+import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';
 import { LabelField } from './LabelField.tsx';
 import { captionOf } from './node-size.ts';
@@ -18,6 +20,7 @@ function MemberRow({
   member: Member;
   isLocked: boolean;
 }) {
+  const say = useSay();
   const isEditing = useEditor(
     ({ editing }) => editing?.kind === 'member' && editing.memberId === member.id,
   );
@@ -28,12 +31,12 @@ function MemberRow({
     return (
       <li className="member">
         <LabelField
-          label="メンバー"
+          label={say(text('Member', 'メンバー'))}
           initial={member.text}
-          onCommit={(text) =>
-            text.trim() === ''
+          onCommit={(written) =>
+            written.trim() === ''
               ? run({ kind: 'removeMember', ...target })
-              : run({ kind: 'editMember', ...target, text })
+              : run({ kind: 'editMember', ...target, text: written })
           }
           onClose={() => edit(null)}
         />
@@ -53,8 +56,8 @@ function MemberRow({
         <button
           type="button"
           className="remove-member nodrag"
-          aria-label={`${member.text} を消す`}
-          title="メンバーを消す"
+          aria-label={say(text(`Delete ${member.text}`, `${member.text} を消す`))}
+          title={say(text('Delete member', 'メンバーを消す'))}
           onClick={(event) => {
             event.stopPropagation();
             run({ kind: 'removeMember', nodeId, memberId: member.id });
@@ -69,6 +72,7 @@ function MemberRow({
 
 // @trace SPEC-VIEW-001 SPEC-EDIT-002 SPEC-EDIT-011
 export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNode>) {
+  const say = useSay();
   const editing = useEditor((s) =>
     s.editing?.id === node.id && s.editing.kind !== 'edge' && s.editing.kind !== 'package'
       ? s.editing.kind
@@ -84,7 +88,7 @@ export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNod
         {stereotypes && <div className="stereotypes">{stereotypes}</div>}
         {editing === 'node' ? (
           <LabelField
-            label="クラスの名前"
+            label={say(text('Class name', 'クラスの名前'))}
             initial={node.label}
             onCommit={(name) => renameNode(node.id, name)}
             onClose={() => edit(null)}
@@ -101,16 +105,26 @@ export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNod
       {editing === 'newMember' && (
         <div className="new-member">
           <LabelField
-            label={node.kind === 'enum' ? '新しい値' : '新しいメンバー'}
+            label={say(
+              node.kind === 'enum'
+                ? text('New value', '新しい値')
+                : text('New member', '新しいメンバー'),
+            )}
             initial=""
             placeholder={node.kind === 'enum' ? 'VALUE' : '+name : String'}
-            onCommit={(text) => run({ kind: 'addMember', nodeId: node.id, text })}
+            onCommit={(written) => run({ kind: 'addMember', nodeId: node.id, text: written })}
             onClose={() => edit(null)}
           />
         </div>
       )}
       {SIDES.map((side) => (
-        <Handle key={side} id={side} type="source" position={side} title="ドラッグして線をつなぐ" />
+        <Handle
+          key={side}
+          id={side}
+          type="source"
+          position={side}
+          title={say(text('Drag to connect', 'ドラッグして線をつなぐ'))}
+        />
       ))}
     </div>
   );

@@ -12,6 +12,7 @@ function open(source: string) {
   const store = createEditorStore({
     post: (m) => (isHeld ? queue.push(m) : host.receive(m)),
     measure: (text) => text.length * 8,
+    language: 'ja',
     delay: 0,
   });
   const host = createMockHost(source, (m) => store.getState().receive(m));
@@ -99,7 +100,7 @@ describe('UT-STORE 図の画面の状態', () => {
     const { host, state } = open(source);
     expect(state().renameNode('A', 'X')).toBe(false);
     expect(host.getText()).toBe(source);
-    expect(state().notice).toMatch(/3 行目/);
+    expect(state().notice?.ja).toMatch(/3 行目/);
     state().addNode('class');
     expect(state().notice).toBeNull();
   });
@@ -110,7 +111,7 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().sequence?.layout.participants).toHaveLength(2);
     expect(state().graph.nodes).toEqual([]);
     host.setText(uml('A -> B : x', 'B -'));
-    expect(state().sequence?.undrawn).toEqual([{ line: 2, what: '読めない行' }]);
+    expect(state().sequence?.undrawn).toEqual([{ line: 2, what: 'unreadable' }]);
     host.setText(uml('class B'));
     expect(state().sequence).toBeNull();
     expect(state().graph.nodes.map((n) => n.id)).toEqual(['B']);
@@ -129,7 +130,7 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state()).toMatchObject({ selection: { kind: 'transition', id: 't2' }, editing: null });
     state().edit({ kind: 'state', id: 'c' });
     expect(state().editing).toBeNull();
-    expect(state().notice).toContain('名前を図に出さない');
+    expect(state().notice?.ja).toContain('名前を図に出さない');
     // 番号がずれるので、ほかの遷移を選んだままにしない
     host.setText(uml('state A', 'A --> B', 'B --> A'));
     expect(state().selection).toBeNull();
@@ -149,7 +150,7 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().component?.links).toHaveLength(1);
     state().edit({ kind: 'element', id: 'C' });
     expect(state().editing).toBeNull();
-    expect(state().notice).toContain('何行にも書いた文');
+    expect(state().notice?.ja).toContain('何行にも書いた文');
 
     // 動かしている途中は、図だけを変える
     const before = host.getText();
@@ -184,7 +185,7 @@ describe('UT-STORE 図の画面の状態', () => {
     // 線は消せないが、書いてある文は消せる
     state().select({ kind: 'flow', id: 'a1' });
     state().removeSelection();
-    expect(state().notice).toContain('線は');
+    expect(state().notice?.ja).toContain('線は');
     state().runActivity({ kind: 'setText', id: 'a1', text: 'x' });
     expect(state().selection).toEqual({ kind: 'flow', id: 'a1' });
     state().removeSelection();
@@ -195,14 +196,14 @@ describe('UT-STORE 図の画面の状態', () => {
     host.setText(uml('if (a', 'b) then', ':A;', 'endif'));
     state().edit({ kind: 'step', id: '0.test0' });
     expect(state().editing).toBeNull();
-    expect(state().notice).toContain('何行にも書いた文');
+    expect(state().notice?.ja).toContain('何行にも書いた文');
   });
 
   it('書きかけの間は、直前の図を残して操作を止める', () => {
     const { host, state } = open(uml('class A'));
     const broken = '@startuml\nclass A {\n';
     host.setText(broken);
-    expect(state().problem).toMatch(/2 行目/);
+    expect(state().problem?.ja).toMatch(/2 行目/);
     expect(state().graph.nodes.map((n) => n.id)).toEqual(['A']);
     state().addNode('class');
     expect(host.getText()).toBe(broken);
@@ -228,7 +229,7 @@ describe('UT-STORE 図の画面の状態', () => {
     release();
     expect(host.getText()).toBe(uml('class Z'));
     expect(state().graph.nodes.map((n) => n.id)).toEqual(['Z']);
-    expect(state().notice).toMatch(/もう一度/);
+    expect(state().notice?.ja).toMatch(/もう一度/);
   });
 
   it('動かした位置が本文に入り、元に戻せる', () => {
@@ -256,6 +257,7 @@ function openLit(source: string) {
       host.receive(m);
     },
     measure: (text) => text.length * 8,
+    language: 'ja',
     delay: 0,
   });
   const host = createMockHost(source, (m) => store.getState().receive(m));
@@ -401,7 +403,7 @@ describe('UT-UNDOONCE 足して名前を付ける操作を、1 回で元に戻�
     expect(editor.state().graph.nodes.map((n) => n.id)).toEqual(['X']);
     expect(editor.state()).toMatchObject({
       editing: null,
-      notice: expect.stringContaining('本文'),
+      notice: { ja: expect.stringContaining('本文') },
     });
     editor.state().addNode('class');
     editor.state().edit(null);

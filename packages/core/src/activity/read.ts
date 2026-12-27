@@ -262,7 +262,7 @@ class Reader {
   readUnknown(at: number): number {
     const line = this.lines[at] as Line;
     this.unknown.push(line);
-    this.undrawn.push({ line: line.number, what: '読めない行' });
+    this.undrawn.push({ line: line.number, what: 'unreadable' });
     return at + 1;
   }
 
@@ -652,7 +652,7 @@ class Reader {
       this.readGroup(at);
     if (next !== null) return next;
     if (OTHERS.test(text)) {
-      this.undrawn.push({ line: line.number, what: 'そのほか' });
+      this.undrawn.push({ line: line.number, what: 'other' });
       return at + 1;
     }
     const block = knownRawBlock(text);

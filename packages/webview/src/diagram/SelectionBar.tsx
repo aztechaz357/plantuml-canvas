@@ -1,18 +1,20 @@
 import type { EditableKind, RelationKind } from '@plantuml-canvas/core';
+import { type Text, text } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { useSay } from '../language.ts';
 import { useChosen, useEditor } from '../store/context.ts';
 import { CLASS_KINDS } from './class-kinds.ts';
 import type { EdgePath } from './edge-path.ts';
 import { nodeKey, packageKey } from './flow-items.ts';
 
-export const RELATIONS: readonly (readonly [RelationKind, string])[] = [
-  ['association', '関連 -->'],
-  ['dependency', '依存 ..>'],
-  ['inheritance', '継承 --|>'],
-  ['realization', '実装 ..|>'],
-  ['aggregation', '集約 o--'],
-  ['composition', 'コンポジション *--'],
+export const RELATIONS: readonly (readonly [RelationKind, Text])[] = [
+  ['association', text('Association -->', '関連 -->')],
+  ['dependency', text('Dependency ..>', '依存 ..>')],
+  ['inheritance', text('Inheritance --|>', '継承 --|>')],
+  ['realization', text('Implementation ..|>', '実装 ..|>')],
+  ['aggregation', text('Aggregation o--', '集約 o--')],
+  ['composition', text('Composition *--', 'コンポジション *--')],
 ];
 
 const MARGIN = 8;
@@ -32,6 +34,7 @@ function keepInside(bar: HTMLElement | null) {
 }
 
 export function Bar({ name, children }: { name: string; children: ReactNode }) {
+  const say = useSay();
   const bar = useRef<HTMLDivElement>(null);
   useViewport();
   // 図を動かすか、中のボタンが変わるたびに置き直す
@@ -40,7 +43,7 @@ export function Bar({ name, children }: { name: string; children: ReactNode }) {
     <div
       ref={bar}
       role="toolbar"
-      aria-label="選んだものへの操作"
+      aria-label={say(text('Selection tools', '選んだものへの操作'))}
       className="bar nodrag nopan nowheel"
     >
       <strong title={name}>{name}</strong>
@@ -49,17 +52,25 @@ export function Bar({ name, children }: { name: string; children: ReactNode }) {
   );
 }
 
-export function RemoveButton({ label = '消す' }: { label?: string }) {
+export const REMOVE = text('Delete', '消す');
+
+/** 線の先を選ぶ欄に出す文 */
+export const toTarget = (isSelf: boolean, name: string): Text =>
+  isSelf ? text('To itself', '自分へ') : text(`To ${name}`, `${name} へ`);
+
+export function RemoveButton({ label = REMOVE }: { label?: Text }) {
+  const say = useSay();
   const removeSelection = useEditor((s) => s.removeSelection);
   return (
     <button type="button" onClick={removeSelection}>
-      {label}
+      {say(label)}
     </button>
   );
 }
 
 // @trace SPEC-EDIT-003 SPEC-EDIT-006 SPEC-EDIT-011
 function NodeActions({ ids }: { ids: readonly string[] }) {
+  const say = useSay();
   const graph = useEditor((s) => s.graph);
   const edit = useEditor((s) => s.edit);
   const run = useEditor((s) => s.run);
@@ -68,12 +79,14 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
   const [first] = nodes;
   if (!first) return null;
   const isOne = nodes.length === 1;
-  const name = isOne ? first.label : `${nodes.length} 個のクラス`;
+  const name = isOne
+    ? first.label
+    : say(text(`${nodes.length} classes`, `${nodes.length} 個のクラス`));
   const locked = nodes.find((n) => n.locked)?.locked;
   if (locked)
     return (
       <Bar name={name}>
-        <span className="locked">{locked}</span>
+        <span className="locked">{say(locked)}</span>
       </Bar>
     );
   const places = new Set(nodes.map((n) => n.packageId ?? ''));
@@ -83,13 +96,17 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
       {isOne && (
         <>
           <button type="button" onClick={() => edit({ kind: 'node', id: first.id })}>
-            名前を変える
+            {say(text('Rename', '名前を変える'))}
           </button>
           <button type="button" onClick={() => edit({ kind: 'newMember', id: first.id })}>
-            {first.kind === 'enum' ? '値を足す' : 'メンバーを足す'}
+            {say(
+              first.kind === 'enum'
+                ? text('Add value', '値を足す')
+                : text('Add member', 'メンバーを足す'),
+            )}
           </button>
           <select
-            aria-label="クラスの種類"
+            aria-label={say(text('Class kind', 'クラスの種類'))}
             value={first.kind}
             onChange={({ target }) =>
               run({
@@ -100,18 +117,18 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
           >
             {CLASS_KINDS.map(([kind, label]) => (
               <option key={kind} value={kind}>
-                {label}
+                {say(label)}
               </option>
             ))}
           </select>
         </>
       )}
       <button type="button" onClick={() => addPackage(ids)}>
-        package で囲む
+        {say(text('Wrap in package', 'package で囲む'))}
       </button>
       {graph.packages.some((p) => !p.locked) && (
         <select
-          aria-label="入れる package"
+          aria-label={say(text('Package to put it in', '入れる package'))}
           // package の名前と重ならないように、番号で選ぶ
           value={
             place === undefined
@@ -127,14 +144,14 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
         >
           {place === undefined && (
             <option value="" disabled>
-              別々の場所
+              {say(text('Different places', '別々の場所'))}
             </option>
           )}
-          <option value="out">package の外</option>
+          <option value="out">{say(text('Outside packages', 'package の外'))}</option>
           {graph.packages.map((p, i) =>
             p.locked ? null : (
               <option key={p.id} value={i}>
-                {p.label} の中
+                {say(text(`In ${p.label}`, `${p.label} の中`))}
               </option>
             ),
           )}
@@ -147,6 +164,7 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
 
 // @trace SPEC-EDIT-006
 function PackageActions({ id }: { id: string }) {
+  const say = useSay();
   const item = useEditor((s) => s.graph.packages.find((p) => p.id === id));
   const edit = useEditor((s) => s.edit);
   const addNode = useEditor((s) => s.addNode);
@@ -154,24 +172,25 @@ function PackageActions({ id }: { id: string }) {
   if (item.locked)
     return (
       <Bar name={item.label}>
-        <span className="locked">{item.locked}</span>
+        <span className="locked">{say(item.locked)}</span>
       </Bar>
     );
   return (
     <Bar name={item.label}>
       <button type="button" onClick={() => edit({ kind: 'package', id })}>
-        名前を変える
+        {say(text('Rename', '名前を変える'))}
       </button>
       <button type="button" onClick={() => addNode('class', id)}>
-        中にクラスを足す
+        {say(text('Add class inside', '中にクラスを足す'))}
       </button>
-      <RemoveButton label="枠を外す" />
+      <RemoveButton label={text('Remove frame', '枠を外す')} />
     </Bar>
   );
 }
 
 // @trace SPEC-EDIT-005 SPEC-EDIT-010 SPEC-EDIT-012
 function EdgeActions({ id }: { id: string }) {
+  const say = useSay();
   const edge = useEditor((s) => s.graph.edges.find((e) => e.id === id));
   const edit = useEditor((s) => s.edit);
   const run = useEditor((s) => s.run);
@@ -184,7 +203,7 @@ function EdgeActions({ id }: { id: string }) {
   return (
     <Bar name={name}>
       <select
-        aria-label="線の種類"
+        aria-label={say(text('Line kind', '線の種類'))}
         value={edge.kind}
         onChange={({ target }) =>
           run({ kind: 'setRelation', edgeId: id, relation: target.value as RelationKind })
@@ -192,18 +211,18 @@ function EdgeActions({ id }: { id: string }) {
       >
         {edge.kind === 'link' && (
           <option value="link" disabled>
-            種類なし
+            {say(text('No kind', '種類なし'))}
           </option>
         )}
         {kinds.map(([relation, label]) => (
           <option key={relation} value={relation}>
-            {label}
+            {say(label)}
           </option>
         ))}
       </select>
       {edge.place && (
         <button type="button" onClick={() => edit({ kind: 'edge', id })}>
-          ラベル
+          {say(text('Label', 'ラベル'))}
         </button>
       )}
       <RemoveButton />

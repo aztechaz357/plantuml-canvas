@@ -1,0 +1,33 @@
+@startuml
+' A sample component diagram
+actor "Customer" as Customer
+
+package "Screens" as UI {
+  [Web app] as Web
+  [Admin] as Admin
+}
+
+node "Server" as Server {
+  component "API" as Api {
+    portin "HTTP" as http
+    [Orders] as Order
+    [Auth] as Auth
+    http --> Order
+    Order -> Auth : verify
+  }
+  database "Order DB" as Db
+  queue "Events" as Queue
+}
+
+interface "Payment API" as Pay
+cloud "Payment service" as Payment
+
+Customer --> Web
+Web --> http : HTTPS
+Admin --> http
+Order --> Queue : order placed
+Order --> Db : read and write
+Order -( Pay
+Pay -- Payment
+note bottom of Db : Backed up every night
+@enduml

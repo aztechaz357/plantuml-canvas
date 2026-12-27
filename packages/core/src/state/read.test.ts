@@ -40,8 +40,8 @@ describe('UT-STATEKIND 図の見分け', () => {
   it('書きかけの行があっても、状態遷移図のまま', () => {
     const state = read('[*] --> A', 'A --', 'state "x');
     expect(state.undrawn).toEqual([
-      { line: 2, what: '読めない行' },
-      { line: 3, what: '読めない行' },
+      { line: 2, what: 'unreadable' },
+      { line: 3, what: 'unreadable' },
     ]);
   });
 });
@@ -137,13 +137,13 @@ describe('UT-STATEREAD 状態遷移図の読み取り', () => {
     expect(shapes(state)).toEqual(['/A:state', '/B:state']);
     expect(state.undrawn).toEqual([
       ...[
-        { line: 5, what: 'メモ' },
-        { line: 10, what: 'そのほか' },
-        { line: 11, what: 'そのほか' },
+        { line: 5, what: 'note' },
+        { line: 10, what: 'other' },
+        { line: 11, what: 'other' },
       ],
       ...[
-        { line: 16, what: '読めない行' },
-        { line: 17, what: '読めない行' },
+        { line: 16, what: 'unreadable' },
+        { line: 17, what: 'unreadable' },
       ],
     ]);
   });

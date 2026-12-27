@@ -11,14 +11,16 @@ describe('UT-CHECKNOTE PlantUML の図に付ける説明', () => {
 
   it('動かした位置があれば、反映されないことを知らせる', () => {
     expect(notesOf(`${uml('class A')}' @canvas-pos A 10 -20.5\n`)).toEqual([
-      expect.stringContaining('動かした位置は反映されず'),
+      expect.objectContaining({ ja: expect.stringContaining('動かした位置は反映されず') }),
     ]);
   });
 
   it.each(['!include a.puml', '  !include <C4/C4_Context>', '!include_many a', '!includesub a!B'])(
     '%s があれば、読まないことを知らせる',
     (line) => {
-      expect(notesOf(uml(line, 'class A'))).toEqual([expect.stringContaining('!include')]);
+      expect(notesOf(uml(line, 'class A'))).toEqual([
+        expect.objectContaining({ en: expect.stringContaining('!include') }),
+      ]);
     },
   );
 });

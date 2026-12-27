@@ -8,7 +8,7 @@ VS Code の拡張機能を配る手順。公開はリポジトリの持ち主が
 
 - `packages/vscode-extension/package.json` に `major.minor.patch` の形で書く。0.x の間は、機能を足したら minor、直しただけなら patch を上げる。
 - 中身を変えたら、必ず番号を上げる。一度公開した版は差し替えられない。間違いを直すだけのときも、番号を上げる。
-- 変更点は `packages/vscode-extension/CHANGELOG.md` に書く。今の版の変更点がなければ、検査が失敗する。
+- 変更点は `packages/vscode-extension/CHANGELOG.md` に英語で、`CHANGELOG.ja.md` に日本語で書く。今の版の変更点がなければ、検査が失敗する。
 
 ## はじめて公開する前に 1 度だけ（登録済み）
 
@@ -50,7 +50,7 @@ git push origin v0.15.1
 
 Marketplace を通さずに渡すときは、`plantuml-canvas.vsix` を渡す。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがある。
 
-画面が変わったときは、`just images` で画像と使い方の GIF を作り直す。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
+画面が変わったときは、`just images` で、英語と日本語の画像と使い方の GIF を作り直す（英語版は名前に `.en` が付く）。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
 
 ## 途中で止まったとき
 

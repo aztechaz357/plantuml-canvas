@@ -1,8 +1,8 @@
 {
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
-  "description": "PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します",
-  "version": "0.24.0",
+  "description": "%description%",
+  "version": "0.26.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -34,6 +34,8 @@
     "icons",
     "LICENSE",
     "CHANGELOG.md",
+    "package.nls.json",
+    "package.nls.ja.json",
     "icon.png"
   ],
   "capabilities": {
@@ -61,7 +63,7 @@
     "customEditors": [
       {
         "viewType": "plantumlCanvas.diagram",
-        "displayName": "PlantUML の図エディタ",
+        "displayName": "%diagram%",
         "selector": [
           {
             "filenamePattern": "*.puml"
@@ -89,7 +91,7 @@
           "type": "boolean",
           "default": true,
           "scope": "resource",
-          "description": "クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図のファイルを開いたら、右に図も開く"
+          "description": "%openAutomatically%"
         },
         "plantumlCanvas.theme": {
           "type": "string",
@@ -99,20 +101,20 @@
             "dark"
           ],
           "enumDescriptions": [
-            "VS Code のテーマに合わせる",
-            "いつも明るい配色にする",
-            "いつも暗い配色にする"
+            "%theme.auto%",
+            "%theme.light%",
+            "%theme.dark%"
           ],
           "default": "auto",
           "scope": "resource",
-          "description": "図の配色"
+          "description": "%theme%"
         }
       }
     },
     "commands": [
       {
         "command": "plantumlCanvas.openDiagram",
-        "title": "図エディタを横に開く",
+        "title": "%openDiagram%",
         "category": "PlantUML Canvas",
         "icon": {
           "light": "icons/diagram-light.svg",
@@ -121,7 +123,7 @@
       },
       {
         "command": "plantumlCanvas.openCode",
-        "title": "コードを横に開く",
+        "title": "%openCode%",
         "category": "PlantUML Canvas",
         "icon": {
           "light": "icons/code-light.svg",

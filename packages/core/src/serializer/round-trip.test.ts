@@ -18,7 +18,7 @@ describe('UT-ROUNDTRIP 操作と逆の操作', () => {
           const plan = planEdit(source, op);
           if (!plan.ok) return;
           const returned = planEdit(plan.source, back(plan.graph));
-          if (!returned.ok) throw new Error(`${returned.reason}\n${plan.source}`);
+          if (!returned.ok) throw new Error(`${returned.reason.ja}\n${plan.source}`);
           expect(returned.source).toBe(source);
         };
         there({ kind: 'addNode', name: added, nodeKind: 'class' }, () => ({

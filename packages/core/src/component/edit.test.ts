@@ -15,12 +15,12 @@ const uml = (lines: readonly string[], eol = '\n') =>
   ['@startuml', ...lines, '@enduml', ''].join(eol);
 function edit(lines: readonly string[], op: ComponentOperation): string[] {
   const plan = planComponentEdit(uml(lines), op);
-  if (!plan.ok) throw new Error(plan.reason);
+  if (!plan.ok) throw new Error(plan.reason.ja);
   return plan.source.split('\n').slice(1, -2);
 }
 function refusal(lines: readonly string[], op: ComponentOperation): string {
   const plan = planComponentEdit(uml(lines), op);
-  return plan.ok ? `通った: ${plan.source}` : plan.reason;
+  return plan.ok ? `通った: ${plan.source}` : plan.reason.ja;
 }
 type Case = readonly [string, readonly string[], ComponentOperation, readonly string[]];
 type Refused = readonly [string, readonly string[], ComponentOperation, string];
@@ -271,7 +271,7 @@ describe('UT-COMPPOS 部品の位置', () => {
   const source = uml(['node N {', '[A]', '}', '[x y]']);
   const after = (text: string, op: ComponentOperation) => {
     const plan = planComponentEdit(text, op);
-    return plan.ok ? plan.source : plan.reason;
+    return plan.ok ? plan.source : plan.reason.ja;
   };
 
   it('動かした位置を @enduml の後ろに書き、2 度目からは数だけを変える', () => {

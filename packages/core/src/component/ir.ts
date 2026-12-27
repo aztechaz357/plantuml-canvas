@@ -149,7 +149,7 @@ export interface ComponentNote {
 
 export interface UndrawnComponent {
   readonly line: number;
-  readonly what: 'メモ' | 'そのほか' | '読めない行';
+  readonly what: 'note' | 'other' | 'unreadable';
 }
 
 /** コンポーネント図。PlantUML では、ユースケース図と配置図も同じ書き方の図 */

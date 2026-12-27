@@ -1,21 +1,32 @@
 import type {
   ExtensionToWebviewMessage,
   ThemeMessage,
+  ToggleThemeMessage,
   WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
+import { languageOf } from '@plantuml-canvas/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { measureText } from './diagram/measure.ts';
+import { LanguageContext } from './language.ts';
 import { createEditorStore } from './store/editor-store.ts';
 
-declare function acquireVsCodeApi(): { postMessage(message: WebviewToExtensionMessage): void };
+declare function acquireVsCodeApi(): {
+  postMessage(message: WebviewToExtensionMessage | ToggleThemeMessage): void;
+};
 
 const root = document.getElementById('root');
-if (!root) throw new Error('#root がありません');
+if (!root) throw new Error('#root is missing');
 
 const vscode = acquireVsCodeApi();
-const store = createEditorStore({ post: (m) => vscode.postMessage(m), measure: measureText });
+// 拡張機能が、VS Code の表示言語に合わせて付ける
+const language = languageOf(document.documentElement.lang);
+const store = createEditorStore({
+  post: (m) => vscode.postMessage(m),
+  measure: measureText,
+  language,
+});
 window.addEventListener(
   'message',
   ({ data }: MessageEvent<ExtensionToWebviewMessage | ThemeMessage>) => {
@@ -26,7 +37,9 @@ window.addEventListener(
 );
 createRoot(root).render(
   <StrictMode>
-    <App store={store} />
+    <LanguageContext value={language}>
+      <App store={store} onToggleTheme={() => vscode.postMessage({ type: 'toggleTheme' })} />
+    </LanguageContext>
   </StrictMode>,
 );
 store.getState().start();

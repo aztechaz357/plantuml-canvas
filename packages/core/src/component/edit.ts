@@ -11,6 +11,7 @@ import {
   insertAt,
   type TextEdit,
 } from '../serializer/text-edit.ts';
+import { type Text, text } from '../text.ts';
 import type {
   ComponentElement,
   ComponentIR,
@@ -68,21 +69,37 @@ export type ComponentPlan =
       /** 足したか、名前を変えたものの、書き換えた後の ID */
       readonly target?: string | undefined;
     }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 type Operation<K extends ComponentOperation['kind']> = Extract<ComponentOperation, { kind: K }>;
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
-export const COMPONENT_UNEXPECTED =
-  'この操作では、ほかの部品や線の意味まで変わってしまうので、コードで直してください';
-const NOT_COMPONENT =
-  '残った本文を PlantUML がコンポーネント図とみなさなくなるので、コードで直してください';
+export const COMPONENT_UNEXPECTED = text(
+  'This would also change the meaning of other elements or lines. Edit the code instead',
+  'この操作では、ほかの部品や線の意味まで変わってしまうので、コードで直してください',
+);
+const NOT_COMPONENT = text(
+  'PlantUML would no longer treat what is left as a component diagram. Edit the code instead',
+  '残った本文を PlantUML がコンポーネント図とみなさなくなるので、コードで直してください',
+);
 const NOTE_MOVED = (line: number) =>
-  `${line + 1} 行目のメモは付ける相手を書いていないので、別の部品に付いてしまいます。先にコードで of を足してください`;
+  text(
+    `The note on line ${line + 1} does not say what it belongs to, so it would move to another element. Add "of" to it in the code first`,
+    `${line + 1} 行目のメモは付ける相手を書いていないので、別の部品に付いてしまいます。先にコードで of を足してください`,
+  );
 const UNCLOSED = (line: number) =>
-  `${line + 1} 行目の囲みが閉じていないので、コードで直してください`;
-const UNNAMED = '名前のない囲みです。先に名前を付けてください';
-const STYLED = '線の太さや破線を [ ] の中に書いているので、コードで直してください';
+  text(
+    `The container on line ${line + 1} is not closed. Fix it in the code`,
+    `${line + 1} 行目の囲みが閉じていないので、コードで直してください`,
+  );
+const UNNAMED = text(
+  'This container has no name. Name it first',
+  '名前のない囲みです。先に名前を付けてください',
+);
+const STYLED = text(
+  'The line style is written inside [ ]. Edit the code instead',
+  '線の太さや破線を [ ] の中に書いているので、コードで直してください',
+);
 
 /** 種類ごとの、右に書く端の印 */
 const LINK_KINDS: Readonly<
@@ -190,7 +207,7 @@ type Draft = {
   /** 名前を変えたときの、前の ID */
   readonly renamed?: string;
   /** 期待どおりにならなかったときの、断る理由 */
-  readonly reason?: string | undefined;
+  readonly reason?: Text | undefined;
 };
 
 class Planner extends LineContext {
@@ -202,11 +219,17 @@ class Planner extends LineContext {
   }
 
   element(id: string): ComponentElement {
-    return this.ir.elements.find((e) => e.id === id) ?? refuse('部品が本文にありません');
+    return (
+      this.ir.elements.find((e) => e.id === id) ??
+      refuse(text('That element is not in the code', '部品が本文にありません'))
+    );
   }
 
   link(id: string): ComponentLink {
-    return this.ir.links.find((l) => l.id === id) ?? refuse('線が本文にありません');
+    return (
+      this.ir.links.find((l) => l.id === id) ??
+      refuse(text('That line is not in the code', '線が本文にありません'))
+    );
   }
 
   textAt({ start, end }: Range): string {
@@ -217,8 +240,10 @@ class Planner extends LineContext {
     const name = written.trim();
     const problem = nameProblem(name);
     if (problem) refuse(problem);
-    if (this.ir.elements.some((e) => e.id === name)) refuse(`${name} は、もうあります`);
-    if (this.ir.notes.some((n) => n.name === name)) refuse(`${name} は、メモの名前に使っています`);
+    if (this.ir.elements.some((e) => e.id === name))
+      refuse(text(`${name} already exists`, `${name} は、もうあります`));
+    if (this.ir.notes.some((n) => n.name === name))
+      refuse(text(`${name} is already the name of a note`, `${name} は、メモの名前に使っています`));
     this.refuseIfMentioned(name);
     return name;
   }
@@ -226,9 +251,14 @@ class Planner extends LineContext {
   /** 図に出していない行が、その名前を指しているかもしれなければ断る。 */
   refuseIfMentioned(name: string) {
     for (const { line, what } of this.ir.undrawn) {
-      const { text } = this.lineAt(line);
-      if (mentionsName(what === 'メモ' ? text.replace(/:.*/, '') : text, name))
-        refuse(`${line + 1} 行目が ${name} を指しているので、先にコードで直してください`);
+      const written = this.lineAt(line).text;
+      if (mentionsName(what === 'note' ? written.replace(/:.*/, '') : written, name))
+        refuse(
+          text(
+            `Line ${line + 1} refers to ${name}. Edit the code first`,
+            `${line + 1} 行目が ${name} を指しているので、先にコードで直してください`,
+          ),
+        );
     }
   }
 
@@ -348,12 +378,23 @@ function planAdd(p: Planner, op: Operation<'addElement'>): Draft[] {
   const { elementKind: kind } = op;
   const name = p.newName(op.name);
   const parent = op.parent === null ? null : p.element(op.parent);
-  if (parent && !canHold(parent.kind)) refuse('この部品の中には、部品を足せません');
+  if (parent && !canHold(parent.kind))
+    refuse(text('Elements cannot be added inside this one', 'この部品の中には、部品を足せません'));
   if (parent?.place.hasBody)
-    refuse('文を [ ] で何行にも書いた部品の中には足せないので、コードで直してください');
+    refuse(
+      text(
+        'Nothing can be added inside an element whose text is written over several lines in [ ]. Edit the code instead',
+        '文を [ ] で何行にも書いた部品の中には足せないので、コードで直してください',
+      ),
+    );
   if (parent && isUnnamed(parent.id) && parent.place.blocks.length === 0) refuse(UNNAMED);
   if (!parent && (kind === 'port' || kind === 'portout'))
-    refuse('ポートは、囲みの中にだけ足せます。囲みを選んで「中に足す」を押してください');
+    refuse(
+      text(
+        'Ports can only be added inside a container. Select a container and click "Add inside"',
+        'ポートは、囲みの中にだけ足せます。囲みを選んで「中に足す」を押してください',
+      ),
+    );
   const made = { id: name, kind, label: linesOf(name), stereotypes: [], parent: op.parent };
   const expected = { ...p.ir, elements: [...p.ir.elements, made] };
   const short = kind === 'component' ? bracketed(name, kind) : null;
@@ -388,7 +429,13 @@ function planRename(p: Planner, op: Operation<'renameElement'>): Draft[] {
   const name = op.name.trim();
   const problem = nameProblem(name);
   if (problem) refuse(problem);
-  if (place.hasBody) refuse('何行にも書いた文は、コードで直してください');
+  if (place.hasBody)
+    refuse(
+      text(
+        'Text written over several lines can only be changed in the code',
+        '何行にも書いた文は、コードで直してください',
+      ),
+    );
   /** 今の囲みの記号のまま、名前だけを替える */
   const rewrite = (written: string) => {
     const kind = KIND_OF_BRACKET[written[0] ?? ''];
@@ -398,7 +445,13 @@ function planRename(p: Planner, op: Operation<'renameElement'>): Draft[] {
   if (place.label) {
     const written = p.textAt(place.label);
     const insert =
-      rewrite(written) ?? refuse(`${written[0]} で囲んだ名前の中では、その記号を使えません`);
+      rewrite(written) ??
+      refuse(
+        text(
+          `That character cannot be used in a name enclosed in ${written[0]}`,
+          `${written[0]} で囲んだ名前の中では、その記号を使えません`,
+        ),
+      );
     const elements = p.ir.elements.map((e) => (e.id === id ? { ...e, label: linesOf(name) } : e));
     const edits = [{ range: place.label, insert }];
     return [{ edits, expected: { ...p.ir, elements }, target: id }];
@@ -555,7 +608,10 @@ function planRemoval(p: Planner, gone: ReadonlySet<string>, isCut: (l: Component
   ].filter((n) => lines.has(n));
   if (others.length > 0)
     refuse(
-      `${Math.min(...others) + 1} 行目に、ほかの部品のことやメモを書いているので、先にコードで直してください`,
+      text(
+        `Line ${Math.min(...others) + 1} has a note or something about another element. Edit the code first`,
+        `${Math.min(...others) + 1} 行目に、ほかの部品のことやメモを書いているので、先にコードで直してください`,
+      ),
     );
   return [
     {
@@ -573,7 +629,8 @@ function planRemoveElement(p: Planner, op: Operation<'removeElement'>): Draft[] 
   const gone = new Set([p.element(op.id).id]);
   // 囲みは、中の部品より先に並ぶ
   for (const e of p.ir.elements) if (e.parent !== null && gone.has(e.parent)) gone.add(e.id);
-  if (p.ir.elements.every((e) => gone.has(e.id))) refuse('最後の部品は消せません');
+  if (p.ir.elements.every((e) => gone.has(e.id)))
+    refuse(text('The last element cannot be deleted', '最後の部品は消せません'));
   return planRemoval(p, gone, (l) => gone.has(l.left) || gone.has(l.right));
 }
 
@@ -581,7 +638,13 @@ function planRemoveElement(p: Planner, op: Operation<'removeElement'>): Draft[] 
 function planMove(p: Planner, { id, to }: Operation<'moveElement'>): Draft[] {
   p.element(id);
   if (isUnnamed(id)) refuse(UNNAMED);
-  if (nameProblem(id)) refuse('引用符のある名前の部品は、位置を残せません');
+  if (nameProblem(id))
+    refuse(
+      text(
+        'The position of an element with a quotation mark in its name cannot be saved',
+        '引用符のある名前の部品は、位置を残せません',
+      ),
+    );
   const { positions } = p.ir;
   const moves = [{ nodeId: id, to }];
   return [
@@ -632,11 +695,15 @@ function build(p: Planner, op: ComponentOperation): Draft[] {
  */
 export function planComponentEdit(source: string, op: ComponentOperation): ComponentPlan {
   const read = readDiagram(source);
-  if (read.kind !== 'component') return { ok: false, reason: 'コンポーネント図ではありません' };
+  if (read.kind !== 'component')
+    return {
+      ok: false,
+      reason: text('This is not a component diagram', 'コンポーネント図ではありません'),
+    };
   const { component } = read;
   try {
     const planner = new Planner(source, component);
-    let found: string | undefined;
+    let found: Text | undefined;
     const drafts = build(planner, op);
     for (const draft of drafts) {
       const { fixes, positions } = planner.fixPositions(draft);
@@ -663,7 +730,7 @@ export function planComponentEdit(source: string, op: ComponentOperation): Compo
     const reason = drafts[0]?.reason ?? found ?? (open && UNCLOSED(open.from));
     return { ok: false, reason: reason ?? COMPONENT_UNEXPECTED };
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.message };
+    if (error instanceof Refusal) return { ok: false, reason: error.reason };
     throw error;
   }
 }

@@ -34,6 +34,8 @@
 | <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-view-012"></a>**[SPEC-VIEW-012](traceability-matrix.md#spec-view-012)** | どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | [REQ-VIEW-04](requirements-spec.md#view) | 制約 | ST 2 | ✅ 実装済 |
 | <a id="spec-view-015"></a>**[SPEC-VIEW-015](traceability-matrix.md#spec-view-015)** | VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-view-016"></a>**[SPEC-VIEW-016](traceability-matrix.md#spec-view-016)** | 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
+| <a id="spec-view-017"></a>**[SPEC-VIEW-017](traceability-matrix.md#spec-view-017)** | 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 1 | ✅ 実装済 |
 
 ## CHECK — PlantUML での確認
 
@@ -118,7 +120,7 @@
 | <a id="spec-act-007"></a>**[SPEC-ACT-007](traceability-matrix.md#spec-act-007)** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-008"></a>**[SPEC-ACT-008](traceability-matrix.md#spec-act-008)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-009"></a>**[SPEC-ACT-009](traceability-matrix.md#spec-act-009)** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる。分岐と繰り返しの線の文は、表示する言語に関わらず yes と no にする | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-011"></a>**[SPEC-ACT-011](traceability-matrix.md#spec-act-011)** | 処理の文、分岐と繰り返しの条件、枝と線の文、囲みの見出しを変えられる。何行にも書いた処理の文は、行のまま残す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-012"></a>**[SPEC-ACT-012](traceability-matrix.md#spec-act-012)** | 分岐と並行に枝を足し、消せる。if に else がなければ else を、あれば elseif を足す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-013"></a>**[SPEC-ACT-013](traceability-matrix.md#spec-act-013)** | 処理と、分岐などのまとまりを消せる。中の処理・付いたメモ・上の線の文も消し、残る処理のレーンは変えない | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 2 | ✅ 実装済 |
@@ -193,6 +195,15 @@
 | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007)** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-008"></a>**[SPEC-VSC-008](traceability-matrix.md#spec-vsc-008)** | 拡張機能・設定・コマンドの説明は英語で、VS Code の表示言語が日本語なら日本語になる。説明のページと変更履歴も英語で、冒頭のリンクから日本語版へ移れる | [REQ-VSC-03](requirements-spec.md#vsc) | 制約 | UT 1 | ✅ 実装済 |
+
+## LANG — 表示する言語
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| <a id="spec-lang-001"></a>**[SPEC-LANG-001](traceability-matrix.md#spec-lang-001)** | 表示言語が日本語なら日本語、それ以外なら英語で、ボタン・知らせ・断りの理由・図のタブの名前・足したものの仮の名前を出す。VS Code では VS Code の、ブラウザ版ではブラウザの言語に合わせる | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| <a id="spec-lang-002"></a>**[SPEC-LANG-002](traceability-matrix.md#spec-lang-002)** | 読み上げと、吹き出しの文字も、同じ言語で出す | [REQ-LANG-01](requirements-spec.md#lang) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-lang-003"></a>**[SPEC-LANG-003](traceability-matrix.md#spec-lang-003)** | 画面に出す文字の片方の言語を書き忘れたら、検査を失敗させる | [REQ-LANG-01](requirements-spec.md#lang) | 制約 | UT 1 | ✅ 実装済 |
 
 ## ARCH — 構造と文書
 

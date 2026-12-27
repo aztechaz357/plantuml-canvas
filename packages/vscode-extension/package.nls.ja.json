@@ -1,0 +1,11 @@
+{
+  "description": "PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します",
+  "diagram": "PlantUML の図エディタ",
+  "openAutomatically": "クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図のファイルを開いたら、右に図も開く",
+  "theme": "図の配色",
+  "theme.auto": "VS Code のテーマに合わせる",
+  "theme.light": "いつも明るい配色にする",
+  "theme.dark": "いつも暗い配色にする",
+  "openDiagram": "図エディタを横に開く",
+  "openCode": "コードを横に開く"
+}

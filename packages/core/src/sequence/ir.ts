@@ -136,7 +136,7 @@ export interface ParticipantBox {
 /** まだ図に出していない書き方。 */
 export interface Undrawn {
   readonly line: number;
-  readonly what: 'メモ' | 'そのほか' | '読めない行';
+  readonly what: 'note' | 'other' | 'unreadable';
 }
 
 export interface SequenceIR {

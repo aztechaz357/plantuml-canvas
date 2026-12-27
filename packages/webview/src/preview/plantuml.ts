@@ -9,7 +9,7 @@ const PARTS: Readonly<Record<string, () => Promise<unknown>>> = {
 function loadPart(url: string, ok: () => void, fail: (message: string) => void): void {
   const load = PARTS[url.split('/').at(-1) ?? ''];
   if (load) load().then(ok, (error: unknown) => fail(String(error)));
-  else fail(`${url} は同梱していません`);
+  else fail(`${url} is not bundled`);
 }
 
 async function load() {

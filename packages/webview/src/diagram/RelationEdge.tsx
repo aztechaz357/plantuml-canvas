@@ -1,6 +1,8 @@
 import type { EdgeHead, GraphEdge } from '@plantuml-canvas/core';
+import { text } from '@plantuml-canvas/core';
 import { BaseEdge, type Edge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react';
 import type { CSSProperties } from 'react';
+import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';
 import type { EdgePath, EdgeTip } from './edge-path.ts';
 import { LabelField } from './LabelField.tsx';
@@ -36,6 +38,7 @@ const endStyle = ({ text }: EdgeTip): CSSProperties => ({
 
 // @trace SPEC-VIEW-002 SPEC-EDIT-005
 export function RelationEdge({ id, data }: EdgeProps<RelationFlowEdge>) {
+  const say = useSay();
   const isEditing = useEditor((s) => s.editing?.kind === 'edge' && s.editing.id === id);
   const edit = useEditor((s) => s.edit);
   const run = useEditor((s) => s.run);
@@ -78,7 +81,7 @@ export function RelationEdge({ id, data }: EdgeProps<RelationFlowEdge>) {
           >
             {isEditing ? (
               <LabelField
-                label="線のラベル"
+                label={say(text('Line label', '線のラベル'))}
                 initial={edge.label}
                 onCommit={(label) => run({ kind: 'relabelEdge', edgeId: id, label })}
                 onClose={() => edit(null)}

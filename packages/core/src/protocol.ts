@@ -24,6 +24,9 @@ export type DiagramTheme = 'auto' | 'light' | 'dark';
 /** Extension から Webview へ送る、図の配色。本文に関わらないので、本文のやり取りとは分ける */
 export type ThemeMessage = { readonly type: 'theme'; readonly theme: DiagramTheme };
 
+/** Webview から Extension へ送る。図の明暗を、今と逆にする。どちらになるかは、設定を持つ Extension が決める */
+export type ToggleThemeMessage = { readonly type: 'toggleTheme' };
+
 /** Extension から Webview へ送るもの。 */
 export type ExtensionToWebviewMessage =
   /**
