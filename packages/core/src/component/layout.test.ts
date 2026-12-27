@@ -5,8 +5,9 @@ import { readDiagram } from '../read-diagram.ts';
 import { componentLine } from '../testing/random-component.ts';
 import { type ComponentLayout, layoutComponent } from './layout.ts';
 
-function arrange(lines: readonly string[]) {
-  const diagram = readDiagram(['@startuml', ...lines, '@enduml'].join('\n'));
+function arrange(lines: readonly string[], positions: readonly string[] = []) {
+  const saved = positions.map((p) => `' @canvas-pos ${p}`);
+  const diagram = readDiagram(['@startuml', ...lines, '@enduml', ...saved].join('\n'));
   if (diagram.kind !== 'component') throw new Error('コンポーネント図とみなされない');
   return {
     ir: diagram.component,
@@ -138,6 +139,71 @@ describe('UT-COMPLAYOUT コンポーネント図の配置', () => {
         expect(missing).toEqual([]);
       }),
       { numRuns: 500 },
+    );
+  });
+});
+
+// @verifies SPEC-COMP-014
+describe('UT-COMPMOVED 動かした部品の配置', () => {
+  const lines = ['node N {', '[A] --> [B]', 'note right of A : x', 'portin p', '}', 'N --> [C]'];
+  const shift = (a: LayoutBox, b: LayoutBox) => [b.x - a.x, b.y - a.y].map(Math.round);
+
+  it('残した所に置き、囲みは中の部品とメモと一緒に動かす', () => {
+    const auto = arrange(lines).layout;
+    const { x, y } = box(auto, 'N');
+    const { layout } = arrange(lines, [`N ${Math.round(x) + 50} ${Math.round(y) - 70}`]);
+    const by = ['N', 'A', 'B', 'p', 'C'].map((id) => shift(box(auto, id), box(layout, id)));
+    const moved = shift(box(auto, 'N'), box(layout, 'N'));
+    expect(by).toEqual([moved, moved, moved, moved, [0, 0]]);
+    expect(box(layout, 'N')).toMatchObject({ x: Math.round(x) + 50, y: Math.round(y) - 70 });
+    const [was, now] = [auto, layout].map((l) => [...l.notes.values()][0] as LayoutBox) as [
+      ...[LayoutBox, LayoutBox],
+    ];
+    expect(shift(was, now)).toEqual(moved);
+  });
+
+  it('中の部品は囲みから出さず、囲みを広げ、ポートは縁の上だけを動かす', () => {
+    const { layout } = arrange(lines, ['A 500 400', 'B -90 -90', 'p 9000 300']);
+    const [n, a, b, p] = ['N', 'A', 'B', 'p'].map((id) => box(layout, id)) as [
+      ...[LayoutBox, LayoutBox, LayoutBox, LayoutBox],
+    ];
+    expect([a.x - n.x, a.y - n.y]).toEqual([500, 400]);
+    expect([holds(n, a), holds(n, b)]).toEqual([true, true]);
+    expect(middle(p)).toBeCloseTo(n.y);
+    expect(p.x + p.width / 2).toBeLessThan(right(n));
+  });
+
+  it('動かした部品との線は、まっすぐ引き直し、同じ 2 つを結ぶ線はずらす', () => {
+    const { layout } = arrange(['[A] --> [B] : x', 'A --> B : y', '[C] --> [D]'], ['B 400 300']);
+    const [x, y] = ['l0', 'l1'].map((id) => layout.routes.get(id)?.label);
+    expect(x).not.toEqual(y);
+    expect(layout.routes.size).toBe(3);
+  });
+
+  it('どこへ動かしても、中の部品が囲みに収まり、線が欠けない', async () => {
+    const at = fc.integer({ min: -100, max: 500 });
+    await fc.assert(
+      fc.property(
+        fc.array(componentLine, { maxLength: 12 }),
+        fc.array(fc.tuple(fc.nat(), at, at), { minLength: 1, maxLength: 3 }),
+        (random, seeds) => {
+          const { ir, layout: auto } = arrange(['[A]', ...random]);
+          const positions = seeds.flatMap(([n, x, y]) => {
+            const { id } = ir.elements[n % ir.elements.length] ?? { id: '\n' };
+            return id.startsWith('\n') ? [] : [`"${id}" ${x} ${y}`];
+          });
+          const { layout } = arrange(['[A]', ...random], positions);
+          const out = ir.elements.filter(
+            ({ id, kind, parent }) =>
+              parent !== null &&
+              (layout.groups.has(id) || !/^port/.test(kind)) &&
+              !holds(box(layout, parent), box(layout, id)),
+          );
+          expect(out).toEqual([]);
+          expect([...layout.routes.keys()].sort()).toEqual([...auto.routes.keys()].sort());
+        },
+      ),
+      { numRuns: 300 },
     );
   });
 });

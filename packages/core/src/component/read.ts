@@ -1,3 +1,4 @@
+import type { Range } from '../ir/graph.ts';
 import type { Line } from '../lines.ts';
 import { knownRawBlock, type RawBlock, unknownRawBlock } from '../parser/raw-blocks.ts';
 import { textLines } from '../sequence/text.ts';
@@ -7,6 +8,7 @@ import type {
   ComponentKind,
   ComponentLink,
   ComponentNote,
+  ComponentPlace,
   LinkHead,
   UndrawnComponent,
 } from './ir.ts';
@@ -30,16 +32,16 @@ const ELEMENT = new RegExp(
   `^\\s*(?:(?<keyword>${KEYWORDS})(?:\\s+|(?=[\\[(:"]))|(?<round>\\(\\))\\s*|(?=[\\[(:"])|(?=${NAME}\\s+as\\s))` +
     `(?<first>${TERM})(?<before>${STEREOTYPES})(?:\\s*(?<=\\s|[\\])":/>])as\\s+(?<second>${TERM}))?(?<rest>${DECORATION})` +
     '\\s*(?:(?<open>\\{)\\s*|\\[(?<body>[^\\[\\]]*))?$',
-  'iu',
+  'diu',
 );
 /** 引用符が、次の行から先で閉じる名前 */
 const LONG_NAME = new RegExp(
   `^\\s*(?<keyword>${KEYWORDS})\\s+(?<first>${NAME})\\s+as\\s+"(?<body>[^"]*)$`,
-  'iu',
+  'diu',
 );
 const ARCHIMATE = new RegExp(
   `^\\s*archimate\\s+(?:#\\S+\\s+)?(?<first>${QUOTED})\\s+as\\s+(?<second>${NAME})(?<rest>${DECORATION})\\s*$`,
-  'iu',
+  'diu',
 );
 /** 枠を作らずに、中の部品だけを読む */
 const TOGETHER = /^\s*together\s*\{\s*$/i;
@@ -54,12 +56,12 @@ const LINK = new RegExp(
     '(?<leftHead><\\|\\||<\\|:|<\\||<<|<|\\^|\\*|\\+|#|@|0\\)|0|\\)|(?<=[\\s"])o|//)?' +
     '(?<stroke1>[-.=~]+)' +
     // 途中に何もなければ、線の記号はすべて stroke1 で読む
-    `(?:(?=[^-.=~])(?:${STYLE}(?<direction>${DIRECTION})?${STYLE}?|(?<direction2>${DIRECTION})${STYLE}?)?` +
+    `(?:(?=[^-.=~])(?<style>${STYLE}(?<direction>${DIRECTION})?${STYLE}?|(?<direction2>${DIRECTION})${STYLE}?)?` +
     '(?<middle>\\(0\\)|\\(0|0\\)|0)?(?<stroke2>[-.=~]+))?' +
     '(?<rightHead>\\|\\|>|:\\|>|\\|>|>>|>|\\^|\\*|\\+|#|@|\\(0|0|\\((?=\\s)|o(?=\\s)|\\\\\\\\)?' +
     `\\s*(?:(?<rightText>"[^"]*"(?=\\s*[^\\s:]))\\s*)?(?<right>${END})` +
     `(?:\\s*(?:<<(?:(?!>>).)*>>|\\[\\[[^\\]]*\\]\\]|#(?:[^\\s:]|:(?=\\S))+))*\\s*(?::(?<text>.*))?$`,
-  'u',
+  'du',
 );
 const HEADS: Readonly<Record<string, LinkHead>> = {
   ...{ '<': 'arrow', '>': 'arrow', '<<': 'arrow', '>>': 'arrow' },
@@ -83,7 +85,7 @@ const SIDE_NOTE = new RegExp(
   '^\\s*note\\s+(?=left|right|top|bottom|on)(?:(?<side>left|right|top|bottom)\\b)?' +
     `(?:\\s*(?<=\\s)(?:of\\s+(?<of>\\[[^\\[\\]]+\\]|${QUOTED}|${NAME})|(?<link>on\\s+link)))?` +
     `${NOTE_STYLE}\\s*(?::(?<text>.*)|(?<open>\\{)\\s*)?$`,
-  'u',
+  'du',
 );
 const FREE_NOTE = new RegExp(
   `^\\s*note\\s+(?:"(?<text>[^"]*)"\\s+)?as\\s+(?<name>${NAME})${NOTE_STYLE}\\s*$`,
@@ -105,32 +107,58 @@ const kindOfTerm = (term: string): ComponentKind | null =>
       : term.startsWith(':')
         ? 'actor'
         : null;
+const KEYWORD = new RegExp(`^(?:${KEYWORDS}|together|archimate)$`, 'i');
+export const isKeyword = (word: string) => KEYWORD.test(word);
+const HOLDERS = new RegExp(`^(?:${GROUPS})$`);
+/** 中に部品を書ける種類か */
+export const canHold = (kind: ComponentKind) => HOLDERS.test(kind);
 function kindOfKeyword(keyword: string): ComponentKind {
   const word = keyword.toLowerCase().replace('/', '');
   if (word === 'circle') return 'interface';
   return word === 'portin' ? 'port' : (word as ComponentKind);
 }
-const linesOf = (written: string | undefined) => (written?.trim() ? textLines(written) : []);
+export const linesOf = (written: string | undefined) => (written?.trim() ? textLines(written) : []);
 
-type Draft = { -readonly [K in keyof Omit<ComponentElement, 'kind'>]: ComponentElement[K] } & {
+/** 線の文。PlantUML は、読む向きの印と、全体を囲む引用符を文に含めない */
+export const linkTextOf = (written: string | undefined) =>
+  linesOf(written?.replace(/^\s*[<>]\s+|\s+[<>]\s*$/g, '').replace(/^\s*"([^"]*)"\s*$/, '$1'));
+
+/** 一致した部分の、本文の中の場所 */
+function placeOf(line: Line, match: RegExpExecArray, key: string): Range | null {
+  const at = match.indices?.groups?.[key];
+  return at ? { start: line.start + at[0], end: line.start + at[1] } : null;
+}
+
+type Mutable<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer U)[] ? U[] : T[K] };
+type Draft = {
+  -readonly [K in keyof Omit<
+    ComponentElement,
+    'kind' | 'place' | 'isKindWritten'
+  >]: ComponentElement[K];
+} & {
   /** 線の端に名前だけを書いたものは、読み終わるまで決まらない */
   kind: ComponentKind | null;
+  readonly place: Mutable<ComponentPlace>;
 };
 
-export type ComponentRead = ComponentIR & {
+export type ComponentRead = Omit<ComponentIR, 'positions'> & {
   /** `[A]` や `component` など、ほかの図にはない書き方がある */
   readonly hasComponent: boolean;
   readonly unknown: readonly Line[];
 };
 
+type Block = { readonly from: number; to: number | null };
+
 class Reader {
   readonly drafts = new Map<string, Draft>();
   readonly links: ComponentLink[] = [];
-  readonly notes: (Omit<ComponentNote, 'links'> & { links: string[] })[] = [];
+  readonly notes: (Omit<ComponentNote, 'links'> & {
+    links: { element: string; line: number }[];
+  })[] = [];
   readonly undrawn: UndrawnComponent[] = [];
   readonly unknown: Line[] = [];
   /** `null` は、枠のないまとまり */
-  readonly open: { readonly id: string | null; readonly line: Line }[] = [];
+  readonly open: { readonly id: string | null; readonly line: Line; readonly block?: Block }[] = [];
   /** いちばん後に作った部品。`of` のないメモが付く */
   last: string | null = null;
   direction: ComponentIR['direction'] = 'TB';
@@ -155,7 +183,8 @@ class Reader {
     if (known) return known;
     const { parent } = this;
     const draft: Draft = {
-      ...{ id, kind: null, label: linesOf(id), stereotypes: [], parent, line, endLine: line },
+      ...{ id, kind: null, label: linesOf(id), stereotypes: [], parent, line },
+      place: { names: [], label: null, hasBody: false, declarations: [], blocks: [] },
     };
     this.drafts.set(id, draft);
     this.last = id;
@@ -163,23 +192,41 @@ class Reader {
   }
 
   // @trace SPEC-COMP-002
-  declare(line: Line, g: Readonly<Record<string, string | undefined>>): Draft {
-    const { first = '', second, keyword } = g;
+  declare(line: Line, match: RegExpExecArray, written?: string): Draft {
+    const { groups: g = {} } = match;
+    const { first = '', second, keyword = written } = g;
     // `a as "文"` と `a as [文]` だけは、先に書いたほうが名前
     const isLabelLast =
       second !== undefined &&
       (second.startsWith('"') || (/^\[/.test(second) && !/^\W/.test(first)));
     const [name, label] = second === undefined || isLabelLast ? [first, second] : [second, first];
+    const isKnown = this.drafts.has(nameOf(name));
     const draft = this.find(nameOf(name), line);
+    const [firstPlace, secondPlace] = [
+      placeOf(line, match, 'first'),
+      placeOf(line, match, 'second'),
+    ];
+    const [namePlace, labelPlace] =
+      second === undefined || isLabelLast ? [firstPlace, secondPlace] : [secondPlace, firstPlace];
+    const { place } = draft;
+    if (namePlace) place.names.push(namePlace);
+    // 先に現れた名前を囲みとして書き直しても、PlantUML は、はじめの表示名のまま描く
+    if (labelPlace && !isKnown) place.label = labelPlace;
+    // `[` で書いた名前の後には、`{` を書けない
+    const isOpenable = !!g.keyword && canHold(kindOfKeyword(keyword ?? '')) && !/^\[/.test(first);
+    place.declarations.push({
+      ...{ line: line.number, endLine: line.number },
+      isOpenable: isOpenable && !/^\[/.test(second ?? '') && g.body === undefined,
+    });
     draft.kind = keyword
       ? kindOfKeyword(keyword)
       : g.round
         ? 'interface'
         : (kindOfTerm(first) ?? kindOfTerm(second ?? '') ?? draft.kind ?? 'actor');
-    if (label !== undefined) draft.label = linesOf(nameOf(label));
+    if (label !== undefined && !isKnown) draft.label = linesOf(nameOf(label));
     const stereotypes = `${g.before ?? ''} ${g.rest ?? ''}`.matchAll(/<<\s*(.*?)\s*>>/g);
     draft.stereotypes = [...draft.stereotypes, ...[...stereotypes].map((s) => s[1] ?? '')];
-    if (!g.round && !SHARED.test(keyword?.toLowerCase() ?? '') && !first.startsWith('"'))
+    if (!g.round && !SHARED.test(keyword?.toLowerCase() ?? ''))
       this.hasComponent ||= keyword !== undefined || kindOfTerm(first) !== null;
     this.last = draft.id;
     return draft;
@@ -197,26 +244,40 @@ class Reader {
     while (text[0]?.trim() === '') text.shift();
     while (text.at(-1)?.trim() === '') text.pop();
     draft.label = text.flatMap((t) => textLines(t));
-    draft.endLine = lines[last]?.number ?? draft.line;
+    draft.place.hasBody = true;
+    const declaration = draft.place.declarations.pop();
+    if (declaration)
+      draft.place.declarations.push({ ...declaration, endLine: lines[last]?.number ?? 0 });
     return last + 1;
   }
 
   // @trace SPEC-COMP-004
-  readLink(line: Line, { groups: g = {} }: RegExpExecArray) {
-    const [left, right] = [this.endOf(g.left ?? '', line), this.endOf(g.right ?? '', line)];
+  readLink(line: Line, match: RegExpExecArray) {
+    const { groups: g = {} } = match;
+    const [left, right] = [this.endOf(line, match, 'left'), this.endOf(line, match, 'right')];
     const strokes = (g.stroke1 ?? '') + (g.stroke2 ?? '');
     const direction = g.direction ?? g.direction2 ?? '';
     const styles = [...line.text.matchAll(/(?<=[-.=~\w])\[([^\]]*)\](?=[-.=~\w])/g)]
       .map((m) => m[1])
       .join(',');
+    const { text } = g;
+    const written = text?.trim() ?? '';
+    // `:` があれば、その次から後ろ。なければ行の終わり
+    const colon = placeOf(line, match, 'text')?.start;
+    const end = line.start + line.text.trimEnd().length;
+    const from =
+      colon === undefined
+        ? end
+        : colon + (written ? (text?.length ?? 0) - (text?.trimStart().length ?? 0) : 0);
+    const before = line.text.slice(0, (colon ?? end + 1) - 1 - line.start).trimEnd().length;
+    const parts = ['leftHead', 'stroke1', 'style', 'middle', 'stroke2', 'rightHead'];
+    const arrow = parts.flatMap((key) => placeOf(line, match, key) ?? []);
     this.links.push({
       ...{ id: `l${this.links.length}`, line: line.number, left, right },
       leftHead: HEADS[g.leftHead ?? ''] ?? 'none',
       rightHead: HEADS[g.rightHead ?? ''] ?? 'none',
       middle: g.middle ? { left: g.middle.includes('('), right: g.middle.includes(')') } : null,
-      label: linesOf(
-        g.text?.replace(/^\s*[<>]\s+|\s+[<>]\s*$/g, '').replace(/^\s*"([^"]*)"\s*$/, '$1'),
-      ),
+      ...{ label: linkTextOf(text), written },
       leftText: g.leftText?.slice(1, -1).trim() ?? '',
       rightText: g.rightText?.slice(1, -1).trim() ?? '',
       stroke:
@@ -229,26 +290,43 @@ class Reader {
       isLevel: /^[lr]/.test(direction) || (!direction && strokes.length === 1),
       length: Math.max(1, strokes.length - 1),
       isHidden: /\bhidden\b/.test(styles),
+      arrow: {
+        ...{ leftHead: g.leftHead ?? '', stroke1: g.stroke1 ?? '', style: g.style ?? '' },
+        ...{ stroke2: g.stroke2 ?? '', rightHead: g.rightHead ?? '' },
+      },
+      place: {
+        text: { start: from, end: Math.max(from, end) },
+        lead: colon === undefined ? ' : ' : written ? '' : ' ',
+        clear: { start: line.start + before, end },
+        arrow: { start: arrow[0]?.start ?? end, end: arrow.at(-1)?.end ?? end },
+      },
     });
   }
 
-  endOf(written: string, line: Line): string {
+  endOf(line: Line, match: RegExpExecArray, side: 'left' | 'right'): string {
+    const written = match.groups?.[side] ?? '';
     const isRound = /^\(\)/.test(written);
     const term = isRound ? written.slice(2).trim() : written;
     const draft = this.find(nameOf(term), line);
+    const place = placeOf(line, match, side);
+    if (place) draft.place.names.push({ start: place.end - term.length, end: place.end });
     draft.kind ??= isRound ? 'interface' : kindOfTerm(term);
     this.hasComponent ||= isRound || kindOfTerm(term) !== null;
     return draft.id;
   }
 
   /** `A .. N1` のように、浮いたメモとつなぐ線なら読む。 */
-  readNoteLink(line: Line, { groups: g = {} }: RegExpExecArray): boolean {
+  readNoteLink(line: Line, match: RegExpExecArray): boolean {
+    const { groups: g = {} } = match;
     const [left, right] = [g.left ?? '', g.right ?? ''];
     const noteOf = (name: string) => this.notes.find((n) => n.name === name);
     const [a, b] = [noteOf(left), noteOf(right)];
     if (!a && !b) return false;
     if (a && b) this.skip(line, 'そのほか');
-    else (a ?? b)?.links.push(this.endOf(a ? right : left, line));
+    else {
+      const element = this.endOf(line, match, a ? 'right' : 'left');
+      (a ?? b)?.links.push({ element, line: line.number });
+    }
     return true;
   }
 
@@ -289,38 +367,47 @@ class Reader {
     if (g.link && link) target = { kind: 'link', id: link.id };
     else if (attached && !g.link && of !== null && this.drafts.has(of))
       target = { kind: 'element', id: of };
-    else if (attached) {
+    const place = attached && target?.kind === 'element' ? placeOf(line, attached, 'of') : null;
+    if (place && target) this.drafts.get(target.id)?.place.names.push(place);
+    if (attached && !target) {
       this.skip(line, 'メモ');
       return next;
     }
     this.notes.push({
       ...{ line: line.number, endLine: lines[next - 1]?.number ?? line.number, target, text },
       ...{ side: (g.side as ComponentNote['side'] | undefined) ?? 'right', name: g.name ?? null },
-      ...{ links: [], parent: this.parent },
+      ...{ links: [], parent: this.parent, isImplicit: !!attached && !g.of && !g.link },
     });
     return next;
+  }
+
+  openBlock({ id, place }: Draft, line: Line) {
+    const block: Block = { from: line.number, to: null };
+    place.blocks.push(block);
+    this.open.push({ id, line, block });
   }
 
   /** 部品の宣言なら読み、次に読む行の番号を返す。 */
   readElement(lines: readonly Line[], at: number): number | null {
     const line = lines[at] as Line;
-    const archimate = ARCHIMATE.exec(line.text)?.groups;
+    const archimate = ARCHIMATE.exec(line.text);
     if (archimate) {
-      this.declare(line, { ...archimate, keyword: 'rectangle' });
+      this.declare(line, archimate, 'rectangle');
       return at + 1;
     }
-    const g = ELEMENT.exec(line.text)?.groups;
+    const match = ELEMENT.exec(line.text);
+    const g = match?.groups;
     if (!g) {
-      const long = LONG_NAME.exec(line.text)?.groups;
+      const long = LONG_NAME.exec(line.text);
       if (!long) return null;
-      return this.readBody(lines, at, this.declare(line, long), long.body ?? '', /"\s*$/);
+      return this.readBody(lines, at, this.declare(line, long), long.groups?.body ?? '', /"\s*$/);
     }
     const kind = g.keyword && kindOfKeyword(g.keyword);
     // ポートは、囲みの縁にしか付かない
     if ((kind === 'port' || kind === 'portout') && this.parent === null) return null;
-    if (g.open && !new RegExp(`^(?:${GROUPS})$`, 'i').test(g.keyword ?? '')) return null;
-    const draft = this.declare(line, g);
-    if (g.open) this.open.push({ id: draft.id, line });
+    if (g.open && !(kind && canHold(kind))) return null;
+    const draft = this.declare(line, match);
+    if (g.open) this.openBlock(draft, line);
     return g.body === undefined ? at + 1 : this.readBody(lines, at, draft, g.body, /\]\s*$/);
   }
 
@@ -350,7 +437,7 @@ class Reader {
       const group = this.find(`\n${line.number}`, line);
       Object.assign(group, { kind: kindOfKeyword(unnamed), label: [] });
       this.hasComponent ||= unnamed.toLowerCase() !== 'package';
-      this.open.push({ id: group.id, line });
+      this.openBlock(group, line);
       return at + 1;
     }
     if (TOGETHER.test(text)) {
@@ -358,9 +445,8 @@ class Reader {
       return at + 1;
     }
     if (CLOSE.test(text) && this.open.length > 0) {
-      const { id } = this.open.pop() ?? {};
-      const group = id ? this.drafts.get(id) : undefined;
-      if (group) group.endLine = Math.max(group.endLine, line.number);
+      const { block } = this.open.pop() ?? {};
+      if (block) block.to = line.number;
       return at + 1;
     }
     const next = this.readElement(lines, at);
@@ -384,7 +470,10 @@ class Reader {
     undrawn.sort((a, b) => a.line - b.line);
     return {
       direction,
-      elements: drafts.map((d) => ({ ...d, kind: d.kind ?? (isUsecase ? 'actor' : 'interface') })),
+      elements: drafts.map((d) => ({
+        ...{ ...d, kind: d.kind ?? (isUsecase ? 'actor' : 'interface') },
+        isKindWritten: d.kind !== null,
+      })),
       ...{ links, notes, undrawn, unknown, hasComponent },
     };
   }

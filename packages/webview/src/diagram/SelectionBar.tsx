@@ -202,6 +202,7 @@ export function SelectionBar({ routeOf }: { routeOf: (edgeId: string) => EdgePat
   if (!selection || isEditing || isStopped) return null;
   if (selection.kind === 'participant' || selection.kind === 'message') return null;
   if (selection.kind === 'state' || selection.kind === 'transition') return null;
+  if (selection.kind === 'element' || selection.kind === 'link') return null;
   if (selection.kind === 'edge') {
     const middle = routeOf(selection.id)?.middle;
     if (!middle) return null;

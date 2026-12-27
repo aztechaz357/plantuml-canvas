@@ -107,9 +107,21 @@
   background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
 }
 
-.component-node .react-flow__handle {
-  opacity: 0;
-  pointer-events: none;
+.component-node .label-field {
+  -webkit-text-stroke: 0;
+}
+
+.component-node.selected .shape {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.component-node.selected .port {
+  border-color: var(--selected);
+}
+
+.component-label.selected {
+  outline: 2px solid var(--selected);
 }
 
 /* 線 */
@@ -147,4 +159,17 @@
   paint-order: stroke;
   stroke: #fff;
   stroke-width: 4px;
+}
+
+.component-link.selected .react-flow__edge-path,
+.component-link.selected .head {
+  stroke: var(--selected);
+}
+
+.component-link.selected:not(.thick) .react-flow__edge-path {
+  stroke-width: 2.5;
+}
+
+.component-link.selected .head.filled {
+  fill: var(--selected);
 }

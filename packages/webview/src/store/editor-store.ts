@@ -2,7 +2,9 @@ import {
   type ActivityIR,
   type ActivityLayout,
   type ComponentIR,
+  type ComponentKind,
   type ComponentLayout,
+  type ComponentOperation,
   type Diagram,
   type ExtensionToWebviewMessage,
   type GraphIR,
@@ -10,16 +12,17 @@ import {
   isNamedKind,
   type Layout,
   layoutActivity,
-  layoutComponent,
   layoutGraph,
   layoutSequence,
   layoutState,
   type Package,
   type Point,
   parse,
+  planComponentEdit,
   planEdit,
   planSequenceEdit,
   planStateEdit,
+  prepareComponentLayout,
   type RelationKind,
   readDiagram,
   type SequenceIR,
@@ -32,6 +35,7 @@ import {
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import { createStore } from 'zustand/vanilla';
+import { KIND_NAMES } from '../component/names.ts';
 import { type Measure, nodeSize } from '../diagram/node-size.ts';
 import { createLink } from './link.ts';
 
@@ -41,11 +45,15 @@ export type SequencePart = { readonly kind: 'participant' | 'message'; readonly 
 /** 状態遷移図の中の 1 つ */
 export type StatePart = { readonly kind: 'state' | 'transition'; readonly id: string };
 
+/** コンポーネント図の中の 1 つ */
+export type ComponentPart = { readonly kind: 'element' | 'link'; readonly id: string };
+
 export type Selection =
   | { readonly kind: 'nodes'; readonly ids: readonly string[] }
   | { readonly kind: 'edge' | 'package'; readonly id: string }
   | SequencePart
   | StatePart
+  | ComponentPart
   | null;
 
 /** 文字を書き換えている所。`newMember` は、その `id` のクラスに足すメンバー */
@@ -54,6 +62,7 @@ export type Editing =
   | { readonly kind: 'member'; readonly id: string; readonly memberId: string }
   | SequencePart
   | StatePart
+  | ComponentPart
   | null;
 
 export interface EditorState {
@@ -78,6 +87,8 @@ export interface EditorState {
   readonly editing: Editing;
   /** 次につなぐ線の種類 */
   readonly relation: RelationKind;
+  /** コンポーネント図で、次に足す部品の種類 */
+  readonly elementKind: ComponentKind;
 
   readonly start: () => void;
   readonly receive: (message: ExtensionToWebviewMessage) => void;
@@ -112,6 +123,14 @@ export interface EditorState {
   readonly dragState: (id: string, to: Point | null) => void;
   /** `from` が `null` なら開始から、`to` が `null` なら終了へ */
   readonly addTransition: (from: string | null, to: string | null) => void;
+  readonly setElementKind: (kind: ComponentKind) => void;
+  readonly runComponent: (operation: ComponentOperation) => boolean;
+  /** `elementKind` の部品を、`parent` の中に足す。`null` なら、いちばん外側 */
+  readonly addElement: (parent: string | null) => void;
+  readonly renameElement: (id: string, name: string) => boolean;
+  /** `dragState` と同じく、動かしている途中の図を見せる */
+  readonly dragElement: (id: string, to: Point | null) => void;
+  readonly addLink: (from: string, to: string) => void;
 }
 
 type Options = {
@@ -129,7 +148,8 @@ const CONFLICT = '操作の間に本文が変わりました。もう一度操�
 
 /** 図に残っているものだけを、選んだままにする。 */
 function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphIR): Selection {
-  if (isSequencePart(selection) || isStatePart(selection)) return null;
+  if (isSequencePart(selection) || isStatePart(selection) || isComponentPart(selection))
+    return null;
   if (selection?.kind !== 'nodes') {
     const all: readonly { id: string }[] = selection?.kind === 'edge' ? edges : packages;
     return all.some((x) => x.id === selection?.id) ? selection : null;
@@ -140,7 +160,8 @@ function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphI
 }
 
 function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Editing {
-  if (!editing || isSequencePart(editing) || isStatePart(editing)) return null;
+  if (!editing || isSequencePart(editing) || isStatePart(editing) || isComponentPart(editing))
+    return null;
   if (editing.kind === 'edge') return edges.some((e) => e.id === editing.id) ? editing : null;
   if (editing.kind === 'package') return packages.some((p) => p.id === editing.id) ? editing : null;
   const node = nodes.find((n) => n.id === editing.id);
@@ -151,7 +172,7 @@ function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Ed
 /** 図から変えられない理由。 */
 function lockOf(
   { nodes, edges, packages }: GraphIR,
-  editing: Exclude<NonNullable<Editing>, SequencePart | StatePart>,
+  editing: Exclude<NonNullable<Editing>, SequencePart | StatePart | ComponentPart>,
 ) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
@@ -173,6 +194,20 @@ const isSequencePart = (x: Selection | Editing): x is SequencePart =>
 
 const isStatePart = (x: Selection | Editing): x is StatePart =>
   x?.kind === 'state' || x?.kind === 'transition';
+
+const isComponentPart = (x: Selection | Editing): x is ComponentPart =>
+  x?.kind === 'element' || x?.kind === 'link';
+
+/** 線の番号も順番なので、数が変わったら、選んだままにしない。 */
+function pruneComponentPart(
+  part: Selection | Editing,
+  before: ComponentIR | null,
+  after: ComponentIR,
+): ComponentPart | null {
+  if (!isComponentPart(part)) return null;
+  if (part.kind === 'element') return after.elements.some((e) => e.id === part.id) ? part : null;
+  return before?.links.length === after.links.length ? part : null;
+}
 
 /** 遷移の番号も順番なので、数が変わったら、選んだままにしない。 */
 function pruneStatePart(
@@ -202,6 +237,8 @@ function prunePart(
 export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Options) {
   return createStore<EditorState>()((set, get) => {
     let shown = '';
+    /** ドラッグの間、コンポーネント図を並べ直さずに使い回す */
+    let arrange: ReturnType<typeof prepareComponentLayout> | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const layoutOf = (graph: GraphIR) => {
       const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
@@ -252,13 +289,14 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return;
       }
       if (diagram.kind === 'component') {
-        const component = {
-          ...diagram.component,
-          layout: layoutComponent(diagram.component, measure),
-        };
+        const { selection, editing, component: before } = get();
+        arrange = prepareComponentLayout(diagram.component, measure);
+        const component = { ...diagram.component, layout: arrange(diagram.component.positions) };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), component, problem: null },
-          ...{ sequence: null, state: null, activity: null, selection: null, editing: null },
+          ...{ sequence: null, state: null, activity: null },
+          selection: pruneComponentPart(selection, before, component),
+          editing: pruneComponentPart(editing, before, component),
         });
         return;
       }
@@ -354,6 +392,17 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       });
       return isDone ? target : null;
     };
+    /** `commitState` と同じ */
+    const commitComponent = (operation: ComponentOperation): string | null => {
+      let target = '';
+      const isDone = commit((source) => {
+        const plan = planComponentEdit(source, operation);
+        if (!plan.ok) return plan;
+        target = plan.target ?? '';
+        return { ...plan, diagram: { kind: 'component', component: plan.component } };
+      });
+      return isDone ? target : null;
+    };
     /** `Class1` `Class2` … のうち、本文のどこにも現れない名前 */
     const newName = (base: string) => {
       const source = link.getSource();
@@ -375,6 +424,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       selection: null,
       editing: null,
       relation: 'association',
+      elementKind: 'component',
 
       start: link.start,
       receive: link.receive,
@@ -382,20 +432,26 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       save: () => post({ type: 'save' }),
       select: (selection) => set({ selection, notice: null }),
       edit(editing) {
-        const { problem, graph, sequence, state } = get();
+        const { problem, graph, sequence, state, component } = get();
         const isBlock =
           editing?.kind === 'participant' &&
           sequence?.participants.find((p) => p.id === editing.id)?.isBlock;
         const target =
           editing?.kind === 'state' ? state?.states.find((s) => s.id === editing.id) : null;
+        const isLong =
+          editing?.kind === 'element' &&
+          component?.elements.find((e) => e.id === editing.id)?.place.hasBody;
         const lock = isBlock
           ? '何行にも書いた名前は、コードで直してください'
-          : target && !isNamedKind(target.kind)
-            ? '名前を図に出さない状態です。変えるときは、コードで直してください'
-            : editing &&
-              !isSequencePart(editing) &&
-              !isStatePart(editing) &&
-              lockOf(graph, editing);
+          : isLong
+            ? '何行にも書いた文は、コードで直してください'
+            : target && !isNamedKind(target.kind)
+              ? '名前を図に出さない状態です。変えるときは、コードで直してください'
+              : editing &&
+                !isSequencePart(editing) &&
+                !isStatePart(editing) &&
+                !isComponentPart(editing) &&
+                lockOf(graph, editing);
         const reason = editing && (problem ?? lock);
         set(reason ? { notice: reason } : { editing, notice: null });
       },
@@ -445,6 +501,10 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           commitState({ kind: 'removeState', id: selection.id });
         else if (selection?.kind === 'transition')
           commitState({ kind: 'removeTransition', transitionId: selection.id });
+        else if (selection?.kind === 'element')
+          commitComponent({ kind: 'removeElement', id: selection.id });
+        else if (selection?.kind === 'link')
+          commitComponent({ kind: 'removeLink', linkId: selection.id });
       },
       runSequence,
       // @trace SPEC-SEQ-008
@@ -524,6 +584,38 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const isPlain = [from, to].every((end) => states.find((s) => s.id === end)?.name);
         // 開始や終了とつなぐ線には、文をあまり書かない
         set({ selection: part, editing: isPlain ? part : null });
+      },
+      setElementKind: (elementKind) => set({ elementKind }),
+      runComponent: (operation) => commitComponent(operation) !== null,
+      // @trace SPEC-COMP-009
+      addElement(parent) {
+        const { elementKind } = get();
+        const name = newName(KIND_NAMES[elementKind]);
+        const id = commitComponent({ kind: 'addElement', name, elementKind, parent });
+        if (id === null) return;
+        const part = { kind: 'element', id } as const;
+        set({ selection: part, editing: part });
+      },
+      // @trace SPEC-COMP-010
+      renameElement(id, name) {
+        const renamed = commitComponent({ kind: 'renameElement', id, name });
+        if (renamed !== null) set({ selection: { kind: 'element', id: renamed } });
+        return renamed !== null;
+      },
+      // @trace SPEC-COMP-014
+      dragElement(id, to) {
+        const { component } = get();
+        if (!component || !arrange) return;
+        const none = { start: 0, end: 0 };
+        const dragged = { range: none, pointRange: none, line: none, nodeId: id };
+        const { positions } = component;
+        const layout = arrange(to ? [...positions, { ...dragged, at: to }] : positions);
+        set({ component: { ...component, layout } });
+      },
+      // @trace SPEC-COMP-011
+      addLink(from, to) {
+        const id = commitComponent({ kind: 'addLink', from, to });
+        if (id !== null) set({ selection: { kind: 'link', id }, editing: null });
       },
     };
   });

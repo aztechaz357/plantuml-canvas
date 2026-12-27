@@ -121,6 +121,11 @@ describe('UT-COMPREAD コンポーネント図の読み取り', () => {
     expect(component.undrawn).toEqual([]);
   });
 
+  it('先に線に書いた名前は、後で囲みとして宣言しても、はじめの表示名のままにする', () => {
+    const component = read('[A] --> C', 'node "囲み" as C {', '[B]', '}');
+    expect(shapes(component)).toContain('/C:node:C');
+  });
+
   it('線の端にだけ書いた名前は、アクターかユースケースがあればアクターにする', () => {
     expect(shapes(read('[A] --> B')).at(-1)).toBe('/B:interface:B');
     expect(shapes(read('[A] --> B', '(u)'))[1]).toBe('/B:actor:B');
@@ -161,7 +166,15 @@ describe('UT-COMPREAD コンポーネント図の読み取り', () => {
       ...['[A] --> [B]', 'note on link : 線', 'note left of [A] : 一\\n二', 'note right', '続き'],
       ...['end note', 'note "浮く" as N', 'N .. A', 'node P {', 'note as M', 'x', 'end note', '}'],
     );
-    expect(notes.map((n) => [n.target?.id ?? n.name, n.side, n.text, n.links, n.parent])).toEqual([
+    expect(
+      notes.map((n) => [
+        n.target?.id ?? n.name,
+        n.side,
+        n.text,
+        n.links.map((l) => l.element),
+        n.parent,
+      ]),
+    ).toEqual([
       ...[
         ['l0', 'right', ['線'], [], null],
         ['A', 'left', ['一', '二'], [], null],

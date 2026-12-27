@@ -36,7 +36,7 @@ code --install-extension plantuml-canvas.vsix
 | シーケンス図     | 対応済み                                                                           |
 | アクティビティ図 | 表示だけ（編集は [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54)） |
 | 状態遷移図       | 対応済み                                                                           |
-| コンポーネント図 | 表示だけ（編集は [#58](https://github.com/aztechaz357/plantuml-canvas/issues/58)） |
+| コンポーネント図 | 対応済み                                                                           |
 
 「対応」は、図を表示し、図からも編集でき、操作に関係のない本文が変わらないことをいう。
 
