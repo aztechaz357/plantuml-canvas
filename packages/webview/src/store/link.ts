@@ -31,7 +31,7 @@ export function createLink(
       waiting++;
       post({ type: 'edit', base, edits });
     },
-    receive(message: ExtensionToWebviewMessage) {
+    receive(message: Exclude<ExtensionToWebviewMessage, { type: 'cursor' }>) {
       if (message.type === 'answer') {
         waiting--;
         isRefused ||= !message.accepted;

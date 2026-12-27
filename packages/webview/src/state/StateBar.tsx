@@ -1,7 +1,7 @@
 import { isNamedKind, type StateNode, type Transition } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
-import { useEditor } from '../store/context.ts';
+import { useChosen, useEditor } from '../store/context.ts';
 import { nameOf } from './names.ts';
 import type { StatePath } from './route.ts';
 
@@ -98,7 +98,7 @@ function TransitionActions({ transition }: { transition: Transition }) {
 
 /** 選んだもののすぐ近くに出す、それへの操作の欄。 */
 export function StateBar({ routeOf }: { routeOf: (id: string) => StatePath | undefined }) {
-  const selection = useEditor((s) => s.selection);
+  const selection = useChosen();
   const diagram = useEditor((s) => s.state);
   const isStopped = useEditor((s) => s.editing !== null || s.problem !== null);
   if (!diagram || isStopped) return null;

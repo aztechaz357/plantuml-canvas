@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 114 | 114 |
-| 実装済みの仕様 → 実装（制約を除く） | 108 | 108 |
-| テスト → 仕様 | 141 | 141 |
-| 計画中の仕様 | 3 | — |
+| 実装済みの仕様 → テスト | 116 | 116 |
+| 実装済みの仕様 → 実装（制約を除く） | 110 | 110 |
+| テスト → 仕様 | 147 | 147 |
+| 計画中の仕様 | 2 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -146,7 +146,7 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**[SPEC-SAFE-001](specification.md#spec-safe-001)** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](test-spec.md#st-vscode-06)<br>[UT-ACTANYEDIT](test-spec.md#ut-actanyedit)<br>[UT-ANYEDIT](test-spec.md#ut-anyedit)<br>[UT-COMPANYEDIT](test-spec.md#ut-companyedit)<br>[UT-EOL](test-spec.md#ut-eol)<br>[UT-SEQANYEDIT](test-spec.md#ut-seqanyedit)<br>[UT-STATEANYEDIT](test-spec.md#ut-stateanyedit)<br>[UT-UNTOUCHED](test-spec.md#ut-untouched) | ✅ |
+| [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-001"></a>**[SPEC-SAFE-001](specification.md#spec-safe-001)** 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [applyEdits](../../packages/core/src/serializer/text-edit.ts) | [ST-VSCODE-06](test-spec.md#st-vscode-06)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-ACTANYEDIT](test-spec.md#ut-actanyedit)<br>[UT-ANYEDIT](test-spec.md#ut-anyedit)<br>[UT-COMPANYEDIT](test-spec.md#ut-companyedit)<br>[UT-EOL](test-spec.md#ut-eol)<br>[UT-SEQANYEDIT](test-spec.md#ut-seqanyedit)<br>[UT-STATEANYEDIT](test-spec.md#ut-stateanyedit)<br>[UT-UNTOUCHED](test-spec.md#ut-untouched) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-002"></a>**[SPEC-SAFE-002](specification.md#spec-safe-002)** 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [planActivityEdit](../../packages/core/src/activity/edit.ts)<br>[planComponentEdit](../../packages/core/src/component/edit.ts)<br>[planSequenceEdit](../../packages/core/src/sequence/edit.ts)<br>[isExpectedEdit](../../packages/core/src/serializer/check.ts)<br>[planEdit](../../packages/core/src/serializer/plan-edit.ts)<br>[planStateEdit](../../packages/core/src/state/edit.ts) | [UT-ACTANYEDIT](test-spec.md#ut-actanyedit)<br>[UT-ANYEDIT](test-spec.md#ut-anyedit)<br>[UT-COMPANYEDIT](test-spec.md#ut-companyedit)<br>[UT-SEQANYEDIT](test-spec.md#ut-seqanyedit)<br>[UT-STATEANYEDIT](test-spec.md#ut-stateanyedit)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-003"></a>**[SPEC-SAFE-003](specification.md#spec-safe-003)** 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[refuseIfNoted](../../packages/core/src/serializer/remove-edits.ts) | [UT-EDITNODE](test-spec.md#ut-editnode)<br>[UT-POINTED](test-spec.md#ut-pointed)<br>[UT-REMOVE](test-spec.md#ut-remove) | ✅ |
 | [REQ-SAFE-01](requirements-spec.md#safe) | <a id="spec-safe-004"></a>**[SPEC-SAFE-004](specification.md#spec-safe-004)** 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [nameProblem](../../packages/core/src/names.ts)<br>[memberText](../../packages/core/src/serializer/node-edits.ts) | [ST-EDIT-04](test-spec.md#st-edit-04)<br>[UT-EDITMEMBER](test-spec.md#ut-editmember)<br>[UT-EDITNODE](test-spec.md#ut-editnode) | ✅ |
@@ -161,7 +161,8 @@
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-002"></a>**[SPEC-SYNC-002](specification.md#spec-sync-002)** 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link)<br>[UT-MOCK](test-spec.md#ut-mock)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-003"></a>**[SPEC-SYNC-003](specification.md#spec-sync-003)** 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link) | ✅ |
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-004"></a>**[SPEC-SYNC-004](specification.md#spec-sync-004)** 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync) | ✅ |
-| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-005"></a>**[SPEC-SYNC-005](specification.md#spec-sync-005)** 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | — | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-005"></a>**[SPEC-SYNC-005](specification.md#spec-sync-005)** 図で選んだものを書いた行を、コードで強調し、見える所まで動かす。コードのカーソルとファイルの中身は変えない | [placesOf](../../packages/core/src/places.ts)<br>[codeHighlighter](../../packages/vscode-extension/src/highlight.ts)<br>[](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-006"></a>**[SPEC-SYNC-006](specification.md#spec-sync-006)** コードでカーソルを動かすと、その行にあるものを図で強調し、図の外なら見える所まで動かす。囲みの中なら、いちばん内側のものにする。指しているだけの間は、操作の欄を出さない | [placesOf](../../packages/core/src/places.ts)<br>[itemAt](../../packages/core/src/places.ts)<br>[](../../packages/vscode-extension/src/editor-provider.ts)<br>[PointedView](../../packages/webview/src/diagram/PointedView.tsx)<br>[useChosen](../../packages/webview/src/store/context.ts)<br>[point](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-02](test-spec.md#st-sync-02)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
 
 ### HIST — 元に戻す・保存
 
@@ -342,7 +343,7 @@
 
 | 仕様 | [packages/core/src/activity/edit.ts](../../packages/core/src/activity/edit.ts) | [packages/core/src/component/edit.ts](../../packages/core/src/component/edit.ts) | [names.ts](../../packages/core/src/names.ts) | [packages/core/src/sequence/edit.ts](../../packages/core/src/sequence/edit.ts) | [check.ts](../../packages/core/src/serializer/check.ts) | [node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [plan-edit.ts](../../packages/core/src/serializer/plan-edit.ts) | [remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [text-edit.ts](../../packages/core/src/serializer/text-edit.ts) | [packages/core/src/state/edit.ts](../../packages/core/src/state/edit.ts) | UT | ST | SA |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-SAFE-001](#spec-safe-001) |  |  |  |  |  |  |  |  | ● |  | 7 | 1 |  |
+| [SPEC-SAFE-001](#spec-safe-001) |  |  |  |  |  |  |  |  | ● |  | 7 | 2 |  |
 | [SPEC-SAFE-002](#spec-safe-002) | ● | ● |  | ● | ● |  | ● |  |  | ● | 6 |  |  |
 | [SPEC-SAFE-003](#spec-safe-003) |  |  |  |  |  | ● |  | ● |  |  | 3 |  |  |
 | [SPEC-SAFE-004](#spec-safe-004) |  |  | ● |  |  | ● |  |  |  |  | 2 | 1 |  |
@@ -353,12 +354,14 @@
 
 <!-- matrix -->
 
-| 仕様 | [document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [link.ts](../../packages/webview/src/store/link.ts) | UT | ST | SA |
-|---|---|---|---|---|---|---|
-| [SPEC-SYNC-001](#spec-sync-001) | ● | ● |  | 2 | 4 |  |
-| [SPEC-SYNC-002](#spec-sync-002) | ● |  | ● | 4 |  |  |
-| [SPEC-SYNC-003](#spec-sync-003) |  |  | ● | 2 |  |  |
-| [SPEC-SYNC-004](#spec-sync-004) | ● |  |  | 1 |  |  |
+| 仕様 | [places.ts](../../packages/core/src/places.ts) | [document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [PointedView.tsx](../../packages/webview/src/diagram/PointedView.tsx) | [context.ts](../../packages/webview/src/store/context.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [link.ts](../../packages/webview/src/store/link.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-SYNC-001](#spec-sync-001) |  | ● | ● |  |  |  |  |  | 2 | 4 |  |
+| [SPEC-SYNC-002](#spec-sync-002) |  | ● |  |  |  |  |  | ● | 4 |  |  |
+| [SPEC-SYNC-003](#spec-sync-003) |  |  |  |  |  |  |  | ● | 2 |  |  |
+| [SPEC-SYNC-004](#spec-sync-004) |  | ● |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-SYNC-005](#spec-sync-005) | ● |  |  | ● |  |  | ● |  | 3 | 3 |  |
+| [SPEC-SYNC-006](#spec-sync-006) | ● |  | ● |  | ● | ● | ● |  | 3 | 4 |  |
 
 ### HIST — 元に戻す・保存
 
@@ -417,6 +420,7 @@
 | [packages/core/src/parser/raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [SPEC-VIEW-006](#spec-view-006) |
 | [packages/core/src/parser/sequence.ts](../../packages/core/src/parser/sequence.ts) | [SPEC-VIEW-010](#spec-view-010) |
 | [packages/core/src/parser/targets.ts](../../packages/core/src/parser/targets.ts) | [SPEC-EDIT-009](#spec-edit-009)、[SPEC-EDIT-013](#spec-edit-013) |
+| [packages/core/src/places.ts](../../packages/core/src/places.ts) | [SPEC-SYNC-005](#spec-sync-005)、[SPEC-SYNC-006](#spec-sync-006) |
 | [packages/core/src/read-diagram.ts](../../packages/core/src/read-diagram.ts) | [SPEC-ACT-001](#spec-act-001)、[SPEC-COMP-001](#spec-comp-001)、[SPEC-SEQ-001](#spec-seq-001)、[SPEC-STATE-001](#spec-state-001) |
 | [packages/core/src/sequence/edit.ts](../../packages/core/src/sequence/edit.ts) | [SPEC-SAFE-002](#spec-safe-002)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-015](#spec-seq-015)、[SPEC-SEQ-016](#spec-seq-016)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-SEQ-019](#spec-seq-019) |
 | [packages/core/src/sequence/layout.ts](../../packages/core/src/sequence/layout.ts) | [SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-006](#spec-seq-006)、[SPEC-SEQ-007](#spec-seq-007)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-012](#spec-seq-012)、[SPEC-SEQ-014](#spec-seq-014) |
@@ -434,7 +438,8 @@
 | [packages/core/src/state/read.ts](../../packages/core/src/state/read.ts) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-006](#spec-state-006)、[SPEC-STATE-009](#spec-state-009) |
 | [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
-| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001) |
+| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-006](#spec-sync-006) |
+| [packages/vscode-extension/src/highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [SPEC-SYNC-005](#spec-sync-005) |
 | [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
 | [packages/webview/src/App.tsx](../../packages/webview/src/App.tsx) | [SPEC-EDIT-008](#spec-edit-008)、[SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-VIEW-007](#spec-view-007)、[SPEC-VIEW-009](#spec-view-009)、[SPEC-VIEW-011](#spec-view-011) |
 | [packages/webview/src/activity/ActivityBar.tsx](../../packages/webview/src/activity/ActivityBar.tsx) | [SPEC-ACT-010](#spec-act-010) |
@@ -446,6 +451,7 @@
 | [packages/webview/src/diagram/ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [SPEC-EDIT-002](#spec-edit-002)、[SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-011](#spec-edit-011)、[SPEC-VIEW-001](#spec-view-001) |
 | [packages/webview/src/diagram/Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [SPEC-EDIT-004](#spec-edit-004)、[SPEC-MOVE-002](#spec-move-002) |
 | [packages/webview/src/diagram/PackageNode.tsx](../../packages/webview/src/diagram/PackageNode.tsx) | [SPEC-VIEW-003](#spec-view-003) |
+| [packages/webview/src/diagram/PointedView.tsx](../../packages/webview/src/diagram/PointedView.tsx) | [SPEC-SYNC-006](#spec-sync-006) |
 | [packages/webview/src/diagram/RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SPEC-EDIT-005](#spec-edit-005)、[SPEC-VIEW-002](#spec-view-002) |
 | [packages/webview/src/diagram/SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011) |
@@ -461,7 +467,8 @@
 | [packages/webview/src/state/StateBar.tsx](../../packages/webview/src/state/StateBar.tsx) | [SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-011](#spec-state-011) |
 | [packages/webview/src/state/StateDiagram.tsx](../../packages/webview/src/state/StateDiagram.tsx) | [SPEC-STATE-002](#spec-state-002)、[SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-004](#spec-state-004)、[SPEC-STATE-005](#spec-state-005)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-012](#spec-state-012)、[SPEC-STATE-014](#spec-state-014) |
 | [packages/webview/src/state/route.ts](../../packages/webview/src/state/route.ts) | [SPEC-STATE-003](#spec-state-003)、[SPEC-STATE-007](#spec-state-007) |
-| [packages/webview/src/store/editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [SPEC-ACT-010](#spec-act-010)、[SPEC-ACT-012](#spec-act-012)、[SPEC-COMP-009](#spec-comp-009)、[SPEC-COMP-010](#spec-comp-010)、[SPEC-COMP-011](#spec-comp-011)、[SPEC-COMP-014](#spec-comp-014)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-014](#spec-state-014)、[SPEC-VIEW-007](#spec-view-007) |
+| [packages/webview/src/store/context.ts](../../packages/webview/src/store/context.ts) | [SPEC-SYNC-006](#spec-sync-006) |
+| [packages/webview/src/store/editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [SPEC-ACT-010](#spec-act-010)、[SPEC-ACT-012](#spec-act-012)、[SPEC-COMP-009](#spec-comp-009)、[SPEC-COMP-010](#spec-comp-010)、[SPEC-COMP-011](#spec-comp-011)、[SPEC-COMP-014](#spec-comp-014)、[SPEC-EDIT-001](#spec-edit-001)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-009](#spec-seq-009)、[SPEC-SEQ-014](#spec-seq-014)、[SPEC-SEQ-018](#spec-seq-018)、[SPEC-STATE-008](#spec-state-008)、[SPEC-STATE-010](#spec-state-010)、[SPEC-STATE-011](#spec-state-011)、[SPEC-STATE-014](#spec-state-014)、[SPEC-SYNC-005](#spec-sync-005)、[SPEC-SYNC-006](#spec-sync-006)、[SPEC-VIEW-007](#spec-view-007) |
 | [packages/webview/src/store/link.ts](../../packages/webview/src/store/link.ts) | [SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-003](#spec-sync-003) |
 | [spec/tools/documents.ts](../../spec/tools/documents.ts) | [SPEC-ARCH-004](#spec-arch-004) |
 | [spec/tools/pages.ts](../../spec/tools/pages.ts) | [SPEC-ARCH-003](#spec-arch-003)、[SPEC-ARCH-005](#spec-arch-005) |

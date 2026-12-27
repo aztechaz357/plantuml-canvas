@@ -11,6 +11,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import { PointedView } from './PointedView.tsx';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, type MouseEvent, useMemo, useState } from 'react';
 import { useEditor, useEditorStore } from '../store/context.ts';
@@ -60,10 +61,10 @@ function Canvas() {
   const isMoved = ({ by }: Drag) => Math.hypot(by.x, by.y) * flow.getZoom() >= MIN_MOVE;
 
   const selectNode = (key: string, adds: boolean) => {
-    const { select } = store.getState();
+    const { select, isPointed } = store.getState();
     const { kind, id } = readKey(key);
     if (kind === 'package') return select({ kind, id });
-    const known = selection?.kind === 'nodes' ? selection.ids : [];
+    const known = selection?.kind === 'nodes' && !isPointed ? selection.ids : [];
     if (!adds) return select({ kind: 'nodes', ids: [id] });
     const ids = known.includes(id) ? known.filter((k) => k !== id) : [...known, id];
     select(ids.length > 0 ? { kind: 'nodes', ids } : null);
@@ -136,6 +137,7 @@ function Canvas() {
         <Toolbar />
       </Panel>
       {!drag && <SelectionBar routeOf={(id) => edges.find((e) => e.id === id)?.data?.route} />}
+      <PointedView />
     </ReactFlow>
   );
 }

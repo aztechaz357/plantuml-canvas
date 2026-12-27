@@ -1,7 +1,7 @@
 import { type ActivityFlow, activityText, type NewStep, stepsOf } from '@plantuml-canvas/core';
 import { Panel } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
-import { useEditor } from '../store/context.ts';
+import { useChosen, useEditor } from '../store/context.ts';
 
 const KINDS: readonly (readonly [NewStep, string])[] = [
   ['action', '処理'],
@@ -132,7 +132,7 @@ function FlowActions({ flow }: { flow: ActivityFlow }) {
 
 /** 選んだものへの操作の欄。近くに出すと、前後の線を隠すので、隅に出す。 */
 export function ActivityBar() {
-  const selection = useEditor((s) => s.selection);
+  const selection = useChosen();
   const wires = useEditor((s) => s.activity?.layout.wires);
   const isStopped = useEditor((s) => s.editing !== null || s.problem !== null);
   if (isStopped || (selection?.kind !== 'step' && selection?.kind !== 'flow')) return null;

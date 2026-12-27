@@ -10,5 +10,9 @@ export function useEditorStore(): EditorStore {
   return store;
 }
 
+// @trace SPEC-SYNC-006
+/** 図で選んだもの。コードのカーソルが指しているだけのものには、操作の欄を出さない */
+export const useChosen = () => useEditor((s) => (s.isPointed ? null : s.selection));
+
 export const useEditor = <T>(selector: (state: EditorState) => T): T =>
   useStore(useEditorStore(), selector);

@@ -22,6 +22,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
+import { PointedView } from '../diagram/PointedView.tsx';
 import '@xyflow/react/dist/style.css';
 import {
   type KeyboardEvent,
@@ -384,6 +385,7 @@ export function SequenceDiagram() {
           <SequenceTools />
         </Panel>
         <SequenceBar />
+        <PointedView />
       </ReactFlow>
     </ReactFlowProvider>
   );

@@ -29,6 +29,7 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import { PointedView } from '../diagram/PointedView.tsx';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import { nodeUnder } from '../diagram/connect.ts';
@@ -395,6 +396,7 @@ function Canvas({ component }: { component: Component }) {
         <ComponentTools />
       </Panel>
       {!isDragging && <ComponentBar pathOf={pathOf} />}
+      <PointedView />
     </ReactFlow>
   );
 }

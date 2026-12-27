@@ -1,7 +1,7 @@
 import type { EditableKind, RelationKind } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { useEditor } from '../store/context.ts';
+import { useChosen, useEditor } from '../store/context.ts';
 import { CLASS_KINDS } from './class-kinds.ts';
 import type { EdgePath } from './edge-path.ts';
 import { nodeKey, packageKey } from './flow-items.ts';
@@ -213,7 +213,7 @@ function EdgeActions({ id }: { id: string }) {
 
 /** 選んだもののすぐ近くに出す、それへの操作の欄。 */
 export function SelectionBar({ routeOf }: { routeOf: (edgeId: string) => EdgePath | undefined }) {
-  const selection = useEditor((s) => s.selection);
+  const selection = useChosen();
   const isEditing = useEditor((s) => s.editing !== null);
   const isStopped = useEditor((s) => s.problem !== null);
   if (!selection || isEditing || isStopped) return null;

@@ -40,6 +40,7 @@ function fakeDocument(initial: string) {
     undo: vi.fn(async () => {}),
     redo: vi.fn(async () => {}),
     save: vi.fn(async () => {}),
+    highlight: vi.fn(),
   };
 }
 
@@ -51,8 +52,24 @@ function open(initial: string) {
   return { document, sent, sync };
 }
 
-// @verifies SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-003 SPEC-SYNC-004
+// @verifies SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-003 SPEC-SYNC-004 SPEC-SYNC-005 SPEC-SYNC-006
 describe('UT-DOCSYNC 文書の側のやり取り', () => {
+  test('行の強調は、書き換えの後に行い、本文が違えば何もしない', async () => {
+    const { document, sync } = open('A');
+    const lines = [{ from: 0, to: 0 }];
+    sync.receive({ type: 'edit', base: 'A', edits: [insert(0, 'B')] });
+    sync.receive({ type: 'highlight', base: 'BA', lines, reveals: true });
+    sync.receive({ type: 'highlight', base: 'A', lines: [], reveals: false });
+    await tick();
+    expect(document.highlight.mock.calls).toEqual([[lines, true]]);
+  });
+
+  test('カーソルの行を送る', () => {
+    const { sent, sync } = open('A');
+    sync.moved(3);
+    expect(sent).toEqual([{ type: 'cursor', line: 3 }]);
+  });
+
   test('準備ができたと言われたら、今の本文を送る', async () => {
     const { sent, sync } = open('A');
     sync.receive({ type: 'ready' });
@@ -130,7 +147,7 @@ describe('UT-DOCSYNC 文書の側のやり取り', () => {
           if (request) sync.receive(request);
           for (let i = 0; i < 6; i++) await Promise.resolve();
           const answer = toView.shift();
-          if (answer) link.receive(answer);
+          if (answer && answer.type !== 'cursor') link.receive(answer);
           if (request || answer) total++;
           return Boolean(request || answer);
         };
