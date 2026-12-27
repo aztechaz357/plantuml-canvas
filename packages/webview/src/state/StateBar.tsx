@@ -1,6 +1,7 @@
 import { isNamedKind, type StateNode, type Transition } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import { nameOf } from './names.ts';
 import type { StatePath } from './route.ts';
@@ -25,6 +26,7 @@ export function StateTools() {
       >
         自動配置に戻す
       </button>
+      <PreviewButton />
       <span className="hint">状態の縁の丸から、別の状態へドラッグでつなぐ</span>
     </div>
   );

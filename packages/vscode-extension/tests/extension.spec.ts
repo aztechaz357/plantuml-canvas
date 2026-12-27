@@ -294,6 +294,27 @@ test.describe('配布ファイル', () => {
     await vscode.page.keyboard.press('Control+s');
     await expect.poll(vscode.saved).toBe(uml(SHADOW, 'class User', 'class B', 'User --> B'));
   });
+
+  // @verifies SPEC-CHECK-001 SPEC-CHECK-002 SPEC-CHECK-005
+  test('ST-VSCODE-18 本物の PlantUML で描いた図を見て、コードを変えると描き直す', async ({
+    vscode,
+  }) => {
+    const { diagram, page } = vscode;
+    await vscode.waitForDiagram();
+    await diagram.getByRole('button', { name: 'PlantUML で確認' }).click();
+    const picture = diagram.getByRole('img', { name: 'PlantUML で描いた図' });
+    await expect(picture).toBeVisible({ timeout: 30_000 });
+    const width = () => picture.evaluate((img: HTMLImageElement) => img.naturalWidth);
+    await expect.poll(width).toBeGreaterThan(20);
+    // 配置の部品（Graphviz）が動かないと、PlantUML は、線の代わりに誤りを示す図を出す
+    const source = async () => decodeURIComponent((await picture.getAttribute('src')) ?? '');
+    expect(await source()).toContain('data-link-type="dependency"');
+
+    await codeLines(vscode).filter({ hasText: 'class B' }).click();
+    await page.keyboard.press('End');
+    await page.keyboard.type('illing');
+    await expect.poll(source).toContain('Billing');
+  });
 });
 
 test.describe('シーケンス図', () => {

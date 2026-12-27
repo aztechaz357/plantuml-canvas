@@ -90,7 +90,8 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme)
   const uriOf = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(media, file));
   const policy = [
     "default-src 'none'",
-    `script-src ${webview.cspSource}`,
+    // 'wasm-unsafe-eval' は、同梱した PlantUML の配置の部品（Graphviz）のため。スクリプトの eval は許さない
+    `script-src ${webview.cspSource} 'wasm-unsafe-eval'`,
     // React Flow が、要素ごとの位置を style で指定する
     `style-src ${webview.cspSource} 'unsafe-inline'`,
     `img-src ${webview.cspSource} data:`,

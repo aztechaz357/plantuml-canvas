@@ -112,11 +112,15 @@ export interface EditorState {
   readonly elementKind: ComponentKind;
   /** アクティビティ図で、次に足すもの */
   readonly stepKind: NewStep;
+  /** 本物の PlantUML で描いて見せている本文。見せていなければ `null` */
+  readonly previewed: string | null;
 
   readonly start: () => void;
   readonly receive: (message: ExtensionToWebviewMessage) => void;
   readonly history: (action: 'undo' | 'redo') => void;
   readonly save: () => void;
+  readonly openPreview: () => void;
+  readonly closePreview: () => void;
   readonly select: (selection: Selection) => void;
   /** 図から変えられないものなら、理由を出して始めない */
   readonly edit: (editing: Editing) => void;
@@ -313,6 +317,8 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       clearTimeout(timer);
       timer = undefined;
       shown = source;
+      // @trace SPEC-CHECK-002
+      if (get().previewed !== null) set({ previewed: source });
       const diagram = edited ?? readDiagram(source);
       if (diagram.kind === 'sequence') {
         const { selection, editing, sequence: before } = get();
@@ -589,6 +595,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       relation: 'association',
       elementKind: 'component',
       stepKind: 'action',
+      previewed: null,
 
       start: link.start,
       receive(message) {
@@ -604,6 +611,8 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         link.release();
         post({ type: 'save' });
       },
+      openPreview: () => set({ previewed: link.getSource() }),
+      closePreview: () => set({ previewed: null }),
       select(selection) {
         cursor = null;
         set({ selection, isPointed: false, notice: null });

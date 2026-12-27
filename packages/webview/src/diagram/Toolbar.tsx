@@ -1,4 +1,5 @@
 import type { RelationKind } from '@plantuml-canvas/core';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useEditor } from '../store/context.ts';
 import { CLASS_KINDS } from './class-kinds.ts';
 import { RELATIONS } from './SelectionBar.tsx';
@@ -23,8 +24,8 @@ export function Toolbar() {
       <button type="button" disabled={isStopped} onClick={() => addPackage([])}>
         ＋ package
       </button>
-      <label>
-        つなぐ線
+      <label title="つなぐ線の種類">
+        <span>つなぐ線</span>
         <select
           value={relation}
           onChange={({ target }) => setRelation(target.value as RelationKind)}
@@ -44,6 +45,7 @@ export function Toolbar() {
       >
         自動配置に戻す
       </button>
+      <PreviewButton />
     </div>
   );
 }

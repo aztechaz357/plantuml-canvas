@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ActivityDiagram } from './activity/ActivityDiagram.tsx';
 import { ComponentDiagram } from './component/ComponentDiagram.tsx';
 import { Diagram } from './diagram/Diagram.tsx';
+import { Preview } from './preview/Preview.tsx';
 import { SequenceDiagram, UndrawnLines } from './sequence/SequenceDiagram.tsx';
 import { StateDiagram } from './state/StateDiagram.tsx';
 import { EditorContext, useEditor, useEditorStore } from './store/context.ts';
@@ -52,6 +53,15 @@ function Editor() {
       }
       if (isTyping(event)) return;
       const action = historyKey(event);
+      // @trace SPEC-CHECK-004
+      if (store.getState().previewed !== null) {
+        // VS Code にも渡さない。後ろの文書が元に戻ってしまう
+        if (action) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+        return;
+      }
       if (action) {
         // VS Code は、ここでの Ctrl+Z を、文書ではなく画面の中の文字に使ってしまう
         event.preventDefault();
@@ -91,6 +101,7 @@ function Editor() {
         {problem && <p role="alert">{problem}（直るまで、図からは変えられません）</p>}
         {notice && notice !== problem && <p role="status">{notice}</p>}
       </footer>
+      <Preview />
     </section>
   );
 }
