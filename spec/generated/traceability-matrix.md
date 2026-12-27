@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 126 | 126 |
-| 実装済みの仕様 → 実装（制約を除く） | 118 | 118 |
-| テスト → 仕様 | 171 | 171 |
+| 実装済みの仕様 → テスト | 127 | 127 |
+| 実装済みの仕様 → 実装（制約を除く） | 119 | 119 |
+| テスト → 仕様 | 172 | 172 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -38,6 +38,7 @@
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-012"></a>**[SPEC-VIEW-012](specification.md#spec-view-012)** どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | — | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02) | ✅ |
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-015"></a>**[SPEC-VIEW-015](specification.md#spec-view-015)** VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる | [sendTheme](../../packages/vscode-extension/src/editor-provider.ts)<br>[](../../packages/webview/src/main.tsx) | [ST-THEME-04](test-spec.md#st-theme-04)<br>[ST-VSCODE-15](test-spec.md#st-vscode-15) | ✅ |
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-016"></a>**[SPEC-VIEW-016](specification.md#spec-view-016)** 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える | [toggleTheme](../../packages/vscode-extension/src/editor-provider.ts)<br>[toggled](../../packages/vscode-extension/src/theme.ts)<br>[ThemeButton](../../packages/webview/src/diagram/ThemeButton.tsx) | [ST-THEME-05](test-spec.md#st-theme-05)<br>[ST-VSCODE-16](test-spec.md#st-vscode-16)<br>[ST-VSCODE-17](test-spec.md#st-vscode-17)<br>[UT-THEME](test-spec.md#ut-theme) | ✅ |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-017"></a>**[SPEC-VIEW-017](specification.md#spec-view-017)** 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する | [](../../packages/vscode-extension/src/editor-provider.ts)<br>[toggleTheme](../../packages/vscode-extension/src/editor-provider.ts) | [ST-VSCODE-19](test-spec.md#st-vscode-19) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -235,6 +236,7 @@
 | [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 | [SPEC-VIEW-015](#spec-view-015) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● |  |  | 2 |  |
 | [SPEC-VIEW-016](#spec-view-016) |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |  |  |  |  | 1 | 3 |  |
+| [SPEC-VIEW-017](#spec-view-017) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
 
 ### EDIT — 図からの編集
 
@@ -470,7 +472,7 @@
 | [packages/core/src/text.ts](../../packages/core/src/text.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-003](#spec-lang-003) |
 | [packages/vscode-extension/src/auto-open.ts](../../packages/vscode-extension/src/auto-open.ts) | [SPEC-VSC-006](#spec-vsc-006)、[SPEC-VSC-007](#spec-vsc-007) |
 | [packages/vscode-extension/src/document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-002](#spec-sync-002)、[SPEC-SYNC-004](#spec-sync-004) |
-| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-LANG-001](#spec-lang-001)、[SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-006](#spec-sync-006)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016) |
+| [packages/vscode-extension/src/editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [SPEC-HIST-001](#spec-hist-001)、[SPEC-HIST-002](#spec-hist-002)、[SPEC-LANG-001](#spec-lang-001)、[SPEC-SYNC-001](#spec-sync-001)、[SPEC-SYNC-006](#spec-sync-006)、[SPEC-VIEW-015](#spec-view-015)、[SPEC-VIEW-016](#spec-view-016)、[SPEC-VIEW-017](#spec-view-017) |
 | [packages/vscode-extension/src/highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [SPEC-SYNC-005](#spec-sync-005) |
 | [packages/vscode-extension/src/open-beside.ts](../../packages/vscode-extension/src/open-beside.ts) | [SPEC-VSC-002](#spec-vsc-002)、[SPEC-VSC-003](#spec-vsc-003)、[SPEC-VSC-005](#spec-vsc-005)、[SPEC-VSC-006](#spec-vsc-006) |
 | [packages/vscode-extension/src/theme.ts](../../packages/vscode-extension/src/theme.ts) | [SPEC-VIEW-016](#spec-view-016) |

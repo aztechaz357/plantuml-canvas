@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.25.1
+
+- 拡張機能を更新した直後に、「明暗を切り替える」ボタンが効かない不具合を直しました。図の明暗はその場で変わり、選んだ配色を設定に残すために、ウィンドウの再読み込みを案内します
+
 ## 0.25.0
 
 - 図の画面のボタン・知らせ・吹き出しが、英語になりました。VS Code の表示言語が日本語のときは、これまでどおり日本語で表示します。[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)は、ブラウザの言語に合わせます

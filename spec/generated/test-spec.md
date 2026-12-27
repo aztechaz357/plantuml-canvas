@@ -11,7 +11,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 347 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 72 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 73 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -192,6 +192,7 @@
 | <a id="st-vscode-16"></a>ST-VSCODE-16 | ボタンで図だけの明暗が変わって設定に残り、戻すとテーマに合わせる | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-17"></a>ST-VSCODE-17 | ボタンは、効いているワークスペースの設定を書き換える | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-18"></a>ST-VSCODE-18 | 図のタブの名前と、図の画面の文言が日本語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| <a id="st-vscode-19"></a>ST-VSCODE-19 | ボタンで図の明暗はその場で変わり、案内のボタンで再読み込みできる | [SPEC-VIEW-017](traceability-matrix.md#spec-view-017) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 
