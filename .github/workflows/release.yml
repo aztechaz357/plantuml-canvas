@@ -60,7 +60,7 @@ jobs:
         with:
           name: release
       # 途中で失敗してやり直しても、公開済みの版では失敗させない
-      - run: corepack pnpm --filter plantuml-canvas exec vsce publish --oidc --skip-duplicate --packagePath "$GITHUB_WORKSPACE/plantuml-canvas.vsix"
+      - run: corepack pnpm --dir packages/vscode-extension exec vsce publish --oidc --skip-duplicate --packagePath "$GITHUB_WORKSPACE/plantuml-canvas.vsix"
 
   release:
     needs: publish
