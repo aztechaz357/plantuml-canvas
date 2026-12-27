@@ -2,7 +2,7 @@
 
 VS Code の拡張機能を配る手順。公開はリポジトリの持ち主が行う。
 
-**まだ Marketplace に出していない。** 公開の準備はできている。出すまでは、配布ファイル（`.vsix`）を渡して入れてもらう。
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) に、0.15.1（2026-12-27）から公開している。
 
 ## 版の番号
 
@@ -10,7 +10,7 @@ VS Code の拡張機能を配る手順。公開はリポジトリの持ち主が
 - 中身を変えたら、必ず番号を上げる。一度公開した版は差し替えられない。間違いを直すだけのときも、番号を上げる。
 - 変更点は `packages/vscode-extension/CHANGELOG.md` に書く。今の版の変更点がなければ、検査が失敗する。
 
-## はじめて公開する前に 1 度だけ
+## はじめて公開する前に 1 度だけ（登録済み）
 
 [Marketplace の管理画面](https://marketplace.visualstudio.com/manage)に入り、発行者 `aztechaz357` の **Trusted Publishing** に、下の値で登録する。このリポジトリの GitHub Actions が、鍵なしで公開できるようになる。
 
@@ -71,17 +71,3 @@ git push origin v0.15.1
 
 - 公開の処理だけが失敗したときは、登録を直し、GitHub Actions で失敗した処理をやり直す。公開済みの版は飛ばす。
 - GitHub Actions を使わずに公開するときは、管理画面から `plantuml-canvas.vsix` をアップロードする。
-
-## Marketplace に登録する条件
-
-次の 5 種類の図に対応できたら登録する。進み具合は [#34](https://github.com/aztechaz357/plantuml-canvas/issues/34) にまとめる。
-
-| 図               | 状態     |
-| ---------------- | -------- |
-| クラス図         | 対応済み |
-| シーケンス図     | 対応済み |
-| アクティビティ図 | 対応済み |
-| 状態遷移図       | 対応済み |
-| コンポーネント図 | 対応済み |
-
-「対応」は、図を表示し、図からも編集でき、操作に関係のない本文が変わらないことをいう。
