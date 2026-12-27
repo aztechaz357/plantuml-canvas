@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -67,6 +68,12 @@ describe('SA-RELEASE 公開の仕組み', () => {
     expect(publish).not.toMatch(/just package|run package|--pat/);
     expect(read('.github/workflows/release.yml')).not.toContain('secrets.');
   });
+
+  it('公開の命令を起動できる', () => {
+    const publish = commands('publish').find((run) => run.includes('vsce publish')) ?? '';
+    const vsce = publish.slice(0, publish.indexOf(' publish '));
+    expect(execSync(`${vsce} --version`, { cwd: root, encoding: 'utf8' })).toMatch(/^\d+\.\d+/);
+  }, 30_000);
 });
 
 // @verifies SPEC-ARCH-006

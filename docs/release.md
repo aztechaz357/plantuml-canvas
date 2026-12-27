@@ -55,6 +55,20 @@ Marketplace を通さずに渡すときは、`plantuml-canvas.vsix` を渡す。
 ## 途中で止まったとき
 
 - タグと版の番号が違う、変更履歴にその版がない、`main` にないコミット、テストの失敗のどれかなら、何も公開されない。PR で直し、新しいコミットにタグを付け直す。
+- 公開の仕組み（`release.yml`）の誤りで失敗したときも、同じように直してタグを付け直す。処理をやり直すだけでは、タグの付いた古いコミットの `release.yml` が使われる。
+
+```powershell
+git push origin :refs/tags/v0.15.1
+```
+
+```powershell
+git tag -f v0.15.1 origin/main
+```
+
+```powershell
+git push origin v0.15.1
+```
+
 - 公開の処理だけが失敗したときは、登録を直し、GitHub Actions で失敗した処理をやり直す。公開済みの版は飛ばす。
 - GitHub Actions を使わずに公開するときは、管理画面から `plantuml-canvas.vsix` をアップロードする。
 
