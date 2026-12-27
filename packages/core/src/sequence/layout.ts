@@ -439,6 +439,8 @@ class Placer {
       // 矢印の先を、始まった帯の端に合わせる
       if (last?.l === i && last.r !== i) last.leftLevel = Math.max(last.leftLevel, stack.length);
       if (last?.r === i) last.rightLevel = Math.max(last.rightLevel, stack.length);
+      // 文も一緒にずれるので、ふさがっている場所に加える
+      if (last) this.taken.push(this.textRect(last));
       return;
     }
     if (change === 'deactivate') return this.closeBar(i, y);
