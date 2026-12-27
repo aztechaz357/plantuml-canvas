@@ -10,7 +10,7 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 278 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 279 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 53 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
@@ -39,7 +39,7 @@
 | <a id="ut-compkind"></a>UT-COMPKIND | **図の見分け**<br>・…: …<br>・クラスや状態と混ざった本文は、コンポーネント図とみなさない<br>・書きかけの行があってもコンポーネント図のままで、出していない行を知らせる | [SPEC-COMP-001](traceability-matrix.md#spec-comp-001) | [read.test.ts](../../packages/core/src/component/read.test.ts) |
 | <a id="ut-complayout"></a>UT-COMPLAYOUT | **コンポーネント図の配置**<br>・--> は縦、-> は横に並べ、向きの指定に従う<br>・left to right direction なら、--> を右、-> を下に並べる<br>・長い線は、その分だけ離す<br>・線の付いていない部品は、書いた順に、正方形に近い形に並べる<br>・囲みに見出しが収まり、ポートを縁に置く<br>・間に部品のある横の線は、その上を通る<br>・メモを、書いた側に置く<br>・囲みをまたぐ線が多くても、並べられる<br>・どんな図でも、箱が重ならず、中の部品が囲みに収まり、線がすべて引ける | [SPEC-COMP-005](traceability-matrix.md#spec-comp-005)<br>[SPEC-COMP-006](traceability-matrix.md#spec-comp-006)<br>[SPEC-COMP-007](traceability-matrix.md#spec-comp-007) | [layout.test.ts](../../packages/core/src/component/layout.test.ts) |
 | <a id="ut-complink"></a>UT-COMPLINK | **線をつなぐ**<br>・値を変えて繰り返す確認<br>・断る: 名前のない囲み | [SPEC-COMP-011](traceability-matrix.md#spec-comp-011) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
-| <a id="ut-compmoved"></a>UT-COMPMOVED | **動かした部品の配置**<br>・残した所に置き、囲みは中の部品とメモと一緒に動かす<br>・中の部品は囲みから出さず、囲みを広げ、ポートは縁の上だけを動かす<br>・動かした部品との線は、まっすぐ引き直し、同じ 2 つを結ぶ線はずらす<br>・どこへ動かしても、中の部品が囲みに収まり、線が欠けない | [SPEC-COMP-014](traceability-matrix.md#spec-comp-014) | [layout.test.ts](../../packages/core/src/component/layout.test.ts) |
+| <a id="ut-compmoved"></a>UT-COMPMOVED | **動かした部品の配置**<br>・残した所に置き、囲みは中の部品とメモと一緒に動かす<br>・中の部品は囲みから出さず、囲みを広げ、ポートは縁の上だけを動かす<br>・動かした部品との線は、まっすぐ引き直し、同じ 2 つを結ぶ線はずらす<br>・自動の配置でも、動かしても、囲みの外に中の部品を残さない<br>・どこへ動かしても、中の部品が囲みに収まり、線が欠けない | [SPEC-COMP-014](traceability-matrix.md#spec-comp-014) | [layout.test.ts](../../packages/core/src/component/layout.test.ts) |
 | <a id="ut-comppos"></a>UT-COMPPOS | **部品の位置**<br>・動かした位置を @enduml の後ろに書き、2 度目からは数だけを変える<br>・名前を変えると位置の行も変え、消すと一緒に消し、ほかは残す<br>・前に消えた部品と同じ名前で足しても、古い位置に出さない<br>・自動の配置に戻す | [SPEC-COMP-014](traceability-matrix.md#spec-comp-014) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | <a id="ut-compread"></a>UT-COMPREAD | **コンポーネント図の読み取り**<br>・値を変えて繰り返す確認<br>・入れ子とポートを読み、はじめに現れた所に入れる<br>・先に線に書いた名前は、後で囲みとして宣言しても、はじめの表示名のままにする<br>・線の端にだけ書いた名前は、アクターかユースケースがあればアクターにする<br>・メモを、部品・線・浮いたものに分けて読む<br>・途方もなく長い行も、すぐに読む<br>・どう並べても、囲みは中の部品より先に並び、線の端は部品を指す | [SPEC-COMP-002](traceability-matrix.md#spec-comp-002)<br>[SPEC-COMP-003](traceability-matrix.md#spec-comp-003)<br>[SPEC-COMP-004](traceability-matrix.md#spec-comp-004)<br>[SPEC-COMP-007](traceability-matrix.md#spec-comp-007) | [read.test.ts](../../packages/core/src/component/read.test.ts) |
 | <a id="ut-compremove"></a>UT-COMPREMOVE | **部品と線を消す**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |

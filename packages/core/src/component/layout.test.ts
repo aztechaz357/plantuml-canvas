@@ -180,6 +180,27 @@ describe('UT-COMPMOVED 動かした部品の配置', () => {
     expect(layout.routes.size).toBe(3);
   });
 
+  it('自動の配置でも、動かしても、囲みの外に中の部品を残さない', () => {
+    const source = [
+      ...[
+        '[A]',
+        'A --> A',
+        'package "囲み A" as A {',
+        'C -> E : 長い長い長い文です',
+        'X --> A',
+        '}',
+      ],
+      ...['package "囲み P2" as P2 {', 'D -> X : x', '}'],
+    ];
+    for (const positions of [[], ['A 0 0']]) {
+      const { ir, layout } = arrange(source, positions);
+      const out = ir.elements.filter(
+        ({ id, parent }) => parent !== null && !holds(box(layout, parent), box(layout, id)),
+      );
+      expect(out).toEqual([]);
+    }
+  });
+
   it('どこへ動かしても、中の部品が囲みに収まり、線が欠けない', async () => {
     const at = fc.integer({ min: -100, max: 500 });
     await fc.assert(
