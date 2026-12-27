@@ -66,9 +66,13 @@ export const diagram = fc
           'entity',
         ),
         style: fc.constantFrom('', ' <<e>>', ' #pink'),
-        parents: fc.constantFrom(
-          ...['', '', ' extends B', ' implements A, AB'],
-          ...[' extends 注文, o implements B', ' extends "my class"  implements  o , Z'],
+        // 多いと、同じ名前のクラスばかりになり、ほとんどの操作が断られる
+        parents: fc.oneof(
+          { weight: 5, arbitrary: fc.constant('') },
+          fc.constantFrom(
+            ...[' extends B', ' implements A, AB', ' extends 注文, o implements B'],
+            ' extends "my class"  implements  o , Z',
+          ),
         ),
         members: fc.option(
           fc.array(fc.oneof(member, fc.constant("' 中のコメント")), { maxLength: 3 }),
@@ -77,7 +81,10 @@ export const diagram = fc
       }),
       { selector: (c) => c.name, maxLength: 5 },
     ),
-    inner: fc.array(relationLine, { maxLength: 2 }),
+    inner: fc.oneof(
+      { weight: 3, arbitrary: fc.constant<string[]>([]) },
+      fc.array(relationLine, { maxLength: 2 }),
+    ),
     others: fc.array(fc.oneof(relationLine, raw), { maxLength: 8 }),
     before: fc.array(raw, { maxLength: 3 }),
     eol: fc.constantFrom('\n', '\r\n'),
