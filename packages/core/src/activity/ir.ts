@@ -1,3 +1,34 @@
+import type { Range } from '../ir/graph.ts';
+
+/** 図から書き換えられる文の、本文での場所 */
+export interface TextPlace {
+  /** 文。まだ書いていなければ、`open` と `close` で挟んで書く所 */
+  readonly range: Range;
+  /** 改行は `\\n` で表す。まだ書いていなければ `null` */
+  readonly written: string | null;
+  readonly open: string;
+  readonly close: string;
+  /** 文をなくすときに消す範囲。`null` なら、なくせない */
+  readonly clear: Range | null;
+}
+
+/** 中に並びを持つものの、並び 1 つの始まりの行 */
+export type ActivityHead = Lines & { readonly lane: number };
+
+export interface StepPlace {
+  /** 閉じる行がまだない書きかけなら `false` */
+  readonly isClosed: boolean;
+  /** 終わった所のレーン */
+  readonly endLane: number;
+  /** 中の並びの順 */
+  readonly heads: readonly ActivityHead[];
+  /**
+   * `text`・`test`・`yes` など、文の名前から引く。分岐の枝は `test0`・`label1`・`lead1` のように番号を付ける。
+   * `null` なら、図からは変えられない
+   */
+  readonly texts: Readonly<Record<string, TextPlace | null>>;
+}
+
 /** 本文の行。0 から数える */
 type Lines = { readonly line: number; readonly endLine: number };
 
@@ -5,6 +36,7 @@ type Lines = { readonly line: number; readonly endLine: number };
 export interface ActivityArrow extends Lines {
   readonly text: readonly string[];
   readonly style: 'solid' | 'dashed' | 'dotted' | 'hidden';
+  readonly place: TextPlace;
 }
 
 export interface ActivityNote extends Lines {
@@ -37,6 +69,7 @@ export type ActivityStep = Lines & {
   readonly lane: number;
   readonly arrow: ActivityArrow | null;
   readonly notes: readonly ActivityNote[];
+  readonly place: StepPlace;
 } & (
     | { readonly kind: 'start' | 'stop' | 'end' | 'kill' | 'break' }
     | {

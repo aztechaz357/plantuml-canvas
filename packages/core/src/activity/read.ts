@@ -6,10 +6,12 @@ import type {
   ActivityArrow,
   ActivityBody,
   ActivityBranch,
+  ActivityHead,
   ActivityIR,
   ActivityLane,
   ActivityNote,
   ActivityStep,
+  TextPlace,
   UndrawnActivity,
 } from './ir.ts';
 
@@ -57,7 +59,16 @@ const IGNORED = /^\s*(?:hide|show|scale)\s/i;
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 type Body = { readonly steps: Step[]; tail: ActivityArrow | null };
-type Step = Omit<ActivityStep, 'notes'> & { readonly notes: ActivityNote[] };
+type Place = {
+  isClosed: boolean;
+  endLane: number;
+  readonly heads: ActivityHead[];
+  readonly texts: Record<string, TextPlace | null>;
+};
+type Step = Omit<ActivityStep, 'notes' | 'place'> & {
+  readonly notes: ActivityNote[];
+  readonly place: Place;
+};
 type Branch = Omit<Mutable<ActivityBranch>, 'body'> & { body: Body };
 type Shape =
   | { kind: 'if'; branches: Branch[] }
@@ -73,17 +84,88 @@ type Loop = {
   backward: readonly string[] | null;
 };
 /** まだ閉じていないもの。`body` は、今読んでいる並び */
-type Open = { readonly step: { endLine: number } & Shape; body: Body };
+type Open = { readonly step: { endLine: number; readonly place: Place } & Shape; body: Body };
 
 const linesOf = (written: string | undefined) => (written?.trim() ? textLines(written) : []);
 const execFirst = (all: readonly RegExp[], text: string) =>
   all.reduce<RegExpExecArray | null>((found, r) => found ?? r.exec(text), null);
 const emptyBody = (): Body => ({ steps: [], tail: null });
 
+/** 行の中の範囲。両端の空白は除く */
+type Span = readonly [number, number];
+type PlaceOptions = Partial<Pick<TextPlace, 'open' | 'close'>> & { readonly clear?: Span };
+
+/** 行の `span` にある文。`clear` があれば、なくせる */
+function placeIn(line: Line, [from, to]: Span, { clear, ...marks }: PlaceOptions = {}): TextPlace {
+  const text = line.text.slice(from, to);
+  const start = line.start + from + (text.length - text.trimStart().length);
+  const written = text.trim();
+  return {
+    range: { start, end: start + written.length },
+    ...{ written, open: '', close: '', ...marks },
+    clear: clear ? { start: line.start + clear[0], end: line.start + clear[1] } : null,
+  };
+}
+
+/** まだ書いていない文を、行の `at` に書く所 */
+function emptyPlace({ start }: Line, at: number, open: string, close = ')'): TextPlace {
+  const range = { start: start + at, end: start + at };
+  return { range, written: null, open, close, clear: null };
+}
+
+/** 行の `from` から始まる `条件) is (文` の、条件と文の場所。`word` は、まだない文を足すときの語 */
+function testPlaces(line: Line, from: number, rest: string, words: string, word: string) {
+  const [test, label] = splitTest(rest, words);
+  const after = from + test.length + 1;
+  const place = placeIn(line, [from, from + test.length]);
+  if (label === undefined) {
+    const then = /^\s*then/i.exec(line.text.slice(after))?.[0].length;
+    const own = then ? emptyPlace(line, after + then, ' (') : emptyPlace(line, after, ` ${word} (`);
+    return { test: place, label: own };
+  }
+  const end = from + rest.length;
+  const start = end - label.length;
+  // `then` は、文がなくても残す
+  const kept = /^\s*then/i.exec(line.text.slice(after, start))?.[0].length ?? 0;
+  const clear = [after + kept, end + 1] as const;
+  return { test: place, label: placeIn(line, [start, end], { clear }) };
+}
+
+/** `else (文)` のように、語の後ろに括弧で書く文の場所 */
+function trailingPlace(line: Line, word: RegExp, text: string | undefined): TextPlace {
+  const at = word.exec(line.text)?.[0].length ?? line.text.length;
+  if (text === undefined) return emptyPlace(line, at, ' (');
+  const start = line.text.indexOf('(', at) + 1;
+  const end = start + text.length;
+  return placeIn(line, [start, end], { clear: [at, end + 1] });
+}
+
 /** `条件) is (文` を、`word` の所で分ける。 */
 function splitTest(rest: string, words: string): [string, string | undefined] {
   const found = new RegExp(`^(.*?)\\)\\s*(?:${words})\\s*\\((.*)$`, 'is').exec(rest);
   return found ? [found[1] ?? '', found[2]] : [rest, undefined];
+}
+
+/** `repeat while (条件) is (はい) not (いいえ)` の、文の場所 */
+function repeatPlaces(line: Line, [, written, arrow]: RegExpExecArray) {
+  const from = line.text.indexOf('(') + 1;
+  if (written === undefined) {
+    const at = /^\s*repeat\s*while/i.exec(line.text)?.[0].length ?? 0;
+    return { test: emptyPlace(line, at, ' ('), yes: null, no: null };
+  }
+  const [rest, not] = splitTest(written, 'not');
+  const { test, label: yes } = testPlaces(line, from, rest, 'is|equals', 'is');
+  const [after, end] = [from + rest.length + 1, from + written.length];
+  if (not !== undefined)
+    return { test, yes, no: placeIn(line, [end - not.length, end], { clear: [after, end + 1] }) };
+  if (arrow === undefined) return { test, yes, no: emptyPlace(line, after, ' not (') };
+  const at = line.text.indexOf('->', after) + 2;
+  const clear = [after, line.text.trimEnd().length] as const;
+  return {
+    test,
+    yes,
+    no: placeIn(line, [at, at + line.text.slice(at).replace(/;?\s*$/, '').length], { clear }),
+  };
 }
 
 function styleOf(written = ''): ActivityArrow['style'] {
@@ -120,7 +202,8 @@ class Reader {
 
   add<T extends object>(line: Line, endLine: number, shape: T) {
     const { lane, arrow } = this;
-    const step = { line: line.number, endLine, lane, arrow, notes: [], ...shape };
+    const place: Place = { isClosed: true, endLane: lane, heads: [], texts: {} };
+    const step = { line: line.number, endLine, lane, arrow, notes: [], place, ...shape };
     this.arrow = null;
     this.body.steps.push(step as unknown as Step);
     this.last = step as unknown as Step;
@@ -128,8 +211,16 @@ class Reader {
   }
 
   start(line: Line, endLine: number, shape: Shape, body: Body) {
-    this.open.push({ step: this.add(line, endLine, shape), body });
+    const step = this.add(line, endLine, shape);
+    step.place.isClosed = false;
+    this.open.push({ step, body });
     this.last = null;
+    return step.place;
+  }
+
+  /** 並びの始まり */
+  head(line: Line, endLine = line.number): ActivityHead {
+    return { line: line.number, endLine, lane: this.lane };
   }
 
   /** 今読んでいる並びを終える。 */
@@ -144,6 +235,8 @@ class Reader {
     const closed = this.open.pop();
     if (!closed) return;
     closed.step.endLine = number;
+    closed.step.place.isClosed = true;
+    closed.step.place.endLane = this.lane;
     this.last = closed.step as unknown as Step;
   }
 
@@ -151,7 +244,10 @@ class Reader {
   inside<K extends Shape['kind']>(...kinds: readonly K[]) {
     const open = this.open.at(-1);
     return open && (kinds as readonly string[]).includes(open.step.kind)
-      ? (open as { step: { endLine: number } & Extract<Shape, { kind: K }>; body: Body })
+      ? (open as {
+          step: { endLine: number; place: Place } & Extract<Shape, { kind: K }>;
+          body: Body;
+        })
       : null;
   }
 
@@ -170,6 +266,19 @@ class Reader {
     return at + 1;
   }
 
+  /** `at` 行の終わりの `size` 文字から、`last` 行の `length` 文字までの文の場所 */
+  blockPlace(at: number, last: number, size: number, length: number): TextPlace {
+    const [line, end] = [this.lines[at] as Line, this.lines[last] as Line];
+    const from = line.text.length - size;
+    if (at === last) return placeIn(line, [from, from + length]);
+    const texts = [line.text.slice(from), ...this.lines.slice(at + 1, last).map((l) => l.text)];
+    return {
+      range: { start: line.start + from, end: end.start + length },
+      written: [...texts, end.text.slice(0, length)].map((t) => t.trim()).join('\\n'),
+      ...{ open: '', close: '', clear: null },
+    };
+  }
+
   /** 終わりの印のある行まで続く文。なければ `null` */
   textUntil(at: number, first: string, ends: readonly RegExp[]) {
     const texts: string[] = [];
@@ -180,7 +289,8 @@ class Reader {
       texts.push(found ? (found[1] ?? '') : text);
       if (found) {
         const lines = texts.flatMap((t) => textLines(t));
-        return { lines, mark: found[2] ?? '', next: i + 1, endLine: line.number };
+        const place = this.blockPlace(at, i, first.length, found[1]?.length ?? 0);
+        return { lines, mark: found[2] ?? '', next: i + 1, endLine: line.number, place };
       }
     }
     return null;
@@ -191,7 +301,13 @@ class Reader {
     const line = this.lines[at] as Line;
     const list = LIST.exec(line.text);
     if (list) {
-      this.add(line, line.number, { kind: 'action', text: linesOf(list[1]), shape: ';' });
+      const step = this.add(line, line.number, {
+        ...{ kind: 'action', text: linesOf(list[1]), shape: ';' },
+      });
+      const { length } = line.text;
+      step.place.texts.text = list[1]?.trim()
+        ? placeIn(line, [length - list[1].length, length])
+        : emptyPlace(line, length, ' ', '');
       return at + 1;
     }
     const [, written] = ACTION.exec(line.text) ?? [];
@@ -200,7 +316,8 @@ class Reader {
     if (!read) return this.readUnknown(at);
     this.hasActivity = true;
     const shape = read.mark as ActionShape;
-    this.add(line, read.endLine, { kind: 'action', text: read.lines, shape });
+    const step = this.add(line, read.endLine, { kind: 'action', text: read.lines, shape });
+    step.place.texts.text = read.place;
     return read.next;
   }
 
@@ -212,7 +329,14 @@ class Reader {
     const { style, text = '' } = match.groups ?? {};
     const read = text.trim() === '' ? null : this.textUntil(at, text, ARROW_END);
     if (text.trim() !== '' && !read) return this.readUnknown(at);
+    const from = line.text.length - text.length;
+    const last = this.lines[(read?.next ?? at + 1) - 1] as Line;
+    const written = read && {
+      ...read.place,
+      clear: { start: line.start + from, end: last.start + last.text.trimEnd().length },
+    };
     this.arrow = {
+      place: written ?? emptyPlace(line, from, ' ', ';'),
       ...{ line: line.number, endLine: read?.endLine ?? line.number },
       ...{ text: read?.lines ?? [], style: styleOf(style) },
     };
@@ -288,21 +412,28 @@ class Reader {
       ...{ line: line.number, lead: linesOf(lead), test, label, body: emptyBody() },
     });
     if (first || again) {
+      const lastLine = (this.lines[next - 1] as Line).number;
       const [test, label] = splitTest((first ?? again)?.groups?.rest ?? '', 'then|is|equals');
       const found = branch(textLines(test), linesOf(label), again?.groups?.lead);
       if (first) {
         this.hasActivity = true;
-        const endLine = (this.lines[next - 1] as Line).number;
-        this.start(line, endLine, { kind: 'if', branches: [found] }, found.body);
+        const shape: Shape = { kind: 'if', branches: [found] };
+        const place = this.start(line, lastLine, shape, found.body);
+        place.heads.push(this.head(line, lastLine));
+        Object.assign(place.texts, this.ifPlaces(line, lastLine, 0));
         return next;
       }
       if (inside?.step.branches.at(-1)?.test == null) return this.readUnknown(at);
-      this.nextBranch(inside, found);
+      this.nextBranch(inside, found, this.head(line, lastLine));
+      const { place, branches } = inside.step;
+      Object.assign(place.texts, this.ifPlaces(line, lastLine, branches.length - 1));
       return next;
     }
     const other = ELSE.exec(line.text);
     if (other && inside?.step.branches.at(-1)?.test != null) {
-      this.nextBranch(inside, branch(null, linesOf(other[1])));
+      this.nextBranch(inside, branch(null, linesOf(other[1])), this.head(line));
+      const { place, branches } = inside.step;
+      place.texts[`label${branches.length - 1}`] = trailingPlace(line, /^\s*else/i, other[1]);
       return at + 1;
     }
     if (!END_IF.test(line.text) || !inside) return null;
@@ -310,8 +441,36 @@ class Reader {
     return at + 1;
   }
 
-  nextBranch<B extends { body: Body }>(open: { step: { branches: B[] }; body: Body }, branch: B) {
+  /** `if` か `elseif` の行の、条件と枝の文の場所。何行にも書いたものは、変えられない */
+  ifPlaces(line: Line, endLine: number, index: number): Record<string, TextPlace | null> {
+    const keys = [`test${index}`, `label${index}`] as const;
+    if (endLine !== line.number)
+      return { [keys[0]]: null, [keys[1]]: null, [`lead${index}`]: null };
+    const [isElse, r] = index > 0 ? [true, ELSE_IF] : [false, IF];
+    const { rest = '', lead } = r.exec(line.text)?.groups ?? {};
+    const word = /(?:else\s*)?if\s*\(/gi;
+    if (lead !== undefined) word.lastIndex = line.text.indexOf('(') + lead.length + 2;
+    const at = word.exec(line.text);
+    if (!at) return {};
+    const { test, label } = testPlaces(
+      ...([line, at.index + at[0].length, rest, 'then|is|equals', 'then'] as const),
+    );
+    if (!isElse) return { [keys[0]]: test, [keys[1]]: label };
+    const start = line.text.indexOf('(') + 1;
+    const own =
+      lead === undefined
+        ? emptyPlace(line, at.index, '(', ') ')
+        : placeIn(line, [start, start + lead.length], { clear: [start - 1, at.index] });
+    return { [keys[0]]: test, [keys[1]]: label, [`lead${index}`]: own };
+  }
+
+  nextBranch<B extends { body: Body }>(
+    open: { step: { branches: B[]; place: Place }; body: Body },
+    branch: B,
+    head: ActivityHead,
+  ) {
     this.closeBody();
+    open.step.place.heads.push(head);
     open.step.branches.push(branch);
     open.body = branch.body;
   }
@@ -324,15 +483,21 @@ class Reader {
       this.hasActivity = true;
       // はじめの `case` までに処理があれば、図に出せない
       const shape: Shape = { kind: 'switch', test: textLines(test), branches: [] };
-      this.start(line, line.number, shape, emptyBody());
+      const { texts } = this.start(line, line.number, shape, emptyBody());
+      const from = line.text.indexOf('(') + 1;
+      texts.test = placeIn(line, [from, from + test.length]);
       return at + 1;
     }
     const inside = this.inside('switch');
     if (!inside) return null;
     const [, label] = CASE.exec(line.text) ?? [];
-    if (label !== undefined)
-      this.nextBranch(inside, { line: line.number, label: linesOf(label), body: emptyBody() });
-    else if (END_SWITCH.test(line.text)) this.close(line);
+    if (label !== undefined) {
+      const branch = { line: line.number, label: linesOf(label), body: emptyBody() };
+      this.nextBranch(inside, branch, this.head(line));
+      const from = line.text.indexOf('(') + 1;
+      const { place, branches } = inside.step;
+      place.texts[`label${branches.length - 1}`] = placeIn(line, [from, from + label.length]);
+    } else if (END_SWITCH.test(line.text)) this.close(line);
     else if (inside.step.branches.length === 0 && !knownRawBlock(line.text) && line.text.trim())
       return this.readUnknown(at);
     else return null;
@@ -352,6 +517,7 @@ class Reader {
       inRepeat.step.test = linesOf(test);
       inRepeat.step.yes = linesOf(yes);
       inRepeat.step.no = linesOf(no ?? again[2]);
+      Object.assign(inRepeat.step.place.texts, repeatPlaces(line, again));
       this.close(line);
       return at + 1;
     }
@@ -360,7 +526,11 @@ class Reader {
       this.hasActivity = true;
       const [test, yes] = splitTest(written, 'is|equals');
       const shape = { kind: 'while', ...loop(), test: textLines(test), yes: linesOf(yes) } as const;
-      this.start(line, line.number, shape, shape.body);
+      const { heads, texts } = this.start(line, line.number, shape, shape.body);
+      heads.push(this.head(line));
+      const from = line.text.indexOf('(') + 1;
+      const places = testPlaces(line, from, written, 'is|equals', 'is');
+      Object.assign(texts, { test: places.test, yes: places.label });
       return at + 1;
     }
     const [, first] = REPEAT_ACTION.exec(text) ?? [];
@@ -372,13 +542,17 @@ class Reader {
         ...({ kind: 'repeat', ...loop(), test: null } as const),
         first: read?.lines ?? null,
       };
-      this.start(line, read?.endLine ?? line.number, shape, shape.body);
+      const endLine = read?.endLine ?? line.number;
+      const { heads, texts } = this.start(line, endLine, shape, shape.body);
+      heads.push(this.head(line, endLine));
+      if (read) texts.first = read.place;
       return read?.next ?? at + 1;
     }
     const inWhile = this.inside('while');
     const end = inWhile && END_WHILE.exec(text);
     if (end) {
       inWhile.step.no = linesOf(end[1]);
+      inWhile.step.place.texts.no = trailingPlace(line, /^\s*end\s*while/i, end[1]);
       this.close(line);
       return at + 1;
     }
@@ -388,6 +562,7 @@ class Reader {
     const read = this.textUntil(at, back, ACTION_END);
     if (!read) return this.readUnknown(at);
     inside.step.backward = read.lines;
+    inside.step.place.texts.backward = read.place;
     return read.next;
   }
 
@@ -398,7 +573,8 @@ class Reader {
     if (kind) {
       this.hasActivity = true;
       const body = emptyBody();
-      this.start(line, line.number, { kind, bodies: [body], isMerge: false, label: [] }, body);
+      const shape: Shape = { kind, bodies: [body], isMerge: false, label: [] };
+      this.start(line, line.number, shape, body).heads.push(this.head(line));
       return at + 1;
     }
     const inside = this.inside('fork', 'split');
@@ -407,6 +583,7 @@ class Reader {
       this.closeBody();
       inside.body = emptyBody();
       inside.step.bodies.push(inside.body);
+      inside.step.place.heads.push(this.head(line));
       return at + 1;
     }
     const [, word, label] = END_FORK.exec(line.text) ?? [];
@@ -426,7 +603,18 @@ class Reader {
     if (kind && (open || kind.toLowerCase() === 'group')) {
       const body = emptyBody();
       const shape: Shape = { kind: 'group', label: linesOf(quoted ?? label), body };
-      this.start(line, line.number, shape, body);
+      const { heads, texts } = this.start(line, line.number, shape, body);
+      heads.push(this.head(line));
+      const name = quoted ?? label ?? '';
+      const from = line.text.indexOf(
+        name,
+        line.text.toLowerCase().indexOf(kind.toLowerCase()) + kind.length,
+      );
+      // 色に同じ字があると、場所を取り違える
+      texts.text =
+        /#/.test(line.text) && quoted === undefined
+          ? null
+          : placeIn(line, [from, from + name.length]);
       return at + 1;
     }
     if (!END_GROUP.test(line.text) || !this.inside('group')) return null;

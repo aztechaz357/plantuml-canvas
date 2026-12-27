@@ -1,6 +1,8 @@
 import {
   type ActivityIR,
   type ActivityLayout,
+  type ActivityOperation,
+  activityText,
   type ComponentIR,
   type ComponentKind,
   type ComponentLayout,
@@ -15,9 +17,11 @@ import {
   layoutGraph,
   layoutSequence,
   layoutState,
+  type NewStep,
   type Package,
   type Point,
   parse,
+  planActivityEdit,
   planComponentEdit,
   planEdit,
   planSequenceEdit,
@@ -31,6 +35,7 @@ import {
   type StateIR,
   type StateLayout,
   type StateOperation,
+  stepsOf,
   type TextEdit,
   type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
@@ -48,12 +53,19 @@ export type StatePart = { readonly kind: 'state' | 'transition'; readonly id: st
 /** コンポーネント図の中の 1 つ */
 export type ComponentPart = { readonly kind: 'element' | 'link'; readonly id: string };
 
+/**
+ * アクティビティ図の中の 1 つ。`step` の `id` は `3` か `3.test`（文の名前まで）、
+ * `flow` の `id` は線の文の名前。どちらも `activityText` に渡せる
+ */
+export type ActivityItem = { readonly kind: 'step' | 'flow'; readonly id: string };
+
 export type Selection =
   | { readonly kind: 'nodes'; readonly ids: readonly string[] }
   | { readonly kind: 'edge' | 'package'; readonly id: string }
   | SequencePart
   | StatePart
   | ComponentPart
+  | ActivityItem
   | null;
 
 /** 文字を書き換えている所。`newMember` は、その `id` のクラスに足すメンバー */
@@ -63,6 +75,7 @@ export type Editing =
   | SequencePart
   | StatePart
   | ComponentPart
+  | ActivityItem
   | null;
 
 export interface EditorState {
@@ -89,6 +102,8 @@ export interface EditorState {
   readonly relation: RelationKind;
   /** コンポーネント図で、次に足す部品の種類 */
   readonly elementKind: ComponentKind;
+  /** アクティビティ図で、次に足すもの */
+  readonly stepKind: NewStep;
 
   readonly start: () => void;
   readonly receive: (message: ExtensionToWebviewMessage) => void;
@@ -131,6 +146,11 @@ export interface EditorState {
   /** `dragState` と同じく、動かしている途中の図を見せる */
   readonly dragElement: (id: string, to: Point | null) => void;
   readonly addLink: (from: string, to: string) => void;
+  readonly setStepKind: (kind: NewStep) => void;
+  readonly runActivity: (operation: ActivityOperation) => boolean;
+  /** `stepKind` のものを `at` に足す。`null` なら、流れの最後 */
+  readonly addStep: (at: string | null) => void;
+  readonly addBranch: (step: number) => void;
 }
 
 type Options = {
@@ -141,6 +161,7 @@ type Options = {
 };
 
 const EMPTY = parse('');
+const EMPTY_BODY = { steps: [], tail: null };
 
 /** 本文の入力が止まってから、図を作り直すまでのミリ秒 */
 export const REDRAW_DELAY = 150;
@@ -148,8 +169,7 @@ const CONFLICT = '操作の間に本文が変わりました。もう一度操�
 
 /** 図に残っているものだけを、選んだままにする。 */
 function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphIR): Selection {
-  if (isSequencePart(selection) || isStatePart(selection) || isComponentPart(selection))
-    return null;
+  if (isOther(selection)) return null;
   if (selection?.kind !== 'nodes') {
     const all: readonly { id: string }[] = selection?.kind === 'edge' ? edges : packages;
     return all.some((x) => x.id === selection?.id) ? selection : null;
@@ -160,8 +180,7 @@ function pruneSelection(selection: Selection, { nodes, edges, packages }: GraphI
 }
 
 function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Editing {
-  if (!editing || isSequencePart(editing) || isStatePart(editing) || isComponentPart(editing))
-    return null;
+  if (!editing || isOther(editing)) return null;
   if (editing.kind === 'edge') return edges.some((e) => e.id === editing.id) ? editing : null;
   if (editing.kind === 'package') return packages.some((p) => p.id === editing.id) ? editing : null;
   const node = nodes.find((n) => n.id === editing.id);
@@ -172,7 +191,7 @@ function pruneEditing(editing: Editing, { nodes, edges, packages }: GraphIR): Ed
 /** 図から変えられない理由。 */
 function lockOf(
   { nodes, edges, packages }: GraphIR,
-  editing: Exclude<NonNullable<Editing>, SequencePart | StatePart | ComponentPart>,
+  editing: Exclude<NonNullable<Editing>, OtherPart>,
 ) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
@@ -197,6 +216,27 @@ const isStatePart = (x: Selection | Editing): x is StatePart =>
 
 const isComponentPart = (x: Selection | Editing): x is ComponentPart =>
   x?.kind === 'element' || x?.kind === 'link';
+
+const isActivityItem = (x: Selection | Editing): x is ActivityItem =>
+  x?.kind === 'step' || x?.kind === 'flow';
+
+/** クラス図のほかの、図の中の 1 つ */
+type OtherPart = SequencePart | StatePart | ComponentPart | ActivityItem;
+const isOther = (x: Selection | Editing): x is OtherPart =>
+  isSequencePart(x) || isStatePart(x) || isComponentPart(x) || isActivityItem(x);
+
+/** 処理の番号は順番なので、数が変わったら、選んだままにしない。 */
+function pruneActivityItem(
+  item: Selection | Editing,
+  before: ActivityIR | null,
+  after: ActivityIR & { readonly layout: ActivityLayout },
+): ActivityItem | null {
+  if (!isActivityItem(item)) return null;
+  const count = (ir: ActivityIR | null) => ir && stepsOf(ir.body).length;
+  if (count(before) !== count(after)) return null;
+  const isShown = item.kind === 'step' || after.layout.wires.some((w) => w.flow?.text === item.id);
+  return isShown ? item : null;
+}
 
 /** 線の番号も順番なので、数が変わったら、選んだままにしない。 */
 function pruneComponentPart(
@@ -278,13 +318,16 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return;
       }
       if (diagram.kind === 'activity') {
+        const { selection, editing, activity: before } = get();
         const activity = {
           ...diagram.activity,
           layout: layoutActivity(diagram.activity, measure),
         };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), activity, problem: null },
-          ...{ sequence: null, state: null, component: null, selection: null, editing: null },
+          ...{ sequence: null, state: null, component: null },
+          selection: pruneActivityItem(selection, before, activity),
+          editing: pruneActivityItem(editing, before, activity),
         });
         return;
       }
@@ -403,6 +446,17 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       });
       return isDone ? target : null;
     };
+    /** 足したものの番号を返す。足していなければ -1、断られたら `null` */
+    const commitActivity = (operation: ActivityOperation): number | null => {
+      let step = -1;
+      const isDone = commit((source) => {
+        const plan = planActivityEdit(source, operation);
+        if (!plan.ok) return plan;
+        step = plan.step ?? -1;
+        return { ...plan, diagram: { kind: 'activity', activity: plan.activity } };
+      });
+      return isDone ? step : null;
+    };
     /** `Class1` `Class2` … のうち、本文のどこにも現れない名前 */
     const newName = (base: string) => {
       const source = link.getSource();
@@ -425,6 +479,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       editing: null,
       relation: 'association',
       elementKind: 'component',
+      stepKind: 'action',
 
       start: link.start,
       receive: link.receive,
@@ -432,7 +487,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       save: () => post({ type: 'save' }),
       select: (selection) => set({ selection, notice: null }),
       edit(editing) {
-        const { problem, graph, sequence, state, component } = get();
+        const { problem, graph, sequence, state, component, activity } = get();
         const isBlock =
           editing?.kind === 'participant' &&
           sequence?.participants.find((p) => p.id === editing.id)?.isBlock;
@@ -441,17 +496,15 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const isLong =
           editing?.kind === 'element' &&
           component?.elements.find((e) => e.id === editing.id)?.place.hasBody;
+        const isUnwritable =
+          activity && isActivityItem(editing) && activityText(activity, editing.id) === null;
         const lock = isBlock
           ? '何行にも書いた名前は、コードで直してください'
-          : isLong
+          : isLong || isUnwritable
             ? '何行にも書いた文は、コードで直してください'
             : target && !isNamedKind(target.kind)
               ? '名前を図に出さない状態です。変えるときは、コードで直してください'
-              : editing &&
-                !isSequencePart(editing) &&
-                !isStatePart(editing) &&
-                !isComponentPart(editing) &&
-                lockOf(graph, editing);
+              : editing && !isOther(editing) && lockOf(graph, editing);
         const reason = editing && (problem ?? lock);
         set(reason ? { notice: reason } : { editing, notice: null });
       },
@@ -505,6 +558,15 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           commitComponent({ kind: 'removeElement', id: selection.id });
         else if (selection?.kind === 'link')
           commitComponent({ kind: 'removeLink', linkId: selection.id });
+        else if (selection?.kind === 'step')
+          commitActivity({ kind: 'removeStep', step: Number.parseInt(selection.id, 10) });
+        else if (selection?.kind === 'flow') {
+          // 線そのものは消せないので、書いてある文を消す
+          const { activity } = get();
+          if (activity && activityText(activity, selection.id)?.written)
+            commitActivity({ kind: 'setText', id: selection.id, text: '' });
+          else set({ notice: '線は、処理の並びから決まるので消せません' });
+        }
       },
       runSequence,
       // @trace SPEC-SEQ-008
@@ -616,6 +678,32 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       addLink(from, to) {
         const id = commitComponent({ kind: 'addLink', from, to });
         if (id !== null) set({ selection: { kind: 'link', id }, editing: null });
+      },
+      setStepKind: (stepKind) => set({ stepKind }),
+      runActivity: (operation) => commitActivity(operation) !== null,
+      // @trace SPEC-ACT-010
+      addStep(at) {
+        const { stepKind } = get();
+        const text = newName(stepKind === 'if' || stepKind === 'while' ? '条件' : '処理');
+        const step = commitActivity({ kind: 'addStep', at, stepKind, text });
+        if (step === null) return;
+        const key = { action: '.text', if: '.test0', while: '.test', fork: '', stop: '' }[stepKind];
+        const item = { kind: 'step', id: `${step}${key}` } as const;
+        set({ selection: item, editing: key ? item : null });
+      },
+      // @trace SPEC-ACT-012
+      addBranch(step) {
+        const owner = () => stepsOf(get().activity?.body ?? EMPTY_BODY)[step]?.step;
+        const before = owner();
+        if (commitActivity({ kind: 'addBranch', step, text: newName('条件') }) === null) return;
+        const after = owner();
+        if (after?.kind !== 'if' && after?.kind !== 'switch') return;
+        const last = after.branches.length - 1;
+        const hasElse = before?.kind === 'if' && before.branches.at(-1)?.test === null;
+        const item = hasElse
+          ? ({ kind: 'step', id: `${step}.test${last - 1}` } as const)
+          : ({ kind: 'flow', id: `${step}.label${last}` } as const);
+        set({ selection: item, editing: item });
       },
     };
   });

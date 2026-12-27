@@ -104,7 +104,10 @@
 | <a id="spec-act-007"></a>**[SPEC-ACT-007](traceability-matrix.md#spec-act-007)** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-008"></a>**[SPEC-ACT-008](traceability-matrix.md#spec-act-008)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-009"></a>**[SPEC-ACT-009](traceability-matrix.md#spec-act-009)** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-ACT-02](requirements-spec.md#act) | 機能 | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
+| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-act-011"></a>**[SPEC-ACT-011](traceability-matrix.md#spec-act-011)** | 処理の文、分岐と繰り返しの条件、枝と線の文、囲みの見出しを変えられる。何行にも書いた処理の文は、行のまま残す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-act-012"></a>**[SPEC-ACT-012](traceability-matrix.md#spec-act-012)** | 分岐と並行に枝を足し、消せる。if に else がなければ else を、あれば elseif を足す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-act-013"></a>**[SPEC-ACT-013](traceability-matrix.md#spec-act-013)** | 処理と、分岐などのまとまりを消せる。中の処理・付いたメモ・上の線の文も消し、残る処理のレーンは変えない | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 
 ## COMP — コンポーネント図
 
@@ -139,8 +142,8 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6、ST 1 | ✅ 実装済 |
-| <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 5 | ✅ 実装済 |
+| <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 7、ST 1 | ✅ 実装済 |
+| <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6 | ✅ 実装済 |
 | <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-safe-005"></a>**[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005)** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
@@ -160,7 +163,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 6 | ✅ 実装済 |
+| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 7 | ✅ 実装済 |
 | <a id="spec-hist-002"></a>**[SPEC-HIST-002](traceability-matrix.md#spec-hist-002)** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-hist-003"></a>**[SPEC-HIST-003](traceability-matrix.md#spec-hist-003)** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 
