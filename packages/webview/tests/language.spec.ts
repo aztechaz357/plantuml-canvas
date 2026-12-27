@@ -81,10 +81,14 @@ async function expectLanguage(page: Page, isJapanese: boolean) {
     const button = page.getByRole('button', { name: addName, exact: true });
     await expect(button).toBeVisible();
     for (const target of targets) {
-      // 前に選んだものの欄が、次に押す所を隠すことがある
-      await page.keyboard.press('Escape');
-      await page.locator('.editor').locator(target).first().click({ force: true });
-      await expect(actions, `${name} ${target}`).toBeVisible();
+      // 出た直後の図は、画面に合わせて 1 度動く。その間に押すと外れるので、押し直す
+      await expect(async () => {
+        // 前に選んだものの欄が、次に押す所を隠すことがある
+        await page.keyboard.press('Escape');
+        await expect(actions).toHaveCount(0, { timeout: 1_000 });
+        await page.locator('.editor').locator(target).first().click({ force: true });
+        await expect(actions, `${name} ${target}`).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 10_000 });
       await check(`${name} ${target}`);
     }
     await button.click();
