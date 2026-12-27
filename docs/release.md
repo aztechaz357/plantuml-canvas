@@ -8,7 +8,7 @@ VS Code の拡張機能を配る手順。公開はリポジトリの持ち主が
 
 - `packages/vscode-extension/package.json` に `major.minor.patch` の形で書く。0.x の間は、機能を足したら minor、直しただけなら patch を上げる。
 - 中身を変えたら、必ず番号を上げる。一度公開した版は差し替えられない。間違いを直すだけのときも、番号を上げる。
-- 変更点は `packages/vscode-extension/CHANGELOG.md` に書く。今の版の変更点がなければ、検査が失敗する。
+- 変更点は `packages/vscode-extension/CHANGELOG.md` に英語で、`CHANGELOG.ja.md` に日本語で書く。今の版の変更点がなければ、検査が失敗する。
 
 ## はじめて公開する前に 1 度だけ（登録済み）
 

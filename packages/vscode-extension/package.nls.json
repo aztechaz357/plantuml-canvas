@@ -1,0 +1,11 @@
+{
+  "description": "Edit PlantUML class, sequence, activity, state and component diagrams visually or as code, with both kept in sync",
+  "diagram": "PlantUML Diagram Editor",
+  "openAutomatically": "Open the diagram on the right when you open a class, sequence, activity, state or component diagram file",
+  "theme": "Color theme of the diagram",
+  "theme.auto": "Match the VS Code theme",
+  "theme.light": "Always use light colors",
+  "theme.dark": "Always use dark colors",
+  "openDiagram": "Open Diagram Editor to the Side",
+  "openCode": "Open Code to the Side"
+}

@@ -28,7 +28,7 @@ test.describe('自動で開かない設定', () => {
   test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({
     vscode,
   }) => {
-    const button = vscode.page.getByRole('button', { name: '図エディタを横に開く' });
+    const button = vscode.page.getByRole('button', { name: 'Open Diagram Editor to the Side' });
     await expect(button).toBeVisible({ timeout: 30_000 });
     await vscode.page.waitForTimeout(2_000);
     await expect(tabs(vscode)).toHaveText(['sample.puml']);
@@ -263,7 +263,7 @@ test.describe('.pu のファイル', () => {
     await vscode.waitForDiagram();
     await tabs(vscode).first().click({ button: 'middle' });
     await expect(tabs(vscode)).toHaveText(['図: sample.pu']);
-    await page.getByRole('button', { name: 'コードを横に開く' }).click();
+    await page.getByRole('button', { name: 'Open Code to the Side' }).click();
     await expect(tabs(vscode)).toHaveText(['図: sample.pu', 'sample.pu']);
     await expect(codeLines(vscode).first()).toBeVisible();
   });

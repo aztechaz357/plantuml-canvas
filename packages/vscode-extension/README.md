@@ -1,76 +1,80 @@
 # PlantUML Canvas
 
-PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します。
+**English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/README.ja.md)
 
-![コードを打つと図に部品が増え、図で名前を変えて線を引くと、コードが変わる](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.gif)
+Edit PlantUML class, sequence, activity, state and component diagrams visually or as code. Change either one and the other follows.
 
-PlantUML のファイル（`.puml`・`.plantuml`・`.pu`・`.iuml`・`.wsd`）を開くと、右に図も開きます。コードと図のどちらを変えても、もう片方に反映されます。
+![Typing code adds components to the diagram. Renaming a component and drawing a line in the diagram update the code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.gif)
 
-図を閉じた後は、エディタ右上の「図エディタを横に開く」で開き直せます。自動で開きたくないときは、設定の `plantumlCanvas.openAutomatically` をオフにします。図にできないファイルと、過去の版など書き換えられないファイルでは、自動では開きません。
+Open a PlantUML file (`.puml`, `.plantuml`, `.pu`, `.iuml` or `.wsd`) and the diagram appears on the right.
 
-Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図で足して名前を付ける操作は、1 回で元に戻せます。
+If you close the diagram, click **Open Diagram Editor to the Side** at the top right of the editor to bring it back. To stop it from opening automatically, turn off the `plantumlCanvas.openAutomatically` setting. It never opens automatically for files that cannot be shown as a diagram or that are read-only, such as past versions.
 
-図でクラスや線などを選ぶと、コードのその行を強調し、見える所まで動かします。コードでカーソルを動かすと、図のその場所を強調します。どちらも、カーソルの位置とファイルの中身は変えません。
+Ctrl+Z, Ctrl+Y and Ctrl+S also work on the file from the diagram. Adding an element and naming it is undone in one step.
 
-図は、VS Code のテーマに合わせて、明るい配色か暗い配色で表示します。図の上の「明暗を切り替える」で、図だけの明暗を変えられます。選んだ配色は、設定の `plantumlCanvas.theme` に残ります（`auto` ならテーマに合わせ、`light` と `dark` ならいつもその配色）。
+Select a class, line or other element in the diagram, and its line in the code is highlighted and scrolled into view. Move the cursor in the code, and the matching place in the diagram is highlighted. Neither moves your cursor nor changes the file.
 
-PlantUML 本体や Java は要りません。本文を外へ送ることもありません。
+The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **明暗を切り替える** (Switch between light and dark) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
 
-## クラス図
+You need neither PlantUML itself nor Java, and your code is never sent anywhere.
 
-![クラス図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.png)
+> **Note:** The buttons and messages inside the diagram are currently in Japanese only. This page gives the Japanese label of each button with its meaning.
 
-- クラス・インターフェース・抽象クラス・`enum` と、そのメンバー・関係線・package を、図から足し、変え、消せます。種類は、クラスを選んで出る欄で変えます。
-- 名前・メンバー・線のラベルは、ダブルクリックで変えます。線は、クラスの縁のつまみからドラッグしてつなぎます。関連・依存・継承・実装・集約・コンポジションから選べ、集約とコンポジションでは、引き始めたクラスにひし形が付きます。
-- `class A extends B` のように宣言に書いた線も、消すことと、継承と実装の間で変えることができます。ラベルは付けられません。
-- 別々の package に同じ名前のクラスがあると、PlantUML と同じく、別々のクラスとして表示します。その間は、位置だけを動かせます。
-- 間に別のクラスがあれば、線はよけて通ります。
-- クラスの名前を変えるか、クラスを消すと、そのクラスを指すメモ（`note`）と `hide` の行も一緒に直ります。メモは、まだ図には出ません。
-- 動かした位置は、ファイルの末尾に `' @canvas-pos` のコメントとして残ります。
-- 図にしない行（`skinparam` やコメントなど）は、そのまま残ります。
+## Class diagrams
 
-## シーケンス図
+![A class diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.png)
 
-![シーケンス図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.png)
+- Add, change and delete classes, interfaces, abstract classes and `enum`s, along with their members, relationships and packages. Select a class to change its kind.
+- Double-click a name, member or line label to change it. To connect classes, drag from a handle on the edge of a class. Choose association, dependency, inheritance, implementation, aggregation or composition. For aggregation and composition, the diamond goes on the class you start from.
+- Lines written in a declaration, such as `class A extends B`, can be deleted and switched between inheritance and implementation. They cannot have labels.
+- Classes with the same name in different packages are shown as separate classes, as in PlantUML. While there are such classes, you can only move elements.
+- Lines go around any classes in between.
+- When you rename or delete a class, `note` and `hide` lines that refer to it are updated too. Notes are not shown in class diagrams yet.
+- Positions you change by dragging are kept as `' @canvas-pos` comments at the end of the file.
+- Lines that are not part of the diagram, such as `skinparam` and comments, are left as they are.
 
-参加者とメッセージを図から変えられます。
+## Sequence diagrams
 
-- 参加者は、図の上の「＋ 参加者」で足します。参加者を選ぶと、名前と種類を変えるか、消せます。
-- 参加者の下の縦の線から、別の線へドラッグすると、その高さにメッセージを足します。同じ線の上で下へドラッグすると、自分へのメッセージになります。
-- メッセージを選ぶと、図の右下に操作の欄が出て、文と矢印の種類を変えるか、消せます。名前と文は、ダブルクリックか F2 でも変えられます。
-- 消すと活性の組などが崩れるときは、直す行の番号を出して断ります。
-- 参加者は左右に、メッセージは上下にドラッグすると、並べ替えられます。操作の欄の矢印のボタンでも動かせます。メッセージに付いたメモや活性、すぐ上のコメントも一緒に動きます。
-- `alt` などの枠や `box` を出入りするか、活性をまたいで意味が変わる並べ替えは、理由を出して断ります。
-- 活性・`alt` などの枠・メモ・`ref`・`box`・`autonumber`・区切りは、表示だけです。本文で付けた色は図に出しません。`newpage` など図に出していない行は、行番号を図の下に出します。
+![A sequence diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.png)
 
-## 状態遷移図
+Edit participants and messages in the diagram.
 
-![状態遷移図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.png)
+- Click **＋ 参加者** (Add participant) above the diagram to add a participant. Select one to rename it, change its kind or delete it.
+- Drag from one participant's lifeline to another to add a message at that height. Drag down along the same lifeline to add a message to self.
+- Select a message, and a panel appears at the bottom right where you can change its text and arrow or delete it. You can also change names and text by double-clicking or pressing F2.
+- If deleting something would break a pair, such as the start and end of an activation, the edit is refused and the line numbers to fix are shown.
+- Drag participants sideways and messages up or down to reorder them, or use the arrow buttons in the panel. Notes and activations attached to a message, and comments right above it, move with it.
+- Moves in or out of a `box` or a frame such as `alt`, and moves across an activation that would change the meaning, are refused with a reason.
+- Activations, frames such as `alt`, notes, `ref`, `box`, `autonumber` and dividers are shown but cannot be edited in the diagram. Colors set in the code are not shown. The numbers of lines that are not shown, such as `newpage`, are listed below the diagram.
 
-状態と遷移を図から変えられます。「＋ 状態」で足し、状態の縁の丸から別の状態へドラッグするとつながります。開始や終了とは、図の丸か、状態を選んで出る欄からつなぎます。名前と文はダブルクリックで変え、Delete キーで消せます。状態はドラッグで動かせ、位置はファイルの末尾にコメントで残ります。「自動配置に戻す」で、まとめて消せます。
+## State diagrams
 
-状態遷移図は、状態・説明・遷移・入れ子・`--` と `||` で分けた領域・分岐・`fork` と `join`・履歴・メモを表示します。`json` など図に出していない行は、行番号を図の下に出します。
+![A state diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.png)
 
-## アクティビティ図
+Edit states and transitions in the diagram. Click **＋ 状態** (Add state) to add a state, and drag from a dot on its edge to another state to connect them. To connect to a start or an end, use its circle in the diagram or the panel that appears when you select a state. Double-click names and text to change them, and press Delete to remove an element. Drag states to move them; their positions are kept as comments at the end of the file. **自動配置に戻す** (Reset layout) removes all of these positions at once.
 
-![アクティビティ図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.png)
+States, descriptions, transitions, nested states, regions divided by `--` and `||`, choices, `fork` and `join`, history and notes are shown. The numbers of lines that are not shown, such as `json`, are listed below the diagram.
 
-処理の流れを図から変えられます。左上の欄で処理・分岐・繰り返し・並行・終了から選び、「＋ 最後に足す」を押すか、線か処理を選んで出る欄から、そこに足します。文と条件はダブルクリックで変え、Delete キーで消せます。分岐と並行には、枝を足し、消せます。処理の並べ替えと、レーン・メモの変更は、コードで直してください。
+## Activity diagrams
 
-アクティビティ図は、新しい書き方（`:処理;`）の、開始と終了・処理・線の文・分岐（`if`・`switch`）・繰り返し（`while`・`repeat`）・並行（`fork`・`split`）・囲み（`partition` など）・レーン（`|名前|`）・メモを表示します。古い書き方（`(*) -->`）は、理由を出します。
+![An activity diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.png)
 
-## コンポーネント図
+Edit the flow in the diagram. At the top left, choose an action, branch, loop, parallel flow or end and click **＋ 最後に足す** (Add at the end). To add it somewhere else, select a line or an action and use the panel that appears. Double-click text and conditions to change them, and press Delete to remove an element. You can add and remove the branches of conditions and parallel flows. To reorder actions or change swimlanes and notes, edit the code.
 
-![コンポーネント図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.png)
+The new syntax (`:action;`) is supported: starts and ends, actions, text on lines, branches (`if`, `switch`), loops (`while`, `repeat`), parallel flows (`fork`, `split`), groups such as `partition`, swimlanes (`|name|`) and notes. For the old syntax (`(*) -->`), the reason it cannot be shown appears instead.
 
-部品と線を図から変えられます。左上の欄で種類を選んで「＋ 部品」で足し、囲みを選んで「中に足す」を押すと、その中に足せます。部品の縁の丸から別の部品へドラッグするとつながり、線を選ぶと、種類と向きを変えられます。名前と文はダブルクリックで変え、Delete キーで消せます。部品と囲みはドラッグで動かせ、位置はファイルの末尾にコメントで残ります。「自動配置に戻す」で、まとめて消せます。
+## Component diagrams
 
-コンポーネント図は、コンポーネント・インターフェース・`database` や `actor` などの部品と、`package`・`node`・`cloud` などの囲み・ポート・線・メモを表示します。PlantUML では同じ書き方の図なので、ユースケース図と配置図も表示します。`hide` や `json` など図に出していない行は、行番号を図の下に出します。
+![A component diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.png)
 
-## 対象でない図
+Edit components and lines in the diagram. Choose a kind at the top left and click **＋ 部品** (Add component). To add one inside a container, select the container and click **中に足す** (Add inside). Drag from a dot on the edge of a component to another one to connect them, and select a line to change its kind and direction. Double-click names and text to change them, and press Delete to remove an element. Drag components and containers to move them; their positions are kept as comments at the end of the file. **自動配置に戻す** (Reset layout) removes all of these positions at once.
 
-ほかの図は表示せず、理由を出します。PlantUML は、`A --> B` のような線だけの本文をシーケンス図とみなすので、クラス図では `class` の宣言を 1 つ以上書いてください。
+Components, interfaces, elements such as `database` and `actor`, containers such as `package`, `node` and `cloud`, ports, lines and notes are shown. Use case and deployment diagrams are shown too, because PlantUML writes them in the same way. The numbers of lines that are not shown, such as `hide` and `json`, are listed below the diagram.
 
-## 困ったとき
+## Other diagrams
 
-不具合や要望は [GitHub の Issue](https://github.com/aztechaz357/plantuml-canvas/issues) へお寄せください。入れる前に、[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)で操作を試せます（保存はできません）。
+Other kinds of diagram are not shown, and the reason is displayed instead. PlantUML treats code with only lines such as `A --> B` as a sequence diagram, so a class diagram needs at least one `class` declaration.
+
+## Feedback
+
+Report problems and request features in [GitHub Issues](https://github.com/aztechaz357/plantuml-canvas/issues). To try the editor before installing it, open the [browser version](https://aztechaz357.github.io/plantuml-canvas/app/) (it cannot save files).
