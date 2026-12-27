@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import {
   test as base,
   _electron as electron,
@@ -34,6 +34,8 @@ export type Workbench = {
   readonly saved: () => string;
   /** 利用者の設定を、動いている間に変える */
   readonly changeSettings: (changed: Record<string, unknown>) => void;
+  /** 利用者の設定ファイルの、今の中身 */
+  readonly savedSettings: () => Record<string, unknown>;
   /** 図が自動で開くのを待つ */
   readonly waitForDiagram: () => Promise<void>;
 };
@@ -108,8 +110,10 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
     mkdirSync(join(root, 'user', 'User'), { recursive: true });
-    for (const [name, text] of Object.entries({ ...others, [fileName]: content }))
+    for (const [name, text] of Object.entries({ ...others, [fileName]: content })) {
+      mkdirSync(dirname(join(root, 'work', name)), { recursive: true });
       writeFileSync(join(root, 'work', name), text);
+    }
     const changeSettings = (changed: Record<string, unknown>) =>
       writeFileSync(
         join(root, 'user', 'User', 'settings.json'),
@@ -144,6 +148,8 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         page,
         diagram,
         changeSettings,
+        savedSettings: () =>
+          JSON.parse(readFileSync(join(root, 'user', 'User', 'settings.json'), 'utf8')),
         saved: () => readFileSync(file, 'utf8'),
         waitForDiagram: async () => {
           await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({

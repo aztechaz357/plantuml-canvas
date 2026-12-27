@@ -8,6 +8,7 @@ import {
 } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import type { LinkPath } from './link-path.ts';
 import { KIND_NAMES, nameOf } from './names.ts';
@@ -57,6 +58,7 @@ export function ComponentTools() {
       >
         自動配置に戻す
       </button>
+      <ThemeButton />
       <span className="hint">部品の縁の丸から、別の部品へドラッグでつなぐ</span>
     </div>
   );

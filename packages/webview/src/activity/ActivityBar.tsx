@@ -1,6 +1,7 @@
 import { type ActivityFlow, activityText, type NewStep, stepsOf } from '@plantuml-canvas/core';
 import { Panel } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 
 const KINDS: readonly (readonly [NewStep, string])[] = [
@@ -35,6 +36,7 @@ export function ActivityTools() {
       <button type="button" disabled={isStopped} onClick={() => addStep(null)}>
         ＋ 最後に足す
       </button>
+      <ThemeButton />
       <span className="hint">線か処理を選ぶと、そこに足せる</span>
     </div>
   );

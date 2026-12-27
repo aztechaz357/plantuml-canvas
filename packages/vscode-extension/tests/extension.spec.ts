@@ -331,6 +331,43 @@ test.describe('暗いテーマ', () => {
   });
 });
 
+test.describe('暗いテーマで、明暗を切り替えるボタン', () => {
+  test.use({ settings: { 'workbench.colorTheme': 'Default Dark Modern' } });
+  // @verifies SPEC-VIEW-016
+  test('ST-VSCODE-16 ボタンで図だけの明暗が変わって設定に残り、戻すとテーマに合わせる', async ({
+    vscode,
+  }) => {
+    const { page, diagram, savedSettings } = vscode;
+    await vscode.waitForDiagram();
+    const body = diagram.locator('body');
+    const button = diagram.getByRole('button', { name: '明暗を切り替える' });
+    const saved = () => savedSettings()['plantumlCanvas.theme'];
+    await button.click();
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect.poll(saved).toBe('light');
+    await button.click();
+    await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
+    await expect.poll(saved).not.toBe('light');
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
+
+test.describe('ワークスペースで配色を決めているとき', () => {
+  test.use({
+    settings: { 'workbench.colorTheme': 'Default Dark Modern' },
+    others: { '.vscode/settings.json': '{ "plantumlCanvas.theme": "light" }' },
+  });
+  // @verifies SPEC-VIEW-016
+  test('ST-VSCODE-17 ボタンは、効いているワークスペースの設定を書き換える', async ({ vscode }) => {
+    await vscode.waitForDiagram();
+    const body = vscode.diagram.locator('body');
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await vscode.diagram.getByRole('button', { name: '明暗を切り替える' }).click();
+    await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
+    expect(vscode.savedSettings()).not.toHaveProperty(['plantumlCanvas.theme']);
+  });
+});
+
 test.describe('暗いテーマで、図だけ明るい配色', () => {
   test.use({
     settings: { 'workbench.colorTheme': 'Default Dark Modern', 'plantumlCanvas.theme': 'light' },

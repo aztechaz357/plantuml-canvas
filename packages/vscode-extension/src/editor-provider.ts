@@ -2,11 +2,13 @@ import type {
   DiagramTheme,
   ExtensionToWebviewMessage,
   ThemeMessage,
+  ToggleThemeMessage,
   WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
 import type { CodeHighlighter } from './highlight.ts';
+import { toggled, toTheme } from './theme.ts';
 
 export const VIEW_TYPE = 'plantumlCanvas.diagram';
 
@@ -80,10 +82,31 @@ function syncedDocument(
   };
 }
 
-/** 設定 `plantumlCanvas.theme`。設定ファイルには何でも書けるので、知らない値は `auto` とみなす */
-function themeOf(uri: vscode.Uri): DiagramTheme {
-  const theme = vscode.workspace.getConfiguration('plantumlCanvas', uri).get('theme');
-  return theme === 'light' || theme === 'dark' ? theme : 'auto';
+const settingsOf = (uri: vscode.Uri) => vscode.workspace.getConfiguration('plantumlCanvas', uri);
+/** 設定 `plantumlCanvas.theme` */
+const themeOf = (uri: vscode.Uri): DiagramTheme => toTheme(settingsOf(uri).get('theme'));
+
+// @trace SPEC-VIEW-016
+/** 図の明暗を逆にして、設定に残す。図へは、設定が変わったときに伝わる。 */
+async function toggleTheme(uri: vscode.Uri): Promise<void> {
+  const { kind } = vscode.window.activeColorTheme;
+  const isEditorDark =
+    kind === vscode.ColorThemeKind.Dark || kind === vscode.ColorThemeKind.HighContrast;
+  const settings = settingsOf(uri);
+  const written = settings.inspect('theme');
+  // フォルダやワークスペースで決めていれば、利用者の設定を変えても効かない
+  const target =
+    written?.workspaceFolderValue !== undefined
+      ? vscode.ConfigurationTarget.WorkspaceFolder
+      : written?.workspaceValue !== undefined
+        ? vscode.ConfigurationTarget.Workspace
+        : vscode.ConfigurationTarget.Global;
+  try {
+    await settings.update('theme', toggled(themeOf(uri), isEditorDark), target);
+  } catch (error) {
+    // 設定ファイルが書きかけのときなど
+    void vscode.window.showErrorMessage(`図の配色を設定に書けませんでした: ${error}`);
+  }
 }
 
 function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme): string {
@@ -135,7 +158,11 @@ export function diagramEditorProvider(
         void webview.postMessage(message);
       };
       const listeners = [
-        webview.onDidReceiveMessage((message: WebviewToExtensionMessage) => {
+        webview.onDidReceiveMessage((message: WebviewToExtensionMessage | ToggleThemeMessage) => {
+          if (message.type === 'toggleTheme') {
+            void toggleTheme(document.uri);
+            return;
+          }
           // 隠れた図は、次に見せるときに初めの HTML から読み直される。その間に設定が変わっていることがある
           if (message.type === 'ready') sendTheme();
           sync.receive(message);
