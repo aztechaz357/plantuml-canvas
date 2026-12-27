@@ -18,6 +18,19 @@ export const NODE_GAP = 50;
 /** 段と段の間隔 */
 export const RANK_GAP = 100;
 
+/** 段の間に、いつでも置けるラベルの長さ */
+const LABEL_ROOM = 60;
+const LOOP = 60;
+const LOOP_GAP = 26;
+
+/** 自分に戻る線が、箱の右に出る長さ。`index` は、同じ箱の何本目か */
+export function loopReach(index: number, labelWidth: number) {
+  const control = LOOP + index * LOOP_GAP;
+  // 曲線は、制御点までの 3/4 のところまで出る
+  const middle = Math.max(control * 0.75, labelWidth / 2 + 6);
+  return { control, middle, far: Math.max(control * 0.75, middle + labelWidth / 2) };
+}
+
 const EMPTY_PACKAGE: Size = { width: 160, height: 80 };
 
 function surround(boxes: readonly LayoutBox[]): LayoutBox {
@@ -51,9 +64,13 @@ export function packageBoxes(
   return boxes;
 }
 
-// @trace SPEC-MOVE-001 SPEC-MOVE-002
+// @trace SPEC-MOVE-001 SPEC-MOVE-002 SPEC-MOVE-005
 /** 自動で配置する。座標を保存したノードは、その場所に置く。 */
-export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): Layout {
+export function layoutGraph(
+  graph: GraphIR,
+  sizeOf: (nodeId: string) => Size,
+  labelSizeOf: (label: string) => Size = () => ({ width: 0, height: 0 }),
+): Layout {
   const g = new Graph({ compound: true, multigraph: true });
   g.setGraph({
     rankdir: graph.direction,
@@ -73,14 +90,29 @@ export function layoutGraph(graph: GraphIR, sizeOf: (nodeId: string) => Size): L
   for (const { id, parent } of graph.packages)
     if (parent !== null) g.setParent(packageKey(id), packageKey(parent));
   for (const { id, packageId } of graph.nodes) {
-    g.setNode(nodeKey(id), { ...sizeOf(id) });
+    const { width, height } = sizeOf(id);
+    // 自分に戻る線が隣の箱に届くなら、両側を同じだけ広げておく
+    const loops = graph.edges.filter((e) => e.from === id && e.to === id);
+    const widthOf = (text: string) => labelSizeOf(text).width;
+    const far = loops.flatMap((e, i) => [
+      loopReach(i, widthOf(e.label)).far + 10,
+      Math.max(widthOf(e.fromText), widthOf(e.toText)) + 14,
+    ]);
+    const extra = Math.max(0, Math.max(0, ...far) - NODE_GAP);
+    g.setNode(nodeKey(id), { width: width + extra * 2, height });
     if (packageId !== null) g.setParent(nodeKey(id), packageKey(packageId));
   }
-  for (const { id, from, to, isReversed, direction } of graph.edges) {
+  for (const { id, from, to, isReversed, direction, label } of graph.edges) {
     // PlantUML と同じく、本文で左に書いたほうを上に置く。`-up->` なら逆
     const isUpward = direction === 'up' || direction === 'left';
     const [above, below] = isReversed !== isUpward ? [to, from] : [from, to];
-    if (above !== below) g.setEdge(nodeKey(above), nodeKey(below), {}, id);
+    if (above === below) continue;
+    // 長いラベルが収まるように、段の間を広げる
+    const size = labelSizeOf(label);
+    const isLR = graph.direction === 'LR';
+    const extra = Math.max(0, (isLR ? size.width : size.height) - LABEL_ROOM);
+    const room = isLR ? { width: extra, height: 0 } : { width: 0, height: extra };
+    g.setEdge(nodeKey(above), nodeKey(below), room, id);
   }
   layout(g, steadyOrder());
 

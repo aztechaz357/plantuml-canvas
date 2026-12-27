@@ -11,10 +11,10 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 113 | 113 |
-| 実装済みの仕様 → 実装（制約を除く） | 107 | 107 |
-| テスト → 仕様 | 139 | 139 |
-| 計画中の仕様 | 4 | — |
+| 実装済みの仕様 → テスト | 114 | 114 |
+| 実装済みの仕様 → 実装（制約を除く） | 108 | 108 |
+| テスト → 仕様 | 141 | 141 |
+| 計画中の仕様 | 3 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
 
@@ -26,7 +26,7 @@
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-002"></a>**[SPEC-VIEW-002](specification.md#spec-view-002)** 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [readArrow](../../packages/core/src/parser/arrow.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[RelationEdge](../../packages/webview/src/diagram/RelationEdge.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[UT-RELATION](test-spec.md#ut-relation) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-003"></a>**[SPEC-VIEW-003](specification.md#spec-view-003)** package を、中のクラスを囲む枠で表示する | [packageBoxes](../../packages/core/src/layout/layout.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[PackageNode](../../packages/webview/src/diagram/PackageNode.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[UT-LAYOUT](test-spec.md#ut-layout)<br>[UT-PACKAGE](test-spec.md#ut-package) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-004"></a>**[SPEC-VIEW-004](specification.md#spec-view-004)** entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [lockOf](../../packages/core/src/parser/parse.ts) | [ST-VIEW-05](test-spec.md#st-view-05)<br>[UT-NODE](test-spec.md#ut-node)<br>[UT-PACKAGE](test-spec.md#ut-package) | ✅ |
-| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**[SPEC-VIEW-005](specification.md#spec-view-005)** 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [keepInside](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[nodeSize](../../packages/webview/src/diagram/node-size.ts) | [ST-VIEW-02](test-spec.md#st-view-02)<br>[ST-VIEW-07](test-spec.md#st-view-07)<br>[ST-VIEW-08](test-spec.md#st-view-08)<br>[ST-VIEW-09](test-spec.md#st-view-09)<br>[UT-NODESIZE](test-spec.md#ut-nodesize) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**[SPEC-VIEW-005](specification.md#spec-view-005)** 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [keepInside](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[tipOf](../../packages/webview/src/diagram/edge-path.ts)<br>[nodeSize](../../packages/webview/src/diagram/node-size.ts) | [ST-MOVE-04](test-spec.md#st-move-04)<br>[ST-VIEW-02](test-spec.md#st-view-02)<br>[ST-VIEW-07](test-spec.md#st-view-07)<br>[ST-VIEW-08](test-spec.md#st-view-08)<br>[ST-VIEW-09](test-spec.md#st-view-09)<br>[UT-DETOUR](test-spec.md#ut-detour)<br>[UT-NODESIZE](test-spec.md#ut-nodesize) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-006"></a>**[SPEC-VIEW-006](specification.md#spec-view-006)** skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [knownRawBlock](../../packages/core/src/parser/raw-blocks.ts) | [UT-RAW](test-spec.md#ut-raw) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-007"></a>**[SPEC-VIEW-007](specification.md#spec-view-007)** 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [parse](../../packages/core/src/parser/parse.ts)<br>[Editor](../../packages/webview/src/App.tsx)<br>[createEditorStore](../../packages/webview/src/store/editor-store.ts) | [ST-VIEW-03](test-spec.md#st-view-03)<br>[ST-VSCODE-02](test-spec.md#st-vscode-02)<br>[UT-DRAFT](test-spec.md#ut-draft)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-008"></a>**[SPEC-VIEW-008](specification.md#spec-view-008)** どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | — | [UT-ANYTEXT](test-spec.md#ut-anytext)<br>[UT-DRAFT](test-spec.md#ut-draft) | ✅ |
@@ -139,8 +139,8 @@
 | [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-001"></a>**[SPEC-MOVE-001](specification.md#spec-move-001)** 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [layoutGraph](../../packages/core/src/layout/layout.ts)<br>[steadyOrder](../../packages/core/src/layout/order.ts) | [UT-LAYOUT](test-spec.md#ut-layout) | ✅ |
 | [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-002"></a>**[SPEC-MOVE-002](specification.md#spec-move-002)** ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [layoutGraph](../../packages/core/src/layout/layout.ts)<br>[readPositions](../../packages/core/src/parser/parse.ts)<br>[planMoves](../../packages/core/src/serializer/position-edits.ts)<br>[Canvas](../../packages/webview/src/diagram/Diagram.tsx) | [ST-MOVE-01](test-spec.md#st-move-01)<br>[ST-VSCODE-05](test-spec.md#st-vscode-05)<br>[UT-LAYOUT](test-spec.md#ut-layout)<br>[UT-MOVE](test-spec.md#ut-move)<br>[UT-POSITION](test-spec.md#ut-position)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-003"></a>**[SPEC-MOVE-003](specification.md#spec-move-003)** package を動かすと、中のクラスも一緒に動く | [nodesInside](../../packages/webview/src/diagram/flow-items.ts) | [ST-MOVE-02](test-spec.md#st-move-02) | ✅ |
-| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-004"></a>**[SPEC-MOVE-004](specification.md#spec-move-004)** 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [edgePath](../../packages/webview/src/diagram/edge-path.ts) | [UT-EDGEPATH](test-spec.md#ut-edgepath) | ✅ |
-| [REQ-MOVE-02](requirements-spec.md#move) | <a id="spec-move-005"></a>**[SPEC-MOVE-005](specification.md#spec-move-005)** 自動で並べた図では、線がほかのクラスの箱と重ならない | — | — | 📝 計画 [#24](https://github.com/aztechaz357/plantuml-canvas/issues/24) |
+| [REQ-MOVE-01](requirements-spec.md#move) | <a id="spec-move-004"></a>**[SPEC-MOVE-004](specification.md#spec-move-004)** 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [directLine](../../packages/webview/src/diagram/edge-path.ts)<br>[edgePath](../../packages/webview/src/diagram/edge-path.ts) | [UT-EDGEPATH](test-spec.md#ut-edgepath) | ✅ |
+| [REQ-MOVE-02](requirements-spec.md#move) | <a id="spec-move-005"></a>**[SPEC-MOVE-005](specification.md#spec-move-005)** 自動で並べた図では、線・ラベル・多重度が、ほかのクラスの箱と重ならない。クラスを動かした後と、動かしている間も、間にあるクラスをよける。重ねて置いたクラスは、よけないことがある | [layoutGraph](../../packages/core/src/layout/layout.ts)<br>[](../../packages/webview/src/diagram/detour.ts)<br>[directLine](../../packages/webview/src/diagram/edge-path.ts)<br>[tipOf](../../packages/webview/src/diagram/edge-path.ts) | [ST-MOVE-04](test-spec.md#st-move-04)<br>[UT-DETOUR](test-spec.md#ut-detour) | ✅ |
 
 ### SAFE — 本文を守る
 
@@ -203,20 +203,20 @@
 
 <!-- matrix -->
 
-| 仕様 | [layout.ts](../../packages/core/src/layout/layout.ts) | [arrow.ts](../../packages/core/src/parser/arrow.ts) | [parse.ts](../../packages/core/src/parser/parse.ts) | [raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [sequence.ts](../../packages/core/src/parser/sequence.ts) | [App.tsx](../../packages/webview/src/App.tsx) | [ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [PackageNode.tsx](../../packages/webview/src/diagram/PackageNode.tsx) | [RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | UT | ST | SA |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-VIEW-001](#spec-view-001) |  |  | ● |  |  |  | ● |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-002](#spec-view-002) |  | ● | ● |  |  |  |  |  | ● |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-003](#spec-view-003) | ● |  | ● |  |  |  |  | ● |  |  |  |  | 2 | 1 |  |
-| [SPEC-VIEW-004](#spec-view-004) |  |  | ● |  |  |  |  |  |  |  |  |  | 2 | 1 |  |
-| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  | ● | ● |  | 1 | 4 |  |
-| [SPEC-VIEW-006](#spec-view-006) |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-VIEW-007](#spec-view-007) |  |  | ● |  |  | ● |  |  |  |  |  | ● | 2 | 2 |  |
-| [SPEC-VIEW-008](#spec-view-008) |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |
-| [SPEC-VIEW-009](#spec-view-009) |  |  | ● |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  | ● |  |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  | ● |  |  |  |  |  |  |  | 4 |  |
-| [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| 仕様 | [layout.ts](../../packages/core/src/layout/layout.ts) | [arrow.ts](../../packages/core/src/parser/arrow.ts) | [parse.ts](../../packages/core/src/parser/parse.ts) | [raw-blocks.ts](../../packages/core/src/parser/raw-blocks.ts) | [sequence.ts](../../packages/core/src/parser/sequence.ts) | [App.tsx](../../packages/webview/src/App.tsx) | [ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [PackageNode.tsx](../../packages/webview/src/diagram/PackageNode.tsx) | [RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-VIEW-001](#spec-view-001) |  |  | ● |  |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-002](#spec-view-002) |  | ● | ● |  |  |  |  |  | ● |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-003](#spec-view-003) | ● |  | ● |  |  |  |  | ● |  |  |  |  |  | 2 | 1 |  |
+| [SPEC-VIEW-004](#spec-view-004) |  |  | ● |  |  |  |  |  |  |  |  |  |  | 2 | 1 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  | ● | ● | ● |  | 2 | 5 |  |
+| [SPEC-VIEW-006](#spec-view-006) |  |  |  | ● |  |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-VIEW-007](#spec-view-007) |  |  | ● |  |  | ● |  |  |  |  |  |  | ● | 2 | 2 |  |
+| [SPEC-VIEW-008](#spec-view-008) |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |  |
+| [SPEC-VIEW-009](#spec-view-009) |  |  | ● |  |  | ● |  |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-010](#spec-view-010) |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 | 1 |  |
+| [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 4 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
 
 ### EDIT — 図からの編集
 
@@ -328,12 +328,13 @@
 
 <!-- matrix -->
 
-| 仕様 | [layout.ts](../../packages/core/src/layout/layout.ts) | [order.ts](../../packages/core/src/layout/order.ts) | [parse.ts](../../packages/core/src/parser/parse.ts) | [position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | UT | ST | SA |
-|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-MOVE-001](#spec-move-001) | ● | ● |  |  |  |  |  | 1 |  |  |
-| [SPEC-MOVE-002](#spec-move-002) | ● |  | ● | ● | ● |  |  | 4 | 2 |  |
-| [SPEC-MOVE-003](#spec-move-003) |  |  |  |  |  |  | ● |  | 1 |  |
-| [SPEC-MOVE-004](#spec-move-004) |  |  |  |  |  | ● |  | 1 |  |  |
+| 仕様 | [layout.ts](../../packages/core/src/layout/layout.ts) | [order.ts](../../packages/core/src/layout/order.ts) | [parse.ts](../../packages/core/src/parser/parse.ts) | [position-edits.ts](../../packages/core/src/serializer/position-edits.ts) | [Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [detour.ts](../../packages/webview/src/diagram/detour.ts) | [edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-MOVE-001](#spec-move-001) | ● | ● |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-MOVE-002](#spec-move-002) | ● |  | ● | ● | ● |  |  |  | 4 | 2 |  |
+| [SPEC-MOVE-003](#spec-move-003) |  |  |  |  |  |  |  | ● |  | 1 |  |
+| [SPEC-MOVE-004](#spec-move-004) |  |  |  |  |  |  | ● |  | 1 |  |  |
+| [SPEC-MOVE-005](#spec-move-005) | ● |  |  |  |  | ● | ● |  | 1 | 1 |  |
 
 ### SAFE — 本文を守る
 
@@ -408,7 +409,7 @@
 | [packages/core/src/component/edit.ts](../../packages/core/src/component/edit.ts) | [SPEC-COMP-009](#spec-comp-009)、[SPEC-COMP-010](#spec-comp-010)、[SPEC-COMP-011](#spec-comp-011)、[SPEC-COMP-012](#spec-comp-012)、[SPEC-COMP-013](#spec-comp-013)、[SPEC-COMP-014](#spec-comp-014)、[SPEC-SAFE-002](#spec-safe-002) |
 | [packages/core/src/component/layout.ts](../../packages/core/src/component/layout.ts) | [SPEC-COMP-005](#spec-comp-005)、[SPEC-COMP-006](#spec-comp-006)、[SPEC-COMP-007](#spec-comp-007)、[SPEC-COMP-014](#spec-comp-014) |
 | [packages/core/src/component/read.ts](../../packages/core/src/component/read.ts) | [SPEC-COMP-002](#spec-comp-002)、[SPEC-COMP-003](#spec-comp-003)、[SPEC-COMP-004](#spec-comp-004)、[SPEC-COMP-007](#spec-comp-007)、[SPEC-COMP-008](#spec-comp-008) |
-| [packages/core/src/layout/layout.ts](../../packages/core/src/layout/layout.ts) | [SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-VIEW-003](#spec-view-003) |
+| [packages/core/src/layout/layout.ts](../../packages/core/src/layout/layout.ts) | [SPEC-MOVE-001](#spec-move-001)、[SPEC-MOVE-002](#spec-move-002)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-VIEW-003](#spec-view-003) |
 | [packages/core/src/layout/order.ts](../../packages/core/src/layout/order.ts) | [SPEC-COMP-005](#spec-comp-005)、[SPEC-MOVE-001](#spec-move-001) |
 | [packages/core/src/names.ts](../../packages/core/src/names.ts) | [SPEC-SAFE-004](#spec-safe-004) |
 | [packages/core/src/parser/arrow.ts](../../packages/core/src/parser/arrow.ts) | [SPEC-VIEW-002](#spec-view-002) |
@@ -448,7 +449,8 @@
 | [packages/webview/src/diagram/RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SPEC-EDIT-005](#spec-edit-005)、[SPEC-VIEW-002](#spec-view-002) |
 | [packages/webview/src/diagram/SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [SPEC-EDIT-003](#spec-edit-003)、[SPEC-EDIT-005](#spec-edit-005)、[SPEC-EDIT-006](#spec-edit-006)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [SPEC-EDIT-001](#spec-edit-001)、[SPEC-EDIT-004](#spec-edit-004)、[SPEC-EDIT-010](#spec-edit-010)、[SPEC-EDIT-011](#spec-edit-011) |
-| [packages/webview/src/diagram/edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [SPEC-MOVE-004](#spec-move-004) |
+| [packages/webview/src/diagram/detour.ts](../../packages/webview/src/diagram/detour.ts) | [SPEC-MOVE-005](#spec-move-005) |
+| [packages/webview/src/diagram/edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | [SPEC-MOVE-003](#spec-move-003) |
 | [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/sequence/SequenceBar.tsx](../../packages/webview/src/sequence/SequenceBar.tsx) | [SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014) |

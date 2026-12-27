@@ -569,6 +569,56 @@ test('ST-VIEW-07 多重度・ラベル・操作の欄が、互いに重ならな
   });
 });
 
+// @verifies SPEC-MOVE-005 SPEC-VIEW-005
+test('ST-MOVE-04 線とラベルが、間のクラスに隠れず、ドラッグの間もよける', async ({ page }) => {
+  /** 線かラベルが、つないでいないクラスに重なる数 */
+  const hidden = () =>
+    page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.react-flow__node-class')].map((e) => ({
+        id: (e as HTMLElement).dataset.id?.slice(2) ?? '',
+        rect: e.getBoundingClientRect(),
+      }));
+      const labels = [...document.querySelectorAll('.edge-label, .edge-end')].filter((e) => {
+        const r = e.getBoundingClientRect();
+        return boxes.some(
+          ({ rect: b }) =>
+            r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top,
+        );
+      });
+      const lines = [...document.querySelectorAll('.react-flow__edge')].filter((edge) => {
+        const ends = edge.getAttribute('data-id')?.replace(/#.*/, '').split('->') ?? [];
+        const path = edge.querySelector('.react-flow__edge-path') as SVGPathElement;
+        const matrix = path.getScreenCTM() as DOMMatrix;
+        const length = path.getTotalLength();
+        return Array.from({ length: 200 }, (_, i) =>
+          path.getPointAtLength((length * i) / 199).matrixTransform(matrix),
+        ).some((p) =>
+          boxes.some(
+            ({ id, rect: b }) =>
+              !ends.includes(id) && p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom,
+          ),
+        );
+      });
+      return { labels: labels.length, lines: lines.length };
+    });
+  const lines = ['A --> B', 'B --> C', 'A "1" --> "0..*" C : 飛び越える'];
+  await open(page, uml('class A', 'class B', 'class C', ...lines), 'C');
+  await expect(page.locator('.edge-label')).toBeVisible();
+  expect(await hidden()).toEqual({ labels: 0, lines: 0 });
+
+  const from = await head(page, 'B');
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  for (const x of [20, 50, 90, 60, 0, -60, -120]) {
+    await page.mouse.move(from.x + x, from.y, { steps: 3 });
+    await nextFrame(page);
+    expect(await hidden(), `${x}`).toEqual({ labels: 0, lines: 0 });
+  }
+  await page.mouse.up();
+  await expect(code(page)).toHaveValue(/' @canvas-pos B /);
+  expect(await hidden()).toEqual({ labels: 0, lines: 0 });
+});
+
 // @verifies SPEC-VIEW-005
 test('ST-VIEW-08 狭い画面でも、操作の欄がはみ出さない', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 600 });
