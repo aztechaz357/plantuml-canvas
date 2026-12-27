@@ -57,6 +57,15 @@ describe('UT-SEQLAYOUT シーケンス図の配置', () => {
     expect(beside?.y).toBeGreaterThan(self?.y ?? 0);
   });
 
+  it('& で並べた後に始まる活性で文がずれるなら、先に重ならない高さに出す', () => {
+    const { items } = layout(
+      ...['participant A', 'C -> A   : x', '& A -> B : 長い長い長い文です', 'ref over C : 横'],
+      ...['activate B', '== 区切り =='],
+    );
+    const [first, beside] = items.filter(isMessage);
+    expect(beside?.y).toBeGreaterThan(first?.y ?? 0);
+  });
+
   it('どんな図でも、重ならずに図の中に収まる', async () => {
     await fc.assert(
       fc.property(fc.array(sequenceLine, { minLength: 1, maxLength: 14 }), (lines) => {
