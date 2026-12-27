@@ -2,10 +2,14 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
-## 0.23.0
+## 0.24.0
 
 - The descriptions of the extension, its settings and its commands are now in English. They still appear in Japanese when the display language of VS Code is Japanese
 - The extension page and this changelog are now in English too, with a link to the Japanese version at the top
+
+## 0.23.0
+
+- A new button above the diagram, **明暗を切り替える** (Switch between light and dark), changes only the diagram and leaves the VS Code theme alone. Your choice is saved in the setting `plantumlCanvas.theme`
 
 ## 0.22.1
 

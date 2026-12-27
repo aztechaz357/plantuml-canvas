@@ -96,6 +96,25 @@ body {
   font-size: 13px;
 }
 
+/* 狭い画面で欄の段が増えると、図を隠すので、文を減らす。見出しは、読み上げのために残す */
+@container (max-width: 900px) {
+  .theme-button > span {
+    display: none;
+  }
+
+  .bar label {
+    margin-left: 0;
+  }
+
+  .bar label > span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 .bar .locked {
   padding: 4px 6px;
   font-size: 13px;

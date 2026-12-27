@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ActivityDiagram } from './activity/ActivityDiagram.tsx';
 import { ComponentDiagram } from './component/ComponentDiagram.tsx';
 import { Diagram } from './diagram/Diagram.tsx';
+import { ToggleThemeContext } from './diagram/ThemeButton.tsx';
 import { SequenceDiagram, UndrawnLines } from './sequence/SequenceDiagram.tsx';
 import { StateDiagram } from './state/StateDiagram.tsx';
 import { EditorContext, useEditor, useEditorStore } from './store/context.ts';
@@ -97,8 +98,16 @@ function Editor() {
 
 // @trace SPEC-VIEW-011
 /** 明暗の配色は `theme.css` で決める。 */
-export const App = ({ store }: { store: EditorStore }) => (
+export const App = ({
+  store,
+  onToggleTheme,
+}: {
+  store: EditorStore;
+  onToggleTheme: () => void;
+}) => (
   <EditorContext value={store}>
-    <Editor />
+    <ToggleThemeContext value={onToggleTheme}>
+      <Editor />
+    </ToggleThemeContext>
   </EditorContext>
 );

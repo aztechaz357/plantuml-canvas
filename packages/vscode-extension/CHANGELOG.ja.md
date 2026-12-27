@@ -2,10 +2,14 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
-## 0.23.0
+## 0.24.0
 
 - 拡張機能・設定・コマンドの説明が、英語になりました。VS Code の表示言語が日本語のときは、これまでどおり日本語で表示します
 - 説明のページと変更履歴も英語を基本にし、冒頭のリンクから日本語版を読めるようにしました
+
+## 0.23.0
+
+- 図の上の欄に「明暗を切り替える」ボタンを付けました。VS Code のテーマはそのままで、図だけを明るい配色か暗い配色に変えられます。選んだ配色は、設定 `plantumlCanvas.theme` に残ります
 
 ## 0.22.1
 

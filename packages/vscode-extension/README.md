@@ -14,7 +14,7 @@ Ctrl+Z, Ctrl+Y and Ctrl+S also work on the file from the diagram. Adding an elem
 
 Select a class, line or other element in the diagram, and its line in the code is highlighted and scrolled into view. Move the cursor in the code, and the matching place in the diagram is highlighted. Neither moves your cursor nor changes the file.
 
-The diagram uses light or dark colors to match your VS Code theme. Set `plantumlCanvas.theme` to `light` or `dark` to always use those colors.
+The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **明暗を切り替える** (Switch between light and dark) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
 
 You need neither PlantUML itself nor Java, and your code is never sent anywhere.
 

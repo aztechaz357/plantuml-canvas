@@ -34,6 +34,7 @@
 | <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-view-012"></a>**[SPEC-VIEW-012](traceability-matrix.md#spec-view-012)** | どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | [REQ-VIEW-04](requirements-spec.md#view) | 制約 | ST 2 | ✅ 実装済 |
 | <a id="spec-view-015"></a>**[SPEC-VIEW-015](traceability-matrix.md#spec-view-015)** | VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-view-016"></a>**[SPEC-VIEW-016](traceability-matrix.md#spec-view-016)** | 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 
