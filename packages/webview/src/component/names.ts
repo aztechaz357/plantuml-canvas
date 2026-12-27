@@ -1,4 +1,4 @@
-import type { ComponentKind } from '@plantuml-canvas/core';
+import type { ComponentElement, ComponentKind } from '@plantuml-canvas/core';
 
 /** 読み上げる、種類の名前 */
 export const KIND_NAMES: Readonly<Record<ComponentKind, string>> = {
@@ -17,3 +17,6 @@ export const KIND_NAMES: Readonly<Record<ComponentKind, string>> = {
   ...{ rectangle: '四角', stack: 'スタック', storage: 'ストレージ', port: 'ポート' },
   portout: '出口のポート',
 };
+
+export const nameOf = (element: ComponentElement | undefined) =>
+  element ? element.label.join(' ') || KIND_NAMES[element.kind] : '';

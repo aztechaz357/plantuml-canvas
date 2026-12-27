@@ -118,8 +118,9 @@
   outline-offset: 1px;
 }
 
-/* 遷移を引き出すつまみ */
-.state-node .react-flow__handle {
+/* 線を引き出すつまみ */
+.state-node .react-flow__handle,
+.component-node .react-flow__handle {
   width: 11px;
   height: 11px;
   border: 1.5px solid #fff;
@@ -128,11 +129,14 @@
 }
 
 .state-node:hover .react-flow__handle,
-.state-node.selected .react-flow__handle {
+.state-node.selected .react-flow__handle,
+.component-node:hover .react-flow__handle,
+.component-node.selected .react-flow__handle {
   opacity: 1;
 }
 
-.state-node .label-field {
+.state-node .label-field,
+.component-node .label-field {
   position: relative;
   left: 50%;
   z-index: 1;

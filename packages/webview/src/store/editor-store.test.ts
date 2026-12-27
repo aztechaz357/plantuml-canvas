@@ -130,6 +130,37 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().selection).toBeNull();
   });
 
+  // @verifies SPEC-COMP-009 SPEC-COMP-010 SPEC-COMP-011 SPEC-COMP-013 SPEC-COMP-014
+  it('コンポーネント図で、足したものと名前を変えたものを選び、本文が変わったら選び直す', () => {
+    const { host, state } = open(uml('[A] --> [B]', 'component C [', 'x', ']'));
+    state().setElementKind('database');
+    state().addElement(null);
+    expect(state().editing).toEqual({ kind: 'element', id: 'データベース1' });
+    expect(state().renameElement('データベース1', 'DB')).toBe(true);
+    expect(state().selection).toEqual({ kind: 'element', id: 'DB' });
+    state().addLink('A', 'DB');
+    expect(state()).toMatchObject({ selection: { kind: 'link', id: 'l1' }, editing: null });
+    state().removeSelection();
+    expect(state().component?.links).toHaveLength(1);
+    state().edit({ kind: 'element', id: 'C' });
+    expect(state().editing).toBeNull();
+    expect(state().notice).toContain('何行にも書いた文');
+
+    // 動かしている途中は、図だけを変える
+    const before = host.getText();
+    const at = () => state().component?.layout.elements.get('A');
+    const auto = at();
+    state().dragElement('A', { x: 300, y: 200 });
+    expect(at()).toMatchObject({ x: 300, y: 200 });
+    expect(host.getText()).toBe(before);
+    state().dragElement('A', null);
+    expect(at()).toEqual(auto);
+
+    state().select({ kind: 'link', id: 'l0' });
+    host.setText(uml('[A] --> [B]', 'B --> A'));
+    expect(state().selection).toBeNull();
+  });
+
   it('書きかけの間は、直前の図を残して操作を止める', () => {
     const { host, state } = open(uml('class A'));
     const broken = '@startuml\nclass A {\n';
