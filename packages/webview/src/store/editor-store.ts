@@ -8,6 +8,7 @@ import {
   type ComponentLayout,
   type ComponentOperation,
   type Diagram,
+  type EditableKind,
   type ExtensionToWebviewMessage,
   type GraphIR,
   type GraphOperation,
@@ -41,6 +42,7 @@ import {
 } from '@plantuml-canvas/core';
 import { createStore } from 'zustand/vanilla';
 import { KIND_NAMES } from '../component/names.ts';
+import { NEW_NAMES } from '../diagram/class-kinds.ts';
 import { type Measure, nodeSize } from '../diagram/node-size.ts';
 import { createLink } from './link.ts';
 
@@ -115,7 +117,7 @@ export interface EditorState {
   readonly setRelation: (relation: RelationKind) => void;
   /** 操作を本文に反映する。断ったら理由を出し、`false` を返す */
   readonly run: (operation: GraphOperation) => boolean;
-  readonly addNode: (nodeKind: 'class' | 'interface', packageId?: string) => void;
+  readonly addNode: (nodeKind: EditableKind, packageId?: string) => void;
   readonly addPackage: (nodeIds: readonly string[]) => void;
   readonly renameNode: (nodeId: string, name: string) => boolean;
   readonly renamePackage: (packageId: string, name: string) => boolean;
@@ -511,7 +513,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       setRelation: (relation) => set({ relation }),
       run,
       addNode(nodeKind, packageId) {
-        const name = newName(nodeKind === 'class' ? 'Class' : 'Interface');
+        const name = newName(NEW_NAMES[nodeKind]);
         if (!run({ kind: 'addNode', name, nodeKind, packageId: packageId ?? null })) return;
         set({ selection: { kind: 'nodes', ids: [name] }, editing: { kind: 'node', id: name } });
       },

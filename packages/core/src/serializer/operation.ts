@@ -1,4 +1,4 @@
-import type { EdgeKind, Point } from '../ir/graph.ts';
+import type { EdgeKind, EditableKind, Point } from '../ir/graph.ts';
 
 /** 図から選べる、関係線の種類 */
 export type RelationKind = Exclude<EdgeKind, 'link'>;
@@ -8,7 +8,7 @@ export type GraphOperation =
   | {
       readonly kind: 'addNode';
       readonly name: string;
-      readonly nodeKind: 'class' | 'interface';
+      readonly nodeKind: EditableKind;
       /** なければ、いちばん外側に足す */
       readonly packageId?: string | null;
       /** 置く場所。なければ自動配置 */
@@ -16,6 +16,7 @@ export type GraphOperation =
     }
   /** `"表示名" as Foo` なら表示名だけを、ほかは本文にある名前をすべて変える */
   | { readonly kind: 'renameNode'; readonly nodeId: string; readonly name: string }
+  | { readonly kind: 'setNodeKind'; readonly nodeId: string; readonly nodeKind: EditableKind }
   | { readonly kind: 'addMember'; readonly nodeId: string; readonly text: string }
   | {
       readonly kind: 'editMember';

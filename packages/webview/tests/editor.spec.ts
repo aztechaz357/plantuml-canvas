@@ -103,6 +103,40 @@ test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、
   await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '}'));
 });
 
+// @verifies SPEC-EDIT-011 SPEC-HIST-001
+test('ST-EDIT-07 enum と抽象クラスを足し、値を変え、種類を変えて、元に戻す', async ({ page }) => {
+  await open(page, uml('class A'), 'A');
+  await tools(page).getByRole('button', { name: '＋ enum' }).click();
+  await page.getByRole('textbox', { name: 'クラスの名前' }).fill('Color');
+  await page.keyboard.press('Enter');
+  await actions(page).getByRole('button', { name: '値を足す' }).click();
+  await page.getByRole('textbox', { name: '新しい値' }).fill('RED');
+  await page.keyboard.press('Enter');
+  const color = ['enum Color {', '  RED', '}'];
+  await expect(code(page)).toHaveValue(uml('class A', ...color));
+  await node(page, 'Color').getByText('RED').dblclick();
+  await page.getByRole('textbox', { name: 'メンバー' }).fill('BLUE');
+  await page.keyboard.press('Enter');
+  color[1] = '  BLUE';
+  await expect(code(page)).toHaveValue(uml('class A', ...color));
+
+  await tools(page).getByRole('button', { name: '＋ 抽象クラス' }).click();
+  await page.getByRole('textbox', { name: 'クラスの名前' }).fill('Base');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class A', ...color, 'abstract class Base'));
+  await expect(node(page, 'Base')).toContainText('«abstract»');
+
+  const kind = actions(page).getByRole('combobox', { name: 'クラスの種類' });
+  await expect(kind).toHaveValue('abstract');
+  await kind.selectOption({ label: 'インターフェース' });
+  await expect(code(page)).toHaveValue(uml('class A', ...color, 'interface Base'));
+  await expect(node(page, 'Base')).toContainText('«interface»');
+  await kind.selectOption({ label: 'クラス' });
+  await expect(code(page)).toHaveValue(uml('class A', ...color, 'class Base'));
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(uml('class A', ...color, 'interface Base'));
+});
+
 // @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007
 test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
@@ -483,10 +517,11 @@ test('ST-EDIT-04 断られた名前は、理由を出して欄を残す', async 
 
 // @verifies SPEC-VIEW-004
 test('ST-VIEW-05 表示だけのクラスは、理由を出す', async ({ page }) => {
-  await node(page, 'Status').click({ position: { x: 20, y: 10 } });
-  await expect(actions(page)).toContainText('class と interface だけ');
-  await node(page, 'Status').dblclick({ position: { x: 20, y: 10 } });
-  await expect(page.getByRole('status')).toContainText('class と interface だけ');
+  await open(page, uml('class A', 'annotation Mark'), 'Mark');
+  await node(page, 'Mark').click({ position: { x: 20, y: 10 } });
+  await expect(actions(page)).toContainText('abstract class・enum だけ');
+  await node(page, 'Mark').dblclick({ position: { x: 20, y: 10 } });
+  await expect(page.getByRole('status')).toContainText('abstract class・enum だけ');
 });
 
 // @verifies SPEC-EDIT-008

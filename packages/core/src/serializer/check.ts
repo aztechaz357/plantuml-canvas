@@ -110,6 +110,9 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
       }
       break;
     }
+    case 'setNodeKind':
+      if (inNode) inNode.kind = op.nodeKind;
+      break;
     case 'addMember':
       inNode?.members.push(op.text.trim());
       break;

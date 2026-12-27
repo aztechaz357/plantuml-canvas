@@ -1,7 +1,8 @@
-import type { RelationKind } from '@plantuml-canvas/core';
+import type { EditableKind, RelationKind } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useEditor } from '../store/context.ts';
+import { CLASS_KINDS } from './class-kinds.ts';
 import type { EdgePath } from './edge-path.ts';
 import { nodeKey, packageKey } from './flow-items.ts';
 
@@ -57,7 +58,7 @@ export function RemoveButton({ label = '消す' }: { label?: string }) {
   );
 }
 
-// @trace SPEC-EDIT-003 SPEC-EDIT-006
+// @trace SPEC-EDIT-003 SPEC-EDIT-006 SPEC-EDIT-011
 function NodeActions({ ids }: { ids: readonly string[] }) {
   const graph = useEditor((s) => s.graph);
   const edit = useEditor((s) => s.edit);
@@ -85,8 +86,24 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
             名前を変える
           </button>
           <button type="button" onClick={() => edit({ kind: 'newMember', id: first.id })}>
-            メンバーを足す
+            {first.kind === 'enum' ? '値を足す' : 'メンバーを足す'}
           </button>
+          <select
+            aria-label="クラスの種類"
+            value={first.kind}
+            onChange={({ target }) =>
+              run({
+                ...{ kind: 'setNodeKind', nodeId: first.id },
+                nodeKind: target.value as EditableKind,
+              })
+            }
+          >
+            {CLASS_KINDS.map(([kind, label]) => (
+              <option key={kind} value={kind}>
+                {label}
+              </option>
+            ))}
+          </select>
         </>
       )}
       <button type="button" onClick={() => addPackage(ids)}>

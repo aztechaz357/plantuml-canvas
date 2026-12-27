@@ -3,8 +3,10 @@ export type Range = { readonly start: number; readonly end: number };
 
 export type Point = { readonly x: number; readonly y: number };
 
-/** `other` は `entity` や `annotation` など。`class` と `interface` 以外は表示だけにする。 */
-export type NodeKind = 'class' | 'interface' | 'abstract' | 'enum' | 'other';
+/** 図から足し、変えられる種類。`abstract` は `abstract class` */
+export type EditableKind = 'class' | 'interface' | 'abstract' | 'enum';
+/** `other` は `entity` や `annotation` など。表示だけにする。 */
+export type NodeKind = EditableKind | 'other';
 
 export interface Member {
   /** `Foo#0` のように、書いた順の番号を付けたもの */
@@ -25,6 +27,8 @@ export interface Mention {
 
 /** `class Foo { … }` の 1 か所。 */
 export interface Declaration {
+  /** `abstract class` など、種類を表す語 */
+  readonly keyword: Range;
   /** `"表示名" as Foo` の、引用符を含む表示名 */
   readonly labelRange: Range | null;
   /** 行の先頭から、閉じる `}` の行の終わりまで */

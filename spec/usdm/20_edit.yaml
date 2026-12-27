@@ -63,11 +63,10 @@ requirements:
   - id: REQ-EDIT-08
     text: enum と abstract class も、図から編集できること
     reason: クラス図ではよく使うのに、今は表示しかできないため
-    status: planned
-    issue: 22
+    status: implemented
     specs:
       - id: SPEC-EDIT-011
-        text: enum と abstract class を足し、名前とメンバーを変え、種類を変えられる
+        text: enum と abstract class を足し、名前とメンバーを変えられる。クラスを選んで、クラス・インターフェース・抽象クラス・enum の種類を変えると、宣言の種類を表す語だけが変わる
   - id: REQ-EDIT-09
     text: extends・implements で書いた線も、図から変え、消せること
     reason: 書き方の違いで、できる操作が変わると分かりにくいため

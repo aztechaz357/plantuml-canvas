@@ -67,7 +67,7 @@ function MemberRow({
   );
 }
 
-// @trace SPEC-VIEW-001 SPEC-EDIT-002
+// @trace SPEC-VIEW-001 SPEC-EDIT-002 SPEC-EDIT-011
 export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNode>) {
   const editing = useEditor((s) =>
     s.editing?.id === node.id && s.editing.kind !== 'edge' && s.editing.kind !== 'package'
@@ -101,9 +101,9 @@ export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNod
       {editing === 'newMember' && (
         <div className="new-member">
           <LabelField
-            label="新しいメンバー"
+            label={node.kind === 'enum' ? '新しい値' : '新しいメンバー'}
             initial=""
-            placeholder="+name : String"
+            placeholder={node.kind === 'enum' ? 'VALUE' : '+name : String'}
             onCommit={(text) => run({ kind: 'addMember', nodeId: node.id, text })}
             onClose={() => edit(null)}
           />

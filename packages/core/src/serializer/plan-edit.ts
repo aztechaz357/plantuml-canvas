@@ -10,6 +10,7 @@ import {
   planEditMember,
   planRemoveMember,
   planRenameNode,
+  planSetNodeKind,
 } from './node-edits.ts';
 import type { GraphOperation } from './operation.ts';
 import {
@@ -45,6 +46,8 @@ function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
       return planAddNode(ctx, op);
     case 'renameNode':
       return planRenameNode(ctx, op);
+    case 'setNodeKind':
+      return planSetNodeKind(ctx, op);
     case 'addMember':
       return planAddMember(ctx, op);
     case 'editMember':

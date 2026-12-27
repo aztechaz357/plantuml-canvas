@@ -60,12 +60,20 @@ describe('UT-NODE クラスの読み取り', () => {
     expect(nodes.map((n) => n.id)).toEqual(['A', 'B', 'C', 'D']);
   });
 
-  it('enum と abstract は、表示だけにする', () => {
-    const source = uml('enum Color {', 'RED', '}', 'abstract class Base', 'abstract Other');
+  it('種類を見分け、class・interface・abstract class・enum のほかは表示だけにする', () => {
+    const source = uml(
+      'enum Color {',
+      'RED',
+      '}',
+      'abstract class Base',
+      'abstract Other',
+      'entity E',
+    );
     expect(parse(source).nodes.map((n) => [n.kind, n.locked !== null])).toEqual([
-      ['enum', true],
-      ['abstract', true],
-      ['abstract', true],
+      ['enum', false],
+      ['abstract', false],
+      ['abstract', false],
+      ['other', true],
     ]);
   });
 });

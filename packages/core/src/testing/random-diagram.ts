@@ -1,5 +1,5 @@
 import * as fc from 'fast-check';
-import type { GraphIR } from '../ir/graph.ts';
+import type { EditableKind, GraphIR } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
 import type { GraphOperation, RelationKind } from '../serializer/operation.ts';
 
@@ -57,7 +57,14 @@ export const diagram = fc
     classes: fc.uniqueArray(
       fc.record({
         name,
-        keyword: fc.constantFrom('class', 'interface', 'enum'),
+        keyword: fc.constantFrom(
+          'class',
+          'interface',
+          'enum',
+          'abstract class',
+          'abstract',
+          'entity',
+        ),
         style: fc.constantFrom('', ' <<e>>', ' #pink'),
         members: fc.option(
           fc.array(fc.oneof(member, fc.constant("' 中のコメント")), { maxLength: 3 }),
@@ -93,6 +100,8 @@ export const diagram = fc
     return lines.join('\n').replaceAll('\n', eol) + eol;
   });
 
+export const KINDS: readonly EditableKind[] = ['class', 'interface', 'abstract', 'enum'];
+
 export const pick = <T>(items: readonly T[], n: number) => items[n % items.length];
 
 /** その図でできそうな操作を、乱数から 1 つ作る。 */
@@ -101,14 +110,16 @@ export function operationFor(
   [kind, n, m, text, added, rel]: readonly [number, number, number, string, string, RelationKind],
 ): GraphOperation {
   const node = pick(graph.nodes, n);
+  const nodeKind = pick(KINDS, m >> 1) as EditableKind;
   const other = pick(graph.nodes, m);
   const edge = pick(graph.edges, n);
   const target = pick(graph.packages, m);
   const nodeId = node?.id ?? '';
   const memberId = pick(node?.members ?? [], m)?.id ?? '';
   const operations: GraphOperation[] = [
-    { kind: 'addNode', name: added, nodeKind: 'interface', packageId: m % 2 ? 'P' : null },
+    { kind: 'addNode', name: added, nodeKind, packageId: m % 2 ? 'P' : null },
     { kind: 'renameNode', nodeId, name: added },
+    { kind: 'setNodeKind', nodeId, nodeKind },
     { kind: 'addMember', nodeId, text },
     { kind: 'editMember', nodeId, memberId, text },
     { kind: 'removeMember', nodeId, memberId },
@@ -126,4 +137,4 @@ export function operationFor(
   ];
   return pick(operations, kind) as GraphOperation;
 }
-export const seed = fc.tuple(fc.nat(15), fc.nat(100), fc.nat(100), member, fresh, relation);
+export const seed = fc.tuple(fc.nat(16), fc.nat(100), fc.nat(100), member, fresh, relation);
