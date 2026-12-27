@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { parse } from 'yaml';
-import { requirementsSpec, specification, testSpec, traceabilityMatrix } from './documents.ts';
+import { casesSpec, requirementsSpec, specification, traceabilityMatrix } from './documents.ts';
 import { find, read, readImplementations, root } from './sources.ts';
 import {
   allSpecs,
@@ -102,7 +102,7 @@ mkdirSync(resolve(root, 'spec/generated'), { recursive: true });
 for (const [name, make] of Object.entries({
   'requirements-spec': requirementsSpec,
   specification,
-  'test-spec': testSpec,
+  'test-spec': casesSpec,
   'traceability-matrix': traceabilityMatrix,
 })) {
   const file = `spec/generated/${name}.md`;
