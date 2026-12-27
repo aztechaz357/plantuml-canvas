@@ -18,6 +18,8 @@ const MATRIX = '[トレーサビリティマトリクス](traceability-matrix.md
 
 /** 生成した文書の置き場所から、リポジトリの中のファイルへのリンク。 */
 const linkTo = (text: string, file: string) => `[${text}](../../${file})`;
+/** サイトで、見出しを固定する表の前に置く印。 */
+export const MATRIX_MARK = '<!-- matrix -->';
 const unique = (items: readonly string[]) => [...new Set(items)];
 const cell = (text: string) => text.replaceAll('|', '\\|').replaceAll('\n', ' ');
 const row = (...cells: string[]) => `| ${cells.map(cell).join(' | ')} |`;
@@ -55,6 +57,9 @@ const requirementLink = (id: string, g: Group) => `[${id}](requirements-spec.md#
 /** 仕様の番号から、ほかの文書の同じ仕様へのリンク。 */
 const specLink = (id: string, file: 'specification' | 'traceability-matrix') =>
   `[${id}](${file}.md#${id.toLowerCase()})`;
+
+/** テスト仕様書の、そのテストの行へのリンク。 */
+const toTest = (id: string) => `[${id}](test-spec.md#${id.toLowerCase()})`;
 
 export function requirementsSpec({ groups }: TraceData): string {
   return [
@@ -192,8 +197,11 @@ export function testSpec({ tests }: TraceData): string {
       '',
       ...table(
         ['ID', '確かめること', '検証する仕様', 'テストコード'],
-        of(level).map((t) => [
-          t.id,
+        // いくつかの行で分け合う ID は、はじめの行だけを飛び先にする
+        of(level).map((t, i, all) => [
+          all.findIndex((o) => o.id === t.id) === i
+            ? `<a id="${t.id.toLowerCase()}"></a>${t.id}`
+            : t.id,
           plain(t.details ? '' : t.title) ||
             [
               `**${plain(t.title)}**`,
@@ -208,18 +216,49 @@ export function testSpec({ tests }: TraceData): string {
   ].join('\n');
 }
 
-const MODULES = ['core', 'webview', 'vscode-extension', 'spec'] as const;
-const moduleOf = (file: string) => file.replace(/^packages\//, '').split('/')[0];
+/** ファイルの名前。同じ名前のものが並ぶときは、場所まで書いて見分ける。 */
+const labelsOf = (files: readonly string[]) => {
+  const nameOfFile = (file: string) => file.split('/').at(-1) ?? file;
+  return files.map((file) =>
+    files.filter((f) => nameOfFile(f) === nameOfFile(file)).length > 1 ? file : nameOfFile(file),
+  );
+};
 
-export function traceabilityMatrix({ groups, tests, code }: TraceData): string {
+// @trace SPEC-ARCH-004
+/** 1 つのグループの、仕様とファイルの対応。関係するファイルだけを列にする。 */
+function filesTable(
+  specs: readonly Spec[],
+  { tests, code }: TraceData,
+  levels: readonly string[],
+): string[] {
+  const ids = specs.map((s) => s.id);
+  const files = unique(
+    code.filter((c) => c.specs.some((id) => ids.includes(id))).map((c) => c.file),
+  ).sort();
+  const labels = labelsOf(files);
+  return table(
+    ['仕様', ...files.map((file, i) => linkTo(labels[i] ?? file, file)), ...levels],
+    ids.map((id) => [
+      `[${id}](#${id.toLowerCase()})`,
+      ...files.map((file) =>
+        code.some((c) => c.file === file && c.specs.includes(id)) ? '●' : '',
+      ),
+      ...levels.map((level) => {
+        const found = tests.filter((t) => levelOf(t.id) === level && t.specs.includes(id));
+        return found.length > 0 ? String(unique(found.map((t) => t.id)).length) : '';
+      }),
+    ]),
+  );
+}
+
+export function traceabilityMatrix(data: TraceData): string {
+  const { groups, tests, code } = data;
   const placed = allSpecs(groups);
   const done = placed.filter((p) => p.requirement.status === 'implemented');
   const needsCode = done.filter((p) => p.spec.kind !== 'constraint');
   const verifying = (id: string) => tests.filter((t) => t.specs.includes(id));
   const implementing = (id: string) => code.filter((c) => c.specs.includes(id));
   const levels = LEVELS.map(([l]) => l).filter((l) => tests.some((t) => levelOf(t.id) === l));
-  const modules = MODULES.filter((m) => code.some((c) => moduleOf(c.file) === m));
-  const mark = (sign: string, n: number) => (n > 0 ? `${sign}${n}` : '');
   const files = unique(code.map((c) => c.file)).sort();
   return [
     ...head('トレーサビリティマトリクス'),
@@ -267,29 +306,20 @@ export function traceabilityMatrix({ groups, tests, code }: TraceData): string {
             implementing(spec.id)
               .map((c) => linkTo(c.symbol, c.file))
               .join('<br>') || '—',
-            unique(verifying(spec.id).map((t) => linkTo(t.id, t.file))).join('<br>') || '—',
+            unique(verifying(spec.id).map((t) => toTest(t.id))).join('<br>') || '—',
             requirement.status === 'implemented' ? '✅' : statusOf(requirement),
           ]),
       ),
     ]),
     '',
-    '## 3. 仕様 × モジュール（XDDP 形式）',
+    '## 3. 仕様 × ファイル（XDDP 形式）',
     '',
-    '●は実装、○はテスト。数字は、印の付いた宣言とテストの ID の数。仕様を変えるときは行を横に見て影響するモジュールを、モジュールを変えるときは列を縦に見て確かめ直す仕様を探す。',
-    '',
-    ...table(
-      ['仕様', ...modules, ...levels],
-      done.map(({ spec }) => [
-        `[${spec.id}](#${spec.id.toLowerCase()})`,
-        ...modules.map((m) =>
-          mark('●', implementing(spec.id).filter((c) => moduleOf(c.file) === m).length),
-        ),
-        ...levels.map((level) => {
-          const ids = verifying(spec.id).map((t) => t.id);
-          return mark('○', unique(ids.filter((id) => levelOf(id) === level)).length);
-        }),
-      ]),
-    ),
+    '●は、仕様を実装しているファイル。数字は、テストの段階ごとの ID の数。仕様を変えるときは行を横に見て影響するファイルを、ファイルを変えるときは列を縦に見て確かめ直す仕様を探す。',
+    ...groups.flatMap((g) => {
+      const specs = done.filter((p) => p.group === g).map((p) => p.spec);
+      if (specs.length === 0) return [];
+      return ['', `### ${titleOf(g)}`, '', MATRIX_MARK, '', ...filesTable(specs, data, levels)];
+    }),
     '',
     '## 4. 実装 → 仕様',
     '',

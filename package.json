@@ -19,7 +19,7 @@
     "e2e:vscode": "corepack pnpm run package && corepack pnpm --filter plantuml-canvas run e2e:vscode",
     "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev",
     "trace": "node spec/tools/generate.ts",
-    "site": "corepack pnpm run trace --check && vitest run --coverage && corepack pnpm --filter @plantuml-canvas/webview run build:mock && node spec/tools/site.ts"
+    "site": "corepack pnpm run trace --check && vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results/vitest.json && corepack pnpm --filter @plantuml-canvas/webview run build:mock && node spec/tools/site.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

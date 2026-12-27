@@ -183,3 +183,5 @@
 | <a id="spec-arch-001"></a>**[SPEC-ARCH-001](traceability-matrix.md#spec-arch-001)** | core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | [REQ-ARCH-01](requirements-spec.md#arch) | 制約 | SA 1 | ✅ 実装済 |
 | <a id="spec-arch-002"></a>**[SPEC-ARCH-002](traceability-matrix.md#spec-arch-002)** | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 3 | ✅ 実装済 |
 | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](traceability-matrix.md#spec-arch-003)** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-004"></a>**[SPEC-ARCH-004](traceability-matrix.md#spec-arch-004)** | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-005"></a>**[SPEC-ARCH-005](traceability-matrix.md#spec-arch-005)** | サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 2 | ✅ 実装済 |

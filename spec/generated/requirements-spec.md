@@ -22,7 +22,7 @@
 | [SYNC — コードと図の同期](#sync) | 2 | 5 | 一部は計画（1 件の要求） |
 | [HIST — 元に戻す・保存](#hist) | 2 | 3 | 一部は計画（1 件の要求） |
 | [VSC — VS Code](#vsc) | 2 | 7 | 実装済 |
-| [ARCH — 構造と文書](#arch) | 1 | 3 | 実装済 |
+| [ARCH — 構造と文書](#arch) | 1 | 5 | 実装済 |
 
 <a id="view"></a>
 
@@ -453,3 +453,5 @@ VS Code の拡張機能として使う。
 | 仕様 | [SPEC-ARCH-001](specification.md#spec-arch-001) | core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | 制約 |
 | 仕様 | [SPEC-ARCH-002](specification.md#spec-arch-002) | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる |  |
 | 仕様 | [SPEC-ARCH-003](specification.md#spec-arch-003) | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる |  |
+| 仕様 | [SPEC-ARCH-004](specification.md#spec-arch-004) | 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る |  |
+| 仕様 | [SPEC-ARCH-005](specification.md#spec-arch-005) | サイトでは、実装のリンクから宣言の行へ、テストの ID からテスト仕様書の行へ飛べ、Vitest のテストの ID の横に結果が出る |  |
