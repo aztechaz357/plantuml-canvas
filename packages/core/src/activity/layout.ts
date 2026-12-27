@@ -7,6 +7,7 @@ import type {
   ActivityNote,
   ActivityStep,
 } from './ir.ts';
+import { gapId, stepsOf } from './parts.ts';
 
 type Measure = (text: string, isBold?: boolean) => number;
 type Texts = readonly string[];
@@ -14,10 +15,21 @@ type Size = { readonly width: number; readonly height: number };
 type Xy = { readonly x: number; readonly y: number };
 type Box = Xy & Size;
 
+/** 図の中の 1 つ。`text` は、`activityText` に渡す名前 */
+export type ActivityPart = { readonly step: number; readonly text: string | null };
+/** 線が本文のどこに当たるか */
+export type ActivityFlow = {
+  /** 処理を足せる所。`gapOf` の形 */
+  readonly gap: string | null;
+  readonly text: string;
+};
+
 export type ActivityMark =
   'start' | 'stop' | 'end' | 'action' | 'connector' | 'note' | 'test' | 'merge';
 export type PlacedMark = Box & {
   readonly id: string;
+  /** 処理の番号と、文の名前。合わせる所の印やメモなら `null` */
+  readonly part: ActivityPart | null;
   readonly mark: ActivityMark;
   readonly shape: ActionShape;
   readonly line: number;
@@ -26,13 +38,18 @@ export type PlacedMark = Box & {
 export type PlacedText = Xy & { readonly text: Texts; readonly width: number };
 export interface PlacedWire {
   readonly id: string;
+  readonly flow: ActivityFlow | null;
   readonly points: readonly Xy[];
   /** 文の左上 */
   readonly label: PlacedText | null;
   readonly style: ActivityArrow['style'];
   readonly hasHead: boolean;
 }
-export type PlacedGroup = Box & { readonly line: number; readonly label: Texts };
+export type PlacedGroup = Box & {
+  readonly line: number;
+  readonly label: Texts;
+  readonly step: number;
+};
 export type PlacedLane = {
   readonly name: string;
   readonly label: Texts;
@@ -45,7 +62,11 @@ export interface ActivityLayout extends Size {
   /** 外側の囲みが先 */
   readonly groups: readonly PlacedGroup[];
   /** 並行の始まりと終わりの帯 */
-  readonly bars: readonly (Box & { readonly id: string; readonly isThin: boolean })[];
+  readonly bars: readonly (Box & {
+    readonly id: string;
+    readonly step: number;
+    readonly isThin: boolean;
+  })[];
   readonly texts: readonly PlacedText[];
   readonly lanes: readonly PlacedLane[];
   readonly laneHead: number;
@@ -70,7 +91,8 @@ const BARE = 10;
 
 /** レーンの中央から数えた所。レーンの位置は、幅が決まってから決まる */
 type At = { readonly lane: number; readonly dx: number };
-type Spot = At & { readonly y: number };
+/** `flow` は、ここから出る線か、ここへ入る線が当たる所 */
+type Spot = At & { readonly y: number; readonly flow?: ActivityFlow | null };
 type Extent = { readonly left: number; readonly right: number };
 type Label = Spot & { readonly text: Texts; readonly width: number };
 
@@ -88,6 +110,7 @@ type Wire = {
   readonly label?: Label | null;
   readonly style?: ActivityArrow['style'];
   readonly hasHead: boolean;
+  readonly flow?: ActivityFlow | null;
 };
 type Mark = Spot &
   Size & {
@@ -95,8 +118,10 @@ type Mark = Spot &
     readonly shape: ActionShape;
     readonly line: number;
     readonly text: Texts;
+    readonly part: ActivityPart | null;
   };
 type Bar = {
+  readonly step: number;
   readonly ends: readonly At[];
   readonly y: number;
   readonly isThin: boolean;
@@ -108,6 +133,7 @@ type Group = {
   readonly height: number;
   readonly line: number;
   readonly label: Texts;
+  readonly step: number;
 };
 
 /** 置き終えたまとまり。上端が `y = 0` */
@@ -176,8 +202,34 @@ function place(into: Block, inner: Block, y: number, shifts?: ReadonlyMap<number
 class Arranger {
   readonly measure: Measure;
 
-  constructor(measure: Measure) {
+  /** 処理の番号 */
+  readonly numbers: ReadonlyMap<object, number>;
+
+  constructor(measure: Measure, ir: ActivityIR) {
     this.measure = measure;
+    this.numbers = new Map(stepsOf(ir.body).map(({ step }, i) => [step, i]));
+  }
+
+  numberOf(step: object): number {
+    return this.numbers.get(step) ?? 0;
+  }
+
+  partOf(step: object, text: string | null): ActivityPart {
+    const number = this.numberOf(step);
+    return { step: number, text: text && `${number}.${text}` };
+  }
+
+  /** `step` の `index` 番目の並びの始まり。`text` は、入ってくる線の文の名前 */
+  startOf(step: object, index: number, text?: string): ActivityFlow {
+    const number = this.numberOf(step);
+    const gap = gapId({ kind: 'start', step: number, body: index });
+    return { gap, text: text ? `${number}.${text}` : gap };
+  }
+
+  afterOf(step: object, text?: string): ActivityFlow {
+    const number = this.numberOf(step);
+    const gap = gapId({ kind: 'after', step: number });
+    return { gap, text: text ? `${number}.${text}` : gap };
   }
 
   textSize(text: Texts): Size {
@@ -195,7 +247,8 @@ class Arranger {
 
   /** 文と、その幅を入れる。 */
   wire(block: Block, wire: Wire) {
-    block.wires.push(wire);
+    const { flow = wire.from.flow ?? wire.to.flow ?? null } = wire;
+    block.wires.push({ ...wire, flow });
     const { label } = wire;
     if (label) widen(block, label.lane, label.dx, label.dx + label.width + 4);
   }
@@ -208,6 +261,7 @@ class Arranger {
   /** 1 つの印だけのまとまり */
   single(
     step: Pick<ActivityStep, 'lane' | 'line'>,
+    part: ActivityPart | null,
     mark: ActivityMark,
     size: Size,
     text: Texts = [],
@@ -215,7 +269,7 @@ class Arranger {
   ): Block {
     const block = emptyBlock();
     const at = spot(step.lane, 0, 0);
-    this.mark(block, { ...at, ...size, mark, shape, text, line: step.line });
+    this.mark(block, { ...at, ...size, mark, shape, text, part, line: step.line });
     block.height = size.height;
     block.entry = at;
     block.exit = { ...at, y: size.height };
@@ -237,37 +291,38 @@ class Arranger {
   }
 
   /** 縦の線だけを足す。文があれば、入る長さにする。 */
-  extend(block: Block, arrow: Pick<ActivityArrow, 'text' | 'style'>) {
+  extend(block: Block, arrow: Pick<ActivityArrow, 'text' | 'style'>, flow: ActivityFlow) {
     const from = block.exit;
     if (!from) return;
     const top = block.height;
     block.height += this.textSize(arrow.text).height + 12;
-    const to = { ...from, y: block.height };
+    const to = { ...from, y: block.height, flow };
     const label = this.label(from, top + 4, arrow.text);
-    this.wire(block, { from, to, kind: 'down', label, style: arrow.style, hasHead: false });
+    this.wire(block, { from, to, kind: 'down', label, style: arrow.style, hasHead: false, flow });
     block.exit = to;
   }
 
-  /** 上から順に並べる。`lane` は、処理がないときに線を通すレーン */
-  body({ steps, tail }: ActivityBody, lane: number): Block {
+  /** 上から順に並べる。`lane` は、処理がないときに線を通すレーン。`start` は、入ってくる線 */
+  body({ steps, tail }: ActivityBody, lane: number, start: ActivityFlow | null = null): Block {
     const block = emptyBlock();
+    const own = start && { ...start, text: start.gap ?? start.text };
     if (steps.length === 0) {
-      block.entry = spot(lane, 0, 0);
+      block.entry = { ...spot(lane, 0, 0), flow: start };
       block.exit = block.entry;
       widen(block, lane, -BARE, BARE);
-      if (tail) this.extend(block, tail);
+      if (tail && own) this.extend(block, tail, own);
       return block;
     }
     const [first] = steps;
     if (first?.arrow) {
-      block.entry = spot(first.lane, 0, 0);
+      block.entry = { ...spot(first.lane, 0, 0), flow: start };
       block.exit = block.entry;
-      this.extend(block, first.arrow);
+      this.extend(block, first.arrow, own ?? { gap: 'b', text: 'b' });
     }
     for (const [i, step] of steps.entries()) {
       if (step.kind === 'kill' || step.kind === 'break') {
         // 何もない枝の `break` も、枝の入り口から出る
-        block.entry ??= i === 0 ? spot(step.lane, 0, 0) : null;
+        block.entry ??= i === 0 ? { ...spot(step.lane, 0, 0), flow: start } : null;
         const from = block.exit ?? (i === 0 ? block.entry : null);
         if (from) widen(block, from.lane, from.dx - BARE, from.dx + BARE);
         if (step.kind === 'break' && from) block.breaks.push(from);
@@ -287,11 +342,12 @@ class Arranger {
         const style = arrow?.style ?? 'solid';
         this.wire(block, { from, to: entry, kind: 'down', label, style, hasHead: true });
       }
-      if (i === 0) block.entry ??= entry;
-      block.exit = exit;
+      if (i === 0) block.entry ??= entry && { ...entry, flow: start };
+      block.exit = exit && { ...exit, flow: this.afterOf(step) };
       block.height = top + gap + inner.height;
     }
-    if (tail) this.extend(block, tail);
+    const last = steps.at(-1);
+    if (tail && last) this.extend(block, tail, this.afterOf(last));
     return block;
   }
 
@@ -323,7 +379,8 @@ class Arranger {
         const dx =
           side === 'left' ? left - NOTE_GAP - size.width / 2 : right + NOTE_GAP + size.width / 2;
         const { text, line } = note;
-        this.mark(block, { ...spot(lane, dx, y), ...size, mark: 'note', shape: ';', text, line });
+        const at = { ...spot(lane, dx, y), ...size, part: null };
+        this.mark(block, { ...at, mark: 'note', shape: ';', text, line });
         y += size.height + 8;
       }
     }
@@ -333,10 +390,13 @@ class Arranger {
   step(step: ActivityStep): Block {
     switch (step.kind) {
       case 'start':
-        return this.single(step, 'start', { width: 22, height: 22 });
+        return this.single(step, this.partOf(step, null), 'start', { width: 22, height: 22 });
       case 'stop':
       case 'end': {
-        const block = this.single(step, step.kind, { width: 24, height: 24 });
+        const block = this.single(step, this.partOf(step, null), step.kind, {
+          width: 24,
+          height: 24,
+        });
         block.exit = null;
         return block;
       }
@@ -346,22 +406,29 @@ class Arranger {
       case 'action':
         return this.single(
           step,
+          this.partOf(step, 'text'),
           'action',
           this.actionSize(step.text, step.shape),
           step.text,
           step.shape,
         );
       case 'connector':
-        return this.single(step, 'connector', { width: 26, height: 26 }, step.text);
+        return this.single(
+          step,
+          this.partOf(step, null),
+          'connector',
+          { width: 26, height: 26 },
+          step.text,
+        );
       case 'note': {
         const { width, height } = this.textSize(step.text);
         const size = { width: width + 28, height: Math.max(ACTIVITY_LINE, height) + 12 };
-        return this.single(step, 'note', size, step.text);
+        return this.single(step, null, 'note', size, step.text);
       }
       case 'if':
         return this.branches(step, step.branches);
       case 'switch':
-        return this.fan(step, step.test, step.branches, true);
+        return this.fan(step);
       case 'while':
         return this.whileLoop(step);
       case 'repeat':
@@ -377,36 +444,39 @@ class Arranger {
   // @trace SPEC-ACT-004
   /** `elseif` は、`else` の中の `if` として並べる。 */
   branches(
-    step: Pick<ActivityStep, 'lane' | 'line'>,
-    [first, second, ...rest]: readonly ActivityBranch[],
-    isInner = false,
+    step: ActivityStep & { readonly kind: 'if' },
+    branches: readonly ActivityBranch[],
+    index = 0,
   ): Block {
     const { lane } = step;
-    const own = { label: first?.label ?? [], block: this.body(first?.body ?? NOTHING, lane) };
-    const other = !second
-      ? { label: [], block: this.body(NOTHING, lane) }
-      : second.test
-        ? {
-            label: second.lead,
-            block: this.branches({ lane, line: second.line }, [second, ...rest], true),
-          }
-        : { label: second.label, block: this.body(second.body, lane) };
+    const [first, second] = branches.slice(index);
+    const bodyOf = (branch: ActivityBranch | undefined, i: number) =>
+      this.body(branch?.body ?? NOTHING, lane, branch ? this.startOf(step, i, `label${i}`) : null);
+    const own = { label: first?.label ?? [], block: bodyOf(first, index) };
+    const next = index + 1;
+    const other =
+      second?.test == null
+        ? { label: second?.label ?? [], block: bodyOf(second, next) }
+        : { label: second.lead, block: this.branches(step, branches, next) };
+    // `elseif` へ入る線には、処理を足せない
+    if (second?.test != null && other.block.entry)
+      other.block.entry = {
+        ...other.block.entry,
+        flow: { gap: null, text: `${this.numberOf(step)}.lead${next}` },
+      };
     const isBare = (body: ActivityBody | undefined) => !body || (!body.steps[0] && !body.tail);
     const isBareElse = !second || (second.test === null && isBare(second.body));
-    return this.columns(step, first?.test ?? [], [own, other], !isInner, isBareElse);
+    const at = { lane, line: first?.line ?? step.line, part: this.partOf(step, `test${index}`) };
+    return this.columns(at, first?.test ?? [], [own, other], index === 0, isBareElse);
   }
 
-  fan(
-    step: Pick<ActivityStep, 'lane' | 'line'>,
-    test: Texts,
-    branches: readonly { readonly label: Texts; readonly body: ActivityBody }[],
-    hasMerge: boolean,
-  ): Block {
-    const columns = branches.map(({ label, body }) => ({
+  fan(step: ActivityStep & { readonly kind: 'switch' }): Block {
+    const columns = step.branches.map(({ label, body }, i) => ({
       label,
-      block: this.body(body, step.lane),
+      block: this.body(body, step.lane, this.startOf(step, i, `label${i}`)),
     }));
-    return this.columns(step, test, columns, hasMerge, false);
+    const at = { ...step, part: this.partOf(step, 'test') };
+    return this.columns(at, step.test, columns, true, false);
   }
 
   /** 横に並べるための、レーンごとのずらす幅。`least` は、2 つの枝の線を中央から離す幅 */
@@ -443,7 +513,7 @@ class Arranger {
 
   /** 条件のひし形の下に、枝を横に並べ、下で合わせる。 */
   columns(
-    { lane, line }: Pick<ActivityStep, 'lane' | 'line'>,
+    { lane, line, part }: Pick<ActivityStep, 'lane' | 'line'> & { readonly part: ActivityPart },
     test: Texts,
     columns: readonly { readonly label: Texts; readonly block: Block }[],
     hasMerge: boolean,
@@ -451,7 +521,8 @@ class Arranger {
   ): Block {
     const size = this.testSize(test);
     const block = emptyBlock();
-    this.mark(block, { ...spot(lane, 0, 0), ...size, mark: 'test', shape: ';', text: test, line });
+    const own = { ...spot(lane, 0, 0), ...size, part };
+    this.mark(block, { ...own, mark: 'test', shape: ';', text: test, line });
     block.entry = spot(lane, 0, 0);
     const half = { width: size.width / 2, height: size.height / 2 };
     const center = spot(lane, 0, half.height);
@@ -500,7 +571,7 @@ class Arranger {
     const half = { width: size / 2, height: size / 2 };
     const to = spot(lane, 0, top + half.height);
     if (hasMerge) {
-      const at = { ...spot(lane, 0, top), width: size, height: size };
+      const at = { ...spot(lane, 0, top), width: size, height: size, part: null };
       this.mark(block, { ...at, mark: 'merge', shape: ';', text: [], line });
     } else widen(block, lane, -BARE, BARE);
     for (const from of exits) this.wire(block, { from, to, kind: 'in', half, hasHead: hasMerge });
@@ -511,10 +582,11 @@ class Arranger {
   /** 繰り返しの線の途中に、`backward` の処理を置く。線の、レーンの中央からの幅を返す。 */
   backward(
     block: Block,
-    { lane, line, backward }: { lane: number; line: number; backward: Texts | null },
+    step: ActivityStep & { readonly kind: 'while' | 'repeat' },
     least: number,
     [top, bottom]: readonly [number, number],
   ): { readonly dx: number; readonly box: Mark | null } {
+    const { lane, line, backward } = step;
     const edge = Math.max(block.extents.get(lane)?.right ?? 0, least) + GUTTER;
     if (!backward) {
       widen(block, lane, 0, edge + 4);
@@ -523,7 +595,8 @@ class Arranger {
     const size = this.actionSize(backward);
     const dx = edge + size.width / 2;
     const at = spot(lane, dx, (top + bottom - size.height) / 2);
-    const box: Mark = { ...at, ...size, mark: 'action', shape: ';', text: backward, line };
+    const part = this.partOf(step, 'backward');
+    const box: Mark = { ...at, ...size, mark: 'action', shape: ';', text: backward, line, part };
     this.mark(block, box);
     return { dx, box };
   }
@@ -536,15 +609,32 @@ class Arranger {
     via: readonly Spot[],
     to: Spot,
     label: Label | null = null,
+    flow = from.flow ?? null,
   ) {
     const low = { ...to, dx, y: via.at(-1)?.y ?? from.y };
     const high = { ...to, dx };
     if (!box) {
-      this.wire(block, { from, to, via: [...via, low, high], kind: 'path', label, hasHead: true });
+      this.wire(block, {
+        from,
+        to,
+        via: [...via, low, high],
+        kind: 'path',
+        label,
+        hasHead: true,
+        flow,
+      });
       return;
     }
     const under = { ...box, y: box.y + box.height };
-    this.wire(block, { from, to: under, via: [...via, low], kind: 'path', label, hasHead: true });
+    this.wire(block, {
+      from,
+      to: under,
+      via: [...via, low],
+      kind: 'path',
+      label,
+      hasHead: true,
+      flow,
+    });
     this.wire(block, { from: box, to, via: [high], kind: 'path', hasHead: true });
   }
 
@@ -559,11 +649,12 @@ class Arranger {
 
   // @trace SPEC-ACT-004
   whileLoop(step: ActivityStep & { readonly kind: 'while' }): Block {
-    const { lane, line, test, yes, no, body } = step;
-    const inner = this.body(body, lane);
+    const { lane, test, yes, no, body } = step;
+    const inner = this.body(body, lane, this.startOf(step, 0, 'yes'));
     const { breaks } = inner;
     inner.breaks = [];
-    const block = this.columns(step, test, [{ label: yes, block: inner }], false, false);
+    const own = { ...step, part: this.partOf(step, 'test') };
+    const block = this.columns(own, test, [{ label: yes, block: inner }], false, false);
     const { width, height } = this.testSize(test);
     const middle = height / 2;
     // 文がひし形の上にはみ出す分だけ、全体を下げる
@@ -574,35 +665,25 @@ class Arranger {
     const last = block.exit;
     const bottom = block.height + 12;
     if (last) {
-      const gutter = this.backward(block, { ...step, line }, width / 2, [middle, bottom]);
+      const gutter = this.backward(block, step, width / 2, [middle, bottom]);
       const to = spot(lane, width / 2, middle);
       this.back(block, gutter, last, [{ ...last, y: bottom }], to);
     }
-    this.leave(block, lane, [{ ...spot(lane, -width / 2, middle), label: noLabel }], bottom + 14);
+    const from = { ...spot(lane, -width / 2, middle), flow: this.afterOf(step, 'no') };
+    this.leave(block, lane, from, noLabel, bottom + 14);
     this.leaveBreaks(block, lane, breaks, top);
     return this.lower(block, lift);
   }
 
   /** 左の線を下って、`y` で中央に戻る。 */
-  leave(
-    block: Block,
-    lane: number,
-    from: readonly (Spot & { readonly label: Label | null })[],
-    y: number,
-  ) {
+  leave(block: Block, lane: number, from: Spot, label: Label | null, y: number) {
     const dx = (block.extents.get(lane)?.left ?? 0) - GUTTER;
     widen(block, lane, dx - 4, 0);
     const to = spot(lane, 0, y);
-    for (const { label, ...at } of from) {
-      const via = [
-        { ...at, lane, dx },
-        { ...to, dx },
-      ];
-      this.wire(block, { from: at, to, via, kind: 'path', label, hasHead: false });
-    }
+    const via = [spot(lane, dx, from.y), spot(lane, dx, y)];
+    this.wire(block, { from, to, via, kind: 'path', label, hasHead: false });
     block.height = y;
     block.exit = to;
-    return dx;
   }
 
   leaveBreaks(block: Block, lane: number, breaks: readonly Spot[], top: number) {
@@ -626,11 +707,12 @@ class Arranger {
   // @trace SPEC-ACT-004
   repeatLoop(step: ActivityStep & { readonly kind: 'repeat' }): Block {
     const { lane, line, first, test, yes, no, body } = step;
-    const inner = this.body(body, lane);
+    const inner = this.body(body, lane, this.startOf(step, 0));
     const { breaks } = inner;
     inner.breaks = [];
     const headSize = first ? this.actionSize(first) : { width: MERGE, height: MERGE };
-    const block = this.single(step, first ? 'action' : 'merge', headSize, first ?? []);
+    const part = this.partOf(step, first && 'first');
+    const block = this.single(step, part, first ? 'action' : 'merge', headSize, first ?? []);
     const head = spot(lane, headSize.width / 2, headSize.height / 2);
     const top = headSize.height + GAP;
     const { entry, exit } = place(block, inner, top);
@@ -642,15 +724,17 @@ class Arranger {
       const size = this.testSize(test);
       const y = block.height + Math.max(GAP, this.textSize(yes).height - size.height / 2 + 14);
       const at = spot(lane, 0, y);
-      this.mark(block, { ...at, ...size, mark: 'test', shape: ';', text: test, line });
+      const own = { ...at, ...size, part: this.partOf(step, 'test') };
+      this.mark(block, { ...own, mark: 'test', shape: ';', text: test, line });
       if (exit) this.wire(block, { from: exit, to: at, kind: 'down', hasHead: true });
       const side = spot(lane, size.width / 2, y + size.height / 2);
       const label = this.sideLabel(block, lane, side.y, yes, side.dx, false);
       const gutter = this.backward(block, step, side.dx, [head.y, side.y]);
-      this.back(block, gutter, side, [], head, label);
+      const flow = { gap: null, text: `${this.numberOf(step)}.yes` };
+      this.back(block, gutter, side, [], head, label, flow);
       block.height = y + size.height;
       block.exit = { ...at, y: block.height };
-      if (no.length > 0) this.extend(block, { text: no, style: 'solid' });
+      if (no.length > 0) this.extend(block, { text: no, style: 'solid' }, this.afterOf(step, 'no'));
     }
     if (breaks.length === 0) return block;
     const from = block.exit;
@@ -658,7 +742,8 @@ class Arranger {
     const dx = (block.extents.get(lane)?.left ?? 0) - GUTTER;
     widen(block, lane, dx - 4, 0);
     const to = spot(lane, 0, y);
-    if (from) this.wire(block, { from, to, kind: 'down', hasHead: false });
+    if (from)
+      this.wire(block, { from, to, kind: 'down', hasHead: false, flow: this.afterOf(step) });
     for (const b of breaks) {
       const at = { ...b, y: b.y + top };
       const turn = at.y + 10;
@@ -674,7 +759,7 @@ class Arranger {
   fork(step: ActivityStep & { readonly kind: 'fork' | 'split' }): Block {
     const { lane, line, bodies, isMerge, label, kind } = step;
     const block = emptyBlock();
-    const blocks = bodies.map((b) => this.body(b, lane));
+    const blocks = bodies.map((b, i) => this.body(b, lane, this.startOf(step, i)));
     for (const inner of blocks) {
       const at = inner.entry;
       if (at) widen(inner, at.lane, at.dx - 20, at.dx + 20);
@@ -686,7 +771,7 @@ class Arranger {
     const placed = blocks.map((b, i) => place(block, b, top, shifts[i]));
     const barOf = (spots: readonly (Spot | null)[], y: number, text: Texts): Bar => ({
       ends: [spot(lane, 0, 0), ...spots.filter((s) => s !== null)],
-      ...{ y, isThin, label: text },
+      ...{ y, isThin, label: text, step: this.numberOf(step) },
     });
     block.bars.push(
       barOf(
@@ -722,7 +807,7 @@ class Arranger {
   // @trace SPEC-ACT-005
   group(step: ActivityStep & { readonly kind: 'group' }): Block {
     const { lane, line, label, body } = step;
-    const inner = this.body(body, lane);
+    const inner = this.body(body, lane, this.startOf(step, 0));
     const block = emptyBlock();
     const { entry, exit } = place(block, inner, GROUP_HEAD);
     const lanes = [...block.extents.keys()];
@@ -736,6 +821,7 @@ class Arranger {
     block.height = GROUP_HEAD + inner.height + GROUP_PADDING;
     block.groups.unshift({
       ...{ extents: new Map(block.extents), y: 0, height: block.height, line, label },
+      step: this.numberOf(step),
     });
     block.entry = entry;
     block.exit = exit;
@@ -787,7 +873,7 @@ function pointsOf(wire: Wire, at: (s: Spot) => Xy): Xy[] {
 // @trace SPEC-ACT-006 SPEC-ACT-009
 /** 上から下へ並べる。レーンがあれば、レーンごとに列を分ける。 */
 export function layoutActivity(ir: ActivityIR, measure: Measure): ActivityLayout {
-  const block = new Arranger(measure).body({ ...ir.body, tail: null }, 0);
+  const block = new Arranger(measure, ir).body({ ...ir.body, tail: null }, 0);
   // PlantUML も、1 つだけのレーンは描かない
   const hasLanes = ir.lanes.length > 1;
   const count = Math.max(1, ir.lanes.length);
@@ -809,7 +895,7 @@ export function layoutActivity(ir: ActivityIR, measure: Measure): ActivityLayout
   const top = laneHead + MARGIN;
   const at = ({ lane, dx, y }: Spot): Xy => ({ x: (axes[lane] ?? 0) + dx, y: y + top });
   const texts: PlacedText[] = [];
-  const bars = block.bars.map(({ ends, y, isThin, label }, i) => {
+  const bars = block.bars.map(({ ends, y, isThin, label, step }, i) => {
     const xs = ends.map((e) => at({ ...e, y }).x);
     const left = Math.min(...xs) - 20;
     const width = Math.max(...xs) + 20 - left;
@@ -819,26 +905,26 @@ export function layoutActivity(ir: ActivityIR, measure: Measure): ActivityLayout
         ...{ x: left + width + 6, y: y + top + height / 2 - ACTIVITY_LINE / 2, text: label },
         width: Math.max(...label.map((t) => measure(t))),
       });
-    return { id: `b${i}`, x: left, y: y + top, width, height, isThin };
+    return { id: `b${i}`, step, x: left, y: y + top, width, height, isThin };
   });
   return {
     width: x + (hasLanes ? 0 : MARGIN),
     height: top + block.height + MARGIN,
-    marks: block.marks.map(({ lane, dx, y, ...m }, i) => {
+    marks: block.marks.map(({ lane, dx, y, flow: _, ...m }, i) => {
       const p = at({ lane, dx, y });
       return { ...m, id: `m${i}`, x: p.x - m.width / 2, y: p.y };
     }),
     wires: block.wires.map((w, i): PlacedWire => {
       const { label } = w;
       const placed = label ? { ...at(label), text: label.text, width: label.width } : null;
-      const { style = 'solid', hasHead } = w;
-      return { id: `w${i}`, points: pointsOf(w, at), label: placed, style, hasHead };
+      const { style = 'solid', hasHead, flow = null } = w;
+      return { id: `w${i}`, flow, points: pointsOf(w, at), label: placed, style, hasHead };
     }),
-    groups: block.groups.map(({ extents, y, height, line, label }) => {
+    groups: block.groups.map(({ extents, y, height, line, label, step }) => {
       const [from, to] = [Math.min(...extents.keys()), Math.max(...extents.keys())];
       const left = (axes[from] ?? 0) + (extents.get(from)?.left ?? 0);
       const right = (axes[to] ?? 0) + (extents.get(to)?.right ?? 0);
-      return { line, label, x: left, y: y + top, width: right - left, height };
+      return { line, label, step, x: left, y: y + top, width: right - left, height };
     }),
     ...{ bars, texts, lanes, laneHead },
   };

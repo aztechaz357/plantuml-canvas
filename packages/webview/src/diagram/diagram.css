@@ -331,3 +331,13 @@ body {
   background: rgb(255 255 255 / 80%);
   font-size: 12px;
 }
+
+/* 1 枚の絵として出す図の、文字を書き換える欄 */
+.part-field {
+  position: absolute;
+}
+
+.part-field .label-field {
+  height: 26px;
+  text-align: center;
+}

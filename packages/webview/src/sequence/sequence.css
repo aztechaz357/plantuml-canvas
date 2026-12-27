@@ -230,15 +230,6 @@
   pointer-events: none;
 }
 
-.part-field {
-  position: absolute;
-}
-
-.part-field .label-field {
-  height: 26px;
-  text-align: center;
-}
-
 .sequence-bar {
   position: absolute;
   top: 0;

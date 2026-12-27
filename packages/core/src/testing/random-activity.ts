@@ -1,4 +1,7 @@
 import * as fc from 'fast-check';
+import type { ActivityOperation, NewStep } from '../activity/edit.ts';
+import type { ActivityIR } from '../activity/ir.ts';
+import { bodiesOf, stepsOf } from '../activity/parts.ts';
 
 type Lines = readonly string[];
 type Options = { readonly hasLanes: boolean; readonly hasBreaks: boolean };
@@ -58,4 +61,44 @@ export function activityLines({ hasLanes, hasBreaks }: Options): fc.Arbitrary<Li
     ),
   }));
   return body.map((b) => [...(hasLanes ? ['|a|'] : []), 'start', ...b]);
+}
+
+const KINDS: readonly NewStep[] = ['action', 'if', 'while', 'fork', 'stop'];
+const TEXTS = ['新しい', '長い 文 です', 'a;b', 'f(x)', '二\\n行', 'x: "y"', ''];
+
+/** 数の組から決まる、図に合った操作 */
+export function activityOperationFor(
+  ir: ActivityIR,
+  [kind, a = 0, b = 0, c = 0]: readonly number[],
+): ActivityOperation {
+  const steps = stepsOf(ir.body);
+  const pick = <T>(all: readonly T[], n: number) => all[n % all.length] as T;
+  const text = pick(TEXTS, c);
+  const gaps = steps.flatMap(({ step }, i) => [
+    `a${i}`,
+    ...bodiesOf(step).map((_, k) => `b${i}.${k}`),
+  ]);
+  const texts = steps.flatMap(({ step }, i) =>
+    Object.keys(step.place.texts).map((key) => `${i}.${key}`),
+  );
+  const forks = steps.flatMap(({ step }, i) => (bodiesOf(step).length > 1 ? [i] : []));
+  if (steps.length === 0) return { kind: 'addStep', at: null, stepKind: 'action', text: '処理' };
+  switch ((kind ?? 0) % 7) {
+    case 0:
+      return {
+        ...{ kind: 'addStep', at: pick([...gaps, null], a), stepKind: pick(KINDS, b) },
+        text: text || '処理',
+      };
+    case 1:
+      return { kind: 'setText', id: pick(gaps, a), text };
+    case 2:
+      if (texts.length > 0) return { kind: 'setText', id: pick(texts, a), text };
+      break;
+    case 3:
+      if (forks.length > 0) return { kind: 'addBranch', step: pick(forks, a), text };
+      break;
+    case 4:
+      if (forks.length > 0) return { kind: 'removeBranch', step: pick(forks, a), branch: b % 3 };
+  }
+  return { kind: 'removeStep', step: a % steps.length };
 }

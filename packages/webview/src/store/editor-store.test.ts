@@ -161,6 +161,38 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().selection).toBeNull();
   });
 
+  // @verifies SPEC-ACT-010 SPEC-ACT-011 SPEC-ACT-012 SPEC-ACT-013
+  it('アクティビティ図で、足したものを選んで文を変え、本文が変わったら選び直す', () => {
+    const { host, state } = open(uml('start', ':A;', 'stop'));
+    state().addStep(null);
+    expect(state().editing).toEqual({ kind: 'step', id: '2.text' });
+    state().setStepKind('if');
+    state().addStep('a1');
+    expect(state().editing).toEqual({ kind: 'step', id: '2.test0' });
+    state().addBranch(2);
+    expect(state().editing).toEqual({ kind: 'step', id: '2.test1' });
+    expect(state().runActivity({ kind: 'setText', id: '2.test1', text: '' })).toBe(false);
+    state().select({ kind: 'step', id: '2.test0' });
+    state().removeSelection();
+    expect(host.getText()).toBe(uml('start', ':A;', ':処理1;', 'stop'));
+
+    // 線は消せないが、書いてある文は消せる
+    state().select({ kind: 'flow', id: 'a1' });
+    state().removeSelection();
+    expect(state().notice).toContain('線は');
+    state().runActivity({ kind: 'setText', id: 'a1', text: 'x' });
+    expect(state().selection).toEqual({ kind: 'flow', id: 'a1' });
+    state().removeSelection();
+    expect(host.getText()).toBe(uml('start', ':A;', ':処理1;', 'stop'));
+
+    host.setText(uml('start', ':A;', 'stop'));
+    expect(state().selection).toBeNull();
+    host.setText(uml('if (a', 'b) then', ':A;', 'endif'));
+    state().edit({ kind: 'step', id: '0.test0' });
+    expect(state().editing).toBeNull();
+    expect(state().notice).toContain('何行にも書いた文');
+  });
+
   it('書きかけの間は、直前の図を残して操作を止める', () => {
     const { host, state } = open(uml('class A'));
     const broken = '@startuml\nclass A {\n';

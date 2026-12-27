@@ -93,3 +93,40 @@
 .activity .lane .lane-head {
   fill: #e8eafc;
 }
+
+/* 押せるもの。線の間は、図を動かせるように残す */
+.activity .item {
+  outline: none;
+  cursor: pointer;
+}
+
+.activity .item .hit {
+  fill: transparent;
+  stroke: none;
+}
+
+.activity .wire .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+}
+
+.activity .group rect:not(.hit) {
+  pointer-events: stroke;
+}
+
+.activity .mark.item:is(.selected, :focus-visible) :is(circle, path, rect),
+.activity .group.item:is(.selected, :focus-visible) rect:not(.hit) {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.activity .wire.item:is(.selected, :focus-visible) .line {
+  stroke: var(--selected);
+  stroke-width: 2.5;
+}
+
+.activity .wire.item:is(.selected, :focus-visible) .head,
+.activity .fork.item:is(.selected, :focus-visible) .bar {
+  fill: var(--selected);
+}

@@ -1111,3 +1111,88 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
   await page.keyboard.press('Control+z');
   await expect(code(page)).toHaveValue(saved);
 });
+
+/** 線の途中を押す。囲む四角の中央は、線の上とは限らない */
+async function clickFlow(page: Page, id: string, count = 1) {
+  const at = await page
+    .locator(`[data-flow="${id}"] .line`)
+    .first()
+    .evaluate((path: SVGPathElement) => {
+      const { x, y } = path.getPointAtLength(path.getTotalLength() / 2);
+      const p = new DOMPoint(x, y).matrixTransform(path.getScreenCTM() ?? new DOMMatrix());
+      return { x: p.x, y: p.y };
+    });
+  await page.mouse.click(at.x, at.y, { clickCount: count });
+}
+
+// @verifies SPEC-ACT-010 SPEC-ACT-013 SPEC-HIST-001
+test('ST-ACT-03 処理を線の上と選んだ所の次に足し、文を変え、消し、元に戻せる', async ({ page }) => {
+  const before = uml("' 残す", 'start', ':A;', 'note right : x', ':B;', 'stop');
+  await code(page).fill(before);
+  const step = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(step('処理 A')).toBeVisible();
+  const field = page.getByRole('textbox', { name: '処理の文' });
+
+  await clickFlow(page, 'a1');
+  await actions(page).getByRole('button', { name: 'ここに処理を足す' }).click();
+  await expect(field).toBeFocused();
+  await field.fill('確かめる');
+  await field.press('Enter');
+  const added = before.replace(':B;', ':確かめる;\n:B;');
+  await expect(code(page)).toHaveValue(added);
+
+  await step('処理 B').click();
+  await tools(page).getByRole('combobox', { name: '足すもの' }).selectOption('繰り返し');
+  await actions(page).getByRole('button', { name: '次に繰り返しを足す' }).click();
+  await page.getByRole('textbox', { name: '条件' }).press('Escape');
+  const looped = added.replace(':B;', ':B;\nwhile (条件1) is (はい)\nendwhile (いいえ)');
+  await expect(code(page)).toHaveValue(looped);
+
+  await step('処理 A').dblclick();
+  await field.fill('受け付ける');
+  await field.press('Enter');
+  const renamed = looped.replace(':A;', ':受け付ける;');
+  await expect(code(page)).toHaveValue(renamed);
+  await step('処理 受け付ける').click();
+  await page.keyboard.press('Delete');
+  const removed = renamed.replace(':受け付ける;\nnote right : x\n', '');
+  await expect(code(page)).toHaveValue(removed);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(renamed);
+  await page.keyboard.press('Control+y');
+  await expect(code(page)).toHaveValue(removed);
+});
+
+// @verifies SPEC-ACT-011 SPEC-ACT-012 SPEC-ACT-013
+test('ST-ACT-04 分岐を足し、条件と枝の文を変え、枝を増やし、消せる', async ({ page }) => {
+  await code(page).fill(uml('start', ':A;'));
+  await expect(page.getByRole('button', { name: '処理 A' })).toBeVisible();
+  const field = page.getByRole('textbox', { name: '条件' });
+  await tools(page).getByRole('combobox', { name: '足すもの' }).selectOption('分岐');
+  await tools(page).getByRole('button', { name: '＋ 最後に足す' }).click();
+  await field.fill('在庫は？');
+  await field.press('Enter');
+  const [head, other, end] = ['if (在庫は？) then (はい)', 'else (いいえ)', 'endif'];
+  await expect(code(page)).toHaveValue(uml('start', ':A;', head, other, end));
+
+  await clickFlow(page, '2.label1', 2);
+  const label = page.getByRole('textbox', { name: '線の文' });
+  await label.fill('ない');
+  await label.press('Enter');
+  await expect(code(page)).toHaveValue(uml('start', ':A;', head, 'else (ない)', end));
+
+  await page.getByRole('button', { name: '条件 在庫は？' }).click();
+  await actions(page).getByRole('button', { name: '枝を足す' }).click();
+  await field.fill('取り寄せ');
+  await field.press('Enter');
+  const middle = 'elseif (取り寄せ) then (はい)';
+  await expect(code(page)).toHaveValue(uml('start', ':A;', head, middle, 'else (ない)', end));
+  await actions(page).getByRole('button', { name: 'この枝を消す' }).click();
+  await expect(code(page)).toHaveValue(uml('start', ':A;', head, 'else (ない)', end));
+
+  // キーボードでも選べる
+  await page.getByRole('button', { name: '条件 在庫は？' }).focus();
+  await page.keyboard.press('Enter');
+  await actions(page).getByRole('button', { name: '分岐ごと消す' }).click();
+  await expect(code(page)).toHaveValue(uml('start', ':A;'));
+});
