@@ -387,18 +387,21 @@ test.describe('暗いテーマで、図だけ明るい配色', () => {
     const { page, diagram, changeSettings } = vscode;
     const body = diagram.locator('body');
     const [white, dark] = ['rgb(255, 255, 255)', 'rgb(31, 31, 31)'];
+    /** VS Code は、設定ファイルを続けて書き換えると、見落とすことがある。図に出るまで書き直す */
+    const change = (theme: string, color: string) =>
+      expect(async () => {
+        changeSettings({ 'plantumlCanvas.theme': theme });
+        await expect(body).toHaveCSS('background-color', color, { timeout: 3_000 });
+      }).toPass({ timeout: 20_000 });
     await vscode.waitForDiagram();
     await expect(body).toHaveCSS('background-color', white);
-    changeSettings({ 'plantumlCanvas.theme': 'auto' });
-    await expect(body).toHaveCSS('background-color', dark);
-    changeSettings({ 'plantumlCanvas.theme': 'light' });
-    await expect(body).toHaveCSS('background-color', white);
+    await change('auto', dark);
+    await change('light', white);
 
     // 隠れている間に設定を変えても、見せたときに合っている
     await page.getByRole('treeitem', { name: 'second.pu' }).dblclick();
     await expect(node(vscode, 'Second')).toBeVisible({ timeout: 20_000 });
-    changeSettings({ 'plantumlCanvas.theme': 'dark' });
-    await expect(body).toHaveCSS('background-color', dark);
+    await change('dark', dark);
     await tabs(vscode).filter({ hasText: 'Diagram: sample.puml' }).click();
     await expect(node(vscode, 'A')).toBeVisible({ timeout: 20_000 });
     await expect(body).toHaveCSS('background-color', dark);
