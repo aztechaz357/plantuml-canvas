@@ -7,7 +7,7 @@ import {
 } from '@plantuml-canvas/core';
 import { Panel, useViewport, ViewportPortal } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
-import { useEditor } from '../store/context.ts';
+import { useChosen, useEditor } from '../store/context.ts';
 import type { SequencePart } from '../store/editor-store.ts';
 
 const ARROWS: readonly (readonly [ArrowKind, string])[] = [
@@ -159,7 +159,7 @@ function MessageActions({ message }: { message: Message }) {
 
 /** 選んだものへの操作の欄。 */
 export function SequenceBar() {
-  const selection = useEditor((s) => s.selection);
+  const selection = useChosen();
   const isStopped = useEditor((s) => s.editing !== null || s.problem !== null);
   const layout = useEditor((s) => s.sequence?.layout);
   const { zoom } = useViewport();

@@ -237,3 +237,95 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().layout.nodes.get('A')).not.toMatchObject({ x: 300, y: 200 });
   });
 });
+
+/** 送った強調も残す */
+function openLit(source: string) {
+  const lit: { lines: string; reveals: boolean }[] = [];
+  const store = createEditorStore({
+    post(m) {
+      if (m.type === 'highlight') {
+        expect(m.base).toBe(host.getText());
+        const lines = m.lines.map(({ from, to }) => `${from}-${to}`).join(' ');
+        lit.push({ lines, reveals: m.reveals });
+      }
+      host.receive(m);
+    },
+    measure: (text) => text.length * 8,
+    delay: 0,
+  });
+  const host = createMockHost(source, (m) => store.getState().receive(m));
+  store.getState().start();
+  return { host, lit, state: () => store.getState() };
+}
+
+// @verifies SPEC-SYNC-005 SPEC-SYNC-006
+describe('UT-FOLLOW 図の選択と、コードのカーソルの連動', () => {
+  const source = uml('class A', 'class B', 'A --> B');
+
+  it('図で選ぶと、その行を強調し、選ぶのをやめると消す', () => {
+    const { lit, state } = openLit(source);
+    expect(lit).toEqual([]);
+    state().select({ kind: 'nodes', ids: ['B', 'A'] });
+    state().select({ kind: 'edge', id: 'A->B#0' });
+    state().select(null);
+    expect(lit).toEqual([
+      { lines: '1-1 2-2', reveals: true },
+      { lines: '3-3', reveals: true },
+      { lines: '', reveals: false },
+    ]);
+  });
+
+  it('選んだまま本文が変わると、強調する行もずらす。コードは動かさない', () => {
+    const { host, lit, state } = openLit(source);
+    state().select({ kind: 'edge', id: 'A->B#0' });
+    host.setText(uml("' 足した行", 'class A', 'class B', 'A --> B'));
+    expect(lit.at(-1)).toEqual({ lines: '4-4', reveals: false });
+    // 書きかけの間は、図が古いので消しておく
+    host.setText(uml('class A {', 'class B', 'A --> B'));
+    expect(lit.at(-1)?.lines).toBe('');
+  });
+
+  it('図から足したものも、書き換えた後の本文の行で強調する', () => {
+    const { lit, state } = openLit(source);
+    state().connect('B', 'A');
+    expect(lit).toEqual([{ lines: '4-4', reveals: true }]);
+  });
+
+  it('コードのカーソルの所にあるものを指し、コードは強調しない', () => {
+    const { host, lit, state } = openLit(source);
+    host.moveCursor(2);
+    expect(state()).toMatchObject({ selection: { kind: 'nodes', ids: ['B'] }, isPointed: true });
+    host.moveCursor(0);
+    expect(state()).toMatchObject({ selection: null, isPointed: false });
+    expect(lit).toEqual([]);
+  });
+
+  it('後から操作したほうに合わせる', () => {
+    const { host, lit, state } = openLit(source);
+    state().select({ kind: 'nodes', ids: ['A'] });
+    host.moveCursor(3);
+    expect(state().selection).toEqual({ kind: 'edge', id: 'A->B#0' });
+    expect(lit.at(-1)?.lines).toBe('');
+    state().select({ kind: 'edge', id: 'A->B#0' });
+    expect(state().isPointed).toBe(false);
+    expect(lit.at(-1)?.lines).toBe('3-3');
+  });
+
+  it('打っている途中は前のものを指し、読めるようになったら合わせる', () => {
+    const { host, state } = openLit(source);
+    host.moveCursor(1);
+    host.setText(uml('class A', 'class B', 'A --> B', 'class C {'));
+    host.moveCursor(4);
+    expect(state().selection).toEqual({ kind: 'nodes', ids: ['A'] });
+    host.setText(uml('class A', 'class B', 'A --> B', 'class C {', '}'));
+    expect(state()).toMatchObject({ selection: { kind: 'nodes', ids: ['C'] }, isPointed: true });
+  });
+
+  it('図から書き換えると、コードのカーソルは指さなくなる', () => {
+    const { host, lit, state } = openLit(source);
+    host.moveCursor(1);
+    state().removeSelection();
+    expect(state()).toMatchObject({ selection: null, isPointed: false });
+    expect(lit).toEqual([]);
+  });
+});

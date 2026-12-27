@@ -143,7 +143,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 7、ST 1 | ✅ 実装済 |
+| <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 7、ST 2 | ✅ 実装済 |
 | <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6 | ✅ 実装済 |
 | <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
 | <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
@@ -158,7 +158,8 @@
 | <a id="spec-sync-002"></a>**[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)** | 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 4 | ✅ 実装済 |
 | <a id="spec-sync-003"></a>**[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)** | 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2 | ✅ 実装済 |
 | <a id="spec-sync-004"></a>**[SPEC-SYNC-004](traceability-matrix.md#spec-sync-004)** | 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 1 | ✅ 実装済 |
-| <a id="spec-sync-005"></a>**[SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)** | 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
+| <a id="spec-sync-005"></a>**[SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)** | 図で選んだものを書いた行を、コードで強調し、見える所まで動かす。コードのカーソルとファイルの中身は変えない | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | UT 3、ST 3 | ✅ 実装済 |
+| <a id="spec-sync-006"></a>**[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006)** | コードでカーソルを動かすと、その行にあるものを図で強調し、図の外なら見える所まで動かす。囲みの中なら、いちばん内側のものにする。指しているだけの間は、操作の欄を出さない | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | UT 3、ST 4 | ✅ 実装済 |
 
 ## HIST — 元に戻す・保存
 

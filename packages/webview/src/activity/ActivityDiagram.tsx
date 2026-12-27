@@ -16,6 +16,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from '@xyflow/react';
+import { PointedView } from '../diagram/PointedView.tsx';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, type MouseEvent, type SVGProps, useMemo } from 'react';
 import { LabelField } from '../diagram/LabelField.tsx';
@@ -326,6 +327,7 @@ export function ActivityDiagram() {
           <ActivityTools />
         </Panel>
         <ActivityBar />
+        <PointedView />
       </ReactFlow>
     </ReactFlowProvider>
   );

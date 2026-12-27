@@ -1281,3 +1281,89 @@ test('ST-ACT-04 分岐を足し、条件と枝の文を変え、枝を増やし�
   await actions(page).getByRole('button', { name: '分岐ごと消す' }).click();
   await expect(code(page)).toHaveValue(uml('start', ':A;'));
 });
+
+/** 本文の編集欄で、`text` の終わりにカーソルを置く */
+async function putCursor(page: Page, text: string) {
+  await code(page).evaluate((element, wanted) => {
+    const area = element as HTMLTextAreaElement;
+    const end = area.value.indexOf(wanted) + wanted.length;
+    area.focus();
+    area.setSelectionRange(end, end);
+  }, text);
+  // カーソルの動きは、キーを離したときに伝わる
+  await code(page).press('Shift');
+}
+
+// @verifies SPEC-SYNC-005 SPEC-SYNC-006
+test('ST-SYNC-01 図で選んだものの行と、コードのカーソルの所にあるものを強調する', async ({
+  page,
+}) => {
+  await open(page, uml('package P {', '  class A', '}', 'class B', 'A --> B : 使う'), 'A');
+  const lit = (lines: string) => expect(code(page)).toHaveAttribute('data-highlight', lines);
+  const selected = page.locator('.react-flow .selected');
+  await node(page, 'A').click();
+  await lit('3-3');
+  await expect(actions(page)).toBeVisible();
+
+  const before = await code(page).inputValue();
+  await putCursor(page, 'class B');
+  await expect(node(page, 'B').locator('.class-box')).toHaveClass(/selected/);
+  await expect(selected).toHaveCount(1);
+  // 指しているだけなので、操作の欄は出さず、コードの強調も消す
+  await expect(actions(page)).toHaveCount(0);
+  await lit('');
+  await putCursor(page, 'A --> B');
+  await expect(page.locator('.relation.selected')).toHaveCount(1);
+  await putCursor(page, 'package P');
+  await expect(page.locator('.package-box.selected')).toHaveCount(1);
+  await putCursor(page, '@enduml');
+  await expect(selected).toHaveCount(0);
+
+  await page.getByText('使う', { exact: true }).click();
+  await lit('6-6');
+  await page.keyboard.press('Escape');
+  await lit('');
+  await expect(code(page)).toHaveValue(before);
+});
+
+// @verifies SPEC-SYNC-006
+test('ST-SYNC-02 カーソルの所にあるものが図の外なら、見える所まで図を動かす', async ({ page }) => {
+  const names = Array.from({ length: 12 }, (_, i) => `C${i}`);
+  const lines = names.slice(1).map((name, i) => `C${i} --> ${name}`);
+  await open(page, uml(...names.map((n) => `class ${n}`), ...lines), 'C0');
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: /zoom in/i }).click();
+  for (const name of ['C0', 'C11', 'C5']) {
+    await putCursor(page, `class ${name}\n`);
+    await putCursor(page, `class ${name}`);
+    await expect(node(page, name).locator('.class-box')).toHaveClass(/selected/);
+    await expect(node(page, name)).toBeInViewport({ ratio: 0.9 });
+  }
+  // もう見えているなら、動かさない
+  const at = await node(page, 'C5').boundingBox();
+  await putCursor(page, 'C5 --> C6');
+  await expect(page.locator('.relation.selected')).toHaveCount(1);
+  await nextFrame(page);
+  expect(await node(page, 'C5').boundingBox()).toEqual(at);
+});
+
+// @verifies SPEC-SYNC-005 SPEC-SYNC-006
+test('ST-SYNC-03 ほかの種類の図でも、選んだ行とカーソルの所を強調する', async ({ page }) => {
+  const samples = [
+    { lines: ['A -> B : 頼む', 'B --> A : 返す'], put: 'B --> A', line: '3-3' },
+    { lines: ['[*] --> 待機', '待機 --> 実行 : 始める'], put: '待機 --> 実行', line: '3-3' },
+    { lines: ['[画面] --> [処理] : 呼ぶ', 'database DB'], put: 'database DB', line: '3-3' },
+    { lines: ['start', ':読む;', ':書く;', 'stop'], put: ':書く', line: '4-4' },
+  ];
+  for (const { lines, put, line } of samples) {
+    await code(page).fill(uml(...lines));
+    await putCursor(page, put);
+    const selected = page.locator('.react-flow .selected');
+    await expect(selected.first()).toBeVisible();
+    await page.getByRole('button', { name: /fit view/i }).click();
+    await nextFrame(page);
+    await expect(code(page)).toHaveAttribute('data-highlight', '');
+    // 指しているものを押すと、選んだことになる
+    await selected.last().click();
+    await expect(code(page)).toHaveAttribute('data-highlight', line);
+  }
+});

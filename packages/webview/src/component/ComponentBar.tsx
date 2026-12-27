@@ -8,7 +8,7 @@ import {
 } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
-import { useEditor } from '../store/context.ts';
+import { useChosen, useEditor } from '../store/context.ts';
 import type { LinkPath } from './link-path.ts';
 import { KIND_NAMES, nameOf } from './names.ts';
 
@@ -148,7 +148,7 @@ function LinkActions({ link }: { link: ComponentLink }) {
 
 /** 選んだもののすぐ近くに出す、それへの操作の欄。 */
 export function ComponentBar({ pathOf }: { pathOf: (id: string) => LinkPath | undefined }) {
-  const selection = useEditor((s) => s.selection);
+  const selection = useChosen();
   const component = useEditor((s) => s.component);
   const isStopped = useEditor((s) => s.editing !== null || s.problem !== null);
   if (!component || isStopped) return null;

@@ -25,6 +25,14 @@ export {
   type Size,
 } from './layout/layout.ts';
 export { parse } from './parser/parse.ts';
+export {
+  type DiagramItem,
+  type DrawnDiagram,
+  itemAt,
+  type LineSpan,
+  type Place,
+  placesOf,
+} from './places.ts';
 export type * from './protocol.ts';
 export { type Diagram, readDiagram } from './read-diagram.ts';
 export {

@@ -114,11 +114,18 @@ test('ST-THEME-03 VS Code のテーマの印を、OS の設定より優先する
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const seen: Record<string, string> = {};
+  const button = page.getByRole('button', { name: /fit view/i });
   for (const kind of ['light', 'dark', 'high-contrast', 'high-contrast-light']) {
     await page.evaluate((k) => {
       document.body.dataset.vscodeThemeKind = `vscode-${k}`;
     }, kind);
     seen[kind] = await paperOf(page);
+    // React Flow のボタンも、同じ配色にする
+    const isDark = seen[kind] === DARK;
+    await expect(button).toHaveCSS(
+      'background-color',
+      isDark ? 'rgb(43, 43, 43)' : 'rgb(254, 254, 254)',
+    );
   }
   const [light, dark] = [WHITE, DARK];
   expect(seen).toEqual({ light, dark, 'high-contrast': dark, 'high-contrast-light': light });

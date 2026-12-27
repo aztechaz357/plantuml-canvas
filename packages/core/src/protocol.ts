@@ -1,3 +1,4 @@
+import type { LineSpan } from './places.ts';
 import type { TextEdit } from './serializer/text-edit.ts';
 
 /** Webview から Extension へ送るもの。 */
@@ -5,6 +6,16 @@ export type WebviewToExtensionMessage =
   | { readonly type: 'ready' }
   /** `base` は書き換える前の本文。今の本文と違えば、位置がずれているので書き換えずに断る */
   | { readonly type: 'edit'; readonly base: string; readonly edits: readonly TextEdit[] }
+  /**
+   * 図で選んだものの行。選んでいなければ空。`base` は行を数えた本文で、今の本文と違えば何もしない。
+   * `reveals` なら、見える所まで動かす
+   */
+  | {
+      readonly type: 'highlight';
+      readonly base: string;
+      readonly lines: readonly LineSpan[];
+      readonly reveals: boolean;
+    }
   | { readonly type: 'undo' | 'redo' | 'save' };
 
 /** Extension から Webview へ送るもの。 */
@@ -15,4 +26,6 @@ export type ExtensionToWebviewMessage =
    */
   | { readonly type: 'text'; readonly text: string }
   /** `edit` への返事。1 つの `edit` に必ず 1 つ返し、最新の本文を付ける */
-  | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string };
+  | { readonly type: 'answer'; readonly accepted: boolean; readonly text: string }
+  /** 利用者がコードで動かしたカーソルの行。0 から数え、直前に送った本文の中の行 */
+  | { readonly type: 'cursor'; readonly line: number };

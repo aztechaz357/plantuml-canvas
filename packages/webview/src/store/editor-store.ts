@@ -8,11 +8,13 @@ import {
   type ComponentLayout,
   type ComponentOperation,
   type Diagram,
+  type DiagramItem,
   type EditableKind,
   type ExtensionToWebviewMessage,
   type GraphIR,
   type GraphOperation,
   isNamedKind,
+  itemAt,
   type Layout,
   layoutActivity,
   layoutGraph,
@@ -20,8 +22,10 @@ import {
   layoutState,
   type NewStep,
   type Package,
+  type Place,
   type Point,
   parse,
+  placesOf,
   planActivityEdit,
   planComponentEdit,
   planEdit,
@@ -99,6 +103,8 @@ export interface EditorState {
   /** 操作を断った理由など */
   readonly notice: string | null;
   readonly selection: Selection;
+  /** `selection` は、図で選んだものではなく、コードのカーソルの所にあるもの */
+  readonly isPointed: boolean;
   readonly editing: Editing;
   /** 次につなぐ線の種類 */
   readonly relation: RelationKind;
@@ -275,9 +281,19 @@ function prunePart(
   return count(before) === count(after) ? part : null;
 }
 
+const selectionOf = (item: DiagramItem | null): Selection =>
+  item?.kind === 'node' ? { kind: 'nodes', ids: [item.id] } : (item as Selection);
+
+const isPlaceOf = ({ item }: Place, selection: NonNullable<Selection>) =>
+  selection.kind === 'nodes'
+    ? item.kind === 'node' && selection.ids.includes(item.id)
+    : item.kind === selection.kind && item.id === selection.id;
+
 // @trace SPEC-EDIT-001 SPEC-VIEW-007
 export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Options) {
-  return createStore<EditorState>()((set, get) => {
+  /** 選んだものが変わったら、その行を伝える */
+  let light = () => {};
+  const store = createStore<EditorState>()((set, get) => {
     let shown = '';
     /** ドラッグの間、コンポーネント図を並べ直さずに使い回す */
     let arrange: ReturnType<typeof prepareComponentLayout> | undefined;
@@ -293,7 +309,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         (label) => labelSize(label, measure),
       );
     };
-    const show = (source: string, edited?: Diagram) => {
+    const draw = (source: string, edited?: Diagram) => {
       clearTimeout(timer);
       timer = undefined;
       shown = source;
@@ -364,6 +380,66 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           editing: pruneEditing(editing, graph),
         }));
     };
+    const show = (source: string, edited?: Diagram) => {
+      places = null;
+      draw(source, edited);
+      if (cursor !== null) point(cursor);
+    };
+    /** 図にあるものの行。図を作り直すまで使い回す */
+    let places: readonly Place[] | null = null;
+    const getPlaces = () => {
+      const { graph, sequence, state, activity, component } = get();
+      places ??= placesOf(
+        sequence
+          ? { kind: 'sequence', sequence }
+          : state
+            ? { kind: 'state', state }
+            : activity
+              ? { kind: 'activity', activity }
+              : component
+                ? { kind: 'component', component }
+                : { kind: 'class', graph },
+        shown ?? '',
+      );
+      return places;
+    };
+    /** 図がまだ古いので、作り直してから指すカーソルの行 */
+    let cursor: number | null = null;
+    // @trace SPEC-SYNC-006
+    const point = (line: number) => {
+      cursor = line;
+      // 打っている途中の行では、前のものを指したままにする
+      if (link.getSource() !== shown || get().problem !== null) return;
+      cursor = null;
+      const selection = selectionOf(itemAt(getPlaces(), line));
+      set({ selection, isPointed: selection !== null });
+    };
+    /** 図の側を操作した。コードのカーソルは、もう指さない */
+    const leaveCode = () => {
+      cursor = null;
+      if (get().isPointed) set({ selection: null, isPointed: false });
+    };
+    /** 最後に送った強調 */
+    let sent = { base: '', chosen: 'null', lines: '[]' };
+    // @trace SPEC-SYNC-005
+    light = () => {
+      const base = link.getSource();
+      // 本文と図が合ってから送る
+      if (base !== shown) return;
+      const { selection, isPointed, problem } = get();
+      const chosen = isPointed || problem !== null ? null : selection;
+      const lines = chosen
+        ? getPlaces()
+            .filter((p) => isPlaceOf(p, chosen))
+            .flatMap((p) => p.lines)
+        : [];
+      const next = { base, chosen: JSON.stringify(chosen), lines: JSON.stringify(lines) };
+      const isSame = next.chosen === sent.chosen && next.lines === sent.lines;
+      if (isSame && (lines.length === 0 || base === sent.base)) return;
+      const reveals = lines.length > 0 && next.chosen !== sent.chosen;
+      sent = next;
+      post({ type: 'highlight', base, lines, reveals });
+    };
     const link = createLink(post, {
       onText(source) {
         clearTimeout(timer);
@@ -384,6 +460,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         }
       | { readonly ok: false; readonly reason: string };
     const commit = (planOf: (source: string) => Planned): boolean => {
+      leaveCode();
       const source = link.getSource();
       if (source !== shown) {
         // 図がまだ古い。見えていないものを変えないように、先に図を合わせる
@@ -400,6 +477,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       if (plan.edits.length === 0) return true;
       show(plan.source, plan.diagram);
       link.apply(plan.edits);
+      light();
       return true;
     };
     const run = (operation: GraphOperation) =>
@@ -482,16 +560,26 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       problem: null,
       notice: null,
       selection: null,
+      isPointed: false,
       editing: null,
       relation: 'association',
       elementKind: 'component',
       stepKind: 'action',
 
       start: link.start,
-      receive: link.receive,
-      history: (action) => post({ type: action }),
+      receive(message) {
+        if (message.type === 'cursor') point(message.line);
+        else link.receive(message);
+      },
+      history(action) {
+        leaveCode();
+        post({ type: action });
+      },
       save: () => post({ type: 'save' }),
-      select: (selection) => set({ selection, notice: null }),
+      select(selection) {
+        cursor = null;
+        set({ selection, isPointed: false, notice: null });
+      },
       edit(editing) {
         const { problem, graph, sequence, state, component, activity } = get();
         const isBlock =
@@ -713,6 +801,8 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       },
     };
   });
+  store.subscribe(() => light());
+  return store;
 }
 
 export type EditorStore = ReturnType<typeof createEditorStore>;

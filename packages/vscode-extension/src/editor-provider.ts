@@ -1,6 +1,7 @@
 import type { ExtensionToWebviewMessage, WebviewToExtensionMessage } from '@plantuml-canvas/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
+import type { CodeHighlighter } from './highlight.ts';
 
 export const VIEW_TYPE = 'plantumlCanvas.diagram';
 
@@ -26,7 +27,12 @@ async function activatePanel(panel: vscode.WebviewPanel): Promise<void> {
 
 // @trace SPEC-HIST-001 SPEC-HIST-002
 /** 1 つの文書の改行は 1 種類なので、`\n` にそろえても行と桁は変わらない。書き込むときは VS Code が戻す。 */
-function syncedDocument(document: vscode.TextDocument, panel: vscode.WebviewPanel): SyncedDocument {
+function syncedDocument(
+  document: vscode.TextDocument,
+  panel: vscode.WebviewPanel,
+  highlighter: CodeHighlighter,
+): SyncedDocument & { readonly isWriting: () => boolean } {
+  let writing = 0;
   const getText = () => document.getText().replaceAll('\r\n', '\n');
   /** 図の列が使用中のときだけ、文書の履歴に効く */
   const runHistory = async (command: 'undo' | 'redo') => {
@@ -35,6 +41,9 @@ function syncedDocument(document: vscode.TextDocument, panel: vscode.WebviewPane
   };
   return {
     getText,
+    /** 図からの書き換えの途中か。そのときも、コードのカーソルは動く */
+    isWriting: () => writing > 0,
+    highlight: (lines, reveals) => highlighter.show(document, lines, reveals),
     async replace(edits) {
       const text = getText();
       const toPosition = (offset: number) => {
@@ -51,7 +60,12 @@ function syncedDocument(document: vscode.TextDocument, panel: vscode.WebviewPane
           ),
         ),
       );
-      return vscode.workspace.applyEdit(change);
+      writing++;
+      try {
+        return await vscode.workspace.applyEdit(change);
+      } finally {
+        writing--;
+      }
     },
     undo: () => runHistory('undo'),
     redo: () => runHistory('redo'),
@@ -86,7 +100,10 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri): string {
 
 // @trace SPEC-SYNC-001
 /** 文書を図で見せるエディタ。文書そのもの（未保存の印、保存、履歴）は VS Code が持つ。 */
-export function diagramEditorProvider(extensionUri: vscode.Uri): vscode.CustomTextEditorProvider {
+export function diagramEditorProvider(
+  extensionUri: vscode.Uri,
+  highlighter: CodeHighlighter,
+): vscode.CustomTextEditorProvider {
   const media = vscode.Uri.joinPath(extensionUri, 'media');
   return {
     resolveCustomTextEditor(document, panel) {
@@ -96,22 +113,32 @@ export function diagramEditorProvider(extensionUri: vscode.Uri): vscode.CustomTe
       webview.options = { enableScripts: true, localResourceRoots: [media] };
 
       let isClosed = false;
-      const sync = createDocumentSync(
-        syncedDocument(document, panel),
-        (message: ExtensionToWebviewMessage) => {
-          // 書き換えを待つ間に閉じられることがある
-          if (!isClosed) void webview.postMessage(message);
-        },
-      );
+      const synced = syncedDocument(document, panel, highlighter);
+      const sync = createDocumentSync(synced, (message: ExtensionToWebviewMessage) => {
+        // 書き換えを待つ間に閉じられることがある
+        if (!isClosed) void webview.postMessage(message);
+      });
       const listeners = [
         webview.onDidReceiveMessage((message: WebviewToExtensionMessage) => sync.receive(message)),
         vscode.workspace.onDidChangeTextDocument((event) => {
           // 未保存の印が変わっただけでも届く
           if (event.document === document && event.contentChanges.length > 0) sync.changed();
         }),
+        // @trace SPEC-SYNC-006
+        vscode.window.onDidChangeTextEditorSelection(({ textEditor, selections, kind }) => {
+          if (textEditor.document !== document || synced.isWriting()) return;
+          // 図からの操作でもカーソルは動く。利用者がコードで動かしたときだけ伝える
+          const isByHand =
+            kind === vscode.TextEditorSelectionChangeKind.Mouse ||
+            kind === vscode.TextEditorSelectionChangeKind.Keyboard;
+          const isInCode = !panel.active && vscode.window.activeTextEditor === textEditor;
+          const [cursor] = selections;
+          if (cursor && (isByHand || isInCode)) sync.moved(cursor.active.line);
+        }),
       ];
       panel.onDidDispose(() => {
         isClosed = true;
+        highlighter.show(document, [], false);
         for (const listener of listeners) listener.dispose();
       });
       // 受け取る用意ができてから、画面を読み込む

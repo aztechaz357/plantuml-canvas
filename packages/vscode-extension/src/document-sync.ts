@@ -1,5 +1,6 @@
 import type {
   ExtensionToWebviewMessage,
+  LineSpan,
   TextEdit,
   WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
@@ -12,6 +13,8 @@ export interface SyncedDocument {
   undo(): Promise<void>;
   redo(): Promise<void>;
   save(): Promise<void>;
+  /** 行を強調する。空なら消す。`reveals` なら、見える所まで動かす */
+  highlight(lines: readonly LineSpan[], reveals: boolean): void;
 }
 
 // @trace SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-004
@@ -36,7 +39,10 @@ export function createDocumentSync(
   const handle = async (message: WebviewToExtensionMessage) => {
     if (message.type === 'ready') sendText();
     else if (message.type === 'edit') await edit(message.base, message.edits);
-    else await document[message.type]();
+    else if (message.type === 'highlight') {
+      // 本文が違えば、行がずれている。図は、新しい本文に合わせてから送り直す
+      if (document.getText() === message.base) document.highlight(message.lines, message.reveals);
+    } else await document[message.type]();
   };
   // 書き換えは時間がかかるので、前のものが終わってから次を行う
   let last = Promise.resolve();
@@ -46,6 +52,8 @@ export function createDocumentSync(
     },
     /** 文書が変わったら呼ぶ */
     changed: sendText,
+    /** 利用者がコードでカーソルを動かしたら呼ぶ */
+    moved: (line: number) => post({ type: 'cursor', line }),
   };
 }
 

@@ -304,3 +304,46 @@ test.describe('暗いテーマ', () => {
     await expect(page.locator('.tab.dirty')).toHaveCount(0);
   });
 });
+
+test.describe('長いファイル', () => {
+  test.use({
+    content: uml(
+      'class A',
+      ...Array.from({ length: 80 }, (_, i) => `' ${i}`),
+      'class B',
+      'A --> B',
+    ),
+  });
+  // @verifies SPEC-SYNC-005 SPEC-SYNC-006 SPEC-SAFE-001
+  test('ST-VSCODE-13 図で選ぶとその行を見せて強調し、カーソルを動かすと図で強調する', async ({
+    vscode,
+  }) => {
+    const { page } = vscode;
+    const line = (text: string) => codeLines(vscode).filter({ hasText: text });
+    const mark = page.locator('.monaco-editor .view-overlays .cdr[class*="TextEditorDecoration"]');
+    const selected = (id: string) => node(vscode, id).locator('.class-box.selected');
+    await vscode.waitForDiagram();
+    await line('class A').click();
+    await expect(selected('A')).toBeVisible();
+    await expect(mark).toHaveCount(0);
+    await expect(line('class B')).toHaveCount(0);
+
+    await node(vscode, 'B').locator('header').click();
+    await expect(line('class B')).toBeVisible();
+    await expect(mark).toHaveCount(1);
+    const [row, box] = [await line('class B').boundingBox(), await mark.boundingBox()];
+    expect(Math.abs((row?.y ?? 0) - (box?.y ?? 99))).toBeLessThan(3);
+
+    // カーソルは、はじめの所に残っている
+    await tabs(vscode).first().click();
+    await page.keyboard.press('ArrowLeft');
+    await expect(line('class A')).toBeVisible();
+    await expect(selected('A')).toBeVisible();
+    await expect(mark).toHaveCount(0);
+    await page.keyboard.press('Control+End');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(vscode.diagram.locator('.relation.selected')).toHaveCount(1);
+    await expect(page.locator('.tab.dirty')).toHaveCount(0);
+  });
+});
