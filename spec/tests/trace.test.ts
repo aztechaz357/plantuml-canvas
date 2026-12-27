@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  casesSpec,
   requirementsSpec,
   specification,
-  testSpec,
   traceabilityMatrix,
 } from '../tools/documents.ts';
 import { findProblems, type Group, readTags, type TraceData } from '../tools/trace.ts';
@@ -106,8 +106,8 @@ describe('UT-DOC 生成する文書の中身', () => {
   });
 
   it('テスト仕様書に、中のテストの名前を並べる', () => {
-    expect(lineOf(testSpec(data), 'UT-A |')).toContain('**計算**<br>・… を足す<br>・引く');
-    expect(lineOf(testSpec(data), '| `UT-` |')).toContain('| 2 |');
+    expect(lineOf(casesSpec(data), 'UT-A |')).toContain('**計算**<br>・… を足す<br>・引く');
+    expect(lineOf(casesSpec(data), '| `UT-` |')).toContain('| 2 |');
   });
 
   it('仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる', () => {
@@ -159,11 +159,11 @@ describe('UT-MATRIX 仕様とファイルの表', () => {
 describe('UT-TESTLINK テストの ID のリンク', () => {
   it('マトリクスのテストの ID から、テスト仕様書の行へ飛ぶ', () => {
     expect(traceabilityMatrix(data)).toContain('[UT-A](test-spec.md#ut-a)');
-    expect(testSpec(data)).toContain('| <a id="ut-a"></a>UT-A |');
+    expect(casesSpec(data)).toContain('| <a id="ut-a"></a>UT-A |');
   });
 
   it('1 つの ID を分け合うテストでは、飛び先を 1 つだけにする', () => {
-    const document = testSpec({ ...data, tests: [a, { ...a, title: '続き' }, b] });
+    const document = casesSpec({ ...data, tests: [a, { ...a, title: '続き' }, b] });
     expect(document.split('<a id="ut-a">')).toHaveLength(2);
   });
 });
