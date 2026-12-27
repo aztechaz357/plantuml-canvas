@@ -79,7 +79,11 @@ describe('SA-RELEASE 公開の仕組み', () => {
 
 // @verifies SPEC-ARCH-006
 describe('SA-IMAGES 説明の画像', () => {
-  it.each(['README.md', 'packages/vscode-extension/README.md'])('%s の画像がある', (file) => {
+  it.each([
+    'README.md',
+    'packages/vscode-extension/README.md',
+    'packages/vscode-extension/README.ja.md',
+  ])('%s の画像がある', (file) => {
     const images = [...read(file).matchAll(/docs\/images\/[\w.-]+/g)].map(([path]) => path);
     expect(images.length).toBeGreaterThan(0);
     expect(images.filter((path) => !existsSync(resolve(root, path)))).toEqual([]);

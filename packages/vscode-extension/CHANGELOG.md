@@ -1,132 +1,139 @@
-# 変更履歴
+# Changelog
+
+**English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
+
+## 0.23.0
+
+- The descriptions of the extension, its settings and its commands are now in English. They still appear in Japanese when the display language of VS Code is Japanese
+- The extension page and this changelog are now in English too, with a link to the Japanese version at the top
 
 ## 0.22.1
 
-- シーケンス図で、`&` で並べたメッセージの後に活性が始まると、まれに文どうしが重なる不具合を直しました
+- Fixed messages occasionally overlapping in sequence diagrams when an activation starts after messages placed side by side with `&`
 
 ## 0.22.0
 
-- 設定 `plantumlCanvas.theme` で、図の配色を選べるようになりました。`light` にすると、VS Code が暗いテーマでも、図だけを明るい配色で表示します。設定を変えると、開いている図もすぐに変わります
+- Choose the colors of the diagram with the new setting `plantumlCanvas.theme`. With `light`, the diagram stays light even when VS Code uses a dark theme. Open diagrams change right away
 
 ## 0.21.3
 
-- エディタ右上の「図エディタを横に開く」「コードを横に開く」のアイコンを、この拡張機能のアイコンに合わせた色と形にし、見分けやすくしました
+- The editor title buttons that open the diagram or the code to the side now have icons that match the color and shape of the extension's icon, so they are easier to spot
 
 ## 0.21.2
 
-- コンポーネント図で、まれに外の部品が囲みに重なる不具合を直しました
+- Fixed outside components occasionally overlapping a container in component diagrams
 
 ## 0.21.1
 
-- 別々の package に同じ名前のクラスがあるとき、1 つにまとめず、PlantUML と同じ数・同じ場所に表示し、線も同じクラスにつなぐようにしました
+- Classes with the same name in different packages are no longer merged into one. They appear in the same number and places as in PlantUML, and lines connect to the same classes
 
 ## 0.21.0
 
-- `class A extends B` や `implements` で書いた線を、図から消し、継承と実装の間で変えられるようになりました
-- 親のクラスを消すと、`extends` などに書いた名前も一緒に消えます
-- `interface A implements B` の線と、宣言のない親の種類を、PlantUML と同じ見た目にしました
-- `extends` などで結んだ 2 つのクラスが、別の package に分かれる操作は、PlantUML で親が 2 つ描かれるため、理由を出して断るようにしました
+- Lines written as `class A extends B` or `implements` can now be deleted in the diagram and switched between inheritance and implementation
+- Deleting a parent class also removes its name from `extends` and similar clauses
+- Lines from `interface A implements B` and the kind of undeclared parents now look the same as in PlantUML
+- An edit that would put two classes joined by `extends` or similar into different packages is now refused with a reason, because PlantUML would draw the parent twice
 
 ## 0.20.0
 
-- クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻るようになりました。ほかの種類の図で、参加者・状態・部品・処理などを足したときも同じです
-- 足したものは、名前を付け終えるか、Escape でやめたときに、コードに入ります
+- After you add a class or package and name it, a single Ctrl+Z now takes you back to before you added it. The same goes for participants, states, components, actions and other elements in the other diagrams
+- A new element is written to the code when you finish naming it or press Escape
 
 ## 0.19.0
 
-- 図でクラスや線などを選ぶと、コードのその行が強調され、見える所まで動くようになりました
-- コードでカーソルを動かすと、図のその場所が強調されるようになりました。5 種類の図のどれでも使えます
-- 暗いテーマで、図の拡大・縮小のボタンが白く表示される不具合を直しました
+- Selecting a class, line or other element in the diagram now highlights its line in the code and scrolls to it
+- Moving the cursor in the code now highlights the matching place in the diagram. This works in all five kinds of diagram
+- Fixed the zoom buttons appearing white in dark themes
 
 ## 0.18.0
 
-- クラス図の線が、間にあるクラスの後ろを通らず、よけて通るようになりました
-- 線のラベルと多重度が、クラスの箱に隠れないようになりました
-- 自分に戻る線が 2 本以上あっても、重ならないようになりました
+- Lines in class diagrams now go around the classes between them instead of passing behind
+- Line labels and multiplicities are no longer hidden by class boxes
+- Two or more lines from a class to itself no longer overlap
 
 ## 0.17.0
 
-- `enum` と `abstract class` を、図から足し、名前とメンバーを変え、消せるようになりました
-- クラスを選んで、クラス・インターフェース・抽象クラス・`enum` の種類を変えられるようになりました
+- Add, rename and delete `enum` and `abstract class`, and edit their members, in the diagram
+- Select a class to switch it between class, interface, abstract class and `enum`
 
 ## 0.16.1
 
-- コンポーネント図で、まれに中の部品が囲みの外に出る不具合を直しました
+- Fixed inner components occasionally appearing outside their container in component diagrams
 
 ## 0.16.0
 
-- 図が、VS Code の暗いテーマに合った配色になりました。テーマを切り替えると、開いている図もすぐに変わります
+- The diagram now has colors that suit dark themes. Open diagrams change as soon as you switch themes
 
 ## 0.15.1
 
-- Marketplace の説明に、使い方の画像と変更履歴を付けました
-- シーケンス図で、活性を始めるメッセージと `&` で並べたメッセージの文が、少し重なることがあるのを直しました
+- Added images showing how to use the extension and a changelog to the Marketplace page
+- Fixed the text of a message that starts an activation sometimes slightly overlapping messages placed side by side with `&` in sequence diagrams
 
 ## 0.15.0
 
-- アクティビティ図を、図から編集できるようになりました。処理・分岐・繰り返し・並行・終了を足し、文と条件を変え、枝を足し、消せます
+- Edit activity diagrams visually: add actions, branches, loops, parallel flows and ends, change text and conditions, add branches, and delete them
 
 ## 0.14.0
 
-- コンポーネント図を、図から編集できるようになりました。部品と線を足し、名前・種類・向きを変え、消せます。部品はドラッグで動かせます
+- Edit component diagrams visually: add components and lines, change their names, kinds and directions, and delete them. Drag components to move them
 
 ## 0.13.0
 
-- コンポーネント図を表示するようになりました。ユースケース図と配置図も表示します
+- Component diagrams are now shown, along with use case and deployment diagrams
 
 ## 0.12.0
 
-- アクティビティ図を表示するようになりました
+- Activity diagrams are now shown
 
 ## 0.11.0
 
-- 状態遷移図のメモを表示し、状態をドラッグで動かせるようになりました
+- Notes in state diagrams are now shown, and states can be moved by dragging
 
 ## 0.10.0
 
-- 状態遷移図を、図から編集できるようになりました
+- Edit state diagrams visually
 
 ## 0.9.0
 
-- 状態遷移図を表示するようになりました
+- State diagrams are now shown
 
 ## 0.8.0
 
-- シーケンス図の参加者とメッセージを、ドラッグで並べ替えられるようになりました
+- Reorder participants and messages in sequence diagrams by dragging
 
 ## 0.7.0
 
-- シーケンス図の参加者とメッセージを、図から足し、変え、消せるようになりました
+- Add, change and delete participants and messages in sequence diagrams visually
 
 ## 0.6.0
 
-- シーケンス図の活性・枠・メモ・囲みを表示するようになりました
+- Activations, frames, notes and boxes in sequence diagrams are now shown
 
 ## 0.5.0
 
-- シーケンス図の参加者とメッセージを表示するようになりました
+- Participants and messages in sequence diagrams are now shown
 
 ## 0.4.0
 
-- 集約・コンポジション・依存の線も、図から引き、変えられるようになりました
+- Draw and change aggregation, composition and dependency lines in the diagram
 
 ## 0.3.0
 
-- メモや `hide` が指すクラスも、図から名前を変え、消せるようになりました
+- Classes referred to by notes or `hide` can now be renamed and deleted in the diagram
 
 ## 0.2.0
 
-- クラス図のファイルを開くと、図も右に自動で開くようになりました
+- Opening a class diagram file now opens the diagram on the right automatically
 
 ## 0.1.2
 
-- 拡張機能のアイコンを付けました
+- Added an icon for the extension
 
 ## 0.1.1
 
-- `.pu`・`.iuml`・`.wsd` のファイルも図で開けるようになりました
-- 図の側の Ctrl+S で、書き換える前の内容が保存されることがあるのを直しました
+- `.pu`, `.iuml` and `.wsd` files can now be opened as diagrams
+- Fixed Ctrl+S in the diagram sometimes saving the content from before the edit
 
 ## 0.1.0
 
-- はじめての版です。クラス図を、コードと図の両方から編集できます
+- First version. Edit class diagrams both as code and visually

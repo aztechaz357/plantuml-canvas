@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 121 | 121 |
+| 実装済みの仕様 → テスト | 122 | 122 |
 | 実装済みの仕様 → 実装（制約を除く） | 115 | 115 |
-| テスト → 仕様 | 160 | 160 |
+| テスト → 仕様 | 161 | 161 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -186,6 +186,7 @@
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](specification.md#spec-vsc-005)** PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [openBeside](../../packages/vscode-extension/src/open-beside.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[ST-VSCODE-10](test-spec.md#st-vscode-10) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](specification.md#spec-vsc-006)** 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts)<br>[watchOpenedCode](../../packages/vscode-extension/src/open-beside.ts) | [ST-VSCODE-01](test-spec.md#st-vscode-01)<br>[ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[UT-AUTOOPEN](test-spec.md#ut-autoopen) | ✅ |
 | [REQ-VSC-02](requirements-spec.md#vsc) | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](specification.md#spec-vsc-007)** 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [opensAutomatically](../../packages/vscode-extension/src/auto-open.ts) | [ST-VSCODE-09](test-spec.md#st-vscode-09)<br>[UT-AUTOOPEN](test-spec.md#ut-autoopen) | ✅ |
+| [REQ-VSC-03](requirements-spec.md#vsc) | <a id="spec-vsc-008"></a>**[SPEC-VSC-008](specification.md#spec-vsc-008)** 拡張機能・設定・コマンドの説明は英語で、VS Code の表示言語が日本語なら日本語になる。説明のページと変更履歴も英語で、冒頭のリンクから日本語版へ移れる | — | [UT-LANGUAGE](test-spec.md#ut-language) | ✅ |
 
 ### ARCH — 構造と文書
 
@@ -393,6 +394,7 @@
 | [SPEC-VSC-005](#spec-vsc-005) |  | ● |  | 2 |  |
 | [SPEC-VSC-006](#spec-vsc-006) | ● | ● | 1 | 2 |  |
 | [SPEC-VSC-007](#spec-vsc-007) | ● |  | 1 | 1 |  |
+| [SPEC-VSC-008](#spec-vsc-008) |  |  | 1 |  |  |
 
 ### ARCH — 構造と文書
 

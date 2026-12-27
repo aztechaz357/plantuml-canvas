@@ -183,6 +183,7 @@
 | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007)** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-008"></a>**[SPEC-VSC-008](traceability-matrix.md#spec-vsc-008)** | 拡張機能・設定・コマンドの説明は英語で、VS Code の表示言語が日本語なら日本語になる。説明のページと変更履歴も英語で、冒頭のリンクから日本語版へ移れる | [REQ-VSC-03](requirements-spec.md#vsc) | 制約 | UT 1 | ✅ 実装済 |
 
 ## ARCH — 構造と文書
 
