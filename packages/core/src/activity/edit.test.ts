@@ -73,13 +73,13 @@ describe('UT-ACTADD 処理を足す', () => {
       '分岐を足す',
       ['  :A;'],
       add('a0', 'if'),
-      ['  :A;', '  if (新) then (はい)', '  else (いいえ)', '  endif'],
+      ['  :A;', '  if (新) then (yes)', '  else (no)', '  endif'],
     ],
     [
       '繰り返しを足す',
       [':A;'],
       add('a0', 'while'),
-      [':A;', 'while (新) is (はい)', 'endwhile (いいえ)'],
+      [':A;', 'while (新) is (yes)', 'endwhile (no)'],
     ],
     ['並行を足す', [':A;'], add('a0', 'fork'), [':A;', 'fork', '  :新;', 'fork again', 'end fork']],
     [
@@ -209,13 +209,13 @@ describe('UT-ACTBRANCH 枝を足し、消す', () => {
       'else がなければ足す',
       ['if (a) then (b)', ':A;', 'endif'],
       branch(0),
-      ['if (a) then (b)', ':A;', 'else (いいえ)', 'endif'],
+      ['if (a) then (b)', ':A;', 'else (no)', 'endif'],
     ],
     [
       'else があれば、その前に elseif を足す',
       lines,
       branch(0),
-      [...lines.slice(0, 4), 'elseif (新) then (はい)', ...lines.slice(4)],
+      [...lines.slice(0, 4), 'elseif (新) then (yes)', ...lines.slice(4)],
     ],
     [
       'case を足す',

@@ -109,7 +109,7 @@
 | <a id="spec-act-007"></a>**[SPEC-ACT-007](traceability-matrix.md#spec-act-007)** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-008"></a>**[SPEC-ACT-008](traceability-matrix.md#spec-act-008)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-act-009"></a>**[SPEC-ACT-009](traceability-matrix.md#spec-act-009)** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる。分岐と繰り返しの線の文は、表示する言語に関わらず yes と no にする | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-011"></a>**[SPEC-ACT-011](traceability-matrix.md#spec-act-011)** | 処理の文、分岐と繰り返しの条件、枝と線の文、囲みの見出しを変えられる。何行にも書いた処理の文は、行のまま残す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-012"></a>**[SPEC-ACT-012](traceability-matrix.md#spec-act-012)** | 分岐と並行に枝を足し、消せる。if に else がなければ else を、あれば elseif を足す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-013"></a>**[SPEC-ACT-013](traceability-matrix.md#spec-act-013)** | 処理と、分岐などのまとまりを消せる。中の処理・付いたメモ・上の線の文も消し、残る処理のレーンは変えない | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 2 | ✅ 実装済 |

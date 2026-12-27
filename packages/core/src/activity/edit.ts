@@ -73,8 +73,8 @@ const LOCKED = text(
 );
 
 /** 本文に書き込む、条件の答え。表示言語に関わらず同じ */
-const YES = 'はい';
-const NO = 'いいえ';
+const YES = 'yes';
+const NO = 'no';
 
 type Deep<T> = T extends object ? { -readonly [K in keyof T]: Deep<T[K]> } : T;
 type Model = Deep<Pick<ActivityIR, 'lanes' | 'body' | 'undrawn'>>;

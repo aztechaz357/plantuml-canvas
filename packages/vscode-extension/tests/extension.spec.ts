@@ -182,40 +182,49 @@ test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前�
   }).toPass({ timeout: 30_000 });
 });
 
-// @verifies SPEC-MOVE-002
-test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({
-  vscode,
-}) => {
-  const { page, diagram, saved } = vscode;
-  await vscode.waitForDiagram();
-  // 横に開いた直後は、列の幅が決まるまで図が動く
-  const at = async () => (await node(vscode, 'A').boundingBox()) ?? { x: 0, y: 0, width: 0 };
-  await expect(async () => {
-    const first = await at();
-    await page.waitForTimeout(200);
-    expect(await at()).toEqual(first);
-  }).toPass();
-  const { x, y } = await at();
-  await page.mouse.move(x + 20, y + 10);
-  await page.mouse.down();
-  await page.mouse.move(x + 60, y + 40, { steps: 5 });
-  await page.mouse.move(x + 90, y + 60, { steps: 5 });
-  await page.mouse.up();
-  await expect(codeLines(vscode).filter({ hasText: '@canvas-pos' })).toHaveCount(1);
-  await page.keyboard.press('Control+s');
-  await expect.poll(saved).toMatch(/@enduml\n' @canvas-pos A -?\d+ -?\d+\n$/);
+test.describe('幅を決めたタブ', () => {
+  // 窓が狭いと、図のタブが列の右端まで届き、空いた所をダブルクリックできない
+  test.use({
+    settings: {
+      'workbench.editor.tabSizing': 'fixed',
+      'workbench.editor.tabSizingFixedMaxWidth': 100,
+    },
+  });
+  // @verifies SPEC-MOVE-002
+  test('ST-VSCODE-05 ドラッグした位置を文書に保存し、開き直しても同じ所に出る', async ({
+    vscode,
+  }) => {
+    const { page, diagram, saved } = vscode;
+    await vscode.waitForDiagram();
+    // 横に開いた直後は、列の幅が決まるまで図が動く
+    const at = async () => (await node(vscode, 'A').boundingBox()) ?? { x: 0, y: 0, width: 0 };
+    await expect(async () => {
+      const first = await at();
+      await page.waitForTimeout(200);
+      expect(await at()).toEqual(first);
+    }).toPass();
+    const { x, y } = await at();
+    await page.mouse.move(x + 20, y + 10);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 40, { steps: 5 });
+    await page.mouse.move(x + 90, y + 60, { steps: 5 });
+    await page.mouse.up();
+    await expect(codeLines(vscode).filter({ hasText: '@canvas-pos' })).toHaveCount(1);
+    await page.keyboard.press('Control+s');
+    await expect.poll(saved).toMatch(/@enduml\n' @canvas-pos A -?\d+ -?\d+\n$/);
 
-  const placed = () => node(vscode, 'A').evaluate((e) => (e as HTMLElement).style.transform);
-  const before = await placed();
-  // タブを隠すと、図の画面は捨てられる。戻すと、文書から作り直す
-  // キーで隠すと、図の画面が応答する前に消えて、Playwright が待ち続けることがある
-  const bar = page.locator('.editor-group-container').nth(1).locator('.tabs-container');
-  const { width, height } = (await bar.boundingBox()) ?? { width: 0, height: 0 };
-  await bar.dblclick({ position: { x: width - 8, y: height / 2 } });
-  await expect(diagram.getByRole('toolbar', { name: 'Diagram tools' })).toHaveCount(0);
-  await tabs(vscode).filter({ hasText: 'Diagram: ' }).click();
-  await expect(node(vscode, 'A')).toBeVisible();
-  expect(await placed()).toBe(before);
+    const placed = () => node(vscode, 'A').evaluate((e) => (e as HTMLElement).style.transform);
+    const before = await placed();
+    // タブを隠すと、図の画面は捨てられる。戻すと、文書から作り直す
+    // キーで隠すと、図の画面が応答する前に消えて、Playwright が待ち続けることがある
+    const bar = page.locator('.editor-group-container').nth(1).locator('.tabs-container');
+    const { width, height } = (await bar.boundingBox()) ?? { width: 0, height: 0 };
+    await bar.dblclick({ position: { x: width - 8, y: height / 2 } });
+    await expect(diagram.getByRole('toolbar', { name: 'Diagram tools' })).toHaveCount(0);
+    await tabs(vscode).filter({ hasText: 'Diagram: ' }).click();
+    await expect(node(vscode, 'A')).toBeVisible();
+    expect(await placed()).toBe(before);
+  });
 });
 
 test.describe('CRLF の .plantuml', () => {

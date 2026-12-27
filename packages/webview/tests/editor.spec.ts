@@ -1306,7 +1306,7 @@ test('ST-ACT-03 処理を線の上と選んだ所の次に足し、文を変え�
   await tools(page).getByRole('combobox', { name: '足すもの' }).selectOption('繰り返し');
   await actions(page).getByRole('button', { name: '次に繰り返しを足す' }).click();
   await page.getByRole('textbox', { name: '条件' }).press('Escape');
-  const looped = added.replace(':B;', ':B;\nwhile (条件1) is (はい)\nendwhile (いいえ)');
+  const looped = added.replace(':B;', ':B;\nwhile (条件1) is (yes)\nendwhile (no)');
   await expect(code(page)).toHaveValue(looped);
 
   await step('処理 A').dblclick();
@@ -1333,7 +1333,7 @@ test('ST-ACT-04 分岐を足し、条件と枝の文を変え、枝を増やし�
   await tools(page).getByRole('button', { name: '＋ 最後に足す' }).click();
   await field.fill('在庫は？');
   await field.press('Enter');
-  const [head, other, end] = ['if (在庫は？) then (はい)', 'else (いいえ)', 'endif'];
+  const [head, other, end] = ['if (在庫は？) then (yes)', 'else (no)', 'endif'];
   await expect(code(page)).toHaveValue(uml('start', ':A;', head, other, end));
 
   await clickFlow(page, '2.label1', 2);
@@ -1346,7 +1346,7 @@ test('ST-ACT-04 分岐を足し、条件と枝の文を変え、枝を増やし�
   await actions(page).getByRole('button', { name: '枝を足す' }).click();
   await field.fill('取り寄せ');
   await field.press('Enter');
-  const middle = 'elseif (取り寄せ) then (はい)';
+  const middle = 'elseif (取り寄せ) then (yes)';
   await expect(code(page)).toHaveValue(uml('start', ':A;', head, middle, 'else (ない)', end));
   await actions(page).getByRole('button', { name: 'この枝を消す' }).click();
   await expect(code(page)).toHaveValue(uml('start', ':A;', head, 'else (ない)', end));

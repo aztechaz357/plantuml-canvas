@@ -3,9 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 const JAPANESE = /[ぁ-んァ-ヶー一-龠々＋（）「」、。]/;
 
-/** 表示言語に関わらず、本文にそのまま書き込む語 */
-const WRITTEN = /^const (?:YES|NO) = '(?:はい|いいえ)';$/m;
-
 const withoutComments = (code: string) =>
   code.replace(/\/\*[\s\S]*?\*\/|(?<![:'"`\\])\/\/.*/g, (found) => found.replace(/[^\n]/g, ' '));
 
@@ -41,10 +38,7 @@ function argumentsOf(code: string, start: number): { args: string[]; end: number
 
 /** 言語を選ばずに出している日本語と、英語と日本語のそろっていない `text(…)`。 */
 function problemsIn(source: string): string[] {
-  const code = withoutComments(source.replaceAll('\r\n', '\n')).replace(
-    new RegExp(WRITTEN, 'gm'),
-    '',
-  );
+  const code = withoutComments(source.replaceAll('\r\n', '\n'));
   const problems: string[] = [];
   let rest = '';
   let at = 0;
