@@ -29,7 +29,8 @@
 | <a id="spec-view-008"></a>**[SPEC-VIEW-008](traceability-matrix.md#spec-view-008)** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
 | <a id="spec-view-009"></a>**[SPEC-VIEW-009](traceability-matrix.md#spec-view-009)** | クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-010"></a>**[SPEC-VIEW-010](traceability-matrix.md#spec-view-010)** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
+| <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 4 | ✅ 実装済 |
+| <a id="spec-view-012"></a>**[SPEC-VIEW-012](traceability-matrix.md#spec-view-012)** | どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | [REQ-VIEW-04](requirements-spec.md#view) | 制約 | ST 2 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

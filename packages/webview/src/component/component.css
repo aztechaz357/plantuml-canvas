@@ -3,7 +3,7 @@
   box-sizing: border-box;
   width: 100%;
   height: 100%;
-  color: #1f2430;
+  color: var(--ink);
   font-size: 14px;
   text-align: center;
   white-space: pre;
@@ -19,11 +19,11 @@
 }
 
 .component-node .shape .body {
-  fill: #f0f1fe;
+  fill: var(--shape);
 }
 
 .component-node.group .shape .body {
-  fill: #fafaff;
+  fill: var(--shape-group);
 }
 
 .component-node strong {
@@ -56,7 +56,7 @@
   font-weight: 600;
   /* 線と重なっても読めるようにする */
   paint-order: stroke;
-  -webkit-text-stroke: 4px #fff;
+  -webkit-text-stroke: 4px var(--paper);
 }
 
 .component-node .caption {
@@ -73,7 +73,7 @@
   width: 12px;
   height: 12px;
   border: 1.5px solid var(--border);
-  background: #fff;
+  background: var(--paper);
   translate: -50% -50%;
 }
 
@@ -150,14 +150,14 @@
 }
 
 .component-link .head.hollow {
-  fill: #fff;
+  fill: var(--paper);
 }
 
 .component-link text {
-  fill: #1f2430;
+  fill: var(--ink);
   font-size: 13px;
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 4px;
 }
 

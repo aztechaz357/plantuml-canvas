@@ -7,7 +7,9 @@
 .mock > textarea {
   padding: 12px;
   border: 0;
-  border-right: 1px solid #d5d9e0;
+  border-right: 1px solid var(--edge);
+  color: inherit;
+  background: var(--paper);
   outline-offset: -2px;
   resize: none;
   font:

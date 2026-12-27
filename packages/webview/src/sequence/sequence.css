@@ -5,7 +5,7 @@
 }
 
 .sequence text {
-  fill: #1f2430;
+  fill: var(--ink);
   text-anchor: middle;
 }
 
@@ -15,13 +15,13 @@
 
 .sequence .participant rect,
 .sequence .icon {
-  fill: #f0f1fe;
+  fill: var(--shape);
   stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .sequence .lifeline {
-  stroke: #a9aec0;
+  stroke: var(--edge-strong);
   stroke-dasharray: 4 4;
 }
 
@@ -33,8 +33,8 @@
 
 /* 枠と囲み */
 .sequence .box rect {
-  fill: #f3f4f8;
-  stroke: #c9cdd8;
+  fill: var(--panel);
+  stroke: var(--edge);
 }
 
 .sequence .box text,
@@ -45,7 +45,7 @@
 .sequence .frame rect,
 .sequence .frame .else {
   fill: none;
-  stroke: #7d8397;
+  stroke: var(--edge-strong);
 }
 
 .sequence .frame .else {
@@ -53,8 +53,8 @@
 }
 
 .sequence .frame .tab {
-  fill: #e4e7ef;
-  stroke: #7d8397;
+  fill: var(--panel-strong);
+  stroke: var(--edge-strong);
 }
 
 .sequence .frame text,
@@ -68,33 +68,33 @@
 
 /* 活性と破棄 */
 .sequence .bar-active {
-  fill: #fff;
+  fill: var(--paper);
   stroke: var(--border);
   stroke-width: 1.5;
 }
 
 .sequence .destroy {
   fill: none;
-  stroke: #a8321a;
+  stroke: var(--danger);
   stroke-width: 2;
 }
 
 /* メモ */
 .sequence .note path {
-  fill: #fff8d8;
-  stroke: #c2ab55;
+  fill: var(--note);
+  stroke: var(--note-edge);
 }
 
 .sequence .ref path {
-  fill: #fff;
-  stroke: #7d8397;
+  fill: var(--paper);
+  stroke: var(--edge-strong);
 }
 
 /* 線や縦の線と重なっても読めるようにする */
 .sequence .message text,
 .sequence .frame text:not(.label) {
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -115,15 +115,15 @@
 }
 
 .message-head-circle {
-  fill: #fff;
+  fill: var(--paper);
 }
 
 .sequence .divider rect {
-  fill: #eceef3;
+  fill: var(--panel-strong);
 }
 
 .sequence .divider path {
-  stroke: #a9aec0;
+  stroke: var(--edge-strong);
 }
 
 .sequence .divider text {
@@ -135,14 +135,14 @@
 }
 
 .sequence .delay text {
-  fill: #5a6072;
+  fill: var(--muted);
   paint-order: stroke;
-  stroke: #fff;
+  stroke: var(--paper);
   stroke-width: 6px;
 }
 
 .editor > footer .undrawn {
-  color: #5a6072;
+  color: var(--muted);
   font-size: 13px;
 }
 
@@ -191,7 +191,7 @@
 
 .sequence .grip:hover,
 .sequence .pull .target {
-  fill: rgb(106 111 220 / 16%);
+  fill: color-mix(in srgb, var(--border) 16%, transparent);
 }
 
 .sequence .pull {
@@ -247,6 +247,6 @@
 
 .bar .hint {
   padding: 0 6px;
-  color: #5a6072;
+  color: var(--muted);
   font-size: 13px;
 }

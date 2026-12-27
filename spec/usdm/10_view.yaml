@@ -42,8 +42,11 @@ requirements:
   - id: REQ-VIEW-04
     text: VS Code の暗いテーマでも、見やすい配色で図を見られること
     reason: 明るい配色だけでは、暗いテーマの中で図だけが白く光って見えるため
-    status: planned
-    issue: 23
+    description: 色は VS Code のテーマから取らず、明暗それぞれに決めた色を使う。どのテーマでも、読みやすさを保つため。
+    status: implemented
     specs:
       - id: SPEC-VIEW-011
-        text: VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える
+        text: VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる
+      - id: SPEC-VIEW-012
+        kind: constraint
+        text: どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く

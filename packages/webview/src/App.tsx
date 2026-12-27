@@ -6,6 +6,7 @@ import { SequenceDiagram, UndrawnLines } from './sequence/SequenceDiagram.tsx';
 import { StateDiagram } from './state/StateDiagram.tsx';
 import { EditorContext, useEditor, useEditorStore } from './store/context.ts';
 import type { EditorStore } from './store/editor-store.ts';
+import './theme.css';
 
 const isTyping = ({ target }: KeyboardEvent) =>
   target instanceof HTMLElement && target.matches('input, textarea, select');
@@ -94,6 +95,8 @@ function Editor() {
   );
 }
 
+// @trace SPEC-VIEW-011
+/** 明暗の配色は `theme.css` で決める。 */
 export const App = ({ store }: { store: EditorStore }) => (
   <EditorContext value={store}>
     <Editor />
