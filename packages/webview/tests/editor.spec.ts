@@ -238,7 +238,7 @@ test('ST-VIEW-03 書きかけの間は図を残して操作を止め、直すと
 // @verifies SPEC-VIEW-009
 test('ST-VIEW-04 ほかの種類の図は、図にせず、理由を出す', async ({ page }) => {
   await code(page).fill('@startmindmap\n* A\n@endmindmap\n');
-  await expect(page.getByRole('alert')).toContainText('クラス図・シーケンス図・状態遷移図だけ');
+  await expect(page.getByRole('alert')).toContainText('状態遷移図・コンポーネント図だけ');
   await expect(tools(page).getByRole('button', { name: '＋ クラス' })).toBeDisabled();
 });
 
@@ -895,6 +895,71 @@ test('ST-ACT-02 処理とメモの文が、自分の箱からはみ出さない'
         );
       });
       return isWide ? [mark.textContent] : [];
+    }),
+  );
+  expect(problems).toEqual([]);
+});
+
+// @verifies SPEC-COMP-001 SPEC-COMP-002 SPEC-COMP-003 SPEC-COMP-004 SPEC-COMP-007 SPEC-COMP-008
+test('ST-COMP-01 コンポーネント図を表示し、本文に合わせて変え、ほかの図にも戻る', async ({
+  page,
+}) => {
+  const lines = [
+    ...['actor 客', 'package "画面" {', '[Web]', '}', 'node "サーバー" as S {', '[注文] as O'],
+    ...['database "注文 DB" as Db', 'portin http', '}', '客 --> Web', 'Web ..> http : HTTPS'],
+    ...['O "1" *-- "0..*" Db : 書く', 'http --> O', 'O -(0)- [X]', 'note right of Db : 毎晩'],
+    ...['note on link : 線のメモ', 'hide O'],
+  ];
+  await code(page).fill(uml(...lines));
+  const item = (name: string) => page.locator(`.react-flow__node[aria-label="${name}"]`);
+  for (const name of ['アクター 客', 'パッケージ 画面', 'コンポーネント Web', 'ノード サーバー'])
+    await expect(item(name)).toBeVisible();
+  await expect(item('データベース 注文 DB')).toContainText('注文 DB');
+  await expect(item('ポート http')).toContainText('http');
+  await expect(page.locator('.component-link')).toHaveCount(5);
+  await expect(page.locator('.component-link.dashed')).toHaveCount(1);
+  await expect(page.locator('.transition-label')).toHaveText(['HTTPS', '書く']);
+  await expect(page.locator('.component-link text')).toHaveText(['1', '0..*']);
+  await expect(page.locator('.state-note')).toHaveText(['毎晩', '線のメモ']);
+  await expect(page.locator('footer')).toContainText('そのほか（18 行目）');
+
+  // 本文を変えると、図も変わる。書きかけの間も消えない
+  await code(page).fill(uml(...lines, 'component "新しい'));
+  await expect(page.locator('footer')).toContainText('読めない行（19 行目）');
+  await expect(item('コンポーネント Web')).toBeVisible();
+  await code(page).fill(uml(...lines, 'component "新しい" as N'));
+  await expect(item('コンポーネント 新しい')).toBeVisible();
+
+  await code(page).fill(uml('class A'));
+  await expect(node(page, 'A')).toBeVisible();
+  await expect(page.locator('.component-node')).toHaveCount(0);
+});
+
+// @verifies SPEC-COMP-002 SPEC-COMP-005
+test('ST-COMP-02 どの種類でも、部品の文が箱からはみ出さない', async ({ page }) => {
+  const kinds = [
+    ...['component', 'usecase', 'agent', 'artifact', 'card', 'cloud', 'collections', 'database'],
+    ...['file', 'folder', 'frame', 'hexagon', 'label', 'node', 'package', 'person', 'queue'],
+    ...['process', 'action', 'rectangle', 'stack', 'storage'],
+  ];
+  const text = '長い名前の部品 WWWW\\n2 行目';
+  await code(page).fill(uml(...kinds.map((k, i) => `${k} "${text}" as x${i} <<型>>`)));
+  await expect(page.locator('.component-node')).toHaveCount(kinds.length);
+  const problems = await page.locator('.component-node').evaluateAll((all) =>
+    all.flatMap((box) => {
+      const outer = box.getBoundingClientRect();
+      const range = document.createRange();
+      const isWide = [...box.querySelectorAll('strong > div')].some((line) => {
+        range.selectNodeContents(line);
+        const inner = range.getBoundingClientRect();
+        return (
+          inner.left < outer.left ||
+          inner.right > outer.right ||
+          inner.top < outer.top - 1 ||
+          inner.bottom > outer.bottom + 1
+        );
+      });
+      return isWide ? [box.className] : [];
     }),
   );
   expect(problems).toEqual([]);

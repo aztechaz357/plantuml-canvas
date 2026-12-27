@@ -1,5 +1,7 @@
 import type { ActivityIR } from './activity/ir.ts';
 import { readActivity } from './activity/read.ts';
+import type { ComponentIR } from './component/ir.ts';
+import { readComponent } from './component/read.ts';
 import type { GraphIR } from './ir/graph.ts';
 import { splitLines } from './lines.ts';
 import { findDiagram, parse } from './parser/parse.ts';
@@ -13,7 +15,8 @@ export type Diagram =
   | { readonly kind: 'class'; readonly graph: GraphIR }
   | { readonly kind: 'sequence'; readonly sequence: SequenceIR }
   | { readonly kind: 'state'; readonly state: StateIR }
-  | { readonly kind: 'activity'; readonly activity: ActivityIR };
+  | { readonly kind: 'activity'; readonly activity: ActivityIR }
+  | { readonly kind: 'component'; readonly component: ComponentIR };
 
 /** シーケンス図には書けず、ほかの図だと分かる行 */
 const NOT_SEQUENCE =
@@ -25,23 +28,36 @@ const NOT_STATE =
 /** アクティビティ図には書けず、ほかの図だと分かる行 */
 const NOT_ACTIVITY =
   /^\s*(?:(?:participant|actor|boundary|control|entity|collections|queue|database|activate|deactivate|create|destroy|autonumber|alt|opt|loop|box|ref|class|interface|abstract|enum|annotation|usecase|component|node|cloud|folder|namespace|state|concise|robust)\s|\[|\((?:\*|[^)]{2,})\)|[^\s:|(-][^:]*-+>)/;
+/** コンポーネント図には書けず、ほかの図だと分かる行 */
+const NOT_COMPONENT =
+  /^\s*(?:(?:participant|activate|deactivate|create|destroy|autonumber|alt|opt|loop|par|group|box|ref|class|abstract|enum|annotation|namespace|state|partition|concise|robust)\s|(?:start|stop)\s*$|\[\*\]|\(\*|:.*;\s*$|(?:interface|entity)\s.*\{)|-+>\s*\[\*\]/;
 /** 古い書き方のアクティビティ図 */
 const OLD_ACTIVITY = /^\s*\(\*(?:top)?\)|-+(?:\w+-*)?>\s*(?:\[[^\]]*\]\s*)?\(\*/;
 const OLD_MESSAGE =
   '古い書き方のアクティビティ図には対応していません。start と「:処理;」の書き方に直すと、図になります';
 
-// @trace SPEC-SEQ-001 SPEC-STATE-001 SPEC-ACT-001
+// @trace SPEC-SEQ-001 SPEC-STATE-001 SPEC-ACT-001 SPEC-COMP-001
 /** 図の種類を見分けて読む。 */
 export function readDiagram(source: string): Diagram {
   const graph = parse(source);
   const [problem] = graph.problems.filter((p) => p.diagram);
   const isDeclared = graph.nodes.some((n) => n.declarations.length > 0);
-  if (!problem && isDeclared) return { kind: 'class', graph };
   const all = splitLines(source);
   const { diagram, others } = findDiagram(source, all);
   const lines = all.filter(
     (l) => l.start >= diagram.start && l.start < diagram.end && !others.has(l),
   );
+  const { hasComponent, unknown: notComponent, ...component } = readComponent(lines);
+  // ほかの図とも読める宣言や線しかなければ、すべての行が読めて、クラス図には書けない部品があるときだけ
+  const isComponent = hasComponent
+    ? !notComponent.some((l) => NOT_COMPONENT.test(l.text))
+    : !isDeclared &&
+      notComponent.length === 0 &&
+      component.elements.some((e) => !/^(?:interface|entity|package)$/.test(e.kind));
+  // PlantUML は、シーケンス図として読めれば、シーケンス図とみなす
+  if (isComponent && readSequence(lines).unknown.length > 0)
+    return { kind: 'component', component };
+  if (!problem && isDeclared) return { kind: 'class', graph };
   const { hasActivity, unknown: notActivity, ...activity } = readActivity(lines);
   if (
     hasActivity &&

@@ -21,7 +21,7 @@ describe('UT-STATEKIND 図の見分け', () => {
   test.each([
     ['state', 'state A'],
     ['state', '[*] --> A'],
-    ['state', 'A --> [H]'],
+    ['state', 'state A\nA --> [H]'],
     ['state', 'state A\nA -> B'],
     ['state', 'left to right direction\nstate A'],
     ['state', 'json J {\n"a":1\n}\nstate A'],

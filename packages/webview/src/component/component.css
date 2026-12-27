@@ -1,0 +1,150 @@
+.component-node {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  color: #1f2430;
+  font-size: 14px;
+  text-align: center;
+  white-space: pre;
+}
+
+.component-node .shape {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.component-node .shape .body {
+  fill: #f0f1fe;
+}
+
+.component-node.group .shape .body {
+  fill: #fafaff;
+}
+
+.component-node strong {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  font-weight: 600;
+}
+
+.component-node.group strong {
+  height: auto;
+  /* 線は真ん中を通りやすい */
+  text-align: left;
+}
+
+/* 絵の下に名前を書くもの */
+.component-node .figure {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+}
+
+.component-node .caption,
+.component-node .port-name {
+  position: absolute;
+  font-weight: 600;
+  /* 線と重なっても読めるようにする */
+  paint-order: stroke;
+  -webkit-text-stroke: 4px #fff;
+}
+
+.component-node .caption {
+  left: 50%;
+  translate: -50% 0;
+}
+
+/* ポート。名前は、出入りする線を避けて囲みの外に書く */
+.component-node .port {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  translate: -50% -50%;
+}
+
+.component-node .port-name {
+  bottom: calc(50% + 7px);
+  left: calc(50% + 10px);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.component-node .port-name.exit:not(.sideways) {
+  top: calc(50% + 7px);
+  bottom: auto;
+}
+
+.component-node .port-name.sideways {
+  right: calc(50% + 8px);
+  bottom: calc(50% + 3px);
+  left: auto;
+}
+
+.component-node .port-name.exit.sideways {
+  right: auto;
+  bottom: calc(50% + 3px);
+  left: calc(50% + 8px);
+}
+
+.component-node .divider {
+  height: 18px;
+  /* 行の中央に引く */
+  background: linear-gradient(var(--border), var(--border)) center / 100% 1px no-repeat;
+}
+
+.component-node .react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 線 */
+.component-link .react-flow__edge-path {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.component-link.dashed .react-flow__edge-path {
+  stroke-dasharray: 6 5;
+}
+
+.component-link.thick .react-flow__edge-path {
+  stroke-width: 3;
+}
+
+.component-link .head {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.component-link .head.filled {
+  fill: var(--line);
+  stroke: none;
+}
+
+.component-link .head.hollow {
+  fill: #fff;
+}
+
+.component-link text {
+  fill: #1f2430;
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4px;
+}

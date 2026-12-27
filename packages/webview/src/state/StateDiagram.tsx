@@ -4,7 +4,6 @@ import {
   STATE_LINE,
   STATE_PADDING,
   type StateNode,
-  type StateNote,
   type Transition,
 } from '@plantuml-canvas/core';
 import {
@@ -35,6 +34,7 @@ import { LabelField } from '../diagram/LabelField.tsx';
 import { useEditor, useEditorStore } from '../store/context.ts';
 import type { EditorState, Selection } from '../store/editor-store.ts';
 import '../diagram/diagram.css';
+import { Lines, NoteBox, NoteEdge, type NoteFlowEdge, type NoteFlowNode } from './NoteBox.tsx';
 import { KIND_NAMES, nameOf } from './names.ts';
 import { type StatePath, statePath } from './route.ts';
 import { StateBar, StateTools } from './StateBar.tsx';
@@ -55,16 +55,10 @@ type StateData = {
   readonly isSelected: boolean;
 };
 type StateFlowNode = Node<StateData, 'state'>;
-type NoteFlowNode = Node<{ note: StateNote }, 'note'>;
-type NoteFlowEdge = Edge<{ path: string }, 'note'>;
 type TransitionFlowEdge = Edge<
   { transition: Transition; route: StatePath; isSelected: boolean },
   'transition'
 >;
-
-const Lines = ({ lines }: { lines: readonly string[] }) =>
-  // 同じ文の行があり、順番も変わらないので、番号を鍵にする
-  lines.map((line, i) => <div key={i}>{line}</div>);
 
 // @trace SPEC-STATE-005
 /** 名前を書く箱ではない、印だけの状態 */
@@ -215,23 +209,6 @@ function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
     </>
   );
 }
-
-// @trace SPEC-STATE-009
-function NoteBox({ data: { note } }: NodeProps<NoteFlowNode>) {
-  return (
-    <div className="state-note" style={{ lineHeight: `${STATE_LINE}px` }}>
-      <Lines lines={note.text} />
-      <Handle type="source" position={Position.Top} isConnectable={false} />
-    </div>
-  );
-}
-
-const NoteEdge = ({ data }: EdgeProps<NoteFlowEdge>) =>
-  data && (
-    <g className="note-line">
-      <BaseEdge path={data.path} />
-    </g>
-  );
 
 const nodeTypes: NodeTypes = { state: StateBox, note: NoteBox };
 const edgeTypes: EdgeTypes = { transition: TransitionEdge, note: NoteEdge };

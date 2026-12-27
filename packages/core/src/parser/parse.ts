@@ -38,7 +38,8 @@ const NAMESPACE = 'namespace の中は、図からは変えられません';
 const NESTED = '2 階層目以降の package は、図からは変えられません';
 
 const MAX_LINE = 5000;
-const OTHER_KIND = '表示できるのは、クラス図・シーケンス図・状態遷移図だけです';
+const OTHER_KIND =
+  '表示できるのは、クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図だけです';
 
 type Container = {
   readonly kind: 'package' | 'namespace' | 'transparent';

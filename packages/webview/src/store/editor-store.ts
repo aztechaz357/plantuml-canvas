@@ -1,6 +1,8 @@
 import {
   type ActivityIR,
   type ActivityLayout,
+  type ComponentIR,
+  type ComponentLayout,
   type Diagram,
   type ExtensionToWebviewMessage,
   type GraphIR,
@@ -8,6 +10,7 @@ import {
   isNamedKind,
   type Layout,
   layoutActivity,
+  layoutComponent,
   layoutGraph,
   layoutSequence,
   layoutState,
@@ -65,6 +68,8 @@ export interface EditorState {
   readonly state: (StateIR & { readonly layout: StateLayout }) | null;
   /** アクティビティ図なら、その中身。`graph` は空になる */
   readonly activity: (ActivityIR & { readonly layout: ActivityLayout }) | null;
+  /** コンポーネント図なら、その中身。`graph` は空になる */
+  readonly component: (ComponentIR & { readonly layout: ComponentLayout }) | null;
   /** 本文が書きかけで、図から変えられない理由 */
   readonly problem: string | null;
   /** 操作を断った理由など */
@@ -218,7 +223,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), sequence, problem: null },
-          ...{ state: null, activity: null },
+          ...{ state: null, activity: null, component: null },
           selection: prunePart(selection, before, sequence),
           editing: prunePart(editing, before, sequence),
         });
@@ -229,7 +234,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         const state = { ...diagram.state, layout: layoutState(diagram.state, measure) };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), state, problem: null },
-          ...{ sequence: null, activity: null },
+          ...{ sequence: null, activity: null, component: null },
           selection: pruneStatePart(selection, before, state),
           editing: pruneStatePart(editing, before, state),
         });
@@ -242,7 +247,18 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         };
         set({
           ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), activity, problem: null },
-          ...{ sequence: null, state: null, selection: null, editing: null },
+          ...{ sequence: null, state: null, component: null, selection: null, editing: null },
+        });
+        return;
+      }
+      if (diagram.kind === 'component') {
+        const component = {
+          ...diagram.component,
+          layout: layoutComponent(diagram.component, measure),
+        };
+        set({
+          ...{ isReady: true, graph: EMPTY, layout: layoutOf(EMPTY), component, problem: null },
+          ...{ sequence: null, state: null, activity: null, selection: null, editing: null },
         });
         return;
       }
@@ -250,13 +266,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       const [first] = graph.problems;
       const problem = first ? `${first.line + 1} 行目: ${first.message}` : null;
       // 書きかけの間は、直前の図を残す
-      const { sequence, state, activity } = get();
-      if (problem && (get().graph.nodes.length > 0 || sequence || state || activity))
+      const { graph: before, sequence, state, activity, component } = get();
+      if (problem && (before.nodes.length > 0 || sequence || state || activity || component))
         set({ isReady: true, problem });
       else
         set(({ selection, editing }) => ({
           ...{ isReady: true, graph, problem, layout: layoutOf(graph), sequence: null },
-          ...{ state: null, activity: null },
+          ...{ state: null, activity: null, component: null },
           selection: pruneSelection(selection, graph),
           editing: pruneEditing(editing, graph),
         }));
@@ -353,6 +369,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       sequence: null,
       state: null,
       activity: null,
+      component: null,
       problem: null,
       notice: null,
       selection: null,
