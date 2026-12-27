@@ -559,7 +559,7 @@ class Arranger {
           if (p[along] < (row[i] as Point)[along]) turned++;
         });
     }
-    // dagre は、まれに順番の指定を守らず、囲みに外の部品を重ねる
+    // dagre は、まれに順番の指定を守らず、囲みに外の部品を重ねたり、中の部品を囲みの外に置いたりする
     const wrong = this.orders.filter(({ left, right }) => {
       const [a, b] = [this.g.node(left) as Point, this.g.node(right) as Point];
       return a[along] < b[along] === this.isMirrored;
@@ -572,12 +572,23 @@ class Arranger {
           !this.outsideOf(id).includes(group) && holdsPoint(box, centerOf(this.boxOf(`e:${id}`))),
       );
     });
+    const strays = [...this.groups].flatMap((group) => {
+      const box = this.boxOf(`e:${group}`);
+      return (this.children.get(group) ?? []).filter(
+        ({ id }) => !holdsPoint(box, centerOf(this.boxOf(`e:${id}`))),
+      );
+    });
     // 書いた順と逆に並んだ組が半分までなら、気にしない
     const apart = [...this.rows].filter(([key, up]) => {
       const [a, b] = [this.g.node(key) as Point, this.g.node(up) as Point];
       return Math.abs(a[across] - b[across]) > 1;
     });
-    return [met.length, apart.length + wrong.length, this.crossings, turned * 2 > all ? 1 : 0];
+    return [
+      met.length + strays.length,
+      apart.length + wrong.length,
+      this.crossings,
+      turned * 2 > all ? 1 : 0,
+    ];
   }
 
   /** 線どうしが交わる数。多すぎれば数えない */
@@ -656,9 +667,28 @@ class Arranger {
     return boxes;
   }
 
+  /** 中のものが外に出ていれば、囲みを広げる。 */
+  cover(group: ComponentElement, box: LayoutBox, inside: readonly LayoutBox[]): LayoutBox {
+    const [right, bottom] = [box.x + box.width, box.y + box.height];
+    const lefts = inside.map((b) => b.x).filter((at) => at < box.x);
+    const tops = inside.map((b) => b.y).filter((at) => at < box.y);
+    const rights = inside.map((b) => b.x + b.width).filter((at) => at > right);
+    const bottoms = inside.map((b) => b.y + b.height).filter((at) => at > bottom);
+    const x = Math.min(box.x, ...lefts.map((at) => at - NESTED_GAP));
+    const y = Math.min(box.y, ...tops.map((at) => at - headHeight(group)));
+    const far = Math.max(right, ...rights.map((at) => at + NESTED_GAP));
+    const low = Math.max(bottom, ...bottoms.map((at) => at + GROUP_GAP));
+    return { x, y, width: far - x, height: low - y };
+  }
+
   /** 囲みの上下の余白を詰める。ポートは後で縁に寄せるので、ほかに部品があれば数えない */
-  fit(group: ComponentElement, box: LayoutBox, boxes: ReadonlyMap<string, LayoutBox>): LayoutBox {
+  fit(group: ComponentElement, own: LayoutBox, boxes: ReadonlyMap<string, LayoutBox>): LayoutBox {
     const children = this.children.get(group.id) ?? [];
+    const box = this.cover(
+      group,
+      own,
+      children.flatMap((c) => boxes.get(c.id) ?? []),
+    );
     const solid = children.filter((c) => !this.isPort(c.id));
     const inside = [
       ...(solid.length > 0 ? solid : children).flatMap((c) => boxes.get(c.id) ?? []),
