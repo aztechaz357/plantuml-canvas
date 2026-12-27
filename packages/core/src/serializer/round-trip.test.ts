@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { GraphIR } from '../ir/graph.ts';
 import { parse } from '../parser/parse.ts';
-import { diagram, fresh, pick } from '../testing/random-diagram.ts';
+import { diagram, fresh, KINDS, pick } from '../testing/random-diagram.ts';
 import type { GraphOperation } from './operation.ts';
 import { planEdit } from './plan-edit.ts';
 
@@ -29,6 +29,13 @@ describe('UT-ROUNDTRIP 操作と逆の操作', () => {
           there({ kind: 'renameNode', nodeId: node.id, name: added }, () => ({
             ...{ kind: 'renameNode', nodeId: added, name: node.id },
           }));
+          // `abstract A` は `abstract class A` に戻り、宣言のないクラスには宣言が残る
+          const nodeKind = pick(KINDS, n);
+          const { kind, keyword, declarations } = node;
+          if (nodeKind && kind !== 'other' && keyword !== 'abstract' && declarations.length > 0)
+            there({ kind: 'setNodeKind', nodeId: node.id, nodeKind }, () => ({
+              ...{ kind: 'setNodeKind', nodeId: node.id, nodeKind: kind },
+            }));
           there(
             { kind: 'connect', from: node.id, to: other, relation: 'association' },
             (after) => ({

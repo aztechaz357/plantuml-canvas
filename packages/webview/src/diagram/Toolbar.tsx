@@ -1,8 +1,9 @@
 import type { RelationKind } from '@plantuml-canvas/core';
 import { useEditor } from '../store/context.ts';
+import { CLASS_KINDS } from './class-kinds.ts';
 import { RELATIONS } from './SelectionBar.tsx';
 
-// @trace SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-010
+// @trace SPEC-EDIT-001 SPEC-EDIT-004 SPEC-EDIT-010 SPEC-EDIT-011
 /** 足すものと、図全体への操作。何を選んでも変わらない。 */
 export function Toolbar() {
   const addNode = useEditor((s) => s.addNode);
@@ -14,12 +15,11 @@ export function Toolbar() {
   const hasPositions = useEditor((s) => s.graph.positions.length > 0);
   return (
     <div role="toolbar" aria-label="図への操作" className="bar">
-      <button type="button" disabled={isStopped} onClick={() => addNode('class')}>
-        ＋ クラス
-      </button>
-      <button type="button" disabled={isStopped} onClick={() => addNode('interface')}>
-        ＋ インターフェース
-      </button>
+      {CLASS_KINDS.map(([kind, label]) => (
+        <button key={kind} type="button" disabled={isStopped} onClick={() => addNode(kind)}>
+          ＋ {label}
+        </button>
+      ))}
       <button type="button" disabled={isStopped} onClick={() => addPackage([])}>
         ＋ package
       </button>

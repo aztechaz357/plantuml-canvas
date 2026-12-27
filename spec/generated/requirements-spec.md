@@ -12,7 +12,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [VIEW — 図の表示](#view) | 4 | 12 | 実装済 |
-| [EDIT — 図からの編集](#edit) | 9 | 13 | 一部は計画（2 件の要求） |
+| [EDIT — 図からの編集](#edit) | 9 | 13 | 一部は計画（1 件の要求） |
 | [SEQ — シーケンス図](#seq) | 4 | 18 | 実装済 |
 | [STATE — 状態遷移図](#state) | 3 | 14 | 実装済 |
 | [ACT — アクティビティ図](#act) | 2 | 13 | 実装済 |
@@ -39,7 +39,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-VIEW-001](specification.md#spec-view-001) | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する |  |
 | 仕様 | [SPEC-VIEW-002](specification.md#spec-view-002) | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する |  |
 | 仕様 | [SPEC-VIEW-003](specification.md#spec-view-003) | package を、中のクラスを囲む枠で表示する |  |
-| 仕様 | [SPEC-VIEW-004](specification.md#spec-view-004) | enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す |  |
+| 仕様 | [SPEC-VIEW-004](specification.md#spec-view-004) | entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す |  |
 | 仕様 | [SPEC-VIEW-005](specification.md#spec-view-005) | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない |  |
 | 仕様 | [SPEC-VIEW-006](specification.md#spec-view-006) | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない |  |
 
@@ -143,9 +143,9 @@ PlantUML の本文を読み、クラス図として見せる。
 
 | 区分 | ID | 内容 | 状態 |
 |---|---|---|---|
-| **要求** | **REQ-EDIT-08** | **enum と abstract class も、図から編集できること** | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
+| **要求** | **REQ-EDIT-08** | **enum と abstract class も、図から編集できること** | ✅ 実装済 |
 | 理由 |  | クラス図ではよく使うのに、今は表示しかできないため |  |
-| 仕様 | [SPEC-EDIT-011](specification.md#spec-edit-011) | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる |  |
+| 仕様 | [SPEC-EDIT-011](specification.md#spec-edit-011) | enum と abstract class を足し、名前とメンバーを変えられる。クラスを選んで、クラス・インターフェース・抽象クラス・enum の種類を変えると、宣言の種類を表す語だけが変わる |  |
 
 ### REQ-EDIT-09 extends・implements で書いた線も、図から変え、消せること
 

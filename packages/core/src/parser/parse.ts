@@ -277,6 +277,7 @@ class Reader {
     draft.isInNamespace ||= isInNamespace;
     draft.members.push(...members);
     draft.declarations.push({
+      keyword: rangeOf(match, 'keyword', line.start) as Range,
       labelRange: second === undefined ? null : rangeOf(match, labelGroup, line.start),
       ...{ range, headEnd: line.end, body: place, packageId },
     });
@@ -427,8 +428,8 @@ function lockOf({ kind, declarations, isInNamespace }: Draft, packages: Reader['
     return '同じ名前のクラスが、いくつもの場所に書いてあるので変えられません';
   const packageId = declarations[0]?.packageId;
   if (packageId && packages.get(packageId)?.parent != null) return NESTED;
-  if (kind !== 'class' && kind !== 'interface')
-    return '図から変えられるのは、class と interface だけです';
+  if (kind === 'other')
+    return '図から変えられるのは、class・interface・abstract class・enum だけです';
   return null;
 }
 

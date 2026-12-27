@@ -1,3 +1,4 @@
+import type { EditableKind, GraphNode } from '../ir/graph.ts';
 import { encodeName, nameProblem } from '../names.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
@@ -16,10 +17,12 @@ export function newName({ graph }: Context, written: string): string {
   return name;
 }
 
-// @trace SPEC-EDIT-001
+const keywordOf = (kind: EditableKind) => (kind === 'abstract' ? 'abstract class' : kind);
+
+// @trace SPEC-EDIT-001 SPEC-EDIT-011
 export function planAddNode(ctx: Context, op: Operation<'addNode'>): TextEdit[] {
   const name = newName(ctx, op.name);
-  const line = `${op.nodeKind} ${encodeName(name)}`;
+  const line = `${keywordOf(op.nodeKind)} ${encodeName(name)}`;
   const edits: TextEdit[] = [];
   if (op.packageId != null) {
     const { open, close } = ctx.package(op.packageId);
@@ -65,6 +68,25 @@ function renameTargets({ graph }: Context, nodeId: string, name: string): TextEd
   });
 }
 
+/** 線などにだけ現れるクラスの宣言を、その文の次に足す。 */
+function declareNode({ graph, source, eol }: Context, node: GraphNode, lines: readonly string[]) {
+  const first = graph.statements.find((s) => s.mentions.some((m) => m.nodeId === node.id));
+  if (!first) return refuse(`${node.id} が本文にありません`);
+  const indent = indentAt(source, first.range.start);
+  return insertAt(first.range.end, lines.map((l) => eol + indent + l).join(''));
+}
+
+// @trace SPEC-EDIT-011
+/** 宣言の、種類を表す語だけを書き換える。 */
+export function planSetNodeKind(ctx: Context, op: Operation<'setNodeKind'>): TextEdit[] {
+  const node = ctx.editableNode(op.nodeId);
+  if (node.kind === op.nodeKind) return [];
+  const insert = keywordOf(op.nodeKind);
+  if (node.declarations.length === 0)
+    return [declareNode(ctx, node, [`${insert} ${encodeName(node.id)}`])];
+  return node.declarations.map(({ keyword }) => ({ range: keyword, insert }));
+}
+
 // @trace SPEC-SAFE-004
 function memberText(written: string): string {
   const text = written.trim();
@@ -80,14 +102,8 @@ export function planAddMember(ctx: Context, op: Operation<'addMember'>): TextEdi
   const { source, eol } = ctx;
   const target =
     node.declarations.find((d) => d.body.kind === 'block') ?? node.declarations.at(-1) ?? null;
-  if (!target) {
-    // 線などにだけ現れるクラスには、その文の次に宣言を足す
-    const first = ctx.graph.statements.find((s) => s.mentions.some((m) => m.nodeId === node.id));
-    if (!first) return refuse(`${node.id} が本文にありません`);
-    const indent = indentAt(source, first.range.start);
-    const lines = [`class ${encodeName(node.id)} {`, `  ${text}`, '}'];
-    return [insertAt(first.range.end, lines.map((l) => eol + indent + l).join(''))];
-  }
+  if (!target)
+    return [declareNode(ctx, node, [`class ${encodeName(node.id)} {`, `  ${text}`, '}'])];
   const { body, range, headEnd } = target;
   const open = { start: range.start, end: headEnd };
   if (body.kind === 'block') return [ctx.insertInside(open, body.closeLine, [text])];

@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 279 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 53 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 284 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 54 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -49,6 +49,7 @@
 | <a id="ut-docsync"></a>UT-DOCSYNC | **文書の側のやり取り**<br>・準備ができたと言われたら、今の本文を送る<br>・書き換えて、最後に最新の本文を付けて返事をする<br>・書き換える前の本文が今と違えば、書き換えずに断る<br>・書き換えに失敗しても必ず返事をし、次の操作も行う<br>・続けて届いた操作は、前のものが終わってから順に行う<br>・図の画面とつなぐと、どう行き違っても同じ本文に落ち着き、ループしない<br>・文字の位置を、行と桁にする | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)<br>[SPEC-SYNC-004](traceability-matrix.md#spec-sync-004) | [document-sync.test.ts](../../packages/vscode-extension/src/document-sync.test.ts) |
 | <a id="ut-draft"></a>UT-DRAFT | **書きかけの本文**<br>・… でも止まらない<br>・閉じていない { を知らせる<br>・長い行でも、すぐに終わる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007)<br>[SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | <a id="ut-edgepath"></a>UT-EDGEPATH | **線の道筋**<br>・箱の辺どうしを、まっすぐ結ぶ<br>・ずらした線は重ならず、箱の辺から出る<br>・自分に戻る線は、箱の外を回る<br>・重なった箱でも、数でない値を作らない | [SPEC-MOVE-004](traceability-matrix.md#spec-move-004) | [edge-path.test.ts](../../packages/webview/src/diagram/edge-path.test.ts) |
+| <a id="ut-editkind"></a>UT-EDITKIND | **enum と abstract class の書き換え**<br>・… を足す<br>・enum の名前と値、abstract class の名前とメンバーを変える<br>・種類を変えると、種類を表す語だけが変わる<br>・何か所にも宣言があれば、すべて変え、宣言がなければ足す<br>・entity などは、理由を出して断る | [SPEC-EDIT-011](traceability-matrix.md#spec-edit-011) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | <a id="ut-editmember"></a>UT-EDITMEMBER | **メンバーの書き換え**<br>・… に足す<br>・変える・消す<br>・A : +x にだけ現れるクラスは、メンバーを消しても残す<br>・クラスを閉じてしまう文字や、コメントになる文字は断る | [SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | <a id="ut-editmessage"></a>UT-EDITMESSAGE | **メッセージの書き換え**<br>・値を変えて繰り返す確認<br>・… の矢印を … にすると …<br>・… と断る<br>・改行の種類を保つ | [SPEC-SEQ-013](traceability-matrix.md#spec-seq-013)<br>[SPEC-SEQ-014](traceability-matrix.md#spec-seq-014)<br>[SPEC-SEQ-015](traceability-matrix.md#spec-seq-015)<br>[SPEC-SEQ-016](traceability-matrix.md#spec-seq-016) | [edit.test.ts](../../packages/core/src/sequence/edit.test.ts) |
 | <a id="ut-editnode"></a>UT-EDITNODE | **クラスの書き換え**<br>・最後の文の次に足す<br>・package の中に、字下げをそろえて足す<br>・座標と一緒に足す<br>・同じ名前・空の名前・引用符は断る<br>・名前を、書いてあるすべての場所で変える<br>・別名があれば、表示名だけを変える<br>・図にしない行が指していれば、行番号を出して断る | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
@@ -64,7 +65,7 @@
 | <a id="ut-matrix"></a>UT-MATRIX | **仕様とファイルの表**<br>・仕様とファイルの交わる所に数を書く<br>・ほかのグループのファイルを、列に出さない<br>・同じ名前のファイルは、場所まで書く | [SPEC-ARCH-004](traceability-matrix.md#spec-arch-004) | [trace.test.ts](../../spec/tests/trace.test.ts) |
 | <a id="ut-mock"></a>UT-MOCK | **文書の側の代わり**<br>・ready に本文を返し、書き換えたら本文と返事を送る<br>・書き換える前の本文が違えば断る<br>・元に戻し、やり直す | [SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [mock-host.test.ts](../../packages/webview/src/mock/mock-host.test.ts) |
 | <a id="ut-move"></a>UT-MOVE | **位置の書き換え**<br>・ファイルの末尾に足し、次からは書き換える<br>・表示だけのノードも動かせる<br>・@enduml がなければ、文は座標より前に足す | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
-| <a id="ut-node"></a>UT-NODE | **クラスの読み取り**<br>・class と interface を、メンバーと一緒に読む<br>・値を変えて繰り返す確認<br>・線や Foo : +x にだけ現れるクラスも読む<br>・extends と implements を、線として読む<br>・enum と abstract は、表示だけにする | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
+| <a id="ut-node"></a>UT-NODE | **クラスの読み取り**<br>・class と interface を、メンバーと一緒に読む<br>・値を変えて繰り返す確認<br>・線や Foo : +x にだけ現れるクラスも読む<br>・extends と implements を、線として読む<br>・種類を見分け、class・interface・abstract class・enum のほかは表示だけにする | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | <a id="ut-nodesize"></a>UT-NODESIZE | **箱の大きさ**<br>・いちばん長い文字に合わせて広がる<br>・メンバーと、種類の行の分だけ高くなる | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [node-size.test.ts](../../packages/webview/src/diagram/node-size.test.ts) |
 | <a id="ut-package"></a>UT-PACKAGE | **package の読み取り**<br>・中のクラスと、名前を読む<br>・2 階層目と namespace は、表示だけにする<br>・together の中のクラスも読む | [SPEC-VIEW-003](traceability-matrix.md#spec-view-003)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | <a id="ut-page"></a>UT-PAGE | **サイトのページ**<br>・…へのリンクを、正しい所へ向ける<br>・見出しを目次にし、図を描き、今のページに印を付ける<br>・どのページの上の並びからも、カバレッジを開ける | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../spec/tests/pages.test.ts) |
@@ -120,6 +121,7 @@
 | <a id="st-edit-04"></a>ST-EDIT-04 | 断られた名前は、理由を出して欄を残す | [SPEC-SAFE-004](traceability-matrix.md#spec-safe-004) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-05"></a>ST-EDIT-05 | キーボードだけで、選んで名前を変え、消す | [SPEC-EDIT-008](traceability-matrix.md#spec-edit-008) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-06"></a>ST-EDIT-06 | 6 種類の線を選んで引き、ほかの種類に変える | [SPEC-EDIT-010](traceability-matrix.md#spec-edit-010)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-edit-07"></a>ST-EDIT-07 | enum と抽象クラスを足し、値を変え、種類を変えて、元に戻す | [SPEC-EDIT-011](traceability-matrix.md#spec-edit-011)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-move-01"></a>ST-MOVE-01 | ドラッグした位置が本文に入り、Ctrl+Z で戻る | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-move-02"></a>ST-MOVE-02 | package を動かすと、中のクラスも一緒に動く | [SPEC-MOVE-003](traceability-matrix.md#spec-move-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-save-01"></a>ST-SAVE-01 | Ctrl+S は、VS Code に直接は渡さず、書き換えと同じ順番の列に並べる | [SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |

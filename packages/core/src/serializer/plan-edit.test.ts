@@ -165,6 +165,68 @@ describe('UT-EDITMEMBER メンバーの書き換え', () => {
   });
 });
 
+// @verifies SPEC-EDIT-011
+describe('UT-EDITKIND enum と abstract class の書き換え', () => {
+  const setKind = (nodeKind: 'class' | 'interface' | 'abstract' | 'enum', nodeId = 'A') =>
+    ({ kind: 'setNodeKind', nodeId, nodeKind }) as const;
+
+  it.each([
+    ['class', 'class X'],
+    ['interface', 'interface X'],
+    ['abstract', 'abstract class X'],
+    ['enum', 'enum X'],
+  ] as const)('%s を足す', (nodeKind, line) => {
+    const op = { kind: 'addNode', name: 'X', nodeKind } as const;
+    expect(edit(uml('class A'), op)).toBe(uml('class A', line));
+  });
+
+  it('enum の名前と値、abstract class の名前とメンバーを変える', () => {
+    const real = uml('enum A {', '  RED', '}', 'abstract  class B <<x>>', 'B --> A');
+    expect(edit(real, { kind: 'addMember', nodeId: 'A', text: 'BLUE' })).toBe(
+      real.replace('  RED\n', '  RED\n  BLUE\n'),
+    );
+    expect(edit(real, { kind: 'editMember', nodeId: 'A', memberId: 'A#0', text: 'GREEN' })).toBe(
+      real.replace('RED', 'GREEN'),
+    );
+    expect(edit(real, { kind: 'removeMember', nodeId: 'A', memberId: 'A#0' })).toBe(
+      real.replace('  RED\n', ''),
+    );
+    expect(edit(real, { kind: 'renameNode', nodeId: 'A', name: '色' })).toBe(
+      real.replaceAll('A', '色'),
+    );
+    expect(edit(real, { kind: 'renameNode', nodeId: 'B', name: 'Base' })).toBe(
+      real.replaceAll('B', 'Base'),
+    );
+    expect(edit(real, { kind: 'addMember', nodeId: 'B', text: '{abstract} +run()' })).toBe(
+      real.replace('<<x>>', '<<x>> {\n  {abstract} +run()\n}'),
+    );
+    expect(edit(real, remove(['A']))).toBe(uml('abstract  class B <<x>>'));
+  });
+
+  it('種類を変えると、種類を表す語だけが変わる', () => {
+    const body = (keyword: string) =>
+      uml(`  +${keyword} "表示 名" as A<T> <<x>> #pink extends B {`, "    ' class", '  }');
+    expect(edit(body('class'), setKind('abstract'))).toBe(body('abstract class'));
+    expect(edit(body('abstract   class'), setKind('interface'))).toBe(body('interface'));
+    expect(edit(body('abstract'), setKind('enum'))).toBe(body('enum'));
+    expect(edit(body('enum'), setKind('class'))).toBe(body('class'));
+    expect(edit(body('abstract'), setKind('abstract'))).toBe(body('abstract'));
+  });
+
+  it('何か所にも宣言があれば、すべて変え、宣言がなければ足す', () => {
+    expect(edit(uml('class A', 'class A {', '}'), setKind('interface'))).toBe(
+      uml('interface A', 'interface A {', '}'),
+    );
+    expect(edit(uml('class B', '  A --> B', 'B --> B'), setKind('abstract'))).toBe(
+      uml('class B', '  A --> B', '  abstract class A', 'B --> B'),
+    );
+  });
+
+  it('entity などは、理由を出して断る', () => {
+    expect(refusal(uml('annotation A'), setKind('class'))).toContain('abstract class・enum だけ');
+  });
+});
+
 // @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-010
 describe('UT-EDITRELATION 関係線の書き換え', () => {
   it('種類ごとの書き方でつなぐ', () => {
@@ -378,7 +440,7 @@ describe('UT-MOVE 位置の書き換え', () => {
   });
 
   it('表示だけのノードも動かせる', () => {
-    expect(edit(uml('enum A'), move(1, 2))).toContain("' @canvas-pos A 1 2");
+    expect(edit(uml('annotation A'), move(1, 2))).toContain("' @canvas-pos A 1 2");
   });
 
   it('@enduml がなければ、文は座標より前に足す', () => {
