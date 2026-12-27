@@ -210,6 +210,8 @@ class Arranger {
   readonly isMirrored: boolean;
   /** 同じ段にそろえる力 */
   readonly pull: number;
+  /** 段に沿った座標の決め方。なければ、dagre が 4 通りの中間をとる */
+  readonly align: 'UL' | undefined;
   readonly g = new Graph({ compound: true, multigraph: true });
   /** 左から右（左から右の図では上から下）の順 */
   readonly orders: Constraint[] = [];
@@ -224,8 +226,15 @@ class Arranger {
   /** 部品を動かす前の配置 */
   auto: Placed | null = null;
 
-  constructor(ir: Omit<ComponentIR, 'positions'>, measure: Measure, isMirrored = false, pull = 20) {
+  constructor(
+    ir: Omit<ComponentIR, 'positions'>,
+    measure: Measure,
+    isMirrored: boolean,
+    pull: number,
+    align?: 'UL',
+  ) {
     this.ir = ir;
+    this.align = align;
     this.isMirrored = isMirrored;
     this.pull = pull;
     this.measure = measure;
@@ -522,6 +531,7 @@ class Arranger {
     const head = Math.max(0, ...heads);
     g.setGraph({
       rankdir: this.ir.direction,
+      align: this.align,
       // 囲みの見出しは、段の間か、左から右の図では線の間に入る
       nodesep: this.isLR ? Math.max(NODE_GAP, head) : NODE_GAP,
       edgesep: this.isLR ? Math.max(EDGE_GAP, head) : EDGE_GAP,
@@ -665,6 +675,23 @@ class Arranger {
       else boxes.set(id, { ...box, y: group.y + (isStart ? 0 : group.height) - box.height / 2 });
     }
     return boxes;
+  }
+
+  /** できあがった箱に、重なる組があるか。囲みと中の部品、縁に置くポートは数えない */
+  get hasOverlap(): boolean {
+    const boxes = [...this.elementBoxes()].filter(([id]) => !this.isPort(id));
+    return boxes.some(([id, a], i) =>
+      boxes
+        .slice(i + 1)
+        .some(
+          ([other, b]) =>
+            a.x < b.x + b.width &&
+            b.x < a.x + a.width &&
+            a.y < b.y + b.height &&
+            b.y < a.y + a.height &&
+            !this.isNested(id, other),
+        ),
+    );
   }
 
   /** 中のものが外に出ていれば、囲みを広げる。 */
@@ -1055,19 +1082,30 @@ const ATTEMPTS = [
   [true, 2],
 ] as const;
 
-// @trace SPEC-COMP-005 SPEC-COMP-006
-/** 自動の配置を決め、動かした位置を受け取って配置を返す関数を作る。ドラッグの間は、これを使い回す。 */
-export function prepareComponentLayout(ir: Omit<ComponentIR, 'positions'>, measure: Measure) {
+/** 並べ方を順に試し、いちばんよいものを返す。 */
+function arrangeBest(ir: Omit<ComponentIR, 'positions'>, measure: Measure, align?: 'UL'): Arranger {
   // dagre は、線の交わりが同じなら書いた順と逆に並べ、横の並びを優先しすぎて線を交わらせることがある
   let best: Arranger | undefined;
   for (const [isMirrored, pull] of ATTEMPTS) {
-    const next = new Arranger(ir, measure, isMirrored, pull);
+    const next = new Arranger(ir, measure, isMirrored, pull, align);
     next.run();
     const difference = best?.faults.map((n, i) => (next.faults[i] ?? 0) - n).find((n) => n !== 0);
     if (!best || (difference ?? 0) < 0) best = next;
     if (best.faults.every((n) => n === 0) || ir.links.length > MANY_LINKS) break;
   }
-  const chosen = best as Arranger;
+  return best as Arranger;
+}
+
+// @trace SPEC-COMP-005 SPEC-COMP-006
+/** 自動の配置を決め、動かした位置を受け取って配置を返す関数を作る。ドラッグの間は、これを使い回す。 */
+export function prepareComponentLayout(ir: Omit<ComponentIR, 'positions'>, measure: Measure) {
+  let chosen = arrangeBest(ir, measure);
+  // dagre は、並べる順が正しくても、座標を決めるときに順を崩し、中の部品を囲みの外に出すことがある。
+  // 4 通りのうち 1 つでも崩れると中間も崩れるので、崩れにくい 1 つだけで決め直す
+  if (ir.links.length <= MANY_LINKS && chosen.hasOverlap) {
+    const other = arrangeBest(ir, measure, 'UL');
+    if (!other.hasOverlap) chosen = other;
+  }
   return (positions: ComponentIR['positions']) => chosen.arrange(positions);
 }
 
