@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -50,6 +50,8 @@ type Options = {
   language: string;
   /** 開発用のフォルダからではなく、配布ファイルを入れて動かす */
   isInstalled: boolean;
+  /** 更新した直後のように、VS Code が、図の配色の設定項目を知らない */
+  lacksThemeSetting: boolean;
 };
 
 /** 利用者と同じように、`code --install-extension` で配布ファイルを入れる。 */
@@ -98,6 +100,16 @@ async function openDisplay() {
   return { name: `:${String(number).trim()}`, close: () => xvfb.kill() };
 }
 
+/** 設定項目 `plantumlCanvas.theme` だけを除いた、拡張機能の写しを作る。 */
+function copyWithoutTheme(folder: string) {
+  for (const name of ['dist', 'media', 'icons', 'package.nls.json', 'package.nls.ja.json'])
+    cpSync(name, join(folder, name), { recursive: true });
+  const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
+  delete manifest.contributes.configuration.properties['plantumlCanvas.theme'];
+  writeFileSync(join(folder, 'package.json'), JSON.stringify(manifest));
+  return folder;
+}
+
 /** ほかの設定や拡張機能の影響を受けない VS Code を、テストごとに開く。 */
 export const test = base.extend<Options & { vscode: Workbench }, { display: string | undefined }>({
   display: [
@@ -122,7 +134,11 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
   settings: [{}, { option: true }],
   language: ['en', { option: true }],
   isInstalled: [false, { option: true }],
-  vscode: async ({ content, fileName, others, settings, language, isInstalled, display }, use) => {
+  lacksThemeSetting: [false, { option: true }],
+  vscode: async (
+    { content, fileName, others, settings, language, isInstalled, lacksThemeSetting, display },
+    use,
+  ) => {
     const root = mkdtempSync(join(tmpdir(), 'pc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
@@ -139,13 +155,14 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
     changeSettings({});
     if (language !== 'en') addLanguage(join(root, 'user'), language);
     if (isInstalled) install(root);
+    const source = lacksThemeSetting ? copyWithoutTheme(join(root, 'source')) : resolve('.');
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const app = await electron.launch({
       executablePath: process.env.VSCODE_PATH ?? '',
       env: { ...env, ...(display && { DISPLAY: display }) } as Record<string, string>,
       args: [
-        ...(isInstalled ? [] : [`--extensionDevelopmentPath=${resolve('.')}`]),
+        ...(isInstalled ? [] : [`--extensionDevelopmentPath=${source}`]),
         `--user-data-dir=${join(root, 'user')}`,
         `--extensions-dir=${join(root, 'extensions')}`,
         `--locale=${language}`,

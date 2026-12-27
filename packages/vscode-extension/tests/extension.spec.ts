@@ -361,6 +361,40 @@ test.describe('暗いテーマで、明暗を切り替えるボタン', () => {
   });
 });
 
+test.describe('更新した直後で、VS Code が配色の設定項目を知らないとき', () => {
+  test.use({
+    settings: { 'workbench.colorTheme': 'Default Dark Modern' },
+    lacksThemeSetting: true,
+  });
+  // @verifies SPEC-VIEW-017
+  test('ST-VSCODE-19 ボタンで図の明暗はその場で変わり、案内のボタンで再読み込みできる', async ({
+    vscode,
+  }) => {
+    const { page, diagram } = vscode;
+    const [white, dark] = ['rgb(255, 255, 255)', 'rgb(31, 31, 31)'];
+    await vscode.waitForDiagram();
+    const body = diagram.locator('body');
+    const button = diagram.getByRole('button', { name: 'Switch between light and dark' });
+    await button.click();
+    await expect(body).toHaveCSS('background-color', white);
+    await button.click();
+    await expect(body).toHaveCSS('background-color', dark);
+    await button.click();
+    await expect(body).toHaveCSS('background-color', white);
+
+    // 閉じて開き直しても、選んだ配色のまま
+    await tabs(vscode).filter({ hasText: 'Diagram: ' }).click({ button: 'middle' });
+    await expect(tabs(vscode)).toHaveCount(1);
+    await page.getByRole('button', { name: 'Open Diagram Editor to the Side' }).click();
+    await vscode.waitForDiagram();
+    await expect(body).toHaveCSS('background-color', white);
+
+    // 再読み込みすると、覚えていた配色は消え、テーマに合わせて開く
+    await page.getByRole('button', { name: 'Reload Window' }).first().click();
+    await expect(body).toHaveCSS('background-color', dark, { timeout: 45_000 });
+  });
+});
+
 test.describe('ワークスペースで配色を決めているとき', () => {
   test.use({
     settings: { 'workbench.colorTheme': 'Default Dark Modern' },

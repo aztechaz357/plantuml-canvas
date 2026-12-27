@@ -90,11 +90,18 @@ function syncedDocument(
 }
 
 const settingsOf = (uri: vscode.Uri) => vscode.workspace.getConfiguration('plantumlCanvas', uri);
-/** 設定 `plantumlCanvas.theme` */
-const themeOf = (uri: vscode.Uri): DiagramTheme => toTheme(settingsOf(uri).get('theme'));
+// @trace SPEC-VIEW-017
+/** 設定に書けなかった、選んだ配色。設定が変わるか、VS Code を閉じるまで、設定の代わりに使う */
+let unsavedTheme: DiagramTheme | null = null;
+/** 開いている図のすべてに、今の配色を伝える */
+const themeChosen = new vscode.EventEmitter<void>();
 
-// @trace SPEC-VIEW-016
-/** 図の明暗を逆にして、設定に残す。図へは、設定が変わったときに伝わる。 */
+/** 設定 `plantumlCanvas.theme` */
+const themeOf = (uri: vscode.Uri): DiagramTheme =>
+  unsavedTheme ?? toTheme(settingsOf(uri).get('theme'));
+
+// @trace SPEC-VIEW-016 SPEC-VIEW-017
+/** 図の明暗を逆にして、設定に残す。書けなくても、開いている図の明暗は変える。 */
 async function toggleTheme(uri: vscode.Uri): Promise<void> {
   const { kind } = vscode.window.activeColorTheme;
   const isEditorDark =
@@ -108,20 +115,43 @@ async function toggleTheme(uri: vscode.Uri): Promise<void> {
       : written?.workspaceValue !== undefined
         ? vscode.ConfigurationTarget.Workspace
         : vscode.ConfigurationTarget.Global;
+  const theme = toggled(themeOf(uri), isEditorDark);
   try {
-    await settings.update('theme', toggled(themeOf(uri), isEditorDark), target);
+    await settings.update('theme', theme, target);
+    unsavedTheme = null;
+    themeChosen.fire();
   } catch (error) {
+    unsavedTheme = theme;
+    themeChosen.fire();
+    // 項目があれば既定の値もある。拡張機能を更新した直後のウィンドウは、増えた項目をまだ知らない
+    if (written?.defaultValue === undefined) await offerReload();
     // 設定ファイルが書きかけのときなど
-    void vscode.window.showErrorMessage(
-      say(
-        text(
-          `Could not save the diagram colors to the settings: ${error}`,
-          `図の配色を設定に書けませんでした: ${error}`,
+    else
+      void vscode.window.showErrorMessage(
+        say(
+          text(
+            `Could not save the diagram colors to the settings: ${error}`,
+            `図の配色を設定に書けませんでした: ${error}`,
+          ),
+          language,
         ),
-        language,
-      ),
-    );
+      );
   }
+}
+
+async function offerReload(): Promise<void> {
+  const reload = say(text('Reload Window', 'ウィンドウを再読み込み'), language);
+  const chosen = await vscode.window.showWarningMessage(
+    say(
+      text(
+        'The diagram colors changed, but could not be saved because PlantUML Canvas was just updated. Reload the window, then choose the colors again.',
+        '図の配色を変えましたが、PlantUML Canvas を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
+      ),
+      language,
+    ),
+    reload,
+  );
+  if (chosen === reload) await vscode.commands.executeCommand('workbench.action.reloadWindow');
 }
 
 function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme): string {
@@ -184,8 +214,11 @@ export function diagramEditorProvider(
           sync.receive(message);
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
-          if (event.affectsConfiguration('plantumlCanvas.theme', document.uri)) sendTheme();
+          if (!event.affectsConfiguration('plantumlCanvas.theme', document.uri)) return;
+          unsavedTheme = null;
+          sendTheme();
         }),
+        themeChosen.event(sendTheme),
         vscode.workspace.onDidChangeTextDocument((event) => {
           // 未保存の印が変わっただけでも届く
           if (event.document === document && event.contentChanges.length > 0) sync.changed();
