@@ -2,7 +2,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import mermaid from 'mermaid';
-import { layout, type Page, renderPage } from './pages.ts';
+import { COVERAGE, layout, type Page, renderPage } from './pages.ts';
 
 const root = resolve(import.meta.dirname, '../..');
 const out = join(root, 'dist-site');
@@ -98,8 +98,8 @@ const body = `<h1><img class="logo" src="icon.svg" alt="" />plantuml-canvas</h1>
 <dl>
 ${pages.map((p) => entry(p.path, p.title, p.summary)).join('\n')}
 ${entry(
-  'coverage/index.html',
-  'カバレッジ',
+  COVERAGE.path,
+  COVERAGE.title,
   `画面を使わないテストが通ったコードの割合。行 ${total.lines.pct}%、分岐 ${total.branches.pct}%。画面の部分は Chrome と VS Code で確かめていて、この数字には入らない。`,
 )}
 </dl>`;

@@ -100,9 +100,9 @@ describe('UT-DOC 生成する文書の中身', () => {
 
   it('仕様書に、定数・種別・検証の方法を書く', () => {
     expect(specification(data)).toContain('| `gap` | 5 | px | 間隔 | X |');
-    expect(lineOf(specification(data), '**SPEC-X-002**')).toContain('| `gap`（5 px）離す |');
-    expect(lineOf(specification(data), '**SPEC-X-001**')).toContain('| 機能 | UT 1 |');
-    expect(lineOf(specification(data), '**SPEC-X-002**')).toContain('| 制約 | SA 1 |');
+    expect(lineOf(specification(data), '[SPEC-X-002]')).toContain('| `gap`（5 px）離す |');
+    expect(lineOf(specification(data), '[SPEC-X-001]')).toContain('| 機能 | UT 1 |');
+    expect(lineOf(specification(data), '[SPEC-X-002]')).toContain('| 制約 | SA 1 |');
   });
 
   it('テスト仕様書に、中のテストの名前を並べる', () => {
@@ -115,5 +115,14 @@ describe('UT-DOC 生成する文書の中身', () => {
     expect(lines).toContain('| 仕様 | core | UT | SA |');
     expect(lines).toContain('| [SPEC-X-001](#spec-x-001) | ●2 | ○1 |  |');
     expect(lines).toContain('| [SPEC-X-002](#spec-x-002) |  |  | ○1 |');
+  });
+
+  it('仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる', () => {
+    const toSpecification = '[SPEC-X-001](specification.md#spec-x-001)';
+    expect(requirementsSpec(data)).toContain(`| ${toSpecification} |`);
+    expect(traceabilityMatrix(data)).toContain(`<a id="spec-x-001"></a>**${toSpecification}**`);
+    expect(specification(data)).toContain(
+      '<a id="spec-x-001"></a>**[SPEC-X-001](traceability-matrix.md#spec-x-001)**',
+    );
   });
 });

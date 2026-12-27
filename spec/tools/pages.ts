@@ -24,6 +24,9 @@ export function siteLink(href: string, source: string, pages: readonly Page[]): 
   return (page?.path ?? `${BLOB}/${file}`) + target.hash;
 }
 
+/** テストのカバレッジ。文書ではなく、Vitest が作るページ。 */
+export const COVERAGE = { path: 'coverage/index.html', title: 'カバレッジ' } as const;
+
 type Heading = { readonly id: string; readonly text: string; readonly depth: number };
 
 const contentsOf = (headings: readonly Heading[]) =>
@@ -42,7 +45,7 @@ export function layout(
   path: string,
   headings: readonly Heading[] = [],
 ): string {
-  const links = [{ path: 'index.html', title: 'plantuml-canvas' }, ...pages].map(
+  const links = [{ path: 'index.html', title: 'plantuml-canvas' }, ...pages, COVERAGE].map(
     (p) =>
       `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a>`,
   );

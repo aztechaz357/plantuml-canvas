@@ -19,167 +19,167 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-VIEW-001** | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-002** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-003** | package を、中のクラスを囲む枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-004** | enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-005** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 4 | ✅ 実装済 |
-| **SPEC-VIEW-006** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-VIEW-007** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
-| **SPEC-VIEW-008** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
-| **SPEC-VIEW-009** | クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-010** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VIEW-011** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
+| <a id="spec-view-001"></a>**[SPEC-VIEW-001](traceability-matrix.md#spec-view-001)** | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-002"></a>**[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-003"></a>**[SPEC-VIEW-003](traceability-matrix.md#spec-view-003)** | package を、中のクラスを囲む枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-view-004"></a>**[SPEC-VIEW-004](traceability-matrix.md#spec-view-004)** | enum・abstract class などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-view-005"></a>**[SPEC-VIEW-005](traceability-matrix.md#spec-view-005)** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 4 | ✅ 実装済 |
+| <a id="spec-view-006"></a>**[SPEC-VIEW-006](traceability-matrix.md#spec-view-006)** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-view-007"></a>**[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-view-008"></a>**[SPEC-VIEW-008](traceability-matrix.md#spec-view-008)** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
+| <a id="spec-view-009"></a>**[SPEC-VIEW-009](traceability-matrix.md#spec-view-009)** | クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-010"></a>**[SPEC-VIEW-010](traceability-matrix.md#spec-view-010)** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | — | 📝 計画 [#23](https://github.com/aztechaz357/plantuml-canvas/issues/23) |
 
 ## EDIT — 図からの編集
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-EDIT-001** | 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-002** | 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-003** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-004** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-005** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-006** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-007** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-008** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-009** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-EDIT-013** | クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-EDIT-010** | つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-EDIT-011** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
-| **SPEC-EDIT-012** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+| <a id="spec-edit-001"></a>**[SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)** | 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-002"></a>**[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)** | 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-004"></a>**[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-005"></a>**[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-007"></a>**[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-008"></a>**[SPEC-EDIT-008](traceability-matrix.md#spec-edit-008)** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-edit-013"></a>**[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013)** | クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-edit-010"></a>**[SPEC-EDIT-010](traceability-matrix.md#spec-edit-010)** | つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-011"></a>**[SPEC-EDIT-011](traceability-matrix.md#spec-edit-011)** | enum と abstract class を足し、名前とメンバーを変え、種類を変えられる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#22](https://github.com/aztechaz357/plantuml-canvas/issues/22) |
+| <a id="spec-edit-012"></a>**[SPEC-EDIT-012](traceability-matrix.md#spec-edit-012)** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
 
 ## SEQ — シーケンス図
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SEQ-001** | PlantUML と同じく、すべての行がシーケンス図として読める本文をシーケンス図とみなす。書きかけの行があっても、クラス図に切り替わらない | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-SEQ-002** | 参加者の種類と表示名を、宣言か、はじめに現れた順に表示する。order があれば、それに従う | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-003** | メッセージを、実線と破線・先の形・向き・文・autonumber の番号と一緒に表示する。自分への、図の外との、return のメッセージも出す | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-004** | 区切り（==）・時間の経過（...）・すき間（\|\|\|）を表示する | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-005** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-006** | 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-SEQ-007** | 活性の帯を、重なりも含めて表示する。++・--・autoactivate・return でも変わる。create した参加者は作るメッセージの高さに出し、destroy した所に × を付ける | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-010** | alt・opt・loop・par・break・critical・group の枠を、条件・else の仕切り・入れ子と一緒に、中のものを囲む大きさで表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-011** | メモと ref を、付けた相手の横か上に、ほかのメモやメッセージの文と重ならないように表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-012** | box の囲みを、見出しと一緒に、中の参加者の後ろに表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-008** | 参加者を、図から足し、名前と種類を変え、消せる。名前を変えると、本文でその参加者を指すところがすべて変わる。別名（as）があれば、表示名だけを変える | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 3 | ✅ 実装済 |
-| **SPEC-SEQ-013** | メッセージの文と、矢印の種類（実線・破線・細い矢じり・届かない・両向き）を変えられる。向き・色・活性の印は保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 2 | ✅ 実装済 |
-| **SPEC-SEQ-014** | 参加者の線から線へドラッグすると、その高さに当たる行へメッセージを足す。同じ線の上なら、自分へのメッセージになる。マウスを使わずに、最後へ足すこともできる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-SEQ-015** | 操作のために参加者の並びが変わるか、触っていない参加者が消えるときは、参加者の宣言を足して保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-016** | メッセージを消すと、付いたメモも消す。参加者を消すと、やり取りするメッセージも消す。活性の組やほかの参加者のメモなどに響くときは、行番号を出して断る | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-009** | 参加者を左右にドラッグすると、宣言の順が変わる。宣言がなければ、新しい順で宣言を足す | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-018** | メッセージを上下にドラッグすると、文の順が変わる。付いたメモ・活性・create の行・すぐ上のコメントと、& で並べたメッセージも一緒に動く。図の始まりのすぐ下のコメントは、図の見出しとみなして動かさない。参加者もメッセージも、ドラッグの代わりに、操作の欄のボタンで動かせる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-SEQ-019** | 枠・box・活性・create・destroy を出入りするかまたいで意味が変わる並べ替えは、行番号を出して断る。order で並べた参加者も、理由を出して断る | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-001"></a>**[SPEC-SEQ-001](traceability-matrix.md#spec-seq-001)** | PlantUML と同じく、すべての行がシーケンス図として読める本文をシーケンス図とみなす。書きかけの行があっても、クラス図に切り替わらない | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-seq-002"></a>**[SPEC-SEQ-002](traceability-matrix.md#spec-seq-002)** | 参加者の種類と表示名を、宣言か、はじめに現れた順に表示する。order があれば、それに従う | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-003"></a>**[SPEC-SEQ-003](traceability-matrix.md#spec-seq-003)** | メッセージを、実線と破線・先の形・向き・文・autonumber の番号と一緒に表示する。自分への、図の外との、return のメッセージも出す | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-004"></a>**[SPEC-SEQ-004](traceability-matrix.md#spec-seq-004)** | 区切り（==）・時間の経過（...）・すき間（\|\|\|）を表示する | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-005"></a>**[SPEC-SEQ-005](traceability-matrix.md#spec-seq-005)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-006"></a>**[SPEC-SEQ-006](traceability-matrix.md#spec-seq-006)** | 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる | [REQ-SEQ-01](requirements-spec.md#seq) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-seq-007"></a>**[SPEC-SEQ-007](traceability-matrix.md#spec-seq-007)** | 活性の帯を、重なりも含めて表示する。++・--・autoactivate・return でも変わる。create した参加者は作るメッセージの高さに出し、destroy した所に × を付ける | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-010"></a>**[SPEC-SEQ-010](traceability-matrix.md#spec-seq-010)** | alt・opt・loop・par・break・critical・group の枠を、条件・else の仕切り・入れ子と一緒に、中のものを囲む大きさで表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-011"></a>**[SPEC-SEQ-011](traceability-matrix.md#spec-seq-011)** | メモと ref を、付けた相手の横か上に、ほかのメモやメッセージの文と重ならないように表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-012"></a>**[SPEC-SEQ-012](traceability-matrix.md#spec-seq-012)** | box の囲みを、見出しと一緒に、中の参加者の後ろに表示する | [REQ-SEQ-02](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-008"></a>**[SPEC-SEQ-008](traceability-matrix.md#spec-seq-008)** | 参加者を、図から足し、名前と種類を変え、消せる。名前を変えると、本文でその参加者を指すところがすべて変わる。別名（as）があれば、表示名だけを変える | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 3 | ✅ 実装済 |
+| <a id="spec-seq-013"></a>**[SPEC-SEQ-013](traceability-matrix.md#spec-seq-013)** | メッセージの文と、矢印の種類（実線・破線・細い矢じり・届かない・両向き）を変えられる。向き・色・活性の印は保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-seq-014"></a>**[SPEC-SEQ-014](traceability-matrix.md#spec-seq-014)** | 参加者の線から線へドラッグすると、その高さに当たる行へメッセージを足す。同じ線の上なら、自分へのメッセージになる。マウスを使わずに、最後へ足すこともできる | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-seq-015"></a>**[SPEC-SEQ-015](traceability-matrix.md#spec-seq-015)** | 操作のために参加者の並びが変わるか、触っていない参加者が消えるときは、参加者の宣言を足して保つ | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-016"></a>**[SPEC-SEQ-016](traceability-matrix.md#spec-seq-016)** | メッセージを消すと、付いたメモも消す。参加者を消すと、やり取りするメッセージも消す。活性の組やほかの参加者のメモなどに響くときは、行番号を出して断る | [REQ-SEQ-03](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-009"></a>**[SPEC-SEQ-009](traceability-matrix.md#spec-seq-009)** | 参加者を左右にドラッグすると、宣言の順が変わる。宣言がなければ、新しい順で宣言を足す | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-018"></a>**[SPEC-SEQ-018](traceability-matrix.md#spec-seq-018)** | メッセージを上下にドラッグすると、文の順が変わる。付いたメモ・活性・create の行・すぐ上のコメントと、& で並べたメッセージも一緒に動く。図の始まりのすぐ下のコメントは、図の見出しとみなして動かさない。参加者もメッセージも、ドラッグの代わりに、操作の欄のボタンで動かせる | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-seq-019"></a>**[SPEC-SEQ-019](traceability-matrix.md#spec-seq-019)** | 枠・box・活性・create・destroy を出入りするかまたいで意味が変わる並べ替えは、行番号を出して断る。order で並べた参加者も、理由を出して断る | [REQ-SEQ-04](requirements-spec.md#seq) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## STATE — 状態遷移図
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-STATE-001** | PlantUML と同じく、state の宣言か [*]・[H] があり、クラスや参加者など、ほかの図の要素がない本文を状態遷移図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-002** | 状態を、表示名と説明の付いた箱で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-003** | 遷移を、向き・文・実線と破線・端の印と一緒に表示する。[*] は、線の元なら開始、先なら終了とし、囲みと領域ごとに分ける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-004** | 入れ子の状態を、中の状態を囲む箱で表示し、-- と \|\| で分けた領域を、線で仕切って上下か左右に並べる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-005** | 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-006** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-007** | 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-STATE-008** | 状態を、いちばん外側か、選んだ状態の中に足せる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-010** | 状態の名前を変えると、本文にあるその名前がすべて変わる。表示名（as）があればそれだけを変え、線に書けない名前は表示名として書く | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-011** | 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-012** | 遷移の文を変えられる。空にすると、文を消す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-013** | 状態は、中の状態・説明・出入りする遷移・付いたメモごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。囲みの中にほかの状態のことを書いているなど、安全に消せないときは行番号を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
-| **SPEC-STATE-009** | 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-STATE-014** | ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-001"></a>**[SPEC-STATE-001](traceability-matrix.md#spec-state-001)** | PlantUML と同じく、state の宣言か [*]・[H] があり、クラスや参加者など、ほかの図の要素がない本文を状態遷移図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-002"></a>**[SPEC-STATE-002](traceability-matrix.md#spec-state-002)** | 状態を、表示名と説明の付いた箱で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-003"></a>**[SPEC-STATE-003](traceability-matrix.md#spec-state-003)** | 遷移を、向き・文・実線と破線・端の印と一緒に表示する。[*] は、線の元なら開始、先なら終了とし、囲みと領域ごとに分ける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-004"></a>**[SPEC-STATE-004](traceability-matrix.md#spec-state-004)** | 入れ子の状態を、中の状態を囲む箱で表示し、-- と \|\| で分けた領域を、線で仕切って上下か左右に並べる | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-005"></a>**[SPEC-STATE-005](traceability-matrix.md#spec-state-005)** | 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-006"></a>**[SPEC-STATE-006](traceability-matrix.md#spec-state-006)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-007"></a>**[SPEC-STATE-007](traceability-matrix.md#spec-state-007)** | 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける | [REQ-STATE-01](requirements-spec.md#state) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-state-008"></a>**[SPEC-STATE-008](traceability-matrix.md#spec-state-008)** | 状態を、いちばん外側か、選んだ状態の中に足せる | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-state-010"></a>**[SPEC-STATE-010](traceability-matrix.md#spec-state-010)** | 状態の名前を変えると、本文にあるその名前がすべて変わる。表示名（as）があればそれだけを変え、線に書けない名前は表示名として書く | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-011"></a>**[SPEC-STATE-011](traceability-matrix.md#spec-state-011)** | 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-012"></a>**[SPEC-STATE-012](traceability-matrix.md#spec-state-012)** | 遷移の文を変えられる。空にすると、文を消す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-013"></a>**[SPEC-STATE-013](traceability-matrix.md#spec-state-013)** | 状態は、中の状態・説明・出入りする遷移・付いたメモごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。囲みの中にほかの状態のことを書いているなど、安全に消せないときは行番号を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-state-009"></a>**[SPEC-STATE-009](traceability-matrix.md#spec-state-009)** | 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-state-014"></a>**[SPEC-STATE-014](traceability-matrix.md#spec-state-014)** | ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## ACT — アクティビティ図
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-ACT-001** | PlantUML と同じく、start・:処理;・if などがあり、クラスや参加者など、ほかの図の要素がない本文をアクティビティ図とみなす。古い書き方（(*) -->）には、対応していないことと直し方を出す | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-002** | 開始・終了・処理・1 文字の丸を表示する。処理の箱は、文の終わりの文字（; や \| など）で形を変える | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-ACT-003** | 処理と処理をつなぐ線を、向き・文・実線と破線と一緒に表示する。stop・kill・detach の先へは引かない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-004** | 分岐（if・elseif・switch）を、条件から分かれて下で合わさる枝として、繰り返し（while・repeat）を、条件へ戻る線として表示する。break は、繰り返しの外へ出る線にする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-005** | 並行（fork・split）を、帯の間に横に並べて表示し、partition や group などの囲みを、見出しの付いた枠で表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-006** | レーンを、現れた順に左から並べた列で表示し、処理をそのレーンの列に置く。1 つだけなら、列に分けない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-007** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-008** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-009** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-ACT-010** | 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-ACT-02](requirements-spec.md#act) | 機能 | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
+| <a id="spec-act-001"></a>**[SPEC-ACT-001](traceability-matrix.md#spec-act-001)** | PlantUML と同じく、start・:処理;・if などがあり、クラスや参加者など、ほかの図の要素がない本文をアクティビティ図とみなす。古い書き方（(*) -->）には、対応していないことと直し方を出す | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-002"></a>**[SPEC-ACT-002](traceability-matrix.md#spec-act-002)** | 開始・終了・処理・1 文字の丸を表示する。処理の箱は、文の終わりの文字（; や \| など）で形を変える | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-act-003"></a>**[SPEC-ACT-003](traceability-matrix.md#spec-act-003)** | 処理と処理をつなぐ線を、向き・文・実線と破線と一緒に表示する。stop・kill・detach の先へは引かない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-004"></a>**[SPEC-ACT-004](traceability-matrix.md#spec-act-004)** | 分岐（if・elseif・switch）を、条件から分かれて下で合わさる枝として、繰り返し（while・repeat）を、条件へ戻る線として表示する。break は、繰り返しの外へ出る線にする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-005"></a>**[SPEC-ACT-005](traceability-matrix.md#spec-act-005)** | 並行（fork・split）を、帯の間に横に並べて表示し、partition や group などの囲みを、見出しの付いた枠で表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-006"></a>**[SPEC-ACT-006](traceability-matrix.md#spec-act-006)** | レーンを、現れた順に左から並べた列で表示し、処理をそのレーンの列に置く。1 つだけなら、列に分けない | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-007"></a>**[SPEC-ACT-007](traceability-matrix.md#spec-act-007)** | メモを、すぐ前の処理の左か右に表示する | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-008"></a>**[SPEC-ACT-008](traceability-matrix.md#spec-act-008)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-009"></a>**[SPEC-ACT-009](traceability-matrix.md#spec-act-009)** | 処理は、上から下へ、箱と文が重ならないように並べる | [REQ-ACT-01](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理と分岐を、図から足し、変え、消せる。操作に関係のない行は変えず、安全に書き換えられないときは理由を出して断る | [REQ-ACT-02](requirements-spec.md#act) | 機能 | — | 📝 計画 [#54](https://github.com/aztechaz357/plantuml-canvas/issues/54) |
 
 ## COMP — コンポーネント図
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-COMP-001** | PlantUML と同じく、[部品] や component・node などがあり、クラスや参加者など、ほかの図の要素がない本文をコンポーネント図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-002** | 部品を、種類ごとの形に、表示名と型（&lt;&lt;…>>）を付けて表示する。線の端にだけ書いた名前は、アクターかユースケースのある図ではアクター、ほかではインターフェースとする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-COMP-003** | package・node・database などの囲みを、中の部品を囲む枠で表示する。入れ子にもでき、ポートは囲みの縁に置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-004** | 線を、文・両端の文・実線と破線と太線・端と途中の印と一緒に表示する | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-005** | 部品と囲みを、重ならないように自動で並べる。囲みには、中の部品と見出しが収まる | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-006** | 1 本の線（->）と left・right は横に、2 本以上の線（-->）と up・down は縦に並べる。長い線は、その分だけ離す | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-COMP-007** | メモを、部品か線の文の横に表示する。浮いたメモは、線でつないだ部品の近くに置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-008** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-COMP-009** | 種類を選んで、部品と囲みを、いちばん外側か、選んだ部品の中に足せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-010** | 部品と囲みの名前を変えられる。表示名があればそれだけを、なければ本文にある名前をすべて変える | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-011** | 部品の縁から別の部品へのドラッグか、選んだ部品の欄から、線をつなげる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-012** | 線の文と種類と向きを変えられる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-COMP-013** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
-| **SPEC-COMP-014** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-001"></a>**[SPEC-COMP-001](traceability-matrix.md#spec-comp-001)** | PlantUML と同じく、[部品] や component・node などがあり、クラスや参加者など、ほかの図の要素がない本文をコンポーネント図とみなす。書きかけの行があっても、ほかの図に切り替わらない | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-002"></a>**[SPEC-COMP-002](traceability-matrix.md#spec-comp-002)** | 部品を、種類ごとの形に、表示名と型（&lt;&lt;…>>）を付けて表示する。線の端にだけ書いた名前は、アクターかユースケースのある図ではアクター、ほかではインターフェースとする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-comp-003"></a>**[SPEC-COMP-003](traceability-matrix.md#spec-comp-003)** | package・node・database などの囲みを、中の部品を囲む枠で表示する。入れ子にもでき、ポートは囲みの縁に置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-004"></a>**[SPEC-COMP-004](traceability-matrix.md#spec-comp-004)** | 線を、文・両端の文・実線と破線と太線・端と途中の印と一緒に表示する | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-005"></a>**[SPEC-COMP-005](traceability-matrix.md#spec-comp-005)** | 部品と囲みを、重ならないように自動で並べる。囲みには、中の部品と見出しが収まる | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-006"></a>**[SPEC-COMP-006](traceability-matrix.md#spec-comp-006)** | 1 本の線（->）と left・right は横に、2 本以上の線（-->）と up・down は縦に並べる。長い線は、その分だけ離す | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-comp-007"></a>**[SPEC-COMP-007](traceability-matrix.md#spec-comp-007)** | メモを、部品か線の文の横に表示する。浮いたメモは、線でつないだ部品の近くに置く | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-008"></a>**[SPEC-COMP-008](traceability-matrix.md#spec-comp-008)** | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする | [REQ-COMP-01](requirements-spec.md#comp) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-comp-009"></a>**[SPEC-COMP-009](traceability-matrix.md#spec-comp-009)** | 種類を選んで、部品と囲みを、いちばん外側か、選んだ部品の中に足せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-010"></a>**[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)** | 部品と囲みの名前を変えられる。表示名があればそれだけを、なければ本文にある名前をすべて変える | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-011"></a>**[SPEC-COMP-011](traceability-matrix.md#spec-comp-011)** | 部品の縁から別の部品へのドラッグか、選んだ部品の欄から、線をつなげる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-comp-014"></a>**[SPEC-COMP-014](traceability-matrix.md#spec-comp-014)** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 
 ## MOVE — 配置と位置
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-MOVE-001** | 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-MOVE-002** | ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 4、ST 2 | ✅ 実装済 |
-| **SPEC-MOVE-003** | package を動かすと、中のクラスも一緒に動く | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-MOVE-004** | 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-MOVE-005** | 自動で並べた図では、線がほかのクラスの箱と重ならない | [REQ-MOVE-02](requirements-spec.md#move) | 機能 | — | 📝 計画 [#24](https://github.com/aztechaz357/plantuml-canvas/issues/24) |
+| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.md#spec-move-001)** | 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-move-002"></a>**[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)** | ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 4、ST 2 | ✅ 実装済 |
+| <a id="spec-move-003"></a>**[SPEC-MOVE-003](traceability-matrix.md#spec-move-003)** | package を動かすと、中のクラスも一緒に動く | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-move-004"></a>**[SPEC-MOVE-004](traceability-matrix.md#spec-move-004)** | 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-move-005"></a>**[SPEC-MOVE-005](traceability-matrix.md#spec-move-005)** | 自動で並べた図では、線がほかのクラスの箱と重ならない | [REQ-MOVE-02](requirements-spec.md#move) | 機能 | — | 📝 計画 [#24](https://github.com/aztechaz357/plantuml-canvas/issues/24) |
 
 ## SAFE — 本文を守る
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SAFE-001** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6、ST 1 | ✅ 実装済 |
-| **SPEC-SAFE-002** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 5 | ✅ 実装済 |
-| **SPEC-SAFE-003** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
-| **SPEC-SAFE-004** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| **SPEC-SAFE-005** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-SAFE-006** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |
+| <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6、ST 1 | ✅ 実装済 |
+| <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 5 | ✅ 実装済 |
+| <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
+| <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-safe-005"></a>**[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005)** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-safe-006"></a>**[SPEC-SAFE-006](traceability-matrix.md#spec-safe-006)** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |
 
 ## SYNC — コードと図の同期
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-SYNC-001** | 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2、ST 4 | ✅ 実装済 |
-| **SPEC-SYNC-002** | 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 4 | ✅ 実装済 |
-| **SPEC-SYNC-003** | 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2 | ✅ 実装済 |
-| **SPEC-SYNC-004** | 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 1 | ✅ 実装済 |
-| **SPEC-SYNC-005** | 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
+| <a id="spec-sync-001"></a>**[SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)** | 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2、ST 4 | ✅ 実装済 |
+| <a id="spec-sync-002"></a>**[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)** | 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 4 | ✅ 実装済 |
+| <a id="spec-sync-003"></a>**[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)** | 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 2 | ✅ 実装済 |
+| <a id="spec-sync-004"></a>**[SPEC-SYNC-004](traceability-matrix.md#spec-sync-004)** | 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [REQ-SYNC-01](requirements-spec.md#sync) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-sync-005"></a>**[SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)** | 図で選んだものの行をコードで、コードのカーソルの所にあるものを図で強調する | [REQ-SYNC-02](requirements-spec.md#sync) | 機能 | — | 📝 計画 [#25](https://github.com/aztechaz357/plantuml-canvas/issues/25) |
 
 ## HIST — 元に戻す・保存
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-HIST-001** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 6 | ✅ 実装済 |
-| **SPEC-HIST-002** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
-| **SPEC-HIST-003** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
+| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 6 | ✅ 実装済 |
+| <a id="spec-hist-002"></a>**[SPEC-HIST-002](traceability-matrix.md#spec-hist-002)** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
+| <a id="spec-hist-003"></a>**[SPEC-HIST-003](traceability-matrix.md#spec-hist-003)** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
 
 ## VSC — VS Code
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-VSC-001** | .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | UT 1、ST 1 | ✅ 実装済 |
-| **SPEC-VSC-002** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-003** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-004** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
-| **SPEC-VSC-005** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
-| **SPEC-VSC-006** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
-| **SPEC-VSC-007** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-001"></a>**[SPEC-VSC-001](traceability-matrix.md#spec-vsc-001)** | .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-002"></a>**[SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-003"></a>**[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003)** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-004"></a>**[SPEC-VSC-004](traceability-matrix.md#spec-vsc-004)** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
+| <a id="spec-vsc-007"></a>**[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007)** | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## ARCH — 構造と文書
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| **SPEC-ARCH-001** | core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | [REQ-ARCH-01](requirements-spec.md#arch) | 制約 | SA 1 | ✅ 実装済 |
-| **SPEC-ARCH-002** | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 3 | ✅ 実装済 |
-| **SPEC-ARCH-003** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-arch-001"></a>**[SPEC-ARCH-001](traceability-matrix.md#spec-arch-001)** | core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | [REQ-ARCH-01](requirements-spec.md#arch) | 制約 | SA 1 | ✅ 実装済 |
+| <a id="spec-arch-002"></a>**[SPEC-ARCH-002](traceability-matrix.md#spec-arch-002)** | 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 3 | ✅ 実装済 |
+| <a id="spec-arch-003"></a>**[SPEC-ARCH-003](traceability-matrix.md#spec-arch-003)** | 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [REQ-ARCH-01](requirements-spec.md#arch) | 機能 | UT 1 | ✅ 実装済 |

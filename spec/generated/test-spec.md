@@ -10,7 +10,7 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 255 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 257 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 47 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
 
@@ -40,7 +40,7 @@
 | UT-COMPREMOVE | **部品と線を消す**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | UT-COMPRENAME | **名前を変える**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-010](traceability-matrix.md#spec-comp-010) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | UT-CONSTANT | **仕様の定数**<br>・コードの値と同じ | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [constants.test.ts](../../spec/tests/constants.test.ts) |
-| UT-DOC | **生成する文書の中身**<br>・要求仕様書に、理由・仕様・計画の Issue を書く<br>・仕様書に、定数・種別・検証の方法を書く<br>・テスト仕様書に、中のテストの名前を並べる<br>・data<br>・マトリクスの、仕様とモジュールの交わる所に数を書く | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../spec/tests/trace.test.ts) |
+| UT-DOC | **生成する文書の中身**<br>・要求仕様書に、理由・仕様・計画の Issue を書く<br>・仕様書に、定数・種別・検証の方法を書く<br>・テスト仕様書に、中のテストの名前を並べる<br>・data<br>・マトリクスの、仕様とモジュールの交わる所に数を書く<br>・仕様の番号から、仕様書とマトリクスの同じ仕様へ移れる | [SPEC-ARCH-002](traceability-matrix.md#spec-arch-002) | [trace.test.ts](../../spec/tests/trace.test.ts) |
 | UT-DOCSYNC | **文書の側のやり取り**<br>・準備ができたと言われたら、今の本文を送る<br>・書き換えて、最後に最新の本文を付けて返事をする<br>・書き換える前の本文が今と違えば、書き換えずに断る<br>・書き換えに失敗しても必ず返事をし、次の操作も行う<br>・続けて届いた操作は、前のものが終わってから順に行う<br>・図の画面とつなぐと、どう行き違っても同じ本文に落ち着き、ループしない<br>・文字の位置を、行と桁にする | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)<br>[SPEC-SYNC-004](traceability-matrix.md#spec-sync-004) | [document-sync.test.ts](../../packages/vscode-extension/src/document-sync.test.ts) |
 | UT-DRAFT | **書きかけの本文**<br>・… でも止まらない<br>・閉じていない { を知らせる<br>・長い行でも、すぐに終わる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007)<br>[SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-EDGEPATH | **線の道筋**<br>・箱の辺どうしを、まっすぐ結ぶ<br>・ずらした線は重ならず、箱の辺から出る<br>・自分に戻る線は、箱の外を回る<br>・重なった箱でも、数でない値を作らない | [SPEC-MOVE-004](traceability-matrix.md#spec-move-004) | [edge-path.test.ts](../../packages/webview/src/diagram/edge-path.test.ts) |
@@ -60,7 +60,7 @@
 | UT-NODE | **クラスの読み取り**<br>・class と interface を、メンバーと一緒に読む<br>・値を変えて繰り返す確認<br>・線や Foo : +x にだけ現れるクラスも読む<br>・extends と implements を、線として読む<br>・enum と abstract は、表示だけにする | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-NODESIZE | **箱の大きさ**<br>・いちばん長い文字に合わせて広がる<br>・メンバーと、種類の行の分だけ高くなる | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [node-size.test.ts](../../packages/webview/src/diagram/node-size.test.ts) |
 | UT-PACKAGE | **package の読み取り**<br>・中のクラスと、名前を読む<br>・2 階層目と namespace は、表示だけにする<br>・together の中のクラスも読む | [SPEC-VIEW-003](traceability-matrix.md#spec-view-003)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
-| UT-PAGE | **サイトのページ**<br>・…へのリンクを、正しい所へ向ける<br>・見出しを目次にし、図を描き、今のページに印を付ける | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../spec/tests/pages.test.ts) |
+| UT-PAGE | **サイトのページ**<br>・…へのリンクを、正しい所へ向ける<br>・見出しを目次にし、図を描き、今のページに印を付ける<br>・どのページの上の並びからも、カバレッジを開ける | [SPEC-ARCH-003](traceability-matrix.md#spec-arch-003) | [pages.test.ts](../../spec/tests/pages.test.ts) |
 | UT-POINTED | **クラスを指すメモと hide**<br>・… の名前も変え、クラスと一緒に消す<br>・クラスの種類や要素を表す語は、クラスの名前とみなさない<br>・:: の入った名前は、メンバーと取り違えないように引用符で囲む<br>・of のないメモは、すぐ前のクラスやメモと一緒に消す<br>・of のないメモの付く先が変わるときは断る<br>・線のメモは、間にほかのメモがあっても見つける | [SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)<br>[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013)<br>[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | UT-POSITION | **座標の読み取り**<br>・@enduml の後の座標を読む | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
 | UT-RAW | **図にしない行と、ほかの図**<br>・中身を、クラスや線と取り違えない<br>・ほかの種類の図は、クラス図として扱わない<br>・1 つのファイルに図がいくつもあれば、はじめの図だけを読む | [SPEC-VIEW-006](traceability-matrix.md#spec-view-006)<br>[SPEC-VIEW-009](traceability-matrix.md#spec-view-009) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
