@@ -52,6 +52,10 @@ const anchorOf = (g: Group) => g.group.toLowerCase();
 const titleOf = (g: Group) => `${g.group} — ${g.title}`;
 const requirementLink = (id: string, g: Group) => `[${id}](requirements-spec.md#${anchorOf(g)})`;
 
+/** 仕様の番号から、ほかの文書の同じ仕様へのリンク。 */
+const specLink = (id: string, file: 'specification' | 'traceability-matrix') =>
+  `[${id}](${file}.md#${id.toLowerCase()})`;
+
 export function requirementsSpec({ groups }: TraceData): string {
   return [
     ...head('要求仕様書（USDM）'),
@@ -91,7 +95,12 @@ export function requirementsSpec({ groups }: TraceData): string {
             ['**要求**', `**${r.id}**`, `**${r.text}**`, statusOf(r)],
             ['理由', '', r.reason, ''],
             ...(r.description ? [['説明', '', r.description, '']] : []),
-            ...(r.specs ?? []).map((s) => ['仕様', s.id, textOf(s, g), s.kind ? '制約' : '']),
+            ...(r.specs ?? []).map((s) => [
+              '仕様',
+              specLink(s.id, 'specification'),
+              textOf(s, g),
+              s.kind ? '制約' : '',
+            ]),
           ],
         ),
       ]),
@@ -142,7 +151,7 @@ export function specification({ groups, tests }: TraceData): string {
       ...table(
         ['仕様', '内容', '上位の要求', '種別', '検証', '状態'],
         allSpecs([g]).map(({ spec, requirement, parentId }) => [
-          `**${spec.id}**`,
+          `<a id="${spec.id.toLowerCase()}"></a>**${specLink(spec.id, 'traceability-matrix')}**`,
           textOf(spec, g),
           requirementLink(parentId, g),
           kindOf(spec),
@@ -190,7 +199,7 @@ export function testSpec({ tests }: TraceData): string {
               `**${plain(t.title)}**`,
               ...unique((t.details ?? []).map(nameOf)).map((d) => `・${plain(d)}`),
             ].join('<br>'),
-          t.specs.map((id) => `[${id}](traceability-matrix.md#${id.toLowerCase()})`).join('<br>'),
+          t.specs.map((id) => specLink(id, 'traceability-matrix')).join('<br>'),
           linkTo(t.file.split('/').at(-1) ?? '', t.file),
         ]),
       ),
@@ -254,7 +263,7 @@ export function traceabilityMatrix({ groups, tests, code }: TraceData): string {
           .filter((p) => p.group === g)
           .map(({ spec, requirement, parentId }) => [
             requirementLink(parentId, g),
-            `<a id="${spec.id.toLowerCase()}"></a>**${spec.id}** ${textOf(spec, g)}`,
+            `<a id="${spec.id.toLowerCase()}"></a>**${specLink(spec.id, 'specification')}** ${textOf(spec, g)}`,
             implementing(spec.id)
               .map((c) => linkTo(c.symbol, c.file))
               .join('<br>') || '—',

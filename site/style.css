@@ -85,6 +85,34 @@ th {
   white-space: nowrap;
 }
 
+/* 列の多い対応表は、縦にも表の中で動かし、見出しの行と仕様の列を残す */
+.table:has(th:nth-child(7)) {
+  overflow: auto;
+  max-height: calc(100vh - 32px);
+}
+
+.table:has(th:nth-child(7)) thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* 表の罫線は見出しと一緒に動かないので、影で引く */
+  box-shadow: 0 1px var(--border);
+}
+
+.table:has(th:nth-child(7)) :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+}
+
+.table:has(th:nth-child(7)) td:first-child {
+  background: var(--card);
+}
+
+/* リンクで飛んだ先の行を目立たせる */
+tr:has(:target) td {
+  background: #fff6d6;
+}
+
 /* ID は途中で折り返さない */
 td a {
   white-space: nowrap;
