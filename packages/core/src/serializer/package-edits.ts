@@ -1,9 +1,22 @@
+import type { GraphIR, GraphNode } from '../ir/graph.ts';
 import { splitLines } from '../lines.ts';
-import { encodeName, nameProblem } from '../names.ts';
+import { encodeName, nameProblem, unquote } from '../names.ts';
 import { type Context, refuse } from './context.ts';
 import { newName } from './node-edits.ts';
 import type { GraphOperation } from './operation.ts';
 import { deleteLines, indentAt, innerIndent, type TextEdit } from './text-edit.ts';
+
+/** package の名前を変えた後の、クラスの ID。同じ名前のものがほかにもあるときだけ変わる。 */
+export function idAfterRename(
+  nodes: readonly GraphNode[],
+  id: string,
+  packageId: string,
+  name: string,
+): string {
+  const node = nodes.find((n) => n.id === id);
+  const isLong = node && node.id !== node.name && id.startsWith(`${packageId}.`);
+  return isLong ? name + id.slice(packageId.length) : id;
+}
 
 type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kind: K }>;
 
@@ -96,6 +109,22 @@ export function planPlaceInPackage(ctx: Context, op: Operation<'placeInPackage'>
   ];
 }
 
+/** `P.Foo` のような書き方は、package の名前や場所を変えると、ほかのものを指す。 */
+function refuseIfQualified({ graph, source }: Context, packageId: string) {
+  for (const { mentions } of graph.statements)
+    for (const { nodeId, range } of mentions) {
+      const node = graph.nodes.find((n) => n.id === nodeId);
+      const written = source.slice(range.start, range.end);
+      if (node && unquote(written) !== node.name && isWithin(graph, node.packageId, packageId))
+        refuse(`${written} と書いた所があるので、先にコードで直してください`);
+    }
+}
+
+function isWithin(graph: GraphIR, id: string | null, outer: string): boolean {
+  if (id === null || id === outer) return id === outer;
+  return isWithin(graph, graph.packages.find((p) => p.id === id)?.parent ?? null, outer);
+}
+
 // @trace SPEC-EDIT-006
 export function planRenamePackage(ctx: Context, op: Operation<'renamePackage'>): TextEdit[] {
   const target = ctx.package(op.packageId);
@@ -107,7 +136,13 @@ export function planRenamePackage(ctx: Context, op: Operation<'renamePackage'>):
   }
   const name = newName(ctx, op.name);
   ctx.refuseIfReferenced(target.id);
-  return [{ range: target.labelRange, insert: encodeName(name) }];
+  refuseIfQualified(ctx, target.id);
+  // 同じ名前のクラスがいくつもあると、保存した位置に package の名前が付いている
+  const saved = ctx.graph.positions.flatMap(({ nodeId, range }): TextEdit[] => {
+    const id = idAfterRename(ctx.graph.nodes, nodeId, target.id, name);
+    return id === nodeId ? [] : [{ range, insert: encodeName(id) }];
+  });
+  return [{ range: target.labelRange, insert: encodeName(name) }, ...saved];
 }
 
 // @trace SPEC-EDIT-006
@@ -115,6 +150,10 @@ export function planRemovePackage(ctx: Context, op: Operation<'removePackage'>):
   const { source } = ctx;
   const { id, open, close } = ctx.package(op.packageId);
   ctx.refuseIfReferenced(id);
+  refuseIfQualified(ctx, id);
+  const twin = ctx.graph.nodes.find((n) => n.packageId === id && n.id !== n.name);
+  if (twin)
+    refuse(`同じ名前の ${twin.name} がほかの所にもあるので、先にコードで名前を変えてください`);
   const outer = indentAt(source, open.start);
   const extra = innerIndent(source, open, close.start).slice(outer.length);
   const inside = splitLines(source).filter((l) => l.start > open.end && l.end < close.start);

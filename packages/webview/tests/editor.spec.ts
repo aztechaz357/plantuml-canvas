@@ -575,6 +575,22 @@ test('ST-EDIT-04 断られた名前は、理由を出して欄を残す', async 
   await expect(code(page)).toHaveValue(uml('class C', 'class B'));
 });
 
+// @verifies SPEC-VIEW-013 SPEC-VIEW-014 SPEC-MOVE-001
+test('ST-VIEW-10 同じ名前のクラスを別々に表示し、別々に動かす', async ({ page }) => {
+  const source = uml('package P {', 'class A extends B', '}', 'class B');
+  await open(page, source, 'P.B');
+  await expect(page.locator('.react-flow__node[data-id^="n:"]')).toHaveCount(3);
+  await expect(node(page, 'P.B').locator('header')).toHaveText('B');
+  await expect(page.locator('.react-flow__edge[data-id="A->P.B#0"]')).toHaveCount(1);
+
+  const from = await head(page, 'B');
+  await drag(page, from, { x: from.x + 40, y: from.y + 60 });
+  await expect(code(page)).toHaveValue(/' @canvas-pos B -?\d+ -?\d+\n$/);
+  await expect(code(page)).not.toHaveValue(/@canvas-pos P\.B/);
+  await node(page, 'B').click({ position: { x: 20, y: 10 } });
+  await expect(actions(page)).toContainText('同じ名前のクラス');
+});
+
 // @verifies SPEC-VIEW-004
 test('ST-VIEW-05 表示だけのクラスは、理由を出す', async ({ page }) => {
   await open(page, uml('class A', 'annotation Mark'), 'Mark');

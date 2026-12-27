@@ -29,6 +29,8 @@
 | <a id="spec-view-008"></a>**[SPEC-VIEW-008](traceability-matrix.md#spec-view-008)** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |
 | <a id="spec-view-009"></a>**[SPEC-VIEW-009](traceability-matrix.md#spec-view-009)** | クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図以外の図は、図にせずに理由を出す | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-010"></a>**[SPEC-VIEW-010](traceability-matrix.md#spec-view-010)** | PlantUML がシーケンス図とみなす本文は、線だけのものも見分け、クラス図として見せない | [REQ-VIEW-03](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-013"></a>**[SPEC-VIEW-013](traceability-matrix.md#spec-view-013)** | 名前だけを書いた宣言と extends・implements は、いつもそれを書いた package のクラスを指す。線と、宣言の外に書いたメンバーは、その行までに書いた同じ package のクラス、なければほかに 1 つだけあるクラスを指し、どちらもなければその package にクラスを作る。`P.Foo` は、先に書いた package P のクラスを指す | [REQ-VIEW-05](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-view-014"></a>**[SPEC-VIEW-014](traceability-matrix.md#spec-view-014)** | 同じ名前のクラスがいくつもあれば、位置だけを別々に動かして保存できる。名前や線などは、理由を出して、図からは変えさせない | [REQ-VIEW-05](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-view-011"></a>**[SPEC-VIEW-011](traceability-matrix.md#spec-view-011)** | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-view-012"></a>**[SPEC-VIEW-012](traceability-matrix.md#spec-view-012)** | どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | [REQ-VIEW-04](requirements-spec.md#view) | 制約 | ST 2 | ✅ 実装済 |
 
@@ -133,7 +135,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.md#spec-move-001)** | 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
+| <a id="spec-move-001"></a>**[SPEC-MOVE-001](traceability-matrix.md#spec-move-001)** | 位置を決めていないクラスは、同じ段では `node_gap`（50 px）、段の間は `rank_gap`（100 px）離して自動で並べる。left to right direction なら横に並べる | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-move-002"></a>**[SPEC-MOVE-002](traceability-matrix.md#spec-move-002)** | ドラッグした位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 4、ST 2 | ✅ 実装済 |
 | <a id="spec-move-003"></a>**[SPEC-MOVE-003](traceability-matrix.md#spec-move-003)** | package を動かすと、中のクラスも一緒に動く | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-move-004"></a>**[SPEC-MOVE-004](traceability-matrix.md#spec-move-004)** | 線は箱の辺どうしを結ぶ。同じ 2 つのクラスを結ぶ線は重ならず、自分に戻る線は箱の外を回る | [REQ-MOVE-01](requirements-spec.md#move) | 機能 | UT 1 | ✅ 実装済 |
@@ -145,7 +147,7 @@
 |---|---|---|---|---|---|
 | <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 7、ST 2 | ✅ 実装済 |
 | <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6 | ✅ 実装済 |
-| <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 4 | ✅ 実装済 |
+| <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 5 | ✅ 実装済 |
 | <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-safe-005"></a>**[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005)** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-safe-006"></a>**[SPEC-SAFE-006](traceability-matrix.md#spec-safe-006)** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |

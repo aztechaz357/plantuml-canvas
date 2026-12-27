@@ -68,7 +68,7 @@ export function planRemove(
     kept.flatMap((s) => s.mentions.flatMap((m) => (isDropped(m) ? [] : m.nodeId))),
   );
   // 宣言のないクラスの種類と package は、はじめに書いた所で決まる。そこが消えて変わるなら、宣言を残す
-  for (const { id, kind, packageId, declarations } of graph.nodes) {
+  for (const { id, name, kind, packageId, declarations } of graph.nodes) {
     if (declarations.length > 0) continue;
     const places = graph.statements.flatMap((s) =>
       s.mentions
@@ -76,13 +76,16 @@ export function planRemove(
         .map((m) => ({
           isGone: removed.includes(s) || isDropped(m),
           isParent: s.kind === 'class',
+          packageId: s.packageId,
         })),
     );
     const next = places.find((p) => !p.isGone);
-    if (places[0]?.isGone && (kind === 'interface' || packageId !== null || next?.isParent))
-      written.delete(id);
+    // ほかにも同じ名前があると、残った線がそちらにつながる
+    const hasTwin = graph.nodes.some((n) => n.name === name && n.id !== id);
+    const isSame = !hasTwin && next && !next.isParent && next.packageId === packageId;
+    if (places[0]?.isGone && (kind === 'interface' || !isSame)) written.delete(id);
   }
-  const declare = (id: string) => `${ctx.node(id).keyword} ${encodeName(id)}`;
+  const declare = (id: string) => `${ctx.node(id).keyword} ${encodeName(ctx.node(id).name)}`;
   const edits = removed.map((s): TextEdit => {
     const orphans = [...new Set(s.mentions.map((m) => m.nodeId))].filter(
       (id) => !gone.has(id) && !written.has(id),

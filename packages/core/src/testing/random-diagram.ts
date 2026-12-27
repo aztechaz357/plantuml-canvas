@@ -77,13 +77,14 @@ export const diagram = fc
       }),
       { selector: (c) => c.name, maxLength: 5 },
     ),
+    inner: fc.array(relationLine, { maxLength: 2 }),
     others: fc.array(fc.oneof(relationLine, raw), { maxLength: 8 }),
     before: fc.array(raw, { maxLength: 3 }),
     eol: fc.constantFrom('\n', '\r\n'),
     hasEnd: fc.boolean(),
     moved: fc.uniqueArray(name, { maxLength: 3 }),
   })
-  .map(({ classes, others, before, eol, hasEnd, moved }) => {
+  .map(({ classes, inner, others, before, eol, hasEnd, moved }) => {
     const write = (c: (typeof classes)[number], indent: string) => {
       const head = `${indent}${c.keyword} ${encodeName(c.name)}${c.style}${c.parents}`;
       if (!c.members) return [head];
@@ -94,7 +95,7 @@ export const diagram = fc
     const lines = [
       '@startuml',
       ...before,
-      ...['package P {', ...inside('P', '  '), '}'],
+      ...['package P {', ...inside('P', '  '), ...inner.map((l) => `  ${l}`), '}'],
       ...['package "Q R" #eee {', ...inside('Q R', '\t'), '}'],
       ...inside('', ''),
       ...others,

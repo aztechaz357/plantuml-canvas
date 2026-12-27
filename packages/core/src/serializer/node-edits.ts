@@ -13,7 +13,10 @@ export function newName({ graph }: Context, written: string): string {
   const name = written.trim();
   const problem = nameProblem(name);
   if (problem) refuse(problem);
-  if (graph.nodes.some((n) => n.id === name) || graph.packages.some((p) => p.id === name))
+  if (
+    graph.nodes.some((n) => n.name === name || n.id === name) ||
+    graph.packages.some((p) => p.id === name)
+  )
     refuse(`${name} は、もう使われています`);
   return name;
 }

@@ -377,6 +377,35 @@ describe('UT-PARENTEDIT 宣言に書いた線の書き換え', () => {
   });
 });
 
+// @verifies SPEC-VIEW-014 SPEC-SAFE-003
+describe('UT-TWINEDIT 同じ名前のクラスがあるときの書き換え', () => {
+  const inP = (...lines: string[]) => ['package P {', ...lines, '}'];
+
+  it('package の名前を変えると、保存した位置の名前も変わる', () => {
+    const pos = (id: string) => `' @canvas-pos ${id} 1 2\n' @canvas-pos B 3 4\n`;
+    const source = uml(...inP('class B'), 'class B') + pos('P.B');
+    const op = { kind: 'renamePackage', packageId: 'P', name: 'Q R' } as const;
+    expect(edit(source, op)).toBe(
+      uml('package "Q R" {', 'class B', '}', 'class B') + pos('"Q R.B"'),
+    );
+  });
+
+  it('枠を外すと 1 つになるときと、package の名前で指しているときは断る', () => {
+    const twins = uml(...inP('class B'), 'class B');
+    expect(refusal(twins, { kind: 'removePackage', packageId: 'P' })).toContain('同じ名前の B');
+    const named = uml(...inP('class B'), 'class A extends P.B');
+    expect(refusal(named, { kind: 'removePackage', packageId: 'P' })).toContain('P.B');
+    expect(refusal(named, { kind: 'renamePackage', packageId: 'P', name: 'X' })).toContain('P.B');
+  });
+
+  it('線を消すと指す先が変わるクラスは、宣言して残す', () => {
+    const source = uml(...inP('class B'), 'class A extends B', 'A --> B');
+    expect(edit(source, remove([], [edgeId(source)]))).toBe(
+      uml(...inP('class B'), 'class A', 'class B', 'A --> B'),
+    );
+  });
+});
+
 // @verifies SPEC-EDIT-006 SPEC-SAFE-003
 describe('UT-PARTED 親と子の package', () => {
   const source = uml('class A extends B', 'class B');
