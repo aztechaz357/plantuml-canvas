@@ -12,7 +12,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [VIEW — 図の表示](#view) | 4 | 12 | 実装済 |
-| [EDIT — 図からの編集](#edit) | 9 | 13 | 一部は計画（1 件の要求） |
+| [EDIT — 図からの編集](#edit) | 9 | 13 | 実装済 |
 | [SEQ — シーケンス図](#seq) | 4 | 18 | 実装済 |
 | [STATE — 状態遷移図](#state) | 3 | 14 | 実装済 |
 | [ACT — アクティビティ図](#act) | 2 | 13 | 実装済 |
@@ -151,9 +151,9 @@ PlantUML の本文を読み、クラス図として見せる。
 
 | 区分 | ID | 内容 | 状態 |
 |---|---|---|---|
-| **要求** | **REQ-EDIT-09** | **extends・implements で書いた線も、図から変え、消せること** | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+| **要求** | **REQ-EDIT-09** | **extends・implements で書いた線も、図から変え、消せること** | ✅ 実装済 |
 | 理由 |  | 書き方の違いで、できる操作が変わると分かりにくいため |  |
-| 仕様 | [SPEC-EDIT-012](specification.md#spec-edit-012) | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる |  |
+| 仕様 | [SPEC-EDIT-012](specification.md#spec-edit-012) | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる。ラベルを付けるなど、宣言に書けない変更は、理由を出して断る |  |
 
 <a id="seq"></a>
 

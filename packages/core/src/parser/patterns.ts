@@ -20,10 +20,13 @@ export const CLASS = new RegExp(
   'du',
 );
 export const PARENT_LIST = new RegExp(
-  `\\s(?<keyword>extends|implements)\\s+(?<list>${PARENTS}(?:\\s*,\\s*${PARENTS})*)`,
+  `(?<clause>\\s+(?<keyword>extends|implements)\\s+(?<list>${PARENTS}(?:\\s*,\\s*${PARENTS})*))`,
   'dgu',
 );
-export const PARENT = new RegExp(`(?<name>${PARENT_NAME})(?:${GENERIC})?(?:\\s*,\\s*)?`, 'dgu');
+export const PARENT = new RegExp(
+  `(?<item>(?<name>${PARENT_NAME})(?:${GENERIC})?)(?:\\s*,\\s*)?`,
+  'dgu',
+);
 
 export const CONTAINER = new RegExp(
   `^\\s*(?<keyword>package|namespace)\\s+(?<first>${QUOTED_NAME}|[^\\s"{}#<]+)(?:\\s+as\\s+(?<second>${DECLARED}))?` +

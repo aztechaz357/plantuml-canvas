@@ -9,10 +9,10 @@ type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kin
 
 /** 宣言を今の場所から取り出す。宣言がなければ、新しく書く。行の字下げは、宣言の分だけ除く。 */
 function takeOut(ctx: Context, nodeId: string): { lines: string[]; deletion: TextEdit[] } {
-  const { declarations } = ctx.editableNode(nodeId);
+  const { declarations, keyword } = ctx.editableNode(nodeId);
   const [declaration, another] = declarations;
   if (another) refuse(`${nodeId} は何か所にも書いてあるので、先にコードでまとめてください`);
-  if (!declaration) return { lines: [`class ${encodeName(nodeId)}`], deletion: [] };
+  if (!declaration) return { lines: [`${keyword} ${encodeName(nodeId)}`], deletion: [] };
   const note = ctx.graph.rawLines.find((r) => r.target?.nodeId === nodeId && !r.target.name);
   if (note)
     refuse(
@@ -26,9 +26,23 @@ function takeOut(ctx: Context, nodeId: string): { lines: string[]; deletion: Tex
   return { lines, deletion: [deleteLines(ctx.source, range)] };
 }
 
+// @trace SPEC-EDIT-006 SPEC-SAFE-003
+/** 宣言の `extends B` は、同じ package の B を指す。親と分かれると、B が 2 つになる。 */
+function refuseIfParted({ graph }: Context, nodeIds: readonly string[], packageId: string | null) {
+  const moved = new Set(nodeIds);
+  const placeOf = (id: string) =>
+    moved.has(id) ? packageId : graph.nodes.find((n) => n.id === id)?.packageId;
+  for (const { from, to, parent } of graph.edges)
+    if (parent && (moved.has(from) || moved.has(to)) && placeOf(from) !== placeOf(to))
+      refuse(
+        `${from} の宣言が ${parent.word} で ${to} を指しているので、両方を同じ package に入れてください`,
+      );
+}
+
 // @trace SPEC-EDIT-006
 export function planAddPackage(ctx: Context, op: Operation<'addPackage'>): TextEdit[] {
   const name = newName(ctx, op.name);
+  refuseIfParted(ctx, op.nodeIds, name);
   const taken = [...new Set(op.nodeIds)].map((id) => takeOut(ctx, id));
   const inner = taken.flatMap((t) => t.lines).map((l) => (l === '' ? l : `  ${l}`));
   const lines = [`package ${encodeName(name)} {`, ...inner, '}'];
@@ -45,6 +59,7 @@ export function planPlaceInPackage(ctx: Context, op: Operation<'placeInPackage'>
     .map((id) => ctx.editableNode(id))
     .filter((n) => n.packageId !== op.packageId);
   if (nodes.length === 0) return [];
+  refuseIfParted(ctx, op.nodeIds, op.packageId);
   if (op.packageId === null) {
     const byPackage = Map.groupBy(nodes, (n) => n.packageId ?? '');
     return [...byPackage].flatMap(([id, members]) => {

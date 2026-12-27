@@ -60,6 +60,21 @@ describe('UT-NODE クラスの読み取り', () => {
     expect(nodes.map((n) => n.id)).toEqual(['A', 'B', 'C', 'D']);
   });
 
+  it('宣言のない親の種類は、はじめに書いた所で決まる', () => {
+    const kindsOf = (...lines: string[]) =>
+      parse(uml(...lines)).nodes.find((n) => n.id === 'B')?.kind;
+    expect(kindsOf('class A implements B')).toBe('interface');
+    expect(kindsOf('interface A extends B')).toBe('interface');
+    expect(kindsOf('class A extends B', 'class C implements B')).toBe('class');
+    expect(kindsOf('class X', 'X --> B', 'class A implements B')).toBe('class');
+    expect(kindsOf('class A implements B', 'class B')).toBe('class');
+  });
+
+  it('interface からの implements は、継承として読む', () => {
+    const [edge] = parse(uml('interface A implements B')).edges;
+    expect([edge?.kind, edge?.dotted]).toEqual(['inheritance', false]);
+  });
+
   it('種類を見分け、class・interface・abstract class・enum のほかは表示だけにする', () => {
     const source = uml(
       'enum Color {',

@@ -2,6 +2,7 @@ import type { GraphEdge } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation, RelationKind } from './operation.ts';
+import { planSetParent } from './parent-edits.ts';
 import { insertAt, type TextEdit } from './text-edit.ts';
 
 type Operation<K extends GraphOperation['kind']> = Extract<GraphOperation, { kind: K }>;
@@ -29,8 +30,10 @@ const SIGNS: Readonly<Record<RelationKind, Sign>> = {
 /** 改行は、PlantUML での書き方の `\n` にする。 */
 export const normalizeLabel = (label: string) => label.trim().replace(/\r\n|\r|\n/g, '\\n');
 
+export const NO_LABEL = 'extends や implements で書いた線には、ラベルを付けられません';
+
 function placeOf(edge: GraphEdge) {
-  return edge.place ?? refuse('extends や implements で書いた線は、コードで直してください');
+  return edge.place ?? refuse(NO_LABEL);
 }
 
 // @trace SPEC-EDIT-004 SPEC-EDIT-010
@@ -45,10 +48,11 @@ export function planConnect(ctx: Context, op: Operation<'connect'>): TextEdit[] 
   return [ctx.append(label ? `${line} : ${label}` : line)];
 }
 
-// @trace SPEC-EDIT-005 SPEC-EDIT-010
+// @trace SPEC-EDIT-005 SPEC-EDIT-010 SPEC-EDIT-012
 /** 線の長さ・向きの指定・色と、つなぐ向きは残して、記号だけを変える。 */
 export function planSetRelation(ctx: Context, op: Operation<'setRelation'>): TextEdit[] {
   const edge = ctx.edge(op.edgeId);
+  if (edge.parent) return planSetParent(ctx, edge, op.relation);
   const { arrow, strokes } = placeOf(edge);
   const [first, last] = [strokes[0], strokes.at(-1)];
   if (!first || !last) return refuse('線が本文にありません');

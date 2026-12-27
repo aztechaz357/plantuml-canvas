@@ -54,7 +54,7 @@ function factsOf(graph: GraphIR): Facts {
     nodes: graph.nodes.map(({ id, label, kind, modifiers, packageId, members }) => ({
       ...{ id, label, kind, modifiers, packageId, members: members.map((m) => m.text) },
     })),
-    edges: graph.edges.map(({ place, isReversed, ...edge }) => edge),
+    edges: graph.edges.map(({ place, parent, isReversed, ...edge }) => edge),
     packages: graph.packages.map(({ id, label, parent }) => ({ id, label, parent })),
     rawLines: rawFactsOf(graph),
     positions: new Map(graph.positions.map((p) => [p.nodeId, `${p.at.x} ${p.at.y}`])),
@@ -112,6 +112,12 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
     }
     case 'setNodeKind':
       if (inNode) inNode.kind = op.nodeKind;
+      facts.edges = facts.edges.map((e, i) => {
+        const word = before.edges[i]?.parent?.word;
+        if (!word || e.from !== op.nodeId) return e;
+        const isPlain = word === 'extends' || op.nodeKind === 'interface';
+        return { ...e, ...relationFacts(isPlain ? 'inheritance' : 'realization') };
+      });
       break;
     case 'addMember':
       inNode?.members.push(op.text.trim());
@@ -211,11 +217,22 @@ function comparable({ direction, nodes, edges, packages, rawLines, positions }: 
   ]);
 }
 
+/** 宣言がなく、`extends` や `implements` を変えると種類も変わる親。 */
+function impliedBy({ edges, nodes }: GraphIR, op: GraphOperation): string[] {
+  const isChanged = (e: GraphEdge) =>
+    (op.kind === 'setRelation' && e.id === op.edgeId) ||
+    (op.kind === 'setNodeKind' && e.from === op.nodeId);
+  const parents = edges.filter((e) => e.parent && isChanged(e)).map((e) => e.to);
+  return parents.filter((id) => nodes.find((n) => n.id === id)?.declarations.length === 0);
+}
+
 // @trace SPEC-SAFE-002
 /** 書き換えた本文の図が、操作で決まるとおりになり、ほかは変わっていないか。 */
 export function isExpectedEdit(before: GraphIR, after: GraphIR, op: GraphOperation): boolean {
-  return (
-    after.problems.length === 0 &&
-    comparable(expectedAfter(before, op)) === comparable(factsOf(after))
-  );
+  const facts = expectedAfter(before, op);
+  for (const id of impliedBy(before, op)) {
+    const node = facts.nodes.find((n) => n.id === id);
+    if (node) node.kind = after.nodes.find((n) => n.id === id)?.kind ?? '';
+  }
+  return after.problems.length === 0 && comparable(facts) === comparable(factsOf(after));
 }

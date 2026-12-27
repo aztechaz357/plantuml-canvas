@@ -66,6 +66,10 @@ export const diagram = fc
           'entity',
         ),
         style: fc.constantFrom('', ' <<e>>', ' #pink'),
+        parents: fc.constantFrom(
+          ...['', '', ' extends B', ' implements A, AB'],
+          ...[' extends 注文, o implements B', ' extends "my class"  implements  o , Z'],
+        ),
         members: fc.option(
           fc.array(fc.oneof(member, fc.constant("' 中のコメント")), { maxLength: 3 }),
         ),
@@ -81,7 +85,7 @@ export const diagram = fc
   })
   .map(({ classes, others, before, eol, hasEnd, moved }) => {
     const write = (c: (typeof classes)[number], indent: string) => {
-      const head = `${indent}${c.keyword} ${encodeName(c.name)}${c.style}`;
+      const head = `${indent}${c.keyword} ${encodeName(c.name)}${c.style}${c.parents}`;
       if (!c.members) return [head];
       return [`${head} {`, ...c.members.map((m) => `${indent}  ${m}`), `${indent}}`];
     };

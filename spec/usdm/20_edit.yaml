@@ -70,8 +70,7 @@ requirements:
   - id: REQ-EDIT-09
     text: extends・implements で書いた線も、図から変え、消せること
     reason: 書き方の違いで、できる操作が変わると分かりにくいため
-    status: planned
-    issue: 26
+    status: implemented
     specs:
       - id: SPEC-EDIT-012
-        text: 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる
+        text: 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる。ラベルを付けるなど、宣言に書けない変更は、理由を出して断る

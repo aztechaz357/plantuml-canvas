@@ -195,6 +195,30 @@ test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す
   await expect(code(page)).toHaveValue(uml('class A', 'class B'));
 });
 
+// @verifies SPEC-EDIT-012 SPEC-SAFE-004 SPEC-HIST-001
+test('ST-EDIT-08 宣言に書いた線の種類を変え、消し、元に戻す', async ({ page }) => {
+  const others = ['class B', 'interface C'];
+  const before = uml('class A extends B implements C {', '  +x', '}', ...others);
+  await open(page, before, 'C');
+  await page.locator('.react-flow__edge[data-id="A->B#0"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(relationOf(page).getByRole('option')).toHaveText([/^継承/, /^実装/]);
+  await expect(actions(page).getByRole('button', { name: 'ラベル' })).toHaveCount(0);
+
+  await relationOf(page).selectOption({ label: '実装 ..|>' });
+  const changed = uml('class A implements C, B {', '  +x', '}', ...others);
+  await expect(code(page)).toHaveValue(changed);
+  await expect(relationOf(page)).toHaveValue('realization');
+  await page.keyboard.press('Delete');
+  const removed = uml('class A implements C {', '  +x', '}', ...others);
+  await expect(code(page)).toHaveValue(removed);
+  await expect(page.locator('.react-flow__edge')).toHaveCount(1);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(changed);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(before);
+});
+
 // @verifies SPEC-EDIT-010 SPEC-HIST-001
 test('ST-EDIT-06 6 種類の線を選んで引き、ほかの種類に変える', async ({ page }) => {
   const connected = (line: string) => uml('class A', 'class B', line);

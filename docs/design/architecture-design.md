@@ -145,6 +145,8 @@ flowchart TD
 - 図にしない行のうち、メモと `hide`・`show`・`remove`・`restore` は、どのクラスを指すかを読み（`targets.ts`）、名前の変更と削除に合わせて直す。残すと、PlantUML が図の全体をエラーにする。
 - ほかの行がクラスを名前で指しているときと、`of` のないメモの付く先が変わるときは、行番号を出して断る。黙って変えると、対象がずれるため。
 - 操作の結果、シーケンス図とみなされる本文になるときも断る。
+- `class A extends B` のように宣言に書いた線は、名前ごとの範囲を読んでおき、その名前だけを消すか、もう一方の語に移す（`parent-edits.ts`）。PlantUML は、`extends` と `implements` を 1 つずつ、この順でしか読まず、引用符の要る名前を並べられないので、それに合わせる。
+- package の中の `extends B` は、PlantUML では、いつもその package の B を指す。親子が別の package に分かれる移動は、B が 2 つになるので断る。
 
 **シーケンス図の書き換え。** 流れは同じで、`sequence/edit.ts` の `planSequenceEdit` が受け持つ。
 
