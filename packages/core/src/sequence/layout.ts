@@ -482,8 +482,12 @@ class Placer {
     });
     // `&` の付くものは、文が重ならなければ、前のメッセージと同じ高さに出す
     let placed = put(canShare && last ? last.y : this.y + height);
-    const isLow = !last || placed.top >= last.top;
-    if (canShare && !(isLow && this.isFree(this.textRect(placed)))) placed = put(this.y + height);
+    if (canShare) {
+      const isLow = !last || placed.top >= last.top;
+      // この後に始まる活性で文がずれるので、ずれた後の場所で確かめる
+      const shifted = { ...placed, ...this.levelsAfter(message, l, r) };
+      if (!isLow || !this.isFree(this.textRect(shifted))) placed = put(this.y + height);
+    }
     const { y } = placed;
     this.messages.push(placed);
     this.taken.push(this.textRect(placed));
@@ -504,6 +508,25 @@ class Placer {
     if (isSelf) this.cover(x1, Math.max(x1, x2) + SELF_WIDTH);
     if (message.left.kind === 'near' || message.right.kind === 'near')
       this.cover(Math.min(x1, x2), Math.max(x1, x2));
+  }
+
+  /** 次のメッセージまでに始まる活性も含めた、両端の帯の重なり。`placeLife` と同じに数える */
+  levelsAfter(message: Message, l: number | null, r: number | null) {
+    const { items } = this.a.ir;
+    const deepest = (end: number | null) => {
+      if (end === null) return 0;
+      let level = this.active[end]?.length ?? 0;
+      let most = level;
+      for (const item of items.slice(items.indexOf(message) + 1)) {
+        if (item.kind === 'message') break;
+        if (item.kind !== 'life' || this.a.indexes.get(item.id) !== end) continue;
+        if (item.change === 'activate') most = Math.max(most, ++level);
+        else if (item.change === 'deactivate') level = Math.max(0, level - 1);
+        else if (item.change === 'destroy') level = 0;
+      }
+      return most;
+    };
+    return { leftLevel: deepest(l), rightLevel: deepest(r) };
   }
 
   isFree(r: Rect) {

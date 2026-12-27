@@ -195,6 +195,12 @@ describe('UT-EDITMESSAGE メッセージの書き換え', () => {
       remove('m1'),
       ['A -> B', 'B -> A', '& A -> A'],
     ],
+    [
+      '& を外した行が、残った行と同じになってもよい',
+      ['participant C', 'A -> B', 'B -> C', '& A -> B'],
+      remove('m1'),
+      ['participant C', 'A -> B', 'A -> B'],
+    ],
     ['return を消すと、活性は続く', ['A -> B ++', 'return x'], remove('m1'), ['A -> B ++']],
   ])('%s', (_, lines, op, expected) => {
     expect(edit(lines, op)).toEqual(expected);
@@ -398,13 +404,10 @@ describe('UT-SEQANYEDIT でたらめな操作', () => {
               expect(added.length).toBe(after.length - before.length);
               expect(added.filter((l) => !/^(participant|actor|queue) /.test(l))).toEqual([]);
             } else if (op.kind.startsWith('remove')) {
-              const kept = after.filter((l) => !l.startsWith('participant') && l !== 'A -> B');
-              expect(
-                isInside(
-                  kept.filter((l) => before.includes(l)),
-                  before,
-                ),
-              ).toBe(true);
+              // 並ぶ相手を消すと、`&` が外れる。それと、足した宣言のほかは、元の行のまま残る
+              const rows = (lines: readonly string[]) => lines.map((l) => l.replace(/^& /, ''));
+              const kept = after.filter((l) => !l.startsWith('participant'));
+              expect(isInside(rows(kept), rows(before))).toBe(true);
             }
             source = plan.source;
           }
