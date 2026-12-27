@@ -176,8 +176,8 @@
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
 | <a id="spec-vsc-001"></a>**[SPEC-VSC-001](traceability-matrix.md#spec-vsc-001)** | .puml・.plantuml・.pu・.iuml・.wsd のファイルで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-vsc-002"></a>**[SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
-| <a id="spec-vsc-003"></a>**[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003)** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-002"></a>**[SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)** | エディタ右上のボタンで、コードの横に図を開く。もう開いていれば、増やさずにそこへ移る | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-vsc-003"></a>**[SPEC-VSC-003](traceability-matrix.md#spec-vsc-003)** | 図だけを開いた所からも、コードを横に開ける | [REQ-VSC-01](requirements-spec.md#vsc) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-004"></a>**[SPEC-VSC-004](traceability-matrix.md#spec-vsc-004)** | 配布ファイル（.vsix）を入れるだけで使える | [REQ-VSC-01](requirements-spec.md#vsc) | 制約 | ST 1 | ✅ 実装済 |
 | <a id="spec-vsc-005"></a>**[SPEC-VSC-005](traceability-matrix.md#spec-vsc-005)** | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | ST 2 | ✅ 実装済 |
 | <a id="spec-vsc-006"></a>**[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)** | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる | [REQ-VSC-02](requirements-spec.md#vsc) | 機能 | UT 1、ST 2 | ✅ 実装済 |
