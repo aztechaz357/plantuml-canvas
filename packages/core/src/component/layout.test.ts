@@ -29,6 +29,25 @@ const holds = (a: LayoutBox, b: LayoutBox) =>
   right(a) >= right(b) - 0.01 &&
   bottom(a) >= bottom(b) - 0.01;
 
+type Arranged = ReturnType<typeof arrange>;
+const parentOf = ({ ir }: Arranged, id: string) => ir.elements.find((e) => e.id === id)?.parent;
+function isInside(all: Arranged, id: string, group: string) {
+  for (let at = parentOf(all, id); at; at = parentOf(all, at)) if (at === group) return true;
+  return false;
+}
+/** 縁に置くポートのほか */
+const solidOf = ({ ir, layout }: Arranged) =>
+  ir.elements.filter((e) => layout.groups.has(e.id) || !/^port/.test(e.kind)).map((e) => e.id);
+/** 重なっている組。囲みと、その中の部品は数えない */
+const overlaps = (all: Arranged) =>
+  solidOf(all).flatMap((a, i, ids) =>
+    ids
+      .slice(i + 1)
+      .filter((b) => !isInside(all, a, b) && !isInside(all, b, a))
+      .filter((b) => meets(box(all.layout, a), box(all.layout, b)))
+      .map((b) => `${a} ${b}`),
+  );
+
 // @verifies SPEC-COMP-005 SPEC-COMP-006 SPEC-COMP-007
 describe('UT-COMPLAYOUT コンポーネント図の配置', () => {
   it('--> は縦、-> は横に並べ、向きの指定に従う', () => {
@@ -107,34 +126,42 @@ describe('UT-COMPLAYOUT コンポーネント図の配置', () => {
     expect(all.every(Number.isFinite)).toBe(true);
   });
 
+  it.each<readonly [string, readonly string[]]>([
+    [
+      '囲みの中にポートだけがあるとき',
+      [
+        ...['package "囲み A" as A {', 'E -> B', 'P2 --> A', 'Y --> B'],
+        ...['package "囲み B" as B {', 'portin C', 'portout P2'],
+      ],
+    ],
+    [
+      '端だけが重なるとき',
+      [
+        ...['node "囲み Y" as Y {', 'folder "囲み X" as X {', 'component B', '}'],
+        ...['cloud "囲み P2" as P2 {', 'portout E', 'X -> E : x', 'D -down- C'],
+        'Y == C : 長い長い長い文です',
+      ],
+    ],
+  ])('外の部品が囲みに重ならない: %s', (_, lines) => {
+    expect(overlaps(arrange(['[A]', ...lines]))).toEqual([]);
+  });
+
   it('どんな図でも、箱が重ならず、中の部品が囲みに収まり、線がすべて引ける', async () => {
     await fc.assert(
       fc.property(fc.array(componentLine, { maxLength: 16 }), (lines) => {
-        const { ir, layout } = arrange(['[A]', ...lines]);
-        const parents = new Map(ir.elements.map((e) => [e.id, e.parent]));
-        const isInside = (id: string, group: string) => {
-          for (let at = parents.get(id); at; at = parents.get(at)) if (at === group) return true;
-          return false;
-        };
-        const isPort = (id: string) =>
-          !layout.groups.has(id) && ir.elements.some((e) => e.id === id && /^port/.test(e.kind));
-        const solid = ir.elements.map((e) => e.id).filter((id) => !isPort(id));
-        const met = solid.flatMap((a, i) =>
-          solid
-            .slice(i + 1)
-            .filter((b) => !isInside(a, b) && !isInside(b, a))
-            .filter((b) => meets(box(layout, a), box(layout, b)))
-            .map((b) => `${a} ${b}`),
-        );
-        expect(met).toEqual([]);
-        const out = solid.filter((id) => {
-          const parent = parents.get(id);
+        const all = arrange(['[A]', ...lines]);
+        const { ir, layout } = all;
+        expect(overlaps(all)).toEqual([]);
+        const out = solidOf(all).filter((id) => {
+          const parent = parentOf(all, id);
           return parent && !holds(box(layout, parent), box(layout, id));
         });
         expect(out).toEqual([]);
         const missing = ir.links.filter(
           (l) =>
-            !layout.routes.has(l.id) && !isInside(l.left, l.right) && !isInside(l.right, l.left),
+            !layout.routes.has(l.id) &&
+            !isInside(all, l.left, l.right) &&
+            !isInside(all, l.right, l.left),
         );
         expect(missing).toEqual([]);
       }),
