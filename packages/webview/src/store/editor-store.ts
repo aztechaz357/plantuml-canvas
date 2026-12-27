@@ -43,7 +43,7 @@ import {
 import { createStore } from 'zustand/vanilla';
 import { KIND_NAMES } from '../component/names.ts';
 import { NEW_NAMES } from '../diagram/class-kinds.ts';
-import { type Measure, nodeSize } from '../diagram/node-size.ts';
+import { labelSize, type Measure, nodeSize } from '../diagram/node-size.ts';
 import { createLink } from './link.ts';
 
 /** シーケンス図の中の 1 つ */
@@ -284,10 +284,14 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
     let timer: ReturnType<typeof setTimeout> | undefined;
     const layoutOf = (graph: GraphIR) => {
       const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
-      return layoutGraph(graph, (id) => {
-        const node = nodes.get(id);
-        return node ? nodeSize(node, measure) : { width: 0, height: 0 };
-      });
+      return layoutGraph(
+        graph,
+        (id) => {
+          const node = nodes.get(id);
+          return node ? nodeSize(node, measure) : { width: 0, height: 0 };
+        },
+        (label) => labelSize(label, measure),
+      );
     };
     const show = (source: string, edited?: Diagram) => {
       clearTimeout(timer);

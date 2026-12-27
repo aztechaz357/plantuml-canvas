@@ -20,6 +20,7 @@ export {
   type Layout,
   type LayoutBox,
   layoutGraph,
+  loopReach,
   packageBoxes,
   type Size,
 } from './layout/layout.ts';

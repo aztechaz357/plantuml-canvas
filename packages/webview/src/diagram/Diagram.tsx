@@ -18,6 +18,7 @@ import { ClassNode } from './ClassNode.tsx';
 import { nodeUnder } from './connect.ts';
 import './diagram.css';
 import { type Drag, flowItems, nodesInside, readKey } from './flow-items.ts';
+import { measureText } from './measure.ts';
 import { PackageNode } from './PackageNode.tsx';
 import { RelationEdge } from './RelationEdge.tsx';
 import { SelectionBar } from './SelectionBar.tsx';
@@ -43,7 +44,7 @@ function Canvas() {
   const [drag, setDrag] = useState<Drag | null>(null);
   const flow = useReactFlow();
   const { nodes, edges } = useMemo(
-    () => flowItems(graph, layout, selection, drag),
+    () => flowItems(graph, layout, selection, drag, measureText),
     [graph, layout, selection, drag],
   );
 

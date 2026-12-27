@@ -30,14 +30,9 @@ function Head({ head, tip }: { head: EdgeHead; tip: EdgeTip }) {
   );
 }
 
-/** 多重度を、線の端のすぐ横に置く。 */
-function endStyle({ x, y, angle }: EdgeTip): CSSProperties {
-  const radian = (angle * Math.PI) / 180;
-  const [back, side] = [16, 18];
-  const left = x - Math.cos(radian) * back + Math.abs(Math.sin(radian)) * side;
-  const top = y - Math.sin(radian) * back - Math.abs(Math.cos(radian)) * side;
-  return { transform: `translate(-50%, -50%) translate(${left}px, ${top}px)` };
-}
+const endStyle = ({ text }: EdgeTip): CSSProperties => ({
+  transform: `translate(-50%, -50%) translate(${text.x}px, ${text.y}px)`,
+});
 
 // @trace SPEC-VIEW-002 SPEC-EDIT-005
 export function RelationEdge({ id, data }: EdgeProps<RelationFlowEdge>) {

@@ -19,6 +19,18 @@ export function captionOf({ label, keyword, modifiers }: GraphNode) {
   return { title: label + generic, stereotypes: kinds.map((k) => `«${k}»`).join(' ') };
 }
 
+/** 線のラベルと多重度の大きさ。diagram.css の余白と行の高さに合わせる */
+export const labelSize = (label: string, measure: Measure): Size => {
+  if (label === '') return { width: 0, height: 0 };
+  const lines = label.split('\\n');
+  const width = Math.max(...lines.map((l) => measure(l)));
+  return { width: Math.ceil(width) + 10, height: lines.length * 18 + 2 };
+};
+export const endSize = (text: string, measure: Measure): Size => ({
+  width: Math.ceil(measure(text)) + 4,
+  height: 18,
+});
+
 // @trace SPEC-VIEW-005
 /** 表示してから測ると図が 2 回動くので、文字の幅から先に決める。 */
 export function nodeSize(node: GraphNode, measure: Measure): Size {
