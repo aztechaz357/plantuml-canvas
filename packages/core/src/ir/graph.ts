@@ -45,8 +45,10 @@ export interface Declaration {
 }
 
 export interface GraphNode {
-  /** 関係線で使う名前 */
+  /** ふつうは `name` と同じ。同じ名前のものがほかにもあれば、`P.Foo` のように package を付ける */
   readonly id: string;
+  /** 本文に書く名前 */
+  readonly name: string;
   /** 図に出す名前 */
   readonly label: string;
   readonly kind: NodeKind;
@@ -167,6 +169,8 @@ export interface SavedPosition extends Mention {
 export interface Statement {
   readonly kind: 'class' | 'relation' | 'member' | 'container';
   readonly range: Range;
+  /** この文を書いた package */
+  readonly packageId: string | null;
   readonly mentions: readonly Mention[];
 }
 

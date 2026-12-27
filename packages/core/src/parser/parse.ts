@@ -41,6 +41,8 @@ const MAX_LINE = 5000;
 const OTHER_KIND =
   '表示できるのは、クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図だけです';
 
+type Scope = { readonly packageId: string | null; readonly isInNamespace: boolean };
+
 type Container = {
   readonly kind: 'package' | 'namespace' | 'transparent';
   readonly id: string;
@@ -52,12 +54,17 @@ type Pending = {
   readonly line: Line;
   readonly match: RegExpExecArray;
   readonly kind: 'relation' | 'member';
-  readonly packageId: string | null;
-  readonly isInNamespace: boolean;
+  readonly scope: Scope;
 };
 
+/** 読んでいる間は、`nodeId`・`from`・`to` に `key` を入れ、最後に `id` にする */
 type Draft = {
-  id: string;
+  readonly key: string;
+  readonly name: string;
+  /** はじめに現れた位置 */
+  since: number;
+  /** `P.Foo` のように、package の名前を付けて書いた所がある */
+  isQualified: boolean;
   label: string;
   kind: NodeKind;
   keyword: string;
@@ -124,6 +131,9 @@ export function findDiagram(source: string, lines: readonly Line[]) {
 
 class Reader {
   readonly drafts = new Map<string, Draft>();
+  readonly named = new Map<string, Draft[]>();
+  /** namespace と、その中の package */
+  readonly namespaces = new Set<string>();
   readonly packages = new Map<string, DraftPackage>();
   readonly edges: GraphEdge[] = [];
   readonly rawLines: RawLine[] = [];
@@ -135,7 +145,6 @@ class Reader {
   /** メモなど、クラスではないものの名前 */
   readonly otherNames = new Set<string>();
   readonly containers: Container[] = [];
-  readonly edgeCounts = new Map<string, number>();
   /** 宣言がなければ interface になる、`implements B` などの名前の始まり */
   readonly interfaceNames = new Set<number>();
   direction: GraphIR['direction'] = 'TB';
@@ -171,23 +180,68 @@ class Reader {
     return this.containers.some((c) => c.kind === 'namespace');
   }
 
-  draft(id: string, packageId: string | null, isInNamespace: boolean): Draft {
-    const known = this.drafts.get(id);
-    if (known) return known;
+  get scope(): Scope {
+    return { packageId: this.packageId, isInNamespace: this.isInNamespace };
+  }
+
+  /** その package の、その名前のクラス。なければ作る。 */
+  draft(name: string, scope: Scope, since: number): Draft {
+    const { packageId, isInNamespace } = scope;
+    const key = `${packageId ?? ''}\0${name}`;
+    const known = this.drafts.get(key);
+    if (known) {
+      known.since = Math.min(known.since, since);
+      return known;
+    }
     const created: Draft = {
-      ...{ id, label: id, kind: 'class', keyword: 'class', modifiers: '', members: [] },
-      ...{ packageId, declarations: [], isInNamespace },
+      ...{ key, name, since, isQualified: false, label: name, kind: 'class', keyword: 'class' },
+      ...{ modifiers: '', members: [], packageId, declarations: [], isInNamespace },
     };
-    this.drafts.set(id, created);
+    this.drafts.set(key, created);
+    this.named.set(name, [...(this.named.get(name) ?? []), created]);
     return created;
   }
 
-  /** 同じ 2 つを同じ向きに結ぶ線には、順に番号を付ける。 */
-  edgeId(left: string, right: string): string {
-    const base = `${left}->${right}`;
-    const same = this.edgeCounts.get(base) ?? 0;
-    this.edgeCounts.set(base, same + 1);
-    return `${base}#${same}`;
+  pathOf(id: string | null): string {
+    const parent = id === null ? null : this.packages.get(id)?.parent;
+    return parent == null ? (id ?? '') : `${this.pathOf(parent)}.${id}`;
+  }
+
+  /** `P.Foo` のように、package の名前を付けて書いた名前。 */
+  qualified(name: string): { name: string; scope: Scope } | null {
+    const at = name.lastIndexOf('.');
+    if (at <= 0) return null;
+    const prefix = name.slice(0, at);
+    for (const id of this.packages.keys()) {
+      if (id !== prefix && this.pathOf(id) !== prefix) continue;
+      const isInNamespace = this.namespaces.has(id);
+      return { name: name.slice(at + 1), scope: { packageId: id, isInNamespace } };
+    }
+    return null;
+  }
+
+  // @trace SPEC-VIEW-013
+  /** `class Foo` と `extends Foo` が指すもの。いつも、書いた package の中。 */
+  declared(name: string, scope: Scope, since: number): Draft {
+    const found = this.qualified(name);
+    if (!found) return this.draft(name, scope, since);
+    const draft = this.draft(found.name, found.scope, since);
+    draft.isQualified = true;
+    return draft;
+  }
+
+  // @trace SPEC-VIEW-013
+  /** 線と `Foo : +x` が指すもの。同じ package になければ、ほかに 1 つだけあるもの。 */
+  referred(name: string, scope: Scope, at: number): Draft {
+    if (this.qualified(name)) return this.declared(name, scope, at);
+    const known = (this.named.get(name) ?? []).filter((d) => d.since <= at);
+    const own = known.find((d) => d.packageId === scope.packageId);
+    const only = known.length === 1 ? known[0] : undefined;
+    return own ?? only ?? this.draft(name, scope, at);
+  }
+
+  addContainer(range: Range) {
+    this.statements.push({ kind: 'container', range, packageId: this.packageId, mentions: [] });
   }
 
   readContainer(line: Line, match: RegExpExecArray) {
@@ -198,6 +252,7 @@ class Reader {
     const labelRange = rangeOf(match, swapped ? 'second' : 'first', line.start) as Range;
     const parent = this.packageId;
     const isNamespace = keyword === 'namespace';
+    if (isNamespace || this.isInNamespace) this.namespaces.add(id);
     const known = this.packages.get(id);
     if (known) known.locked = 'この package は、本文に何か所も書いてあるので変えられません';
     else {
@@ -210,7 +265,7 @@ class Reader {
         ...{ hasAlias: second !== undefined, open: line, close: closed ? line : null },
       });
     }
-    this.statements.push({ kind: 'container', range: line, mentions: [] });
+    this.addContainer(line);
     if (!closed)
       this.containers.push({ kind: isNamespace ? 'namespace' : 'package', id, open: line });
   }
@@ -229,8 +284,9 @@ class Reader {
     const idGroup = second !== undefined && !swapped ? 'second' : 'first';
     const id = unquote(match.groups?.[idGroup] ?? '');
     const labelGroup = idGroup === 'first' ? 'second' : 'first';
+    const draft = this.declared(id, this.scope, line.start);
     const mentions: Mention[] = [
-      { nodeId: id, range: rangeOf(match, idGroup, line.start) as Range },
+      { nodeId: draft.key, range: rangeOf(match, idGroup, line.start) as Range },
     ];
 
     const members: Draft['members'] = [];
@@ -247,7 +303,7 @@ class Reader {
           next++;
         } else if (/^(?:'|\/')/.test(text)) {
           const block = knownRawBlock(inside.text) as RawBlock;
-          next = this.readRaw(lines, next, block, id);
+          next = this.readRaw(lines, next, block, draft.key);
         } else {
           if (text !== '') {
             const start = inside.start + inside.text.indexOf(text);
@@ -268,15 +324,12 @@ class Reader {
       place = { kind: 'inline', range: rangeOf(match, 'body', line.start) as Range };
     }
 
-    const { packageId, isInNamespace } = this;
+    const { packageId } = this;
     const range = { start: line.start, end };
-    const known = this.drafts.get(id);
-    const draft = known ?? this.draft(id, packageId, isInNamespace);
     if (draft.declarations.length === 0) {
-      Object.assign(draft, { packageId, kind: kindOf(keyword), keyword });
+      Object.assign(draft, { kind: kindOf(keyword), keyword });
       if (second !== undefined) draft.label = unquote(match.groups?.[labelGroup] ?? '');
     }
-    draft.isInNamespace ||= isInNamespace;
     draft.members.push(...members);
     draft.declarations.push({
       keyword: rangeOf(match, 'keyword', line.start) as Range,
@@ -296,12 +349,11 @@ class Reader {
       const clause = rangeOf(list, 'clause', restStart) as Range;
       for (const parent of (list.groups?.list ?? '').matchAll(PARENT)) {
         const name = rangeOf(parent, 'name', listStart) as Range;
-        const parentId = unquote(parent.groups?.name ?? '');
-        mentions.push({ nodeId: parentId, range: name });
-        this.draft(parentId, packageId, isInNamespace);
+        const to = this.declared(unquote(parent.groups?.name ?? ''), this.scope, line.start).key;
+        mentions.push({ nodeId: to, range: name });
         if (isImplements || keyword === 'interface') this.interfaceNames.add(name.start);
         this.edges.push({
-          ...{ id: this.edgeId(id, parentId), from: id, to: parentId, kind },
+          ...{ id: '', from: draft.key, to, kind },
           ...{ fromHead: 'none', toHead: 'triangle', dotted: kind === 'realization' },
           ...{ fromText: '', toText: '', label: '', isReversed: false },
           ...{ direction: null, isHidden: false, place: null },
@@ -313,36 +365,38 @@ class Reader {
         });
       }
     }
-    this.statements.push({ kind: 'class', range, mentions });
+    this.statements.push({ kind: 'class', range, packageId, mentions });
     return next;
   }
 
   /** ほかの行をすべて読んだ後で、関係線と `Foo : +x` を図にする。 */
-  readPending({ line, match, kind, packageId, isInNamespace }: Pending) {
+  readPending({ line, match, kind, scope }: Pending) {
     const groups = kind === 'relation' ? ['left', 'right'] : ['name'];
-    const mentions = groups.map((g) => ({
-      nodeId: unquote(match.groups?.[g] ?? ''),
-      range: rangeOf(match, g, line.start) as Range,
-    }));
-    const isUnknown = mentions.some(({ nodeId }) => {
-      if (this.drafts.get(nodeId)?.declarations.length) return false;
-      if (this.otherNames.has(nodeId) || this.packages.has(nodeId)) return true;
-      // `A::field` や `パッケージ.A` は、ほかの場所に書いたクラスを指す
-      const last = nodeId.split('.').at(-1) ?? '';
-      return nodeId.includes('::') || (last !== nodeId && this.drafts.has(last));
+    const names = groups.map((g) => unquote(match.groups?.[g] ?? ''));
+    const isUnknown = names.some((name) => {
+      if (this.named.get(name)?.some((d) => d.declarations.length > 0)) return false;
+      if (this.otherNames.has(name) || this.packages.has(name)) return true;
+      if (this.qualified(name)) return false;
+      // `A::field` や `ほかの所.A` は、ほかの場所に書いたクラスを指す
+      const last = name.split('.').at(-1) ?? '';
+      return name.includes('::') || (last !== name && this.named.has(last));
     });
     if (isUnknown) {
       this.addRaw(line, 'statement');
       return;
     }
-    for (const { nodeId } of mentions) this.draft(nodeId, packageId, isInNamespace);
+    const drafts = names.map((name) => this.referred(name, scope, line.start));
+    const mentions = drafts.map(({ key }, i) => ({
+      nodeId: key,
+      range: rangeOf(match, groups[i] ?? '', line.start) as Range,
+    }));
+    const { packageId } = scope;
     const range = { start: line.start, end: line.end };
     if (kind === 'member') {
       const text = match.groups?.text ?? '';
       const at = rangeOf(match, 'text', line.start) as Range;
-      const draft = this.drafts.get(mentions[0]?.nodeId ?? '');
-      draft?.members.push({ kind: memberKind(text), text, range: at, line: range });
-      this.statements.push({ kind: 'member', range, mentions });
+      drafts[0]?.members.push({ kind: memberKind(text), text, range: at, line: range });
+      this.statements.push({ kind: 'member', range, packageId, mentions });
       return;
     }
     const g = match.groups ?? {};
@@ -354,7 +408,7 @@ class Reader {
     const strokes = ['stroke1', 'stroke2'].flatMap((s) => rangeOf(match, s, line.start) ?? []);
     this.edges.push({
       ...arrow,
-      id: this.edgeId(...ends),
+      id: '',
       ...{ from: from ?? '', to: to ?? '', fromText: fromText ?? '', toText: toText ?? '' },
       label: (g.text ?? '').trim(),
       direction: readDirection(g.dir),
@@ -365,7 +419,7 @@ class Reader {
       },
       parent: null,
     });
-    this.statements.push({ kind: 'relation', range, mentions });
+    this.statements.push({ kind: 'relation', range, packageId, mentions });
   }
 
   read(lines: readonly Line[]) {
@@ -387,6 +441,23 @@ class Reader {
       this.problems.push({ line: open.number, message: 'この行の { が、閉じていません' });
     for (const p of this.pending) this.readPending(p);
     this.readImplied();
+    return this.nameAll();
+  }
+
+  /** 名前が 1 つだけなら、その名前を ID にする。いくつもあれば、package を付ける。 */
+  nameAll(): ReadonlyMap<string, string> {
+    const ids = new Map<string, string>();
+    const taken = new Set([...this.named].flatMap(([name, all]) => (all[1] ? [] : name)));
+    for (const { key, name, packageId } of this.drafts.values()) {
+      let id = name;
+      if (this.named.get(name)?.[1]) {
+        if (packageId !== null) id = `${this.pathOf(packageId)}.${name}`;
+        while (taken.has(id)) id += "'";
+        taken.add(id);
+      }
+      ids.set(key, id);
+    }
+    return ids;
   }
 
   /** 宣言のないクラスの種類は、はじめに書いた所で決まる。 */
@@ -395,7 +466,7 @@ class Reader {
     for (const { nodeId, range } of this.statements.flatMap((s) => s.mentions))
       firsts.set(nodeId, Math.min(range.start, firsts.get(nodeId) ?? range.start));
     for (const draft of this.drafts.values())
-      if (draft.declarations.length === 0 && this.interfaceNames.has(firsts.get(draft.id) ?? -1))
+      if (draft.declarations.length === 0 && this.interfaceNames.has(firsts.get(draft.key) ?? -1))
         Object.assign(draft, { kind: 'interface', keyword: 'interface' });
   }
 
@@ -404,7 +475,7 @@ class Reader {
     if (text.trim() === '') return at + 1;
     if (TRANSPARENT.test(text)) {
       this.containers.push({ kind: 'transparent', id: '', open: line });
-      this.statements.push({ kind: 'container', range: line, mentions: [] });
+      this.addContainer(line);
       this.addRaw(line, 'setting');
       return at + 1;
     }
@@ -436,19 +507,22 @@ class Reader {
     const relation = RELATION.exec(text);
     const match = relation ?? MEMBER.exec(text);
     if (!match) return this.readRaw(lines, at, unknownRawBlock(text));
-    const { packageId, isInNamespace } = this;
     this.pending.push({
-      ...{ line, match, kind: relation ? 'relation' : 'member', packageId, isInNamespace },
+      ...{ line, match, kind: relation ? 'relation' : 'member', scope: this.scope },
     });
     return at + 1;
   }
 }
 
-// @trace SPEC-VIEW-004
-function lockOf({ kind, declarations, isInNamespace }: Draft, packages: Reader['packages']) {
+// @trace SPEC-VIEW-004 SPEC-VIEW-014
+function lockOf(
+  { kind, name, declarations, isInNamespace, isQualified }: Draft,
+  { packages, named }: Reader,
+) {
   if (isInNamespace) return NAMESPACE;
-  if (new Set(declarations.map((d) => d.packageId)).size > 1)
+  if (named.get(name)?.[1])
     return '同じ名前のクラスが、いくつもの場所に書いてあるので変えられません';
+  if (isQualified) return 'package の名前を付けて書いた所があるので、図からは変えられません';
   const packageId = declarations[0]?.packageId;
   if (packageId && packages.get(packageId)?.parent != null) return NESTED;
   if (kind === 'other')
@@ -484,7 +558,8 @@ export function parse(source: string): GraphIR {
     (l) => l.start >= diagram.start && l.start < diagram.end && !positionStarts.has(l.start),
   );
   const reader = new Reader();
-  reader.read(inside);
+  const ids = reader.read(inside);
+  const idOf = (key: string) => ids.get(key) ?? key;
 
   const hasClass = [...reader.drafts.values()].some((d) => d.declarations.length > 0);
   const alien = hasClass
@@ -523,31 +598,47 @@ export function parse(source: string): GraphIR {
   }
 
   const nodes = [...reader.drafts.values()].map((d): GraphNode => {
-    const { isInNamespace, members, ...rest } = d;
-    const isAmbiguous = isInNamespace || new Set(d.declarations.map((x) => x.packageId)).size > 1;
+    const { key, since, isQualified, isInNamespace, members, ...rest } = d;
+    const isAmbiguous = isInNamespace || isQualified || reader.named.get(d.name)?.[1] !== undefined;
+    const id = idOf(key);
     return {
-      ...rest,
-      members: members.map((m, i) => ({ ...m, id: `${d.id}#${i}` })),
-      ...{ locked: lockOf(d, reader.packages), isAmbiguous },
+      ...{ ...rest, id, members: members.map((m, i) => ({ ...m, id: `${id}#${i}` })) },
+      ...{ locked: lockOf(d, reader), isAmbiguous },
     };
   });
   const byStart = (a: { range: Range }, b: { range: Range }) => a.range.start - b.range.start;
-  const statements = reader.statements.sort(byStart);
+  const statements = reader.statements.sort(byStart).map((s) => ({
+    ...s,
+    mentions: s.mentions.map((m) => ({ ...m, nodeId: idOf(m.nodeId) })),
+  }));
+  /** 同じ 2 つを同じ向きに結ぶ線には、順に番号を付ける */
+  const counts = new Map<string, number>();
+  const edges = reader.edges.map((edge) => {
+    const [from, to] = [idOf(edge.from), idOf(edge.to)];
+    const base = edge.isReversed ? `${to}->${from}` : `${from}->${to}`;
+    const same = counts.get(base) ?? 0;
+    counts.set(base, same + 1);
+    return { ...edge, id: `${base}#${same}`, from, to };
+  });
   return {
     direction: reader.direction,
     nodes,
-    edges: reader.edges,
+    edges,
     packages: [...reader.packages.values()].map((p) => ({
       ...p,
       close: p.close ?? p.open,
       nodeIds: nodes.filter((n) => n.packageId === p.id).map((n) => n.id),
     })),
     rawLines: withTargets({
-      rawLines: reader.rawLines.sort(byStart),
+      rawLines: reader.rawLines
+        .sort(byStart)
+        .map((r) => ({ ...r, nodeId: r.nodeId && idOf(r.nodeId) })),
       statements,
       noteEnds: reader.blockEnds,
       isNode: (id) =>
-        reader.drafts.has(id) && !reader.otherNames.has(id) && !reader.packages.has(id),
+        reader.named.get(id)?.length === 1 &&
+        !reader.otherNames.has(id) &&
+        !reader.packages.has(id),
     }),
     positions,
     statements,

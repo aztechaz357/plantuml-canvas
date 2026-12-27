@@ -362,6 +362,8 @@ test.describe('長いファイル', () => {
 
     // カーソルは、はじめの所に残っている
     await tabs(vscode).first().click();
+    // フォーカスが移る前に打つと、キーが届かない
+    await expect(page.locator('.monaco-editor.focused')).toBeVisible();
     await page.keyboard.press('ArrowLeft');
     await expect(line('class A')).toBeVisible();
     await expect(selected('A')).toBeVisible();

@@ -1,6 +1,7 @@
 import type { GraphEdge, GraphIR, Target } from '../ir/graph.ts';
 import { normalizeLabel } from './edge-edits.ts';
 import type { GraphOperation, RelationKind } from './operation.ts';
+import { idAfterRename } from './package-edits.ts';
 import { roundPoint } from './position-edits.ts';
 
 /** 本文での位置や番号を除いた、図の内容。 */
@@ -162,6 +163,15 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
         p.parent = renamed(p.parent);
       }
       for (const n of facts.nodes) n.packageId = renamed(n.packageId);
+      if (hasAlias) break;
+      const moved = (id: string) => idAfterRename(before.nodes, id, op.packageId, name);
+      for (const n of facts.nodes) n.id = moved(n.id);
+      facts.edges = facts.edges.map((e) => ({ ...e, from: moved(e.from), to: moved(e.to) }));
+      facts.positions = new Map([...facts.positions].map(([id, at]) => [moved(id), at]));
+      for (const r of facts.rawLines) {
+        r.nodeId = r.nodeId && moved(r.nodeId);
+        r.target = r.target && moved(r.target);
+      }
       break;
     }
     case 'removePackage':

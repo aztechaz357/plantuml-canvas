@@ -288,3 +288,63 @@ describe('UT-EOL 改行コード', () => {
     expect(source.slice(arrow?.start, arrow?.end)).toBe('-->');
   });
 });
+
+// @verifies SPEC-VIEW-013 SPEC-VIEW-014
+describe('UT-SAMENAME 同じ名前のクラス', () => {
+  const read = (...lines: string[]) => {
+    const { nodes, edges } = parse(uml(...lines));
+    return { ids: nodes.map((n) => n.id).sort(), edges: edges.map((e) => `${e.from} ${e.to}`) };
+  };
+  const inP = (...lines: string[]) => ['package P {', ...lines, '}'];
+
+  it('宣言と extends は、書いた package の中を指す', () => {
+    const [ids, edges] = [['A', 'B', 'P.B'], ['A P.B']];
+    expect(read(...inP('class A extends B'), 'class B')).toEqual({ ids, edges });
+    expect(read('class B', ...inP('class A extends B'))).toEqual({ ids, edges });
+    expect(read(...inP('class B'), 'class A extends B')).toEqual({ ids, edges: ['A B'] });
+  });
+
+  it('線は、その行までにある、同じ package のもの、1 つだけのものの順に指す', () => {
+    expect(read('class B', ...inP('class A', 'A --> B'))).toEqual({
+      ids: ['A', 'B'],
+      edges: ['A B'],
+    });
+    expect(read(...inP('class A', 'A --> B'), 'class B').edges).toEqual(['A P.B']);
+    expect(read('class B', ...inP('class B', 'B --> C')).edges).toEqual(['P.B C']);
+    const both = [...inP('class B'), 'package Q {', 'class B', '}'];
+    expect(read(...both, 'B --> C')).toEqual({ ids: ['B', 'C', 'P.B', 'Q.B'], edges: ['B C'] });
+  });
+
+  it('メンバーは、指すクラスに入る', () => {
+    const { nodes } = parse(uml(...inP('class B'), 'class B', 'B : +x'));
+    expect(nodes.map((n) => [n.id, n.members.length])).toEqual([
+      ['P.B', 0],
+      ['B', 1],
+    ]);
+  });
+
+  it('package の名前を付けて書いたものは、その package の中を指す', () => {
+    expect(read(...inP('class B'), 'class B', 'P.B --> C').edges).toEqual(['P.B C']);
+    expect(read(...inP('class B'), 'class A extends P.B')).toEqual({
+      ids: ['A', 'B'],
+      edges: ['A B'],
+    });
+  });
+
+  it('入れ子の package では、外側の名前も付ける', () => {
+    const nested = ['package P {', 'package Q {', 'class B', '}', 'class B', '}'];
+    expect(read(...nested).ids).toEqual(['P.B', 'P.Q.B']);
+  });
+
+  it('図からは変えられず、位置は別々に残る', () => {
+    const { nodes, positions } = parse(
+      `${uml(...inP('class B'), 'class B', 'class C')}' @canvas-pos P.B 1 2\n' @canvas-pos B 3 4\n`,
+    );
+    expect(nodes.map((n) => [n.id, n.locked !== null, n.isAmbiguous])).toEqual([
+      ['P.B', true, true],
+      ['B', true, true],
+      ['C', false, false],
+    ]);
+    expect(positions.map((p) => p.nodeId)).toEqual(['P.B', 'B']);
+  });
+});
