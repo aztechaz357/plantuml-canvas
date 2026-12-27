@@ -14,8 +14,7 @@ requirements:
   - id: REQ-HIST-02
     text: クラスを足して名前を付ける操作を、1 回で元に戻せること
     reason: 使う人にとっては 1 つの操作なので、2 回戻すのは予想と違うため
-    status: planned
-    issue: 27
+    status: implemented
     specs:
       - id: SPEC-HIST-003
-        text: クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る
+        text: クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る。ほかの種類の図でも、足した直後に名前や文を付けるものは同じ。付け終えるか、やめるまでは、本文に入れない

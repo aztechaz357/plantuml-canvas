@@ -1,5 +1,6 @@
 import {
   applyEdits,
+  composeEdits,
   type ExtensionToWebviewMessage,
   type TextEdit,
   type WebviewToExtensionMessage,
@@ -22,15 +23,32 @@ export function createLink(
   /** まだ返事が来ていない書き換えの数 */
   let waiting = 0;
   let isRefused = false;
+  /** まだ送っていない書き換えと、その前の本文 */
+  let held: { readonly base: string; readonly edits: readonly TextEdit[] } | null = null;
+  const send = (base: string, edits: readonly TextEdit[]) => {
+    waiting++;
+    post({ type: 'edit', base, edits });
+  };
   return {
     getSource: () => text ?? '',
     start: () => post({ type: 'ready' }),
     apply(edits: readonly TextEdit[]) {
       const base = text ?? '';
       text = applyEdits(base, edits);
-      waiting++;
-      post({ type: 'edit', base, edits });
+      if (held) held = { ...held, edits: composeEdits(held.base, held.edits, edits) };
+      else send(base, edits);
     },
+    // @trace SPEC-HIST-003
+    /** `release` までの書き換えを、1 回にまとめる。本文の写しだけは、すぐに変わる */
+    hold() {
+      held ??= { base: text ?? '', edits: [] };
+    },
+    release() {
+      const last = held;
+      held = null;
+      if (last && last.edits.length > 0) send(last.base, last.edits);
+    },
+    isHeld: () => held !== null,
     receive(message: Exclude<ExtensionToWebviewMessage, { type: 'cursor' }>) {
       if (message.type === 'answer') {
         waiting--;
@@ -38,6 +56,12 @@ export function createLink(
       }
       // 返事を待つ間に届く本文は、こちらの書き換えより古い。最後の返事に、最新の本文が付いてくる
       if (waiting > 0) return;
+      if (held) {
+        if (message.text === held.base && !isRefused) return;
+        // まとめている間に、コードが変わった。位置がずれているので、書き換えずに断る
+        isRefused ||= held.edits.length > 0;
+        held = null;
+      }
       if (message.text !== text) {
         text = message.text;
         onText(text);

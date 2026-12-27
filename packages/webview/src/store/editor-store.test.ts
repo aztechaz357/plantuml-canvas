@@ -37,13 +37,17 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().layout.nodes.size).toBe(2);
   });
 
-  it('クラスを足すと、本文に入り、名前の編集が始まる', () => {
+  it('クラスを足すと、名前の編集が始まり、閉じると本文に入る', () => {
     const { host, state } = open(uml('class Class1'));
     state().addNode('interface');
-    expect(host.getText()).toBe(uml('class Class1', 'interface Interface1'));
+    expect(state().graph.nodes).toHaveLength(2);
+    expect(host.getText()).toBe(uml('class Class1'));
     expect(state().selection).toEqual({ kind: 'nodes', ids: ['Interface1'] });
     expect(state().editing).toEqual({ kind: 'node', id: 'Interface1' });
+    state().edit(null);
+    expect(host.getText()).toBe(uml('class Class1', 'interface Interface1'));
     state().addNode('class');
+    state().edit(null);
     expect(host.getText()).toContain('class Class2');
   });
 
@@ -59,8 +63,9 @@ describe('UT-STORE 図の画面の状態', () => {
     const { host, state } = open(uml('class A', 'class B'));
     state().select({ kind: 'nodes', ids: ['A'] });
     state().addPackage(['A']);
-    expect(host.getText()).toBe(uml('package Package1 {', '  class A', '}', 'class B'));
     expect(state().editing).toEqual({ kind: 'package', id: 'Package1' });
+    state().edit(null);
+    expect(host.getText()).toBe(uml('package Package1 {', '  class A', '}', 'class B'));
   });
 
   it('つなぐと、その線を選ぶ。種類は、選んでおいたものになる', () => {
@@ -327,5 +332,94 @@ describe('UT-FOLLOW 図の選択と、コードのカーソルの連動', () => 
     state().removeSelection();
     expect(state()).toMatchObject({ selection: null, isPointed: false });
     expect(lit).toEqual([]);
+  });
+});
+
+// @verifies SPEC-HIST-003
+describe('UT-UNDOONCE 足して名前を付ける操作を、1 回で元に戻す', () => {
+  const source = uml('class A', "' 残す", 'class B');
+  const undo = ({ state }: ReturnType<typeof open>) => state().history('undo');
+
+  it('クラスを足して名前を付けると、1 回で足す前に戻り、1 回でやり直せる', () => {
+    const editor = open(source);
+    editor.state().addNode('class');
+    expect(editor.state().renameNode('Class1', '注文 明細')).toBe(true);
+    const added = uml('class A', "' 残す", 'class B', 'class "注文 明細"');
+    expect(editor.host.getText()).toBe(added);
+    undo(editor);
+    expect(editor.host.getText()).toBe(source);
+    editor.state().history('redo');
+    expect(editor.host.getText()).toBe(added);
+  });
+
+  it('package も同じ', () => {
+    const editor = open(source);
+    editor.state().addPackage(['A']);
+    expect(editor.state().renamePackage('Package1', 'P')).toBe(true);
+    expect(editor.host.getText()).toBe(uml('package P {', '  class A', '}', "' 残す", 'class B'));
+    undo(editor);
+    expect(editor.host.getText()).toBe(source);
+  });
+
+  it('名前を断られても、付け直した名前だけが入る', () => {
+    const editor = open(source);
+    editor.state().addNode('class');
+    expect(editor.state().renameNode('Class1', 'A')).toBe(false);
+    expect(editor.host.getText()).toBe(source);
+    editor.state().renameNode('Class1', 'C');
+    expect(editor.host.getText()).toBe(uml('class A', "' 残す", 'class B', 'class C'));
+    undo(editor);
+    expect(editor.host.getText()).toBe(source);
+  });
+
+  it('名前を付けた後の操作は、分けて戻せる', () => {
+    const editor = open(source);
+    editor.state().addNode('class');
+    editor.state().renameNode('Class1', 'C');
+    const added = editor.host.getText();
+    editor.state().renameNode('C', 'D');
+    undo(editor);
+    expect(editor.host.getText()).toBe(added);
+  });
+
+  it('保存や、次に足す操作の前には、付ける途中のものを本文に入れる', () => {
+    const editor = open(source);
+    editor.state().addNode('class');
+    editor.state().save();
+    expect(editor.host.getText()).toContain('class Class1');
+    editor.state().addNode('class');
+    editor.state().addNode('class');
+    expect(editor.host.getText()).toContain('class Class2');
+    expect(editor.host.getText()).not.toContain('class Class3');
+  });
+
+  it('付ける途中でコードが変わったら、足すのをやめて知らせる', () => {
+    const editor = open(source);
+    editor.state().addNode('class');
+    editor.host.setText(uml('class X'));
+    expect(editor.host.getText()).toBe(uml('class X'));
+    expect(editor.state().graph.nodes.map((n) => n.id)).toEqual(['X']);
+    expect(editor.state()).toMatchObject({
+      editing: null,
+      notice: expect.stringContaining('本文'),
+    });
+    editor.state().addNode('class');
+    editor.state().edit(null);
+    expect(editor.host.getText()).toBe(uml('class X', 'class Class1'));
+  });
+
+  it('ほかの種類の図でも、足して付けた名前や文を 1 回で戻せる', () => {
+    const sequence = open(uml('A -> B : x'));
+    sequence.state().addMessage('B', 'A', null);
+    sequence.state().runSequence({ kind: 'setMessageText', messageId: 'm1', text: '返す' });
+    sequence.state().edit(null);
+    expect(sequence.host.getText()).toBe(uml('A -> B : x', 'B -> A : 返す'));
+    const state = open(uml('[*] --> 待機'));
+    state.state().addState(null);
+    state.state().renameState(state.state().state?.states.at(-1)?.id ?? '', '実行');
+    expect(state.host.getText()).toContain('実行');
+    for (const editor of [sequence, state]) undo(editor);
+    expect(sequence.host.getText()).toBe(uml('A -> B : x'));
+    expect(state.host.getText()).toBe(uml('[*] --> 待機'));
   });
 });

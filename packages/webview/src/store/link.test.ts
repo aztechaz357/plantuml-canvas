@@ -15,7 +15,7 @@ function opened(text: string) {
   return link;
 }
 
-// @verifies SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-003
+// @verifies SPEC-SYNC-001 SPEC-SYNC-002 SPEC-SYNC-003 SPEC-HIST-003
 describe('UT-LINK 図の側のやり取り', () => {
   it('届いた本文を伝え、同じ本文なら何もしない', () => {
     const link = createLink(post, { onText, onRefused });
@@ -49,6 +49,21 @@ describe('UT-LINK 図の側のやり取り', () => {
     link.receive({ type: 'answer', accepted: true, text: 'a' });
     expect(link.getSource()).toBe('ba');
     link.receive({ type: 'answer', accepted: true, text: 'ba' });
+    expect(onText).not.toHaveBeenCalled();
+  });
+
+  it('まとめている間は送らず、終わったら 1 回で送る', () => {
+    const link = opened('a');
+    link.hold();
+    link.apply(insert('b'));
+    link.apply([{ range: { start: 0, end: 1 }, insert: 'c' }]);
+    expect(link.getSource()).toBe('ca');
+    // 前の書き換えの通知が、後から届くことがある
+    link.receive({ type: 'text', text: 'a' });
+    expect(post).not.toHaveBeenCalled();
+    link.release();
+    link.release();
+    expect(post.mock.calls).toEqual([[{ type: 'edit', base: 'a', edits: insert('c') }]]);
     expect(onText).not.toHaveBeenCalled();
   });
 
