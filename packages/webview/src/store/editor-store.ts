@@ -203,7 +203,7 @@ function lockOf(
 ) {
   if (editing.kind === 'edge') {
     const isWritten = edges.find((e) => e.id === editing.id)?.place != null;
-    return isWritten ? null : 'extends や implements で書いた線は、コードで直してください';
+    return isWritten ? null : 'extends や implements で書いた線には、ラベルを付けられません';
   }
   const all: readonly Pick<Package, 'id' | 'locked'>[] =
     editing.kind === 'package' ? packages : nodes;

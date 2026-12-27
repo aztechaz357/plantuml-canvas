@@ -136,6 +136,8 @@ class Reader {
   readonly otherNames = new Set<string>();
   readonly containers: Container[] = [];
   readonly edgeCounts = new Map<string, number>();
+  /** 宣言がなければ interface になる、`implements B` などの名前の始まり */
+  readonly interfaceNames = new Set<number>();
   direction: GraphIR['direction'] = 'TB';
 
   addRaw({ number, start, end, text }: Line, kind: RawLine['kind'], nodeId: string | null = null) {
@@ -288,17 +290,26 @@ class Reader {
     const restStart = line.start + (match.indices?.groups?.rest?.[0] ?? 0);
     for (const list of rest.matchAll(PARENT_LIST)) {
       const listStart = restStart + (list.indices?.groups?.list?.[0] ?? 0);
-      const kind = list.groups?.keyword === 'implements' ? 'realization' : 'inheritance';
+      const isImplements = list.groups?.keyword === 'implements';
+      // PlantUML は、interface からの線を、どちらの語でも継承にする
+      const kind = isImplements && keyword !== 'interface' ? 'realization' : 'inheritance';
+      const clause = rangeOf(list, 'clause', restStart) as Range;
       for (const parent of (list.groups?.list ?? '').matchAll(PARENT)) {
         const name = rangeOf(parent, 'name', listStart) as Range;
         const parentId = unquote(parent.groups?.name ?? '');
         mentions.push({ nodeId: parentId, range: name });
         this.draft(parentId, packageId, isInNamespace);
+        if (isImplements || keyword === 'interface') this.interfaceNames.add(name.start);
         this.edges.push({
           ...{ id: this.edgeId(id, parentId), from: id, to: parentId, kind },
           ...{ fromHead: 'none', toHead: 'triangle', dotted: kind === 'realization' },
           ...{ fromText: '', toText: '', label: '', isReversed: false },
           ...{ direction: null, isHidden: false, place: null },
+          parent: {
+            word: isImplements ? 'implements' : 'extends',
+            keyword: rangeOf(list, 'keyword', restStart) as Range,
+            ...{ clause, item: rangeOf(parent, 'item', listStart) as Range },
+          },
         });
       }
     }
@@ -352,6 +363,7 @@ class Reader {
         arrow: rangeOf(match, 'arrow', line.start) as Range,
         ...{ strokes, label: rangeOf(match, 'label', line.start), statement: range },
       },
+      parent: null,
     });
     this.statements.push({ kind: 'relation', range, mentions });
   }
@@ -374,6 +386,17 @@ class Reader {
     for (const { open } of this.containers)
       this.problems.push({ line: open.number, message: 'この行の { が、閉じていません' });
     for (const p of this.pending) this.readPending(p);
+    this.readImplied();
+  }
+
+  /** 宣言のないクラスの種類は、はじめに書いた所で決まる。 */
+  readImplied() {
+    const firsts = new Map<string, number>();
+    for (const { nodeId, range } of this.statements.flatMap((s) => s.mentions))
+      firsts.set(nodeId, Math.min(range.start, firsts.get(nodeId) ?? range.start));
+    for (const draft of this.drafts.values())
+      if (draft.declarations.length === 0 && this.interfaceNames.has(firsts.get(draft.id) ?? -1))
+        Object.assign(draft, { kind: 'interface', keyword: 'interface' });
   }
 
   readStatement(lines: readonly Line[], at: number, text: string): number {

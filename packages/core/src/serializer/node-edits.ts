@@ -2,6 +2,7 @@ import type { EditableKind, GraphNode } from '../ir/graph.ts';
 import { encodeName, nameProblem } from '../names.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation } from './operation.ts';
+import { refuseIfListed } from './parent-edits.ts';
 import { planMoves } from './position-edits.ts';
 import { deleteLines, indentAt, insertAt, type TextEdit } from './text-edit.ts';
 
@@ -17,7 +18,7 @@ export function newName({ graph }: Context, written: string): string {
   return name;
 }
 
-const keywordOf = (kind: EditableKind) => (kind === 'abstract' ? 'abstract class' : kind);
+export const keywordOf = (kind: EditableKind) => (kind === 'abstract' ? 'abstract class' : kind);
 
 // @trace SPEC-EDIT-001 SPEC-EDIT-011
 export function planAddNode(ctx: Context, op: Operation<'addNode'>): TextEdit[] {
@@ -45,6 +46,8 @@ export function planRenameNode(ctx: Context, op: Operation<'renameNode'>): TextE
   if (op.name.trim() === node.id) return [];
   const name = newName(ctx, op.name);
   ctx.refuseIfReferenced(node.id);
+  if (encodeName(name) !== name)
+    for (const edge of ctx.graph.edges) if (edge.to === node.id) refuseIfListed(ctx, edge);
   return [
     ...[...ctx.graph.statements.flatMap((s) => s.mentions), ...ctx.graph.positions]
       .filter((m) => m.nodeId === node.id)
@@ -103,7 +106,7 @@ export function planAddMember(ctx: Context, op: Operation<'addMember'>): TextEdi
   const target =
     node.declarations.find((d) => d.body.kind === 'block') ?? node.declarations.at(-1) ?? null;
   if (!target)
-    return [declareNode(ctx, node, [`class ${encodeName(node.id)} {`, `  ${text}`, '}'])];
+    return [declareNode(ctx, node, [`${node.keyword} ${encodeName(node.id)} {`, `  ${text}`, '}'])];
   const { body, range, headEnd } = target;
   const open = { start: range.start, end: headEnd };
   if (body.kind === 'block') return [ctx.insertInside(open, body.closeLine, [text])];
@@ -133,6 +136,6 @@ export function planRemoveMember(ctx: Context, op: Operation<'removeMember'>): T
   // `Foo : +x` にだけ現れるクラスは、宣言に置き換えて残す
   const mentions = ctx.graph.statements.filter((s) => s.mentions.some((m) => m.nodeId === node.id));
   if (mentions.length > 1 || node.declarations.length > 0) return [deleteLines(ctx.source, line)];
-  const insert = `${indentAt(ctx.source, line.start)}class ${encodeName(node.id)}`;
+  const insert = `${indentAt(ctx.source, line.start)}${node.keyword} ${encodeName(node.id)}`;
   return [{ range: line, insert }];
 }

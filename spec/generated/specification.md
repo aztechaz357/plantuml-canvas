@@ -41,14 +41,14 @@
 | <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-004"></a>**[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-005"></a>**[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-007"></a>**[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-008"></a>**[SPEC-EDIT-008](traceability-matrix.md#spec-edit-008)** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-edit-013"></a>**[SPEC-EDIT-013](traceability-matrix.md#spec-edit-013)** | クラスを消すと、そのクラスを指す note・hide・show・remove・restore も、何行にもわたるメモを含めて消える。of のないメモは、すぐ前のクラスかメモに付くとみなす | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-edit-010"></a>**[SPEC-EDIT-010](traceability-matrix.md#spec-edit-010)** | つなぐ線と、線の種類の変更で、関連・依存・継承・実装・集約・コンポジションを選べる。集約とコンポジションでは、引き始めたクラスがひし形の側（全体の側）になる | [REQ-EDIT-07](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-011"></a>**[SPEC-EDIT-011](traceability-matrix.md#spec-edit-011)** | enum と abstract class を足し、名前とメンバーを変えられる。クラスを選んで、クラス・インターフェース・抽象クラス・enum の種類を変えると、宣言の種類を表す語だけが変わる | [REQ-EDIT-08](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-edit-012"></a>**[SPEC-EDIT-012](traceability-matrix.md#spec-edit-012)** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | — | 📝 計画 [#26](https://github.com/aztechaz357/plantuml-canvas/issues/26) |
+| <a id="spec-edit-012"></a>**[SPEC-EDIT-012](traceability-matrix.md#spec-edit-012)** | 宣言に書いた線を消すと、その名前だけが宣言から消え、種類を変えると extends と implements が入れ替わる。ラベルを付けるなど、宣言に書けない変更は、理由を出して断る | [REQ-EDIT-09](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## SEQ — シーケンス図
 
@@ -145,8 +145,8 @@
 |---|---|---|---|---|---|
 | <a id="spec-safe-001"></a>**[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)** | 本文の該当箇所だけを書き換える。ほかの行は、コメント・字下げ・改行コードも含めて 1 文字も変わらない | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 7、ST 2 | ✅ 実装済 |
 | <a id="spec-safe-002"></a>**[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)** | 書き換えた本文を読み直し、操作したところ以外の図が変わるときは、書き換えずに理由を出す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 6 | ✅ 実装済 |
-| <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 3 | ✅ 実装済 |
-| <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-safe-003"></a>**[SPEC-SAFE-003](traceability-matrix.md#spec-safe-003)** | 図にしない行がクラスを指していて、安全に直せないときは、行番号を出して断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 4 | ✅ 実装済 |
+| <a id="spec-safe-004"></a>**[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)** | 空の名前・同じ名前・引用符や、クラスを閉じてしまう文字は、理由を出して断り、入力の欄を残す | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-safe-005"></a>**[SPEC-SAFE-005](traceability-matrix.md#spec-safe-005)** | 操作の結果、PlantUML がシーケンス図とみなす本文になるときは断る | [REQ-SAFE-01](requirements-spec.md#safe) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-safe-006"></a>**[SPEC-SAFE-006](traceability-matrix.md#spec-safe-006)** | 操作の後に逆の操作をすると、本文が元に戻る | [REQ-SAFE-01](requirements-spec.md#safe) | 制約 | UT 1 | ✅ 実装済 |
 
@@ -165,7 +165,7 @@
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
 |---|---|---|---|---|---|
-| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 8 | ✅ 実装済 |
+| <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 9 | ✅ 実装済 |
 | <a id="spec-hist-002"></a>**[SPEC-HIST-002](traceability-matrix.md#spec-hist-002)** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
 | <a id="spec-hist-003"></a>**[SPEC-HIST-003](traceability-matrix.md#spec-hist-003)** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る。ほかの種類の図でも、足した直後に名前や文を付けるものは同じ。付け終えるか、やめるまでは、本文に入れない | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | UT 3、ST 2 | ✅ 実装済 |
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parse } from '../parser/parse.ts';
-import type { GraphOperation } from './operation.ts';
+import type { GraphOperation, RelationKind } from './operation.ts';
 import { planEdit } from './plan-edit.ts';
 import { applyEdits } from './text-edit.ts';
 
@@ -281,15 +281,112 @@ describe('UT-EDITRELATION 関係線の書き換え', () => {
     expect(relabel('A --> B : x', '')).toBe(uml('class A', 'A --> B'));
   });
 
-  it('宣言に書いた線は断る', () => {
-    const source = uml('class A extends B');
-    refusal(source, { kind: 'relabelEdge', edgeId: edgeId(source), label: 'x' });
-    refusal(source, remove([], [edgeId(source)]));
-  });
-
   it('namespace の中のクラスには、つながない', () => {
     const source = uml('namespace N {', 'class A', '}', 'class B');
     refusal(source, { kind: 'connect', from: 'A', to: 'B', relation: 'association' });
+  });
+});
+
+// @verifies SPEC-EDIT-012
+describe('UT-PARENTEDIT 宣言に書いた線の書き換え', () => {
+  const edgeTo = (source: string, to: string) =>
+    parse(source).edges.find((e) => e.parent && e.to === to)?.id ?? '';
+  const drop = (source: string, ...to: string[]) =>
+    edit(
+      source,
+      remove(
+        [],
+        to.map((t) => edgeTo(source, t)),
+      ),
+    );
+  const set = (to: string, relation: RelationKind, source: string) =>
+    ({ kind: 'setRelation', edgeId: edgeTo(source, to), relation }) as const;
+  const parents = ['class B', 'class C', 'interface D'];
+  const uses = (head: string, rest = '') => uml(`  class A <<x>>${head}${rest}`, ...parents);
+
+  it('消すと、その名前だけが宣言から消える', () => {
+    for (const rest of ['', ' {}', "  /' 外 '/"]) {
+      expect(drop(uses(' extends B', rest), 'B')).toBe(uses('', rest));
+      const both = uses('  extends B ,  C implements  D', rest);
+      expect(drop(both, 'B')).toBe(uses('  extends C implements  D', rest));
+      expect(drop(both, 'C')).toBe(uses('  extends B implements  D', rest));
+      expect(drop(both, 'D')).toBe(uses('  extends B ,  C', rest));
+      expect(drop(both, 'B', 'C')).toBe(uses(' implements  D', rest));
+    }
+  });
+
+  it('宣言のない親は、同じ種類の宣言にして残す', () => {
+    const source = uml('class A extends B implements D {', '  +x', '}');
+    expect(drop(source, 'B')).toBe(uml('class A implements D {', '  +x', '}', 'class B'));
+    expect(drop(source, 'D')).toBe(uml('class A extends B {', '  +x', '}', 'interface D'));
+    // ほかにも書いてあるが、消すと class になってしまう
+    expect(drop(uml('class A implements D', 'class C', 'C --> D'), 'D')).toBe(
+      uml('class A', 'interface D', 'class C', 'C --> D'),
+    );
+  });
+
+  it('親のクラスを消すと、宣言からも消える', () => {
+    expect(edit(uml('class A extends B, C', ...parents), remove(['B']))).toBe(
+      uml('class A extends C', 'class C', 'interface D'),
+    );
+    expect(edit(uml('class A extends B'), remove(['B']))).toBe(uml('class A'));
+    expect(edit(uml('class A extends B'), remove(['A', 'B']))).toBe(uml());
+  });
+
+  it('継承と実装を入れ替える', () => {
+    const one = uses(' extends B', ' {}');
+    expect(edit(one, set('B', 'realization', one))).toBe(uses(' implements B', ' {}'));
+    expect(edit(one, set('B', 'inheritance', one))).toBe(one);
+    const two = uses(' extends B, C');
+    expect(edit(two, set('B', 'realization', two))).toBe(uses(' extends C implements B'));
+    expect(edit(two, set('C', 'realization', two))).toBe(uses(' extends B implements C'));
+    const all = uses(' extends B, C implements D', ' {}');
+    expect(edit(all, set('C', 'realization', all))).toBe(uses(' extends B implements D, C', ' {}'));
+    expect(edit(all, set('D', 'inheritance', all))).toBe(uses(' extends B, C, D', ' {}'));
+    const last = uses(' implements B, D');
+    expect(edit(last, set('D', 'inheritance', last))).toBe(uses(' extends D implements B'));
+  });
+
+  it('宣言に書けない変更は、理由を出して断る', () => {
+    const source = uses(' extends B');
+    const id = edgeTo(source, 'B');
+    expect(refusal(source, { kind: 'relabelEdge', edgeId: id, label: 'x' })).toContain('ラベル');
+    expect(refusal(source, set('B', 'composition', source))).toContain('継承と実装');
+    const child = uml('interface A implements B');
+    expect(refusal(child, set('B', 'realization', child))).toContain('いつも継承');
+    const spaced = uml('class A extends "X Y" implements D');
+    expect(refusal(spaced, set('X Y', 'realization', spaced))).toContain('並べて');
+    const listed = uml('class A extends B, C');
+    expect(refusal(listed, { kind: 'renameNode', nodeId: 'B', name: 'X Y' })).toContain('並べて');
+  });
+
+  it('線のメモが、ほかの線に付いてしまうときは断る', () => {
+    const noted = uml('class A extends B, C', 'note on link : x');
+    expect(refusal(noted, remove([], [edgeTo(noted, 'B')]))).toMatch(/^3 行目/);
+    expect(refusal(noted, set('C', 'realization', noted))).toMatch(/^3 行目/);
+    const single = uml('class A extends B', 'note on link : x');
+    expect(edit(single, set('B', 'realization', single))).toBe(
+      uml('class A implements B', 'note on link : x'),
+    );
+  });
+
+  it('クラスの種類を interface に変えると、implements も継承になる', () => {
+    const source = uml('class A implements B');
+    const plan = planEdit(source, { kind: 'setNodeKind', nodeId: 'A', nodeKind: 'interface' });
+    expect(plan.ok && plan.graph.edges.map((e) => e.kind)).toEqual(['inheritance']);
+  });
+});
+
+// @verifies SPEC-EDIT-006 SPEC-SAFE-003
+describe('UT-PARTED 親と子の package', () => {
+  const source = uml('class A extends B', 'class B');
+
+  it('親と分かれるなら断り、一緒なら囲む', () => {
+    for (const id of ['A', 'B'])
+      expect(refusal(source, { kind: 'addPackage', name: 'P', nodeIds: [id] })).toContain('同じ');
+    expect(edit(source, { kind: 'addPackage', name: 'P', nodeIds: ['A', 'B'] })).toBe(
+      uml('package P {', '  class A extends B', '  class B', '}'),
+    );
   });
 });
 
@@ -308,7 +405,6 @@ describe('UT-REMOVE クラスと線を消す', () => {
   });
 
   it('ほかの宣言や、図にしない行が指していれば断る', () => {
-    refusal(uml('class A extends B', 'class B'), remove(['B']));
     refusal(uml('class A', 'hide A*'), remove(['A']));
     const noted = uml('class A', 'class B', 'A --> B', 'note on link : x');
     expect(refusal(noted, remove([], [edgeId(noted)]))).toMatch(/^5 行目/);

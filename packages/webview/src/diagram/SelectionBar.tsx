@@ -170,19 +170,17 @@ function PackageActions({ id }: { id: string }) {
   );
 }
 
-// @trace SPEC-EDIT-005 SPEC-EDIT-010
+// @trace SPEC-EDIT-005 SPEC-EDIT-010 SPEC-EDIT-012
 function EdgeActions({ id }: { id: string }) {
   const edge = useEditor((s) => s.graph.edges.find((e) => e.id === id));
   const edit = useEditor((s) => s.edit);
   const run = useEditor((s) => s.run);
   if (!edge) return null;
   const name = `${edge.from} → ${edge.to}`;
-  if (!edge.place)
-    return (
-      <Bar name={name}>
-        <span className="locked">extends や implements で書いた線は、コードで直してください</span>
-      </Bar>
-    );
+  // 宣言に書いた線は、継承と実装のどちらかで、ラベルを付けられない
+  const kinds = edge.parent
+    ? RELATIONS.filter(([r]) => r === 'inheritance' || r === 'realization')
+    : RELATIONS;
   return (
     <Bar name={name}>
       <select
@@ -197,15 +195,17 @@ function EdgeActions({ id }: { id: string }) {
             種類なし
           </option>
         )}
-        {RELATIONS.map(([relation, label]) => (
+        {kinds.map(([relation, label]) => (
           <option key={relation} value={relation}>
             {label}
           </option>
         ))}
       </select>
-      <button type="button" onClick={() => edit({ kind: 'edge', id })}>
-        ラベル
-      </button>
+      {edge.place && (
+        <button type="button" onClick={() => edit({ kind: 'edge', id })}>
+          ラベル
+        </button>
+      )}
       <RemoveButton />
     </Bar>
   );

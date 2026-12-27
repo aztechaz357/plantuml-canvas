@@ -101,6 +101,18 @@ export interface GraphEdge {
     readonly label: Range | null;
     readonly statement: Range;
   } | null;
+  /** 宣言に書いた線の、本文での場所。ほかの線では `null` */
+  readonly parent: ParentPlace | null;
+}
+
+/** `class A extends B, C` の `B` のように、宣言に書いた親の 1 つ。 */
+export interface ParentPlace {
+  readonly word: 'extends' | 'implements';
+  readonly keyword: Range;
+  /** `extends B, C` の、前の空白を含む範囲。同じ語に並べた親では同じ */
+  readonly clause: Range;
+  /** `B<T>` のような、型引数を含む範囲 */
+  readonly item: Range;
 }
 
 export interface Package {
