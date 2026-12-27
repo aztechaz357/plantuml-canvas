@@ -85,7 +85,7 @@ export interface Transition {
 
 export interface UndrawnState {
   readonly line: number;
-  readonly what: 'メモ' | 'そのほか' | '読めない行';
+  readonly what: 'note' | 'other' | 'unreadable';
 }
 
 export interface StateNote {

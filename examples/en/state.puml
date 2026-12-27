@@ -1,0 +1,34 @@
+@startuml
+' A sample state diagram
+hide empty description
+state "Open" as Open
+Open : Assign someone
+note right of Open : Within 1 business day
+state "In progress" as Working {
+  state "Investigate" as Research
+  state "Fix" as Fix
+  [*] --> Research
+  Research --> Fix : cause found
+  Fix --> Research : not fixed
+  --
+  [*] --> Timer
+  state "Track the deadline" as Timer
+}
+state Check <<choice>>
+state Split <<fork>>
+state Merge <<join>>
+state "Log it" as Log
+state "Notify" as Notify
+
+[*] --> Open
+Open --> Working : start
+Working --> Check : fixed
+Check --> Open : failed
+Check --> Split : passed
+Split --> Log
+Split --> Notify
+Log --> Merge
+Notify --> Merge
+Merge --> [*]
+Open -[dashed]-> [*] : withdrawn
+@enduml

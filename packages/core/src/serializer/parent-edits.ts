@@ -1,5 +1,6 @@
 import type { GraphEdge, ParentPlace, Range } from '../ir/graph.ts';
 import { NOTE_ON_LINK } from '../parser/patterns.ts';
+import { text } from '../text.ts';
 import { type Context, refuse } from './context.ts';
 import type { RelationKind } from './operation.ts';
 import { insertAt, type TextEdit } from './text-edit.ts';
@@ -20,8 +21,8 @@ function parentsWith({ graph }: Context, { parent }: Declared): Declared[] {
 /** 線のメモは、すぐ前の線に付く。並べた親を変えると、ほかの線に付いてしまう。 */
 export function refuseIfParentNoted(ctx: Context, changed: ReadonlySet<GraphEdge>) {
   const { statements, rawLines } = ctx.graph;
-  for (const { kind, text, line, range } of rawLines) {
-    if (kind !== 'statement' || !NOTE_ON_LINK.test(text)) continue;
+  for (const { kind, text: written, line, range } of rawLines) {
+    if (kind !== 'statement' || !NOTE_ON_LINK.test(written)) continue;
     const anchor = statements.findLast(
       (s) =>
         s.range.start < range.start &&
@@ -31,7 +32,10 @@ export function refuseIfParentNoted(ctx: Context, changed: ReadonlySet<GraphEdge
     for (const { parent } of changed)
       if (anchor.mentions.some((m) => m.range.start === parent?.item.start))
         refuse(
-          `${line + 1} 行目のメモが、ほかのものに付いてしまうので、先にコードで直してください`,
+          text(
+            `The note on line ${line + 1} would move to something else. Edit the code first`,
+            `${line + 1} 行目のメモが、ほかのものに付いてしまうので、先にコードで直してください`,
+          ),
         );
   }
 }
@@ -62,7 +66,10 @@ export function dropParents(ctx: Context, dropped: ReadonlySet<GraphEdge>): Text
   });
 }
 
-const LISTED = '空白などのある名前は、PlantUML では、ほかの名前と並べて書けません';
+const LISTED = text(
+  'In PlantUML, a name with spaces or symbols cannot be listed with other names',
+  '空白などのある名前は、PlantUML では、ほかの名前と並べて書けません',
+);
 
 /** `extends B, C` のように並べた名前は、引用符で囲めない。 */
 export function refuseIfListed(ctx: Context, edge: GraphEdge) {
@@ -76,9 +83,19 @@ export function refuseIfListed(ctx: Context, edge: GraphEdge) {
 export function planSetParent(ctx: Context, edge: GraphEdge, relation: RelationKind): TextEdit[] {
   if (!isDeclared(edge) || edge.kind === relation) return [];
   if (relation !== 'inheritance' && relation !== 'realization')
-    return refuse('extends や implements で書いた線は、継承と実装のほかには変えられません');
+    return refuse(
+      text(
+        'Lines written with extends or implements can only be inheritance or implementation',
+        'extends や implements で書いた線は、継承と実装のほかには変えられません',
+      ),
+    );
   if (ctx.node(edge.from).kind === 'interface')
-    return refuse('interface からの線は、PlantUML では、いつも継承になります');
+    return refuse(
+      text(
+        'In PlantUML, a line from an interface is always inheritance',
+        'interface からの線は、PlantUML では、いつも継承になります',
+      ),
+    );
   const { source } = ctx;
   const word = relation === 'realization' ? 'implements' : 'extends';
   const { keyword, clause, item } = edge.parent;

@@ -8,14 +8,14 @@ const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join(
 
 function edit(source: string, op: GraphOperation): string {
   const plan = planEdit(source, op);
-  if (!plan.ok) throw new Error(plan.reason);
+  if (!plan.ok) throw new Error(plan.reason.ja);
   expect(applyEdits(source, plan.edits)).toBe(plan.source);
   return plan.source;
 }
 function refusal(source: string, op: GraphOperation): string {
   const plan = planEdit(source, op);
   if (plan.ok) throw new Error(`断られなかった:\n${plan.source}`);
-  return plan.reason;
+  return plan.reason.ja;
 }
 const edgeId = (source: string, i = 0) => parse(source).edges[i]?.id ?? '';
 const remove = (nodeIds: string[], edgeIds: string[] = []): GraphOperation => ({

@@ -50,7 +50,7 @@ git push origin v0.15.1
 
 Marketplace を通さずに渡すときは、`plantuml-canvas.vsix` を渡す。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがある。
 
-画面が変わったときは、`just images` で画像と使い方の GIF を作り直す。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
+画面が変わったときは、`just images` で、英語と日本語の画像と使い方の GIF を作り直す（英語版は名前に `.en` が付く）。GIF には [ffmpeg](https://ffmpeg.org/) が要る。VS Code が実際に開いて動くので、終わるまでマウスとキーボードに触らない。
 
 ## 途中で止まったとき
 

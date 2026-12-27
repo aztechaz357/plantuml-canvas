@@ -1,5 +1,6 @@
 import type { GraphEdge, GraphIR, GraphNode, Package } from '../ir/graph.ts';
 import { mentionsName } from '../names.ts';
+import { type Text, text } from '../text.ts';
 import {
   applyEdits,
   eolOf,
@@ -11,9 +12,16 @@ import {
 } from './text-edit.ts';
 
 /** 安全に書き換えられないので断る。`planEdit` の外には出ない。 */
-export class Refusal extends Error {}
+export class Refusal extends Error {
+  readonly reason: Text;
 
-export const refuse = (reason: string): never => {
+  constructor(reason: Text) {
+    super(reason.en);
+    this.reason = reason;
+  }
+}
+
+export const refuse = (reason: Text): never => {
   throw new Refusal(reason);
 };
 
@@ -30,7 +38,10 @@ export class Context {
   }
 
   node(id: string): GraphNode {
-    return this.graph.nodes.find((n) => n.id === id) ?? refuse(`${id} が本文にありません`);
+    return (
+      this.graph.nodes.find((n) => n.id === id) ??
+      refuse(text(`${id} is not in the code`, `${id} が本文にありません`))
+    );
   }
 
   editableNode(id: string): GraphNode {
@@ -39,12 +50,18 @@ export class Context {
   }
 
   edge(id: string): GraphEdge {
-    return this.graph.edges.find((e) => e.id === id) ?? refuse('線が本文にありません');
+    return (
+      this.graph.edges.find((e) => e.id === id) ??
+      refuse(text('That line is not in the code', '線が本文にありません'))
+    );
   }
 
   package(id: string): Package {
     const found = this.graph.packages.find((p) => p.id === id);
-    if (!found) return refuse(`package ${id} が本文にありません`);
+    if (!found)
+      return refuse(
+        text(`The package ${id} is not in the code`, `package ${id} が本文にありません`),
+      );
     return found.locked === null ? found : refuse(found.locked);
   }
 
@@ -57,7 +74,12 @@ export class Context {
       return mentionsName(checked, name);
     });
     if (found)
-      refuse(`${found.line + 1} 行目が ${name} を指しているので、先にコードで直してください`);
+      refuse(
+        text(
+          `Line ${found.line + 1} refers to ${name}. Edit the code first`,
+          `${found.line + 1} 行目が ${name} を指しているので、先にコードで直してください`,
+        ),
+      );
   }
 
   /** いちばん外側の、最後の文の次に足す。 */
@@ -73,19 +95,19 @@ export class Context {
     for (const { line } of graph.positions.toReversed())
       if (source.slice(line.end, end).trim() === '') end = Math.min(end, line.start);
     const at = lastLineEnd(source, start, end);
-    const text = (indent: string) => lines.map((l) => (l === '' ? l : indent + l)).join(eol);
+    const indented = (indent: string) => lines.map((l) => (l === '' ? l : indent + l)).join(eol);
     if (at > start || start === 0) {
       const lineStart = Math.max(
         source.lastIndexOf('\n', at - 1),
         source.lastIndexOf('\r', at - 1),
       );
       const isEmpty = at === start;
-      const insert = text(indentAt(source, lineStart + 1));
+      const insert = indented(indentAt(source, lineStart + 1));
       return insertAt(at, isEmpty ? insert + eol : eol + insert);
     }
     // `@startuml` の次がすぐ `@enduml` のとき
     const isLastLine = !/[\r\n]$/.test(source.slice(0, start));
-    return insertAt(start, isLastLine ? eol + text('') : text('') + eol);
+    return insertAt(start, isLastLine ? eol + indented('') : indented('') + eol);
   }
 
   /** `{` と `}` の間の、最後の行の次に足す。 */

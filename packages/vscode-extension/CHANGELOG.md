@@ -2,6 +2,14 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.25.0
+
+- The buttons, messages and tooltips in the diagram are now in English. They still appear in Japanese when the display language of VS Code is Japanese. The [browser version](https://aztechaz357.github.io/plantuml-canvas/app/) follows the language of the browser
+- Participants, states and other elements you add from the diagram also get an English name to start with, such as `Participant1`
+- Decisions and loops you add to activity diagrams now start with `yes` and `no` on their lines, in either display language. Text already in your files stays as it is
+- When the display language is Japanese, screen readers now read the zoom buttons in Japanese
+- The images on the extension page now show the English version
+
 ## 0.24.0
 
 - The descriptions of the extension, its settings and its commands are now in English. They still appear in Japanese when the display language of VS Code is Japanese

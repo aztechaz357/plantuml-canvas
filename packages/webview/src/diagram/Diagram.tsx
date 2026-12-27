@@ -11,6 +11,8 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import { useSay } from '../language.ts';
+import { useAriaLabels } from './aria-labels.ts';
 import { PointedView } from './PointedView.tsx';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, type MouseEvent, useMemo, useState } from 'react';
@@ -37,6 +39,8 @@ const FIT = {
 
 // @trace SPEC-EDIT-004 SPEC-MOVE-002
 function Canvas() {
+  const ariaLabels = useAriaLabels();
+  const say = useSay();
   const store = useEditorStore();
   const graph = useEditor((s) => s.graph);
   const layout = useEditor((s) => s.layout);
@@ -45,8 +49,8 @@ function Canvas() {
   const [drag, setDrag] = useState<Drag | null>(null);
   const flow = useReactFlow();
   const { nodes, edges } = useMemo(
-    () => flowItems(graph, layout, selection, drag, measureText),
-    [graph, layout, selection, drag],
+    () => flowItems(graph, layout, selection, drag, measureText, say),
+    [graph, layout, selection, drag, say],
   );
 
   /** つかんだものと、一緒に動くもの。選んだうちの 1 つをつかんだら、選んだものすべて */
@@ -85,6 +89,7 @@ function Canvas() {
 
   return (
     <ReactFlow
+      ariaLabelConfig={ariaLabels}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}

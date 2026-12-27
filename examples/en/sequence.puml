@@ -1,0 +1,35 @@
+@startuml
+' A sample sequence diagram
+actor User
+box "Order service" #LightBlue
+  participant "Order API" as Api
+  database "Order DB" as Db
+end box
+queue Events
+
+autonumber
+== Order ==
+User -> Api ++ : place an order
+note right : Members only
+Api -> Api : check the stock
+alt in stock
+  Api -> Db ++ : save
+  return order number
+  loop up to 3 times
+    Api ->> Events : notify
+  end
+else out of stock
+  Api ->x Events
+end
+return result
+...
+[-> Events : end of the day
+create Report
+Events -> Report : summarize
+note over Events, Report
+  Runs once a day
+  Retries the next day if it fails
+end note
+destroy Report
+ref over User, Api : See the returns diagram
+@enduml

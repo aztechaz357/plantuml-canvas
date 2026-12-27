@@ -4,7 +4,9 @@ import {
   type LayoutBox,
   type Point,
   packageBoxes,
+  text,
 } from '@plantuml-canvas/core';
+import type { Say } from '../language.ts';
 import type { Selection } from '../store/editor-store.ts';
 import type { ClassFlowNode } from './ClassNode.tsx';
 import { edgePaths } from './edge-path.ts';
@@ -40,6 +42,7 @@ export function flowItems(
   selection: Selection,
   drag: Drag | null,
   measure: Measure,
+  say: Say,
 ) {
   const moved = (id: string, box: LayoutBox): LayoutBox =>
     drag?.ids.has(id) ? { ...box, x: box.x + drag.by.x, y: box.y + drag.by.y } : box;
@@ -78,8 +81,8 @@ export function flowItems(
 
   const visible = graph.edges.filter((e) => !e.isHidden);
   const routes = edgePaths(visible, boxes, {
-    label: (text) => labelSize(text, measure),
-    end: (text) => endSize(text, measure),
+    label: (words) => labelSize(words, measure),
+    end: (words) => endSize(words, measure),
   });
   const edges = visible.flatMap((edge): RelationFlowEdge[] => {
     const route = routes.get(edge.id);
@@ -89,7 +92,9 @@ export function flowItems(
         ...{ id: edge.id, type: 'relation' },
         ...{ source: nodeKey(edge.from), target: nodeKey(edge.to) },
         data: { edge, route, isSelected: isSelected('edge', edge.id) },
-        ariaLabel: `${edge.from} から ${edge.to} への線`,
+        ariaLabel: say(
+          text(`Line from ${edge.from} to ${edge.to}`, `${edge.from} から ${edge.to} への線`),
+        ),
       },
     ];
   });

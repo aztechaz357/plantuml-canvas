@@ -5,6 +5,7 @@ import {
   STATE_PADDING,
   type StateNode,
   type Transition,
+  text,
 } from '@plantuml-canvas/core';
 import {
   Background,
@@ -26,7 +27,9 @@ import {
   ReactFlowProvider,
   useReactFlow,
 } from '@xyflow/react';
+import { useAriaLabels } from '../diagram/aria-labels.ts';
 import { PointedView } from '../diagram/PointedView.tsx';
+import { type Say, useSay } from '../language.ts';
 import '@xyflow/react/dist/style.css';
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import { nodeUnder } from '../diagram/connect.ts';
@@ -85,11 +88,12 @@ const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
 // @trace SPEC-STATE-010
 function NameField({ state }: { state: StateNode }) {
+  const say = useSay();
   const edit = useEditor((s) => s.edit);
   const renameState = useEditor((s) => s.renameState);
   return (
     <LabelField
-      label="状態の名前"
+      label={say(text('State name', '状態の名前'))}
       initial={state.label.join('\\n')}
       onCommit={(name) => renameState(state.id, name)}
       onClose={() => edit(null)}
@@ -99,6 +103,7 @@ function NameField({ state }: { state: StateNode }) {
 
 // @trace SPEC-STATE-002 SPEC-STATE-004 SPEC-STATE-005 SPEC-STATE-011
 function StateBox({ data: { state, header, splits, isSelected } }: NodeProps<StateFlowNode>) {
+  const say = useSay();
   const isEditing = useEditor((s) => s.editing?.kind === 'state' && s.editing.id === state.id);
   const { kind, label, descriptions } = state;
   const isBox = kind === 'state';
@@ -136,7 +141,7 @@ function StateBox({ data: { state, header, splits, isSelected } }: NodeProps<Sta
           id={side}
           type="source"
           position={side}
-          title="ドラッグして遷移をつなぐ"
+          title={say(text('Drag to add a transition', 'ドラッグして遷移をつなぐ'))}
         />
       ))}
     </div>
@@ -158,6 +163,7 @@ function EndMark({ mark, tip }: { mark: Transition['fromMark']; tip: StatePath['
 
 // @trace SPEC-STATE-003 SPEC-STATE-012
 function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
+  const say = useSay();
   const isEditing = useEditor((s) => s.editing?.kind === 'transition' && s.editing.id === id);
   const edit = useEditor((s) => s.edit);
   const select = useEditor((s) => s.select);
@@ -195,10 +201,12 @@ function TransitionEdge({ id, data }: EdgeProps<TransitionFlowEdge>) {
           >
             {isEditing ? (
               <LabelField
-                label="遷移の文"
+                label={say(text('Transition text', '遷移の文'))}
                 initial={transition.written}
-                placeholder="文"
-                onCommit={(text) => runState({ kind: 'setTransitionText', transitionId: id, text })}
+                placeholder={say(text('Text', '文'))}
+                onCommit={(written) =>
+                  runState({ kind: 'setTransitionText', transitionId: id, text: written })
+                }
                 onClose={() => edit(null)}
               />
             ) : (
@@ -222,7 +230,7 @@ const FIT = {
 } as const;
 
 /** 状態遷移図と配置を、React Flow に渡す形にする。 */
-function flowItems({ states, transitions, notes, layout }: State, selection: Selection) {
+function flowItems({ states, transitions, notes, layout }: State, selection: Selection, say: Say) {
   const isSelected = (kind: 'state' | 'transition', id: string) =>
     selection?.kind === kind && selection.id === id;
   const depths = new Map<string, number>();
@@ -247,7 +255,7 @@ function flowItems({ states, transitions, notes, layout }: State, selection: Sel
         data: { state, header, splits, isSelected: isSelected('state', state.id) },
         // 入れ子の状態は線より後ろに、内側ほど手前に描く
         zIndex: header === null ? 0 : depth - 1000,
-        ariaLabel: [KIND_NAMES[state.kind], ...state.label].join(' '),
+        ariaLabel: [say(KIND_NAMES[state.kind]), ...state.label].join(' '),
       },
     ];
   });
@@ -267,11 +275,12 @@ function flowItems({ states, transitions, notes, layout }: State, selection: Sel
       pairs.get(pairOf(transition)) ?? [],
     );
     if (!route) return [];
+    const [start, end] = [from, to].map((state) => nameOf(byId.get(state), say));
     return [
       {
         ...{ id, type: 'transition', source: from, target: to },
         data: { transition, route, isSelected: isSelected('transition', id) },
-        ariaLabel: `${nameOf(byId.get(from))} から ${nameOf(byId.get(to))} への遷移`,
+        ariaLabel: say(text(`Transition from ${start} to ${end}`, `${start} から ${end} への遷移`)),
       },
     ];
   });
@@ -313,12 +322,17 @@ function flowItems({ states, transitions, notes, layout }: State, selection: Sel
 
 // @trace SPEC-STATE-011 SPEC-STATE-014
 function Canvas({ state }: { state: State }) {
+  const ariaLabels = useAriaLabels();
+  const say = useSay();
   const store = useEditorStore();
   const selection = useEditor((s) => s.selection);
   const isStopped = useEditor((s) => s.problem !== null);
   const flow = useReactFlow();
   const [isDragging, setIsDragging] = useState(false);
-  const { nodes, edges, routeOf } = useMemo(() => flowItems(state, selection), [state, selection]);
+  const { nodes, edges, routeOf } = useMemo(
+    () => flowItems(state, selection, say),
+    [state, selection, say],
+  );
   const isState = (id: string) => state.states.some((s) => s.id === id);
   /** 囲む状態の領域の左上から数えた、動かした先。ほとんど動いていなければ `null` */
   const [start, setStart] = useState<Point | null>(null);
@@ -341,6 +355,7 @@ function Canvas({ state }: { state: State }) {
   };
   return (
     <ReactFlow
+      ariaLabelConfig={ariaLabels}
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}

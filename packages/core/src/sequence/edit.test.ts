@@ -14,13 +14,13 @@ const uml = (lines: readonly string[]) => ['@startuml', ...lines, '@enduml', '']
 /** 書き換えた後の、`@startuml` と `@enduml` の間の行 */
 function edit(lines: readonly string[], op: SequenceOperation): string[] {
   const plan = planSequenceEdit(uml(lines), op);
-  if (!plan.ok) throw new Error(plan.reason);
+  if (!plan.ok) throw new Error(plan.reason.ja);
   return plan.source.split('\n').slice(1, -2);
 }
 function refusal(lines: readonly string[], op: SequenceOperation): string {
   const plan = planSequenceEdit(uml(lines), op);
   if (plan.ok) throw new Error(`断られない:\n${plan.source}`);
-  return plan.reason;
+  return plan.reason.ja;
 }
 type Case = readonly [string, readonly string[], SequenceOperation, readonly string[]];
 
@@ -218,7 +218,7 @@ describe('UT-EDITMESSAGE メッセージの書き換え', () => {
   ] as const)('%s の矢印を %s にすると %s', (line, arrow, expected) => {
     const op: SequenceOperation = { kind: 'setArrow', messageId: 'm0', arrow };
     const plan = planSequenceEdit(uml([line]), op);
-    if (!plan.ok) throw new Error(plan.reason);
+    if (!plan.ok) throw new Error(plan.reason.ja);
     expect(plan.source).toBe(uml([expected]));
     expect(arrowKindOf(plan.sequence.items.find((i) => i.kind === 'message') as Message)).toBe(
       arrow,
@@ -229,7 +229,7 @@ describe('UT-EDITMESSAGE メッセージの書き換え', () => {
     ['3 行目で終えている', ['A -> B ++', 'return'], remove('m0')],
     ['2 行目の create', ['create C', 'A -> C'], remove('m0')],
     ['return の矢印', ['A -> B', 'return'], { kind: 'setArrow', messageId: 'm1', arrow: 'lost' }],
-    [SEQUENCE_UNEXPECTED, ['create C', 'A -> C'], add(2, 'A', 'A')],
+    [SEQUENCE_UNEXPECTED.ja, ['create C', 'A -> C'], add(2, 'A', 'A')],
     ['本文にありません', ['A -> B'], remove('m9')],
   ])('%s と断る', (reason, lines, op) => {
     expect(refusal(lines, op)).toContain(reason);
@@ -353,7 +353,7 @@ describe('UT-EDITORDER 並べ替え', () => {
     ['2 行目の活性', ['A -> B ++', 'B -> C', 'B --> A --'], message('m1', null)],
     ['2 行目の活性', ['A -> B ++', 'B -> C', 'return'], message('m0', 4)],
     ['3 行目の活性', ['A -> B', 'create C', 'A -> C', 'C -> A'], message('m2', 2)],
-    [SEQUENCE_UNEXPECTED, ['A -> B', 'create C', 'A -> C', 'C -> A'], message('m2', 3)],
+    [SEQUENCE_UNEXPECTED.ja, ['A -> B', 'create C', 'A -> C', 'C -> A'], message('m2', 3)],
   ])('%s と断る', (reason, lines, op) => {
     expect(refusal(lines, op)).toContain(reason);
   });

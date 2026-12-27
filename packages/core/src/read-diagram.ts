@@ -9,6 +9,7 @@ import type { SequenceIR } from './sequence/ir.ts';
 import { readSequence } from './sequence/read.ts';
 import type { StateIR } from './state/ir.ts';
 import { readState } from './state/read.ts';
+import { text } from './text.ts';
 
 export type Diagram =
   /** どの図でもない本文では、`graph.problems` に理由が入る */
@@ -33,8 +34,10 @@ const NOT_COMPONENT =
   /^\s*(?:(?:participant|activate|deactivate|create|destroy|autonumber|alt|opt|loop|par|group|box|ref|class|abstract|enum|annotation|namespace|state|partition|concise|robust)\s|(?:start|stop)\s*$|\[\*\]|\(\*|:.*;\s*$|(?:interface|entity)\s.*\{)|-+>\s*\[\*\]/;
 /** 古い書き方のアクティビティ図 */
 const OLD_ACTIVITY = /^\s*\(\*(?:top)?\)|-+(?:\w+-*)?>\s*(?:\[[^\]]*\]\s*)?\(\*/;
-const OLD_MESSAGE =
-  '古い書き方のアクティビティ図には対応していません。start と「:処理;」の書き方に直すと、図になります';
+const OLD_MESSAGE = text(
+  'The old activity diagram syntax is not supported. Rewrite it with start and ":action;" to see the diagram',
+  '古い書き方のアクティビティ図には対応していません。start と「:処理;」の書き方に直すと、図になります',
+);
 
 // @trace SPEC-SEQ-001 SPEC-STATE-001 SPEC-ACT-001 SPEC-COMP-001
 /** 図の種類を見分けて読む。 */

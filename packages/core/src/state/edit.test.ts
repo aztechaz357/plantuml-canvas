@@ -8,12 +8,12 @@ const uml = (lines: readonly string[], eol = '\n') =>
   ['@startuml', ...lines, '@enduml', ''].join(eol);
 function edit(lines: readonly string[], op: StateOperation): string[] {
   const plan = planStateEdit(uml(lines), op);
-  if (!plan.ok) throw new Error(plan.reason);
+  if (!plan.ok) throw new Error(plan.reason.ja);
   return plan.source.split('\n').slice(1, -2);
 }
 function refusal(lines: readonly string[], op: StateOperation): string {
   const plan = planStateEdit(uml(lines), op);
-  return plan.ok ? `通った: ${plan.source}` : plan.reason;
+  return plan.ok ? `通った: ${plan.source}` : plan.reason.ja;
 }
 type Case = readonly [string, readonly string[], StateOperation, readonly string[]];
 type Refused = readonly [string, readonly string[], StateOperation];
@@ -282,7 +282,7 @@ const move = (id: string, x: number, y: number) =>
 const pos = (...lines: readonly string[]) => lines.map((l) => `' @canvas-pos ${l}\n`).join('');
 function after(source: string, op: StateOperation) {
   const plan = planStateEdit(source, op);
-  return plan.ok ? plan.source : plan.reason;
+  return plan.ok ? plan.source : plan.reason.ja;
 }
 
 // @verifies SPEC-STATE-014

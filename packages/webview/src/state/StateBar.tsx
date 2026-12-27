@@ -1,7 +1,8 @@
-import { isNamedKind, type StateNode, type Transition } from '@plantuml-canvas/core';
+import { isNamedKind, type StateNode, type Transition, text } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
-import { Bar, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
+import { useSay } from '../language.ts';
 import { useChosen, useEditor } from '../store/context.ts';
 import { nameOf } from './names.ts';
 import type { StatePath } from './route.ts';
@@ -9,50 +10,56 @@ import type { StatePath } from './route.ts';
 // @trace SPEC-STATE-008 SPEC-STATE-011
 /** 図全体への操作。 */
 export function StateTools() {
+  const say = useSay();
   const addState = useEditor((s) => s.addState);
   const isStopped = useEditor((s) => s.problem !== null);
   const runState = useEditor((s) => s.runState);
   const hasPositions = useEditor((s) => (s.state?.positions.length ?? 0) > 0);
   return (
-    <div role="toolbar" aria-label="図への操作" className="bar">
+    <div role="toolbar" aria-label={say(text('Diagram tools', '図への操作'))} className="bar">
       <button type="button" disabled={isStopped} onClick={() => addState(null)}>
-        ＋ 状態
+        {say(text('+ State', '＋ 状態'))}
       </button>
       <button
         type="button"
         disabled={isStopped || !hasPositions}
-        title="動かした位置をすべて消す"
+        title={say(text('Clear all positions set by dragging', '動かした位置をすべて消す'))}
         onClick={() => runState({ kind: 'resetStatePositions' })}
       >
-        自動配置に戻す
+        {say(text('Reset layout', '自動配置に戻す'))}
       </button>
       <ThemeButton />
-      <span className="hint">状態の縁の丸から、別の状態へドラッグでつなぐ</span>
+      <span className="hint">
+        {say(
+          text('Drag from an edge dot to connect', '状態の縁の丸から、別の状態へドラッグでつなぐ'),
+        )}
+      </span>
     </div>
   );
 }
 
 function StateActions({ state }: { state: StateNode }) {
+  const say = useSay();
   const states = useEditor((s) => s.state?.states) ?? [];
   const edit = useEditor((s) => s.edit);
   const addState = useEditor((s) => s.addState);
   const addTransition = useEditor((s) => s.addTransition);
   const { id, kind, name } = state;
   return (
-    <Bar name={nameOf(state)}>
+    <Bar name={nameOf(state, say)}>
       {isNamedKind(kind) && (
         <button type="button" onClick={() => edit({ kind: 'state', id })}>
-          名前を変える
+          {say(text('Rename', '名前を変える'))}
         </button>
       )}
       {kind === 'state' && (
         <button type="button" onClick={() => addState(id)}>
-          中に足す
+          {say(text('Add inside', '中に足す'))}
         </button>
       )}
       {kind !== 'end' && (
         <select
-          aria-label="遷移の先"
+          aria-label={say(text('Transition to', '遷移の先'))}
           value=""
           // 名前と重ならないように、番号で選ぶ
           onChange={({ target: { value } }) =>
@@ -60,13 +67,13 @@ function StateActions({ state }: { state: StateNode }) {
           }
         >
           <option value="" disabled>
-            つなぐ先
+            {say(text('Connect to…', 'つなぐ先'))}
           </option>
-          {name && <option value="end">終了 [*]</option>}
+          {name && <option value="end">{say(text('End [*]', '終了 [*]'))}</option>}
           {states.map((s, i) =>
             s.name ? (
               <option key={s.id} value={i}>
-                {s.id === id ? '自分へ' : `${nameOf(s)} へ`}
+                {say(toTarget(s.id === id, nameOf(s, say)))}
               </option>
             ) : null,
           )}
@@ -74,7 +81,7 @@ function StateActions({ state }: { state: StateNode }) {
       )}
       {name && (
         <button type="button" onClick={() => addTransition(null, id)}>
-          開始からつなぐ
+          {say(text('Connect from start', '開始からつなぐ'))}
         </button>
       )}
       <RemoveButton />
@@ -83,15 +90,19 @@ function StateActions({ state }: { state: StateNode }) {
 }
 
 function TransitionActions({ transition }: { transition: Transition }) {
+  const say = useSay();
   const states = useEditor((s) => s.state?.states) ?? [];
   const edit = useEditor((s) => s.edit);
   const [from, to] = [transition.from, transition.to].map((id) =>
-    nameOf(states.find((s) => s.id === id)),
+    nameOf(
+      states.find((s) => s.id === id),
+      say,
+    ),
   );
   return (
     <Bar name={`${from} → ${to}`}>
       <button type="button" onClick={() => edit({ kind: 'transition', id: transition.id })}>
-        文を変える
+        {say(text('Edit text', '文を変える'))}
       </button>
       <RemoveButton />
     </Bar>

@@ -12,6 +12,7 @@ import {
   insertAt,
   type TextEdit,
 } from '../serializer/text-edit.ts';
+import { type Text, text } from '../text.ts';
 import type { StateIR, StateKind, StateNode, StateNote, Transition } from './ir.ts';
 
 /** 状態遷移図での 1 回の操作。 */
@@ -46,19 +47,29 @@ export type StatePlan =
       /** 足したか、名前を変えたものの、書き換えた後の ID */
       readonly target?: string | undefined;
     }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 type Operation<K extends StateOperation['kind']> = Extract<StateOperation, { kind: K }>;
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
-export const STATE_UNEXPECTED =
-  'この操作では、ほかの状態や遷移の意味まで変わってしまうので、コードで直してください';
+export const STATE_UNEXPECTED = text(
+  'This would also change the meaning of other states or transitions. Edit the code instead',
+  'この操作では、ほかの状態や遷移の意味まで変わってしまうので、コードで直してください',
+);
 const NOTE_MOVED = (line: number) =>
-  `${line + 1} 行目のメモは付ける相手を書いていないので、別の状態に付いてしまいます。先にコードで of を足してください`;
+  text(
+    `The note on line ${line + 1} does not say what it belongs to, so it would move to another state. Add "of" to it in the code first`,
+    `${line + 1} 行目のメモは付ける相手を書いていないので、別の状態に付いてしまいます。先にコードで of を足してください`,
+  );
 const UNCLOSED = (line: number) =>
-  `${line + 1} 行目の囲みが閉じていないので、コードで直してください`;
-const OTHER_REGION =
-  '-- や || で分けた、別の領域の状態とはつなげません（PlantUML がエラーにします）';
+  text(
+    `The container on line ${line + 1} is not closed. Fix it in the code`,
+    `${line + 1} 行目の囲みが閉じていないので、コードで直してください`,
+  );
+const OTHER_REGION = text(
+  'States in different regions divided by -- or || cannot be connected (PlantUML reports an error)',
+  '-- や || で分けた、別の領域の状態とはつなげません（PlantUML がエラーにします）',
+);
 
 /** そのまま書くと、命令として読まれる語 */
 const RESERVED = new Set(['remove', 'restore', 'hide', 'show']);
@@ -134,7 +145,7 @@ type Draft = {
   /** 足したか、名前を変えたものの、`expected` での ID */
   readonly target?: string;
   /** 期待どおりにならなかったときの、断る理由 */
-  readonly reason?: string | undefined;
+  readonly reason?: Text | undefined;
 };
 
 /** 文を書く所。`parent` が `null` なら、いちばん外側 */
@@ -153,19 +164,27 @@ class Planner extends LineContext {
   }
 
   state(id: string): StateNode {
-    return this.ir.states.find((s) => s.id === id) ?? refuse('状態が本文にありません');
+    return (
+      this.ir.states.find((s) => s.id === id) ??
+      refuse(text('That state is not in the code', '状態が本文にありません'))
+    );
   }
 
   transition(id: string): Transition {
-    return this.ir.transitions.find((t) => t.id === id) ?? refuse('遷移が本文にありません');
+    return (
+      this.ir.transitions.find((t) => t.id === id) ??
+      refuse(text('That transition is not in the code', '遷移が本文にありません'))
+    );
   }
 
   newName(written: string): string {
     const name = written.trim();
     const problem = nameProblem(name);
     if (problem) refuse(problem);
-    if (this.ir.states.some((s) => s.name === name)) refuse(`${name} は、もうあります`);
-    if (this.ir.notes.some((n) => n.name === name)) refuse(`${name} は、メモの名前に使っています`);
+    if (this.ir.states.some((s) => s.name === name))
+      refuse(text(`${name} already exists`, `${name} は、もうあります`));
+    if (this.ir.notes.some((n) => n.name === name))
+      refuse(text(`${name} is already the name of a note`, `${name} は、メモの名前に使っています`));
     this.refuseIfMentioned(name);
     return name;
   }
@@ -173,9 +192,14 @@ class Planner extends LineContext {
   /** 図に出していない行が、その名前を指しているかもしれなければ断る。 */
   refuseIfMentioned(name: string) {
     for (const { line, what } of this.ir.undrawn) {
-      const { text } = this.lineAt(line);
-      if (mentionsName(what === 'メモ' ? text.replace(/:.*/, '') : text, name))
-        refuse(`${line + 1} 行目が ${name} を指しているので、先にコードで直してください`);
+      const written = this.lineAt(line).text;
+      if (mentionsName(what === 'note' ? written.replace(/:.*/, '') : written, name))
+        refuse(
+          text(
+            `Line ${line + 1} refers to ${name}. Edit the code first`,
+            `${line + 1} 行目が ${name} を指しているので、先にコードで直してください`,
+          ),
+        );
     }
   }
 
@@ -252,7 +276,10 @@ class Planner extends LineContext {
   reference({ id, name, parent, place }: StateNode): string {
     if (this.source[place.names[0]?.start ?? 0] === '"')
       refuse(
-        `${place.first.line + 1} 行目の状態には別名（as）がないので、コードで付けてからつないでください`,
+        text(
+          `The state on line ${place.first.line + 1} has no alias (as). Add one in the code before connecting it`,
+          `${place.first.line + 1} 行目の状態には別名（as）がないので、コードで付けてからつないでください`,
+        ),
       );
     if (this.ir.states.find((s) => s.name === name)?.id === id) return name;
     const { separator } = this.ir;
@@ -284,7 +311,10 @@ class Planner extends LineContext {
       const isAlone = s.place.names.some(({ end: at }) => this.source[at] !== separator);
       if (isDotted && (isAlone || end === s || end.name === ''))
         refuse(
-          `${s.name} の中を { } で書いていないので、PlantUML がエラーにします。コードで直してください`,
+          text(
+            `The contents of ${s.name} are not written in { }, so PlantUML would report an error. Edit the code instead`,
+            `${s.name} の中を { } で書いていないので、PlantUML がエラーにします。コードで直してください`,
+          ),
         );
     }
   }
@@ -305,7 +335,8 @@ class Planner extends LineContext {
 function planAddState(p: Planner, op: Operation<'addState'>): Draft[] {
   const name = p.newName(op.name);
   const parent = op.parent === null ? null : p.state(op.parent);
-  if (parent && parent.kind !== 'state') refuse('この状態の中には、状態を足せません');
+  if (parent && parent.kind !== 'state')
+    refuse(text('States cannot be added inside this one', 'この状態の中には、状態を足せません'));
   const scope = { parent: op.parent, region: parent ? parent.regions - 1 : 0 };
   const written = p.write(scope, `state ${isPlain(name) ? name : `"${name}"`}`);
   if (!written) return [];
@@ -326,7 +357,13 @@ function planAddState(p: Planner, op: Operation<'addState'>): Draft[] {
 function planRename(p: Planner, op: Operation<'renameState'>): Draft[] {
   const target = p.state(op.id);
   const { id, name, kind, place } = target;
-  if (!isNamedKind(kind)) refuse('名前を図に出さない種類なので、コードで直してください');
+  if (!isNamedKind(kind))
+    refuse(
+      text(
+        'The name of this kind is not shown in the diagram. Edit the code instead',
+        '名前を図に出さない種類なので、コードで直してください',
+      ),
+    );
   const written = op.name.trim();
   const problem = nameProblem(written);
   if (problem) refuse(problem);
@@ -385,14 +422,19 @@ function planAddTransition(p: Planner, op: Operation<'addTransition'>): Draft[] 
     if (state.parent === null) return [inside];
     return [inside, { state, scope: null, text: p.reference(p.state(state.parent)) + mark }];
   };
-  if (op.from !== null && p.state(op.from).kind === 'end') refuse('終了から出る遷移は書けません');
-  if (op.to !== null && p.state(op.to).kind === 'start') refuse('開始に入る遷移は書けません');
-  if (op.from === null && op.to === null) refuse('開始と終了は、直接つなげません');
+  if (op.from !== null && p.state(op.from).kind === 'end')
+    refuse(text('A transition cannot leave an end', '終了から出る遷移は書けません'));
+  if (op.to !== null && p.state(op.to).kind === 'start')
+    refuse(text('A transition cannot enter a start', '開始に入る遷移は書けません'));
+  if (op.from === null && op.to === null)
+    refuse(
+      text('A start and an end cannot be connected directly', '開始と終了は、直接つなげません'),
+    );
 
   for (const id of [op.from, op.to]) if (id !== null) p.refuseIfDotted(p.state(id));
 
   const drafts: Draft[] = [];
-  let reason: string | undefined;
+  let reason: Text | undefined;
   for (const from of endsOf(op.from))
     for (const to of endsOf(op.to)) {
       const known = [from, to].flatMap(({ state }) => state ?? []);
@@ -523,7 +565,10 @@ function planRemoval(
   ].filter((n) => lines.has(n));
   if (others.length > 0)
     refuse(
-      `${Math.min(...others) + 1} 行目に、ほかの状態のことやメモを書いているので、先にコードで直してください`,
+      text(
+        `Line ${Math.min(...others) + 1} has a note or something about another state. Edit the code first`,
+        `${Math.min(...others) + 1} 行目に、ほかの状態のことやメモを書いているので、先にコードで直してください`,
+      ),
     );
   const draft = {
     edits: p.removeLines([...lines].map((n): Range => p.lineAt(n))),
@@ -543,7 +588,8 @@ function planRemoveState(p: Planner, op: Operation<'removeState'>): Draft[] {
   const { states, transitions } = p.ir;
   // 囲む状態は、中の状態より先に並ぶ
   for (const s of states) if (s.parent !== null && gone.has(s.parent)) gone.add(s.id);
-  if (!states.some((s) => s.name && !gone.has(s.id))) refuse('最後の状態は消せません');
+  if (!states.some((s) => s.name && !gone.has(s.id)))
+    refuse(text('The last state cannot be deleted', '最後の状態は消せません'));
   const cut = transitions.filter((t) => gone.has(t.from) || gone.has(t.to));
   return planRemoval(p, gone, new Set(cut.map((t) => t.id)));
 }
@@ -630,11 +676,12 @@ function targetIn(after: StateIR, { expected, target }: Draft): string | undefin
  */
 export function planStateEdit(source: string, op: StateOperation): StatePlan {
   const read = readDiagram(source);
-  if (read.kind !== 'state') return { ok: false, reason: '状態遷移図ではありません' };
+  if (read.kind !== 'state')
+    return { ok: false, reason: text('This is not a state diagram', '状態遷移図ではありません') };
   try {
     const planner = new Planner(source, read.state);
     const drafts = build(planner, op);
-    let noteReason: string | undefined;
+    let noteReason: Text | undefined;
     for (const draft of drafts) {
       const first = readDiagram(applyEdits(source, draft.edits));
       if (first.kind !== 'state') continue;
@@ -657,7 +704,7 @@ export function planStateEdit(source: string, op: StateOperation): StatePlan {
       reason: noteReason ?? drafts[0]?.reason ?? openReason ?? STATE_UNEXPECTED,
     };
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.message };
+    if (error instanceof Refusal) return { ok: false, reason: error.reason };
     throw error;
   }
 }

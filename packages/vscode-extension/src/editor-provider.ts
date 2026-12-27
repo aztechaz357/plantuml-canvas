@@ -1,9 +1,12 @@
-import type {
-  DiagramTheme,
-  ExtensionToWebviewMessage,
-  ThemeMessage,
-  ToggleThemeMessage,
-  WebviewToExtensionMessage,
+import {
+  type DiagramTheme,
+  type ExtensionToWebviewMessage,
+  languageOf,
+  say,
+  type ThemeMessage,
+  type ToggleThemeMessage,
+  text,
+  type WebviewToExtensionMessage,
 } from '@plantuml-canvas/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
@@ -11,6 +14,10 @@ import type { CodeHighlighter } from './highlight.ts';
 import { toggled, toTheme } from './theme.ts';
 
 export const VIEW_TYPE = 'plantumlCanvas.diagram';
+
+// @trace SPEC-LANG-001
+/** VS Code の表示言語。変えると VS Code が起動し直すので、途中では変わらない */
+const language = languageOf(vscode.env.language);
 
 /** 使用中の列が替わるのを待つ長さ。替わらないときに、後の操作まで止めないため */
 const ACTIVATE_TIMEOUT_MS = 1000;
@@ -105,7 +112,15 @@ async function toggleTheme(uri: vscode.Uri): Promise<void> {
     await settings.update('theme', toggled(themeOf(uri), isEditorDark), target);
   } catch (error) {
     // 設定ファイルが書きかけのときなど
-    void vscode.window.showErrorMessage(`図の配色を設定に書けませんでした: ${error}`);
+    void vscode.window.showErrorMessage(
+      say(
+        text(
+          `Could not save the diagram colors to the settings: ${error}`,
+          `図の配色を設定に書けませんでした: ${error}`,
+        ),
+        language,
+      ),
+    );
   }
 }
 
@@ -119,7 +134,7 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme)
     `img-src ${webview.cspSource} data:`,
   ].join('; ');
   return `<!doctype html>
-<html lang="ja" data-theme="${theme}">
+<html lang="${language}" data-theme="${theme}">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${policy}" />
@@ -143,7 +158,8 @@ export function diagramEditorProvider(
     resolveCustomTextEditor(document, panel) {
       const { webview } = panel;
       // コードのタブと同じ名前では、どちらが図か分からない
-      panel.title = `図: ${document.uri.path.split('/').at(-1)}`;
+      const name = document.uri.path.split('/').at(-1);
+      panel.title = say(text(`Diagram: ${name}`, `図: ${name}`), language);
       webview.options = { enableScripts: true, localResourceRoots: [media] };
 
       let isClosed = false;

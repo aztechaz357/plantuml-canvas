@@ -1,5 +1,6 @@
 import type { GraphEdge } from '../ir/graph.ts';
 import { encodeName } from '../names.ts';
+import { text } from '../text.ts';
 import { type Context, refuse } from './context.ts';
 import type { GraphOperation, RelationKind } from './operation.ts';
 import { planSetParent } from './parent-edits.ts';
@@ -30,7 +31,10 @@ const SIGNS: Readonly<Record<RelationKind, Sign>> = {
 /** 改行は、PlantUML での書き方の `\n` にする。 */
 export const normalizeLabel = (label: string) => label.trim().replace(/\r\n|\r|\n/g, '\\n');
 
-export const NO_LABEL = 'extends や implements で書いた線には、ラベルを付けられません';
+export const NO_LABEL = text(
+  'Lines written with extends or implements cannot have labels',
+  'extends や implements で書いた線には、ラベルを付けられません',
+);
 
 function placeOf(edge: GraphEdge) {
   return edge.place ?? refuse(NO_LABEL);
@@ -40,7 +44,12 @@ function placeOf(edge: GraphEdge) {
 export function planConnect(ctx: Context, op: Operation<'connect'>): TextEdit[] {
   for (const id of [op.from, op.to])
     if (ctx.node(id).isAmbiguous)
-      refuse(`${id} という名前だけでは、どのクラスか決まらないので、線をつなげません`);
+      refuse(
+        text(
+          `The name ${id} alone does not say which class it is, so it cannot be connected`,
+          `${id} という名前だけでは、どのクラスか決まらないので、線をつなげません`,
+        ),
+      );
   const label = normalizeLabel(op.label ?? '');
   const { from, to, stroke } = SIGNS[op.relation];
   const arrow = from + stroke.repeat(2) + to.right;
@@ -55,7 +64,7 @@ export function planSetRelation(ctx: Context, op: Operation<'setRelation'>): Tex
   if (edge.parent) return planSetParent(ctx, edge, op.relation);
   const { arrow, strokes } = placeOf(edge);
   const [first, last] = [strokes[0], strokes.at(-1)];
-  if (!first || !last) return refuse('線が本文にありません');
+  if (!first || !last) return refuse(text('That line is not in the code', '線が本文にありません'));
   const { from, to, stroke } = SIGNS[op.relation];
   const { source } = ctx;
   let left = edge.isReversed ? to.left : from;

@@ -16,6 +16,7 @@ import type {
 import { type Line, splitLines } from '../lines.ts';
 import { unquote } from '../names.ts';
 import { readSequence } from '../sequence/read.ts';
+import { type Text, text } from '../text.ts';
 import { readArrow, readDirection } from './arrow.ts';
 import {
   CLASS,
@@ -34,12 +35,21 @@ import { knownRawBlock, type RawBlock, unknownRawBlock } from './raw-blocks.ts';
 import { findSequence, SEQUENCE } from './sequence.ts';
 import { withTargets } from './targets.ts';
 
-const NAMESPACE = 'namespace の中は、図からは変えられません';
-const NESTED = '2 階層目以降の package は、図からは変えられません';
+const UNMATCHED = text('There is no matching {', '対応する { がありません');
+const NAMESPACE = text(
+  'The contents of a namespace cannot be changed in the diagram',
+  'namespace の中は、図からは変えられません',
+);
+const NESTED = text(
+  'A package inside another package cannot be changed in the diagram',
+  '2 階層目以降の package は、図からは変えられません',
+);
 
 const MAX_LINE = 5000;
-const OTHER_KIND =
-  '表示できるのは、クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図だけです';
+const OTHER_KIND = text(
+  'Only class, sequence, activity, state and component diagrams can be shown',
+  '表示できるのは、クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図だけです',
+);
 
 type Scope = { readonly packageId: string | null; readonly isInNamespace: boolean };
 
@@ -77,7 +87,7 @@ type Draft = {
 
 type DraftPackage = Omit<Package, 'nodeIds' | 'close' | 'locked'> & {
   close: Range | null;
-  locked: string | null;
+  locked: Text | null;
 };
 
 /** `match` の名前付きの部分が、本文のどこにあるか。 */
@@ -168,7 +178,13 @@ class Reader {
         return i + 1;
       }
     }
-    this.problems.push({ line: first.number, message: 'この行で始まる部分が、閉じていません' });
+    this.problems.push({
+      line: first.number,
+      message: text(
+        'The block that starts here is not closed',
+        'この行で始まる部分が、閉じていません',
+      ),
+    });
     return lines.length;
   }
 
@@ -254,12 +270,20 @@ class Reader {
     const isNamespace = keyword === 'namespace';
     if (isNamespace || this.isInNamespace) this.namespaces.add(id);
     const known = this.packages.get(id);
-    if (known) known.locked = 'この package は、本文に何か所も書いてあるので変えられません';
+    if (known)
+      known.locked = text(
+        'This package is written in several places in the code, so it cannot be changed here',
+        'この package は、本文に何か所も書いてあるので変えられません',
+      );
     else {
-      let locked: string | null = null;
+      let locked: Text | null = null;
       if (isNamespace || this.isInNamespace) locked = NAMESPACE;
       else if (parent !== null) locked = NESTED;
-      else if (closed) locked = '1 行で書いた package は、図からは変えられません';
+      else if (closed)
+        locked = text(
+          'A package written on one line cannot be changed in the diagram',
+          '1 行で書いた package は、図からは変えられません',
+        );
       this.packages.set(id, {
         ...{ id, label: unquote((swapped ? second : first) ?? ''), parent, labelRange, locked },
         ...{ hasAlias: second !== undefined, open: line, close: closed ? line : null },
@@ -317,7 +341,10 @@ class Reader {
         place = { kind: 'block', closeLine: close.start };
         end = close.end;
       } else {
-        this.problems.push({ line: line.number, message: `${id} の { が、閉じていません` });
+        this.problems.push({
+          line: line.number,
+          message: text(`The { of ${id} is not closed`, `${id} の { が、閉じていません`),
+        });
         end = (lines.at(-1) as Line).end;
       }
     } else if (body) {
@@ -438,7 +465,10 @@ class Reader {
       i = this.readStatement(lines, i, text);
     }
     for (const { open } of this.containers)
-      this.problems.push({ line: open.number, message: 'この行の { が、閉じていません' });
+      this.problems.push({
+        line: open.number,
+        message: text('The { on this line is not closed', 'この行の { が、閉じていません'),
+      });
     for (const p of this.pending) this.readPending(p);
     this.readImplied();
     return this.nameAll();
@@ -486,7 +516,10 @@ class Reader {
       if (draft) draft.close ??= line;
       if (!closed) {
         this.addRaw(line, 'statement');
-        this.problems.push({ line: line.number, message: '対応する { がありません' });
+        this.problems.push({
+          line: line.number,
+          message: UNMATCHED,
+        });
       }
       return at + 1;
     }
@@ -521,12 +554,22 @@ function lockOf(
 ) {
   if (isInNamespace) return NAMESPACE;
   if (named.get(name)?.[1])
-    return '同じ名前のクラスが、いくつもの場所に書いてあるので変えられません';
-  if (isQualified) return 'package の名前を付けて書いた所があるので、図からは変えられません';
+    return text(
+      'Several places in the code have a class with this name, so it cannot be changed here',
+      '同じ名前のクラスが、いくつもの場所に書いてあるので変えられません',
+    );
+  if (isQualified)
+    return text(
+      'The code also writes this name with its package, so it cannot be changed in the diagram',
+      'package の名前を付けて書いた所があるので、図からは変えられません',
+    );
   const packageId = declarations[0]?.packageId;
   if (packageId && packages.get(packageId)?.parent != null) return NESTED;
   if (kind === 'other')
-    return '図から変えられるのは、class・interface・abstract class・enum だけです';
+    return text(
+      'Only class, interface, abstract class and enum can be changed in the diagram',
+      '図から変えられるのは、class・interface・abstract class・enum だけです',
+    );
   return null;
 }
 

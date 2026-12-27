@@ -1,3 +1,5 @@
+import { type Text, text } from './text.ts';
+
 const WORD = '\\p{L}\\p{M}\\p{N}_';
 /** 引用符なしで、関係線にも書ける名前 */
 export const PLAIN_NAME = `[${WORD}]+(?:(?:\\.|::)[${WORD}]+)*`;
@@ -24,9 +26,13 @@ export const encodeName = (name: string) =>
 
 // @trace SPEC-SAFE-004
 /** 名前として使えない理由。使えれば `null` */
-export function nameProblem(name: string): string | null {
-  if (name.trim() === '') return '名前を空にはできません';
-  if (/["\r\n]/.test(name)) return '名前に、引用符と改行は使えません';
+export function nameProblem(name: string): Text | null {
+  if (name.trim() === '') return text('The name cannot be empty', '名前を空にはできません');
+  if (/["\r\n]/.test(name))
+    return text(
+      'The name cannot contain quotation marks or line breaks',
+      '名前に、引用符と改行は使えません',
+    );
   return null;
 }
 

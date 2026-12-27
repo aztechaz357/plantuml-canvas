@@ -1,0 +1,26 @@
+@startuml
+|Customer|
+start
+:Choose items;
+:Place an order;
+|Shop|
+:Check the stock;
+note right: Recounted at 9 every morning
+if (In stock?) then (yes)
+  fork
+    :Pack the items;
+  fork again
+    :Write the invoice;
+  end fork
+else (no)
+  repeat
+    :Order from the supplier;
+    ->wait for delivery;
+    :Count the items;
+  repeat while (Enough?) is (no) not (yes)
+endif
+:Ship;
+|Customer|
+:Receive the items;
+stop
+@enduml

@@ -3,6 +3,7 @@ import { textLines } from '../sequence/text.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
 import { applyEdits, indentAt, insertAt, type TextEdit } from '../serializer/text-edit.ts';
+import { type Text, text } from '../text.ts';
 import type { ActivityBody, ActivityBranch, ActivityIR, ActivityStep, TextPlace } from './ir.ts';
 import {
   type ActivityGap,
@@ -44,19 +45,36 @@ export type ActivityPlan =
       /** 足したものの番号 */
       readonly step?: number | undefined;
     }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 type Operation<K extends ActivityOperation['kind']> = Extract<ActivityOperation, { kind: K }>;
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
-export const ACTIVITY_UNEXPECTED =
-  'この操作では、ほかの処理の意味まで変わってしまうので、コードで直してください';
-const NOT_ACTIVITY =
-  '残った本文を PlantUML がアクティビティ図とみなさなくなるので、コードで直してください';
-const BAD_TEXT = 'その文は、書き方の記号と重なって正しく読めないので、コードで直してください';
+export const ACTIVITY_UNEXPECTED = text(
+  'This would also change the meaning of other steps. Edit the code instead',
+  'この操作では、ほかの処理の意味まで変わってしまうので、コードで直してください',
+);
+const NOT_ACTIVITY = text(
+  'PlantUML would no longer treat what is left as an activity diagram. Edit the code instead',
+  '残った本文を PlantUML がアクティビティ図とみなさなくなるので、コードで直してください',
+);
+const BAD_TEXT = text(
+  'That text clashes with PlantUML syntax and cannot be read correctly. Edit the code instead',
+  'その文は、書き方の記号と重なって正しく読めないので、コードで直してください',
+);
 const UNCLOSED = (line: number) =>
-  `${line + 1} 行目から始まるまとまりが閉じていないので、コードで直してください`;
-const LOCKED = '何行にも書いた条件などは、コードで直してください';
+  text(
+    `The block that starts on line ${line + 1} is not closed. Fix it in the code`,
+    `${line + 1} 行目から始まるまとまりが閉じていないので、コードで直してください`,
+  );
+const LOCKED = text(
+  'Conditions and other text written over several lines can only be changed in the code',
+  '何行にも書いた条件などは、コードで直してください',
+);
+
+/** 本文に書き込む、条件の答え。表示言語に関わらず同じ */
+const YES = 'yes';
+const NO = 'no';
 
 type Deep<T> = T extends object ? { -readonly [K in keyof T]: Deep<T[K]> } : T;
 type Model = Deep<Pick<ActivityIR, 'lanes' | 'body' | 'undrawn'>>;
@@ -84,15 +102,16 @@ type Draft = {
   /** 足したもの */
   readonly added?: object;
   /** 期待どおりにならなかったときの、断る理由 */
-  readonly reason?: string;
+  readonly reason?: Text;
 };
 
 const linesFrom = (from: number, to: number) =>
   Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 const NOTHING: ActivityBody = { steps: [], tail: null };
 const LANE = /^\s*\|[^|]+\|/;
-const ENDS: Readonly<Partial<Record<ActivityStep['kind'], string>>> = {
-  ...{ stop: 'stop', end: 'end', kill: 'kill や detach', break: 'break' },
+const ENDS: Readonly<Partial<Record<ActivityStep['kind'], Text>>> = {
+  ...{ stop: text('stop', 'stop'), end: text('end', 'end'), break: text('break', 'break') },
+  kill: text('kill or detach', 'kill や detach'),
 };
 
 class Planner extends LineContext {
@@ -104,7 +123,10 @@ class Planner extends LineContext {
   }
 
   located(number: number) {
-    return stepsOf(this.ir.body)[number] ?? refuse('処理が本文にありません');
+    return (
+      stepsOf(this.ir.body)[number] ??
+      refuse(text('That step is not in the code', '処理が本文にありません'))
+    );
   }
 
   get unit() {
@@ -148,7 +170,9 @@ class Planner extends LineContext {
       return { edit: this.before(line, this.indentOf(line), texts), lane: first.lane };
     }
     const { step } = this.located(gap.step);
-    const head = step.place.heads[gap.body] ?? refuse('その枝が本文にありません');
+    const head =
+      step.place.heads[gap.body] ??
+      refuse(text('That branch is not in the code', 'その枝が本文にありません'));
     const inner = bodiesOf(step)[gap.body]?.steps[0];
     const indent = inner ? this.indentOf(inner.line) : this.indentOf(head.line) + this.unit;
     return { edit: this.after(head.endLine, indent, texts), lane: head.lane };
@@ -168,7 +192,10 @@ class Planner extends LineContext {
     const other = this.ir.undrawn.find((u) => lines.has(u.line));
     if (other)
       refuse(
-        `${other.line + 1} 行目に、図に出していないものがあるので、先にコードで直してください`,
+        text(
+          `Line ${other.line + 1} has something that is not shown in the diagram. Edit the code first`,
+          `${other.line + 1} 行目に、図に出していないものがあるので、先にコードで直してください`,
+        ),
       );
   }
 
@@ -201,14 +228,14 @@ function template(stepKind: NewStep, text: string, unit: string) {
       };
     case 'if':
       return {
-        texts: [`if (${written}) then (はい)`, 'else (いいえ)', 'endif'],
-        step: { ...base, kind: 'if', branches: [branch(lines, 'はい'), branch(null, 'いいえ')] },
+        texts: [`if (${written}) then (${YES})`, `else (${NO})`, 'endif'],
+        step: { ...base, kind: 'if', branches: [branch(lines, YES), branch(null, NO)] },
       };
     case 'while':
       return {
-        texts: [`while (${written}) is (はい)`, 'endwhile (いいえ)'],
+        texts: [`while (${written}) is (${YES})`, `endwhile (${NO})`],
         step: {
-          ...{ ...base, kind: 'while', test: lines, yes: ['はい'], no: ['いいえ'] },
+          ...{ ...base, kind: 'while', test: lines, yes: [YES], no: [NO] },
           ...{ body: NOTHING, backward: null },
         },
       };
@@ -235,14 +262,28 @@ function planAdd(p: Planner, op: Operation<'addStep'>): Draft {
   const gap = op.at === null ? p.lastGap() : gapOf(op.at);
   const model = modelOf(p.ir);
   const at = gap && arrowAt(model as ActivityIR, gap);
-  if (!at) return refuse('足す所が本文にありません');
-  if (!op.text.trim() && op.stepKind !== 'stop') refuse('文を入れてください');
+  if (!at)
+    return refuse(text('The place to add it is not in the code', '足す所が本文にありません'));
+  if (!op.text.trim() && op.stepKind !== 'stop')
+    refuse(text('Enter some text', '文を入れてください'));
   const { steps } = at.body as Deep<ActivityBody>;
   const before = steps[at.index - 1] as ActivityStep | undefined;
-  if (isFlowEnd(before))
-    refuse(`${ENDS[before?.kind ?? 'stop']} で流れが終わるので、その次には足せません`);
+  if (isFlowEnd(before)) {
+    const end = ENDS[before?.kind ?? 'stop'] ?? text('stop', 'stop');
+    refuse(
+      text(
+        `The flow ends with ${end.en}, so nothing can be added after it`,
+        `${end.ja} で流れが終わるので、その次には足せません`,
+      ),
+    );
+  }
   if (op.stepKind === 'stop' && at.index < steps.length)
-    refuse('後に処理が続くので、ここでは終了できません。流れの最後に足してください');
+    refuse(
+      text(
+        'More steps follow, so the flow cannot end here. Add the end after the last step',
+        '後に処理が続くので、ここでは終了できません。流れの最後に足してください',
+      ),
+    );
   const { texts, step } = template(op.stepKind, op.text, p.unit);
   const { edit, lane } = p.insert(gap as ActivityGap, texts);
   const added = structuredClone({ ...step, lane }) as unknown as Deep<ActivityStep>;
@@ -283,7 +324,9 @@ function planText(p: Planner, op: Operation<'setText'>): Draft {
     ...{ edits, expected: model as ActivityIR, reason: BAD_TEXT },
   });
   if (gap) {
-    const at = arrowAt(model as ActivityIR, gap) ?? refuse('線が本文にありません');
+    const at =
+      arrowAt(model as ActivityIR, gap) ??
+      refuse(text('That line is not in the code', '線が本文にありません'));
     const body = at.body as Deep<ActivityBody>;
     const next = body.steps[at.index];
     const arrow = next ? next.arrow : body.tail;
@@ -292,7 +335,12 @@ function planText(p: Planner, op: Operation<'setText'>): Draft {
       if (!written) return done([]);
       // PlantUML は、図の最後と、流れが終わった後の線を描かない
       if (!next && (at.body === model.body || isFlowEnd(body.steps.at(-1) as ActivityStep)))
-        refuse('ここから先に処理がないので、線の文は書けません');
+        refuse(
+          text(
+            'No step follows, so this line cannot have text',
+            'ここから先に処理がないので、線の文は書けません',
+          ),
+        );
       const made = { line: 0, endLine: 0, text: lines, style: 'solid', place: null } as never;
       if (next) next.arrow = made;
       else body.tail = made;
@@ -308,8 +356,15 @@ function planText(p: Planner, op: Operation<'setText'>): Draft {
     return done(p.removeLines(linesFrom(old.line, old.endLine).map((n) => p.lineAt(n))));
   }
   if (place === null) return refuse(LOCKED);
-  if (!place) return refuse('図からは変えられない文です。コードで直してください');
-  if (!written && !place.clear && place.written !== '') refuse('文を入れてください');
+  if (!place)
+    return refuse(
+      text(
+        'This text cannot be changed in the diagram. Edit the code instead',
+        '図からは変えられない文です。コードで直してください',
+      ),
+    );
+  if (!written && !place.clear && place.written !== '')
+    refuse(text('Enter some text', '文を入れてください'));
   const [number = '', key = ''] = op.id.split('.');
   const { step } = stepsOf(model.body as ActivityBody)[Number(number)] ?? p.located(-1);
   assignText(step as Deep<ActivityStep>, key, lines);
@@ -345,13 +400,13 @@ function planAddBranch(p: Planner, op: Operation<'addBranch'>): Draft {
     const body = structuredClone(NOTHING) as Deep<ActivityBody>;
     const made = { line: 0, lead: [], body } satisfies Partial<Deep<ActivityBranch>>;
     if (!hasElse) {
-      target.branches.push({ ...made, test: null, label: ['いいえ'] });
-      return { edits: [p.before(step.endLine, indent, ['else (いいえ)'])], expected };
+      target.branches.push({ ...made, test: null, label: [NO] });
+      return { edits: [p.before(step.endLine, indent, [`else (${NO})`])], expected };
     }
-    target.branches.splice(-1, 0, { ...made, test: lines, label: ['はい'] });
+    target.branches.splice(-1, 0, { ...made, test: lines, label: [YES] });
     const at = place.heads.at(-1)?.line ?? step.endLine;
     return {
-      ...{ edits: [p.before(at, indent, [`elseif (${written}) then (はい)`])], expected, reason },
+      ...{ edits: [p.before(at, indent, [`elseif (${written}) then (${YES})`])], expected, reason },
     };
   }
   const body = structuredClone(NOTHING) as Deep<ActivityBody>;
@@ -362,7 +417,12 @@ function planAddBranch(p: Planner, op: Operation<'addBranch'>): Draft {
     return { edits: [p.before(step.endLine, own, [`case (${written})`])], expected, reason };
   }
   if (target?.kind !== 'fork' && target?.kind !== 'split')
-    return refuse('枝を足せるのは、分岐と並行だけです');
+    return refuse(
+      text(
+        'Only decisions and parallel flows can have more branches',
+        '枝を足せるのは、分岐と並行だけです',
+      ),
+    );
   target.bodies.push(body);
   return { edits: [p.before(step.endLine, indent, [`${target.kind} again`])], expected };
 }
@@ -375,14 +435,20 @@ function planRemoveBranch(p: Planner, op: Operation<'removeBranch'>): Draft[] {
   const [head, next] = [heads[op.branch], heads[op.branch + 1]];
   const expected = modelOf(p.ir) as ActivityIR;
   const target = stepsOf(expected.body)[op.step]?.step as Deep<ActivityStep> | undefined;
-  if (!head || !target) return refuse('その枝が本文にありません');
+  if (!head || !target)
+    return refuse(text('That branch is not in the code', 'その枝が本文にありません'));
   const isFirst = op.branch === 0;
   if (target.kind === 'if' && isFirst)
-    refuse('if の、はじめの枝だけを消すことはできません。分岐ごと消すか、コードで直してください');
-  if (heads.length === 1) refuse('最後の枝は消せません');
+    refuse(
+      text(
+        'The first branch of an if cannot be deleted on its own. Delete the whole decision or edit the code',
+        'if の、はじめの枝だけを消すことはできません。分岐ごと消すか、コードで直してください',
+      ),
+    );
+  if (heads.length === 1) refuse(text('The last branch cannot be deleted', '最後の枝は消せません'));
   if (target.kind === 'if' || target.kind === 'switch') target.branches.splice(op.branch, 1);
   else if (target.kind === 'fork' || target.kind === 'split') target.bodies.splice(op.branch, 1);
-  else refuse('枝ではありません');
+  else refuse(text('That is not a branch', '枝ではありません'));
   // `fork` は、はじめの行が閉じる行と組なので、次の `fork again` を消す
   const isFork = target.kind === 'fork' || target.kind === 'split';
   const [from, to] =
@@ -398,7 +464,7 @@ function planRemoveStep(p: Planner, op: Operation<'removeStep'>): Draft[] {
   p.lastLineOf(step);
   const expected = modelOf(p.ir) as ActivityIR;
   const place = stepsOf(expected.body)[op.step];
-  if (!place) return refuse('処理が本文にありません');
+  if (!place) return refuse(text('That step is not in the code', '処理が本文にありません'));
   // 箱のない `kill` と `break` は、この処理の終わり方なので、一緒に消す
   const next = body.steps[index + 1];
   const isEnding = !isFlowEnd(step) && (next?.kind === 'kill' || next?.kind === 'break');
@@ -434,9 +500,13 @@ function build(p: Planner, op: ActivityOperation): Draft[] {
  */
 export function planActivityEdit(source: string, op: ActivityOperation): ActivityPlan {
   const read = readDiagram(source);
-  if (read.kind !== 'activity') return { ok: false, reason: 'アクティビティ図ではありません' };
+  if (read.kind !== 'activity')
+    return {
+      ok: false,
+      reason: text('This is not an activity diagram', 'アクティビティ図ではありません'),
+    };
   try {
-    let reason: string | undefined;
+    let reason: Text | undefined;
     for (const { edits, expected, added, ...draft } of build(
       new Planner(source, read.activity),
       op,
@@ -456,7 +526,7 @@ export function planActivityEdit(source: string, op: ActivityOperation): Activit
     }
     return { ok: false, reason: reason ?? ACTIVITY_UNEXPECTED };
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.message };
+    if (error instanceof Refusal) return { ok: false, reason: error.reason };
     throw error;
   }
 }

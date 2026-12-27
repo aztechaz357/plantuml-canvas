@@ -1,11 +1,12 @@
 import type { EditableKind } from '@plantuml-canvas/core';
+import { type Text, text } from '@plantuml-canvas/core';
 
 /** 図から足し、選べるクラスの種類 */
-export const CLASS_KINDS: readonly (readonly [EditableKind, string])[] = [
-  ['class', 'クラス'],
-  ['interface', 'インターフェース'],
-  ['abstract', '抽象クラス'],
-  ['enum', 'enum'],
+export const CLASS_KINDS: readonly (readonly [EditableKind, Text])[] = [
+  ['class', text('Class', 'クラス')],
+  ['interface', text('Interface', 'インターフェース')],
+  ['abstract', text('Abstract', '抽象クラス')],
+  ['enum', text('Enum', 'enum')],
 ];
 
 /** 足したときの名前。後ろに番号を付ける */

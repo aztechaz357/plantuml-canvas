@@ -35,7 +35,7 @@ describe('UT-SEQKIND 図の種類の見分け', () => {
     ['participant A'],
   ])('シーケンス図とみなす: %s', (...lines) => {
     const { undrawn } = read(...lines);
-    expect(undrawn.filter((u) => u.what === '読めない行')).toEqual([]);
+    expect(undrawn.filter((u) => u.what === 'unreadable')).toEqual([]);
   });
 
   test.each([
@@ -58,12 +58,12 @@ describe('UT-SEQKIND 図の種類の見分け', () => {
       ['participant A', 'Ali'],
       ['entity A', 'A -> B', 'A -'],
     ])
-      expect(read(...lines).undrawn.at(-1)).toEqual({ line: lines.length, what: '読めない行' });
+      expect(read(...lines).undrawn.at(-1)).toEqual({ line: lines.length, what: 'unreadable' });
   });
 
   it('ほかの図では、理由を出す', () => {
     const diagram = readDiagram('@startmindmap\n* A\n@endmindmap\n');
-    expect(diagram.kind === 'class' && diagram.graph.problems[0]?.message).toContain(
+    expect(diagram.kind === 'class' && diagram.graph.problems[0]?.message.ja).toContain(
       '状態遷移図・コンポーネント図だけ',
     );
   });
@@ -169,9 +169,9 @@ describe('UT-SEQOTHER 区切りと、まだ出していない行', () => {
       ...['...', 'activate B'],
     );
     expect(undrawn).toEqual([
-      { line: 1, what: 'メモ' },
-      { line: 3, what: 'そのほか' },
-      { line: 8, what: '読めない行' },
+      { line: 1, what: 'note' },
+      { line: 3, what: 'other' },
+      { line: 8, what: 'unreadable' },
     ]);
     expect(items.filter((i) => i.kind === 'message')).toHaveLength(1);
   });
@@ -255,7 +255,7 @@ describe('UT-SEQFRAME 枠', () => {
     '始まりのない %s は、読めない行にする',
     (line) => {
       expect(read('A -> B', 'participant A', line).undrawn).toEqual([
-        { line: 3, what: '読めない行' },
+        { line: 3, what: 'unreadable' },
       ]);
     },
   );

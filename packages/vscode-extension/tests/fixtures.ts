@@ -46,6 +46,8 @@ type Options = {
   /** 同じフォルダに置く、ほかのファイル */
   others: Record<string, string>;
   settings: Record<string, unknown>;
+  /** VS Code の表示言語 */
+  language: string;
   /** 開発用のフォルダからではなく、配布ファイルを入れて動かす */
   isInstalled: boolean;
 };
@@ -64,6 +66,20 @@ function install(root: string) {
     { encoding: 'utf8', shell: isWindows },
   );
   if (status !== 0) throw new Error(`配布ファイルを入れられない: ${stdout}${stderr}`);
+}
+
+/**
+ * VS Code は、言語パックがなければ英語に戻す。中身が空のものを、入れてあることにする。
+ * VS Code 自身の文言は英語のままで、表示言語だけが変わる
+ */
+function addLanguage(userData: string, language: string) {
+  const file = join(userData, `${language}.json`);
+  writeFileSync(file, JSON.stringify({ version: '1.0.0', contents: {} }));
+  const pack = {
+    ...{ hash: language, label: language, translations: { vscode: file } },
+    extensions: [{ extensionIdentifier: { id: `test.language-${language}` }, version: '1.0.0' }],
+  };
+  writeFileSync(join(userData, 'languagepacks.json'), JSON.stringify({ [language]: pack }));
 }
 
 /**
@@ -104,8 +120,9 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
   fileName: ['sample.puml', { option: true }],
   others: [{}, { option: true }],
   settings: [{}, { option: true }],
+  language: ['en', { option: true }],
   isInstalled: [false, { option: true }],
-  vscode: async ({ content, fileName, others, settings, isInstalled, display }, use) => {
+  vscode: async ({ content, fileName, others, settings, language, isInstalled, display }, use) => {
     const root = mkdtempSync(join(tmpdir(), 'pc-'));
     const file = join(root, 'work', fileName);
     mkdirSync(join(root, 'work'));
@@ -120,6 +137,7 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         JSON.stringify({ ...SETTINGS, ...settings, ...changed }),
       );
     changeSettings({});
+    if (language !== 'en') addLanguage(join(root, 'user'), language);
     if (isInstalled) install(root);
     // VS Code の中から動かすと、この印のせいで画面のない Node.js として起動してしまう
     const { ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
@@ -130,7 +148,7 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
         ...(isInstalled ? [] : [`--extensionDevelopmentPath=${resolve('.')}`]),
         `--user-data-dir=${join(root, 'user')}`,
         `--extensions-dir=${join(root, 'extensions')}`,
-        '--locale=en',
+        `--locale=${language}`,
         '--disable-workspace-trust',
         '--skip-welcome',
         '--skip-release-notes',
@@ -152,7 +170,8 @@ export const test = base.extend<Options & { vscode: Workbench }, { display: stri
           JSON.parse(readFileSync(join(root, 'user', 'User', 'settings.json'), 'utf8')),
         saved: () => readFileSync(file, 'utf8'),
         waitForDiagram: async () => {
-          await expect(diagram.getByRole('toolbar', { name: '図への操作' })).toBeVisible({
+          const name = language === 'ja' ? '図への操作' : 'Diagram tools';
+          await expect(diagram.getByRole('toolbar', { name })).toBeVisible({
             timeout: 45_000,
           });
         },

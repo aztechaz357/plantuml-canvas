@@ -5,6 +5,7 @@ import { readDiagram } from '../read-diagram.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
 import { applyEdits, indentAt, insertAt, type TextEdit } from '../serializer/text-edit.ts';
+import { type Text, text } from '../text.ts';
 import type {
   Message,
   MessageEnd,
@@ -58,13 +59,15 @@ export type SequencePlan =
       /** 動かしたメッセージの、新しい番号 */
       readonly movedTo?: string | undefined;
     }
-  | { readonly ok: false; readonly reason: string };
+  | { readonly ok: false; readonly reason: Text };
 
 type Operation<K extends SequenceOperation['kind']> = Extract<SequenceOperation, { kind: K }>;
 
 /** 書き換えると、操作したところ以外も変わるとき。 */
-export const SEQUENCE_UNEXPECTED =
-  'この操作では、ほかのやり取りの意味まで変わってしまうので、コードで直してください';
+export const SEQUENCE_UNEXPECTED = text(
+  'This would also change the meaning of other messages. Edit the code instead',
+  'この操作では、ほかのやり取りの意味まで変わってしまうので、コードで直してください',
+);
 
 /** 右向きに書いたときの、線・先・後ろ。`leftHead` は、送る側の先 */
 const ARROWS: Readonly<
@@ -171,19 +174,23 @@ class Planner extends LineContext {
   }
 
   participant(id: string): Participant {
-    return this.ir.participants.find((p) => p.id === id) ?? refuse(`${id} が本文にありません`);
+    return (
+      this.ir.participants.find((p) => p.id === id) ??
+      refuse(text(`${id} is not in the code`, `${id} が本文にありません`))
+    );
   }
 
   message(id: string): Message {
     const found = this.ir.items.find((i): i is Message => i.kind === 'message' && i.id === id);
-    return found ?? refuse('メッセージが本文にありません');
+    return found ?? refuse(text('That message is not in the code', 'メッセージが本文にありません'));
   }
 
   newName(written: string): string {
     const name = written.trim();
     const problem = nameProblem(name);
     if (problem) refuse(problem);
-    if (this.ir.participants.some((p) => p.id === name)) refuse(`${name} は、もうあります`);
+    if (this.ir.participants.some((p) => p.id === name))
+      refuse(text(`${name} already exists`, `${name} は、もうあります`));
     return name;
   }
 
@@ -191,7 +198,12 @@ class Planner extends LineContext {
   refuseIfMentioned(id: string) {
     for (const { line } of this.ir.undrawn)
       if (mentionsName(this.lineAt(line).text, id))
-        refuse(`${line + 1} 行目が ${id} を指しているので、先にコードで直してください`);
+        refuse(
+          text(
+            `Line ${line + 1} refers to ${id}. Edit the code first`,
+            `${line + 1} 行目が ${id} を指しているので、先にコードで直してください`,
+          ),
+        );
   }
 
   /** `number` の行の前に足す。枠の仕切りと終わりの前では、枠の中の字下げにそろえる。 */
@@ -329,7 +341,13 @@ function planRename(p: Planner, op: Operation<'renameParticipant'>): Built {
   const written = op.name.trim();
   const problem = nameProblem(written);
   if (problem) refuse(problem);
-  if (target.isBlock) refuse('何行にも書いた名前は、コードで直してください');
+  if (target.isBlock)
+    refuse(
+      text(
+        'A name written over several lines can only be changed in the code',
+        '何行にも書いた名前は、コードで直してください',
+      ),
+    );
   const before = shapeOf(p.ir);
   const label = textLines(written);
   if (target.labelRange) {
@@ -371,7 +389,12 @@ function planRename(p: Planner, op: Operation<'renameParticipant'>): Built {
 function planShape(p: Planner, { id, shape }: Operation<'setShape'>): Built {
   const { shapeRange, declarations } = p.participant(id);
   if (!shapeRange && declarations.length > 0)
-    refuse('はじめに現れた後で宣言しているので、コードで直してください');
+    refuse(
+      text(
+        'It is declared after it first appears. Edit the code instead',
+        'はじめに現れた後で宣言しているので、コードで直してください',
+      ),
+    );
   const before = shapeOf(p.ir);
   return {
     drafts: shapeRange
@@ -419,7 +442,10 @@ const withMessage = (p: Planner, message: Message, change: Record<string, unknow
 function planArrow(p: Planner, op: Operation<'setArrow'>): Built {
   const message = p.message(op.messageId);
   const { arrow, style } = message.place;
-  if (!arrow) return refuse('return の矢印は、種類を変えられません');
+  if (!arrow)
+    return refuse(
+      text('The arrow of a return cannot be changed', 'return の矢印は、種類を変えられません'),
+    );
   const { dotted, head, from, to } = ARROWS[op.arrow];
   const reversed = isReversed(message);
   const body = `-${style}${dotted ? '-' : ''}`;
@@ -481,11 +507,20 @@ function planRemoveMessage(p: Planner, op: Operation<'removeMessage'>): Built {
   const before = items.slice(0, items.indexOf(message));
   const made = before.slice(before.findLastIndex((i) => i.kind === 'message') + 1);
   const create = made.find((i) => isMade(i) && i.line !== message.line);
-  if (create) refuse(`${create.line + 1} 行目の create を、先にコードで消してください`);
+  if (create)
+    refuse(
+      text(
+        `Delete the create on line ${create.line + 1} in the code first`,
+        `${create.line + 1} 行目の create を、先にコードで消してください`,
+      ),
+    );
   for (const [start, end] of p.activations())
     if (removed.has(start) && !removed.has(end))
       refuse(
-        `このメッセージで始まる活性を ${end.line + 1} 行目で終えているので、先にそちらを直してください`,
+        text(
+          `The activation that starts with this message ends on line ${end.line + 1}. Edit that line first`,
+          `このメッセージで始まる活性を ${end.line + 1} 行目で終えているので、先にそちらを直してください`,
+        ),
       );
   const { edits, messages } = p.unpair(removed);
   const ranges = [message.range, ...notes.flatMap((n) => ('range' in n ? [n.range] : []))];
@@ -498,7 +533,8 @@ function planRemoveMessage(p: Planner, op: Operation<'removeMessage'>): Built {
 function planRemoveParticipant(p: Planner, { id }: Operation<'removeParticipant'>): Built {
   const target = p.participant(id);
   const { items, participants } = p.ir;
-  if (participants.length === 1) refuse('最後の参加者は消せません');
+  if (participants.length === 1)
+    refuse(text('The last participant cannot be deleted', '最後の参加者は消せません'));
   p.refuseIfMentioned(id);
   const messages = new Set<SequenceItem>(
     items.filter((i) => i.kind === 'message' && touches(i, id)),
@@ -510,17 +546,28 @@ function planRemoveParticipant(p: Planner, { id }: Operation<'removeParticipant'
     if ((item.kind !== 'note' && item.kind !== 'ref') || !item.ids.includes(id)) continue;
     if (item.ids.some((other) => other !== id))
       refuse(
-        `${item.line + 1} 行目は、ほかの参加者にもかかっているので、先にコードで直してください`,
+        text(
+          `Line ${item.line + 1} also covers other participants. Edit the code first`,
+          `${item.line + 1} 行目は、ほかの参加者にもかかっているので、先にコードで直してください`,
+        ),
       );
     removed.add(item);
   }
   for (const item of removed)
     if (isMade(item) && !isMade(item, id))
-      refuse(`${item.line + 1} 行目がほかの参加者を作っているので、先にコードで直してください`);
+      refuse(
+        text(
+          `Line ${item.line + 1} creates another participant. Edit the code first`,
+          `${item.line + 1} 行目がほかの参加者を作っているので、先にコードで直してください`,
+        ),
+      );
   for (const [start, end] of p.activations())
     if (removed.has(start) !== removed.has(end))
       refuse(
-        `${start.line + 1} 行目から ${end.line + 1} 行目までの活性が変わってしまうので、先にコードで直してください`,
+        text(
+          `This would change the activation from line ${start.line + 1} to line ${end.line + 1}. Edit the code first`,
+          `${start.line + 1} 行目から ${end.line + 1} 行目までの活性が変わってしまうので、先にコードで直してください`,
+        ),
       );
   const { edits, messages: unpaired } = p.unpair(removed);
   const ranges = [...removed].map((i) => ('range' in i ? i.range : p.lineAt(i.line)));
@@ -622,10 +669,20 @@ function planMoveMessage(p: Planner, { messageId, before }: Operation<'moveMessa
     if (!a || !b) continue;
     const frame = firstChange(a.frames, b.frames);
     if (frame)
-      refuse(`${frame.line + 1} 行目からの枠を出入りして意味が変わるので、コードで直してください`);
+      refuse(
+        text(
+          `This would move it in or out of the frame that starts on line ${frame.line + 1} and change the meaning. Edit the code instead`,
+          `${frame.line + 1} 行目からの枠を出入りして意味が変わるので、コードで直してください`,
+        ),
+      );
     const life = firstChange(a.lives, b.lives);
     if (life)
-      refuse(`${life.line + 1} 行目の活性などをまたいで意味が変わるので、コードで直してください`);
+      refuse(
+        text(
+          `This would move it across the activation or similar on line ${life.line + 1} and change the meaning. Edit the code instead`,
+          `${life.line + 1} 行目の活性などをまたいで意味が変わるので、コードで直してください`,
+        ),
+      );
     if (a.owner !== b.owner) refuse(SEQUENCE_UNEXPECTED);
   }
 
@@ -639,7 +696,7 @@ function planMoveMessage(p: Planner, { messageId, before }: Operation<'moveMessa
   const first = Math.min(...[...lines].map((l) => l.number));
   for (let n = p.commentsOf(first); n < first; n++) lines.add(p.lineAt(n));
   const sorted = [...lines].sort((a, b) => a.number - b.number);
-  const text = sorted.map((l) => l.text).join(p.eol);
+  const moving = sorted.map((l) => l.text).join(p.eol);
   const end = p.lastLine().number;
   const last = p.lines.findLast((l) => l.number <= end && l.text.trim() !== '' && !lines.has(l));
   if (!last) return refuse(SEQUENCE_UNEXPECTED);
@@ -648,8 +705,8 @@ function planMoveMessage(p: Planner, { messageId, before }: Operation<'moveMessa
   const target = isInside ? (rest[found]?.line ?? null) : before;
   const insert =
     target === null
-      ? insertAt(last.end, p.eol + text)
-      : insertAt(p.lineAt(p.commentsOf(target)).start, text + p.eol);
+      ? insertAt(last.end, p.eol + moving)
+      : insertAt(p.lineAt(p.commentsOf(target)).start, moving + p.eol);
   return {
     drafts: [{ edits: [insert, ...p.removeLines(sorted)] }],
     expected: [
@@ -672,11 +729,21 @@ function planMoveParticipant(p: Planner, { id, before }: Operation<'moveParticip
     return { drafts: [{ edits: [] }], expected: [shape] };
 
   if (target.declarations.length > 1)
-    refuse(`${id} を何か所も宣言しているので、コードで直してください`);
+    refuse(
+      text(
+        `${id} is declared in several places. Edit the code instead`,
+        `${id} を何か所も宣言しているので、コードで直してください`,
+      ),
+    );
   for (const { declarations } of participants)
     for (const { start, end } of declarations)
       if (/\sorder\s+-?\d/.test(p.source.slice(start, end)))
-        refuse('order で並べているので、コードで直してください');
+        refuse(
+          text(
+            'The participants are arranged with order. Edit the code instead',
+            'order で並べているので、コードで直してください',
+          ),
+        );
   const boxOf = (x: Participant) => boxes.find((b) => b.ids.includes(x.id));
   const isWhole = (all: readonly Participant[], ids: readonly string[]) => {
     const places = ids.map((i) => all.findIndex((x) => x.id === i));
@@ -684,13 +751,23 @@ function planMoveParticipant(p: Planner, { id, before }: Operation<'moveParticip
   };
   for (const box of boxes)
     if (isWhole(participants, box.ids) && !isWhole(order, box.ids))
-      refuse(`${box.line + 1} 行目の box を出入りするので、コードで直してください`);
+      refuse(
+        text(
+          `This would move it in or out of the box on line ${box.line + 1}. Edit the code instead`,
+          `${box.line + 1} 行目の box を出入りするので、コードで直してください`,
+        ),
+      );
 
   const firstLine = Math.min(...items.map((i) => i.line));
   const isLeading = (x: Participant) =>
     x.declarations.some((d) => d.start < (p.lines[firstLine]?.start ?? Number.POSITIVE_INFINITY));
   if (participants.some((x) => x.declarations.length > 0 && !isLeading(x)))
-    refuse('はじめのやり取りより後に宣言した参加者があるので、コードで直してください');
+    refuse(
+      text(
+        'A participant is declared after the first message. Edit the code instead',
+        'はじめのやり取りより後に宣言した参加者があるので、コードで直してください',
+      ),
+    );
 
   /** 動かす参加者と、`declares` なら宣言のない参加者を、動かさない宣言の間に書く */
   const draftOf = (declares: boolean): Draft => {
@@ -780,7 +857,11 @@ const textOfShape = (shape: Shape) =>
  */
 export function planSequenceEdit(source: string, op: SequenceOperation): SequencePlan {
   const read = readDiagram(source);
-  if (read.kind !== 'sequence') return { ok: false, reason: 'シーケンス図ではありません' };
+  if (read.kind !== 'sequence')
+    return {
+      ok: false,
+      reason: text('This is not a sequence diagram', 'シーケンス図ではありません'),
+    };
   const planner = new Planner(source, read.sequence);
   try {
     const { drafts, expected, movedTo } = build(planner, op);
@@ -801,7 +882,7 @@ export function planSequenceEdit(source: string, op: SequenceOperation): Sequenc
     }
     return { ok: false, reason: SEQUENCE_UNEXPECTED };
   } catch (error) {
-    if (error instanceof Refusal) return { ok: false, reason: error.message };
+    if (error instanceof Refusal) return { ok: false, reason: error.reason };
     throw error;
   }
 }
