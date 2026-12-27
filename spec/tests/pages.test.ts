@@ -34,4 +34,9 @@ describe('UT-PAGE サイトのページ', () => {
     expect(html).toContain('<div class="table"><table>');
     expect(html).toContain('<a href="a.html" aria-current="page">');
   });
+
+  it('どのページの上の並びからも、カバレッジを開ける', async () => {
+    const html = await renderPage('# 題\n', design, pages, draw);
+    expect(html).toContain('<a href="coverage/index.html">カバレッジ</a>');
+  });
 });
