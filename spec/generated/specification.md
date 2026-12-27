@@ -167,7 +167,7 @@
 |---|---|---|---|---|---|
 | <a id="spec-hist-001"></a>**[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)** | 図の側の Ctrl+Z と Ctrl+Y は、ファイルの履歴を戻し、進める | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | UT 2、ST 8 | ✅ 実装済 |
 | <a id="spec-hist-002"></a>**[SPEC-HIST-002](traceability-matrix.md#spec-hist-002)** | 図の側の Ctrl+S は、それまでの操作と、打っている途中の文字を文書に入れてから保存する | [REQ-HIST-01](requirements-spec.md#hist) | 機能 | ST 4 | ✅ 実装済 |
-| <a id="spec-hist-003"></a>**[SPEC-HIST-003](traceability-matrix.md#spec-hist-003)** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | — | 📝 計画 [#27](https://github.com/aztechaz357/plantuml-canvas/issues/27) |
+| <a id="spec-hist-003"></a>**[SPEC-HIST-003](traceability-matrix.md#spec-hist-003)** | クラスや package を足して名前を付けた後、Ctrl+Z 1 回で足す前に戻る。ほかの種類の図でも、足した直後に名前や文を付けるものは同じ。付け終えるか、やめるまでは、本文に入れない | [REQ-HIST-02](requirements-spec.md#hist) | 機能 | UT 3、ST 2 | ✅ 実装済 |
 
 ## VSC — VS Code
 

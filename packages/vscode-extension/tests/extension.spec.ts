@@ -139,6 +139,32 @@ test('ST-VSCODE-03 図を変えると文書が変わり、図から元に戻し�
   await expect(page.locator('.tab.dirty')).toHaveCount(0);
 });
 
+// @verifies SPEC-HIST-003
+test('ST-VSCODE-14 クラスを足して名前を付けた操作を、Ctrl+Z 1 回で戻せる', async ({ vscode }) => {
+  const { page, diagram, saved } = vscode;
+  await vscode.waitForDiagram();
+  const dirty = page.locator('.tab.dirty');
+  await diagram.getByRole('button', { name: '＋ クラス' }).click();
+  const field = diagram.getByRole('textbox', { name: 'クラスの名前' });
+  await field.fill('Order');
+  await field.press('Enter');
+  await expect(codeLines(vscode).filter({ hasText: 'class Order' })).toBeVisible();
+  await expect(dirty).toHaveCount(2);
+  await node(vscode, 'Order').click({ position: { x: 20, y: 10 } });
+  await page.keyboard.press('Control+z');
+  await expect(node(vscode, 'Order')).toHaveCount(0);
+  await expect(codeLines(vscode).filter({ hasText: /Order|Class1/ })).toHaveCount(0);
+  await expect(dirty).toHaveCount(0);
+
+  // 名前を付けている途中で、コードの側を押しても、足したものは残る
+  await diagram.getByRole('button', { name: '＋ クラス' }).click();
+  await field.fill('Item');
+  await codeLines(vscode).filter({ hasText: 'class A' }).click();
+  await expect(codeLines(vscode).filter({ hasText: 'class Item' })).toBeVisible();
+  await page.keyboard.press('Control+s');
+  await expect.poll(saved).toBe(uml(SHADOW, 'class A', 'class B', 'A --> B', 'class Item'));
+});
+
 // @verifies SPEC-HIST-002
 test('ST-VSCODE-04 名前を打っている途中の Ctrl+S は、その名前を入れて保存する', async ({
   vscode,

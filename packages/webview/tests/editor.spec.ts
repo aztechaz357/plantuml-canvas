@@ -137,6 +137,42 @@ test('ST-EDIT-07 enum と抽象クラスを足し、値を変え、種類を変�
   await expect(code(page)).toHaveValue(uml('class A', ...color, 'interface Base'));
 });
 
+// @verifies SPEC-HIST-003
+test('ST-HIST-01 クラスや package を足して名前を付けた操作を、1 回で元に戻す', async ({ page }) => {
+  const before = uml('class A', "' 残す");
+  await open(page, before, 'A');
+  const undo = async () => {
+    await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.press('Control+z');
+  };
+  await tools(page).getByRole('button', { name: '＋ クラス' }).click();
+  const field = page.getByRole('textbox', { name: 'クラスの名前' });
+  await expect(field).toHaveValue('Class1');
+  await field.fill('B');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml('class A', "' 残す", 'class B'));
+  await undo();
+  await expect(code(page)).toHaveValue(before);
+  await expect(node(page, 'B')).toHaveCount(0);
+
+  await node(page, 'A').click();
+  await actions(page).getByRole('button', { name: 'package で囲む' }).click();
+  await page.getByRole('textbox', { name: 'package の名前' }).fill('P');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(uml('package P {', '  class A', '}', "' 残す"));
+  await undo();
+  await expect(code(page)).toHaveValue(before);
+
+  await expect(frame(page, 'P')).toHaveCount(0);
+
+  // 名前を付けずにやめたら、仮の名前で残る
+  await tools(page).getByRole('button', { name: '＋ クラス' }).click();
+  await field.press('Escape');
+  await expect(code(page)).toHaveValue(uml('class A', "' 残す", 'class Class1'));
+  await undo();
+  await expect(code(page)).toHaveValue(before);
+});
+
 // @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007
 test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す', async ({ page }) => {
   await open(page, uml('class A', 'class B'), 'B');
@@ -380,10 +416,10 @@ test('ST-SEQ-03 参加者を足し、名前と種類を変え、消し、元に�
   await expect(code(page)).toHaveValue(uml('participant A', 'participant "倉庫 係"', "' 残す"));
   await expect(actions(page)).toHaveCount(0);
   await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Control+z');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Control+z');
   await expect(code(page)).toHaveValue(before);
   await page.keyboard.press('Control+y');
-  await expect(person(page, '参加者1')).toBeVisible();
+  await expect(person(page, '倉庫 係')).toBeVisible();
 });
 
 // @verifies SPEC-SEQ-013 SPEC-SEQ-014 SPEC-SEQ-016

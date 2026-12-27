@@ -291,8 +291,8 @@ const isPlaceOf = ({ item }: Place, selection: NonNullable<Selection>) =>
 
 // @trace SPEC-EDIT-001 SPEC-VIEW-007
 export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Options) {
-  /** 選んだものが変わったら、その行を伝える */
-  let light = () => {};
+  /** 名前を付け終えたら書き換えを送り、選んだものが変わったら、その行を伝える */
+  let settle = () => {};
   const store = createStore<EditorState>()((set, get) => {
     let shown = '';
     /** ドラッグの間、コンポーネント図を並べ直さずに使い回す */
@@ -409,7 +409,7 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
     const point = (line: number) => {
       cursor = line;
       // 打っている途中の行では、前のものを指したままにする
-      if (link.getSource() !== shown || get().problem !== null) return;
+      if (link.getSource() !== shown || link.isHeld() || get().problem !== null) return;
       cursor = null;
       const selection = selectionOf(itemAt(getPlaces(), line));
       set({ selection, isPointed: selection !== null });
@@ -422,10 +422,10 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
     /** 最後に送った強調 */
     let sent = { base: '', chosen: 'null', lines: '[]' };
     // @trace SPEC-SYNC-005
-    light = () => {
+    const light = () => {
       const base = link.getSource();
       // 本文と図が合ってから送る
-      if (base !== shown) return;
+      if (base !== shown || link.isHeld()) return;
       const { selection, isPointed, problem } = get();
       const chosen = isPointed || problem !== null ? null : selection;
       const lines = chosen
@@ -459,7 +459,32 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
           readonly diagram: Diagram;
         }
       | { readonly ok: false; readonly reason: string };
-    const commit = (planOf: (source: string) => Planned): boolean => {
+    /** 途中の状態で、書き換えを送らないための印 */
+    let depth = 0;
+    const whole = <T>(action: () => T): T => {
+      depth++;
+      try {
+        return action();
+      } finally {
+        depth--;
+        settle();
+      }
+    };
+    settle = () => {
+      if (depth > 0) return;
+      if (get().editing === null) link.release();
+      light();
+    };
+    // @trace SPEC-HIST-003
+    /** 足して、名前や文を付け終えるまでを、1 回で元に戻せるようにする */
+    const adding = (add: () => void) =>
+      whole(() => {
+        link.release();
+        link.hold();
+        add();
+      });
+    const commit = (planOf: (source: string) => Planned) => whole(() => applyPlan(planOf));
+    const applyPlan = (planOf: (source: string) => Planned): boolean => {
       leaveCode();
       const source = link.getSource();
       if (source !== shown) {
@@ -477,7 +502,6 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       if (plan.edits.length === 0) return true;
       show(plan.source, plan.diagram);
       link.apply(plan.edits);
-      light();
       return true;
     };
     const run = (operation: GraphOperation) =>
@@ -573,9 +597,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       },
       history(action) {
         leaveCode();
+        link.release();
         post({ type: action });
       },
-      save: () => post({ type: 'save' }),
+      save() {
+        link.release();
+        post({ type: 'save' });
+      },
       select(selection) {
         cursor = null;
         set({ selection, isPointed: false, notice: null });
@@ -604,16 +632,18 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       },
       setRelation: (relation) => set({ relation }),
       run,
-      addNode(nodeKind, packageId) {
-        const name = newName(NEW_NAMES[nodeKind]);
-        if (!run({ kind: 'addNode', name, nodeKind, packageId: packageId ?? null })) return;
-        set({ selection: { kind: 'nodes', ids: [name] }, editing: { kind: 'node', id: name } });
-      },
-      addPackage(nodeIds) {
-        const name = newName('Package');
-        if (!run({ kind: 'addPackage', name, nodeIds })) return;
-        set({ selection: { kind: 'package', id: name }, editing: { kind: 'package', id: name } });
-      },
+      addNode: (nodeKind, packageId) =>
+        adding(() => {
+          const name = newName(NEW_NAMES[nodeKind]);
+          if (!run({ kind: 'addNode', name, nodeKind, packageId: packageId ?? null })) return;
+          set({ selection: { kind: 'nodes', ids: [name] }, editing: { kind: 'node', id: name } });
+        }),
+      addPackage: (nodeIds) =>
+        adding(() => {
+          const name = newName('Package');
+          if (!run({ kind: 'addPackage', name, nodeIds })) return;
+          set({ selection: { kind: 'package', id: name }, editing: { kind: 'package', id: name } });
+        }),
       renameNode(nodeId, name) {
         if (!run({ kind: 'renameNode', nodeId, name })) return false;
         // 別名があれば ID は変わらない
@@ -664,12 +694,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       },
       runSequence,
       // @trace SPEC-SEQ-008
-      addParticipant() {
-        const name = newName('参加者');
-        if (!runSequence({ kind: 'addParticipant', name })) return;
-        const part = { kind: 'participant', id: name } as const;
-        set({ selection: part, editing: part });
-      },
+      addParticipant: () =>
+        adding(() => {
+          const name = newName('参加者');
+          if (!runSequence({ kind: 'addParticipant', name })) return;
+          const part = { kind: 'participant', id: name } as const;
+          set({ selection: part, editing: part });
+        }),
       renameParticipant(id, name) {
         if (!runSequence({ kind: 'renameParticipant', id, name })) return false;
         // 別名があれば ID は変わらない
@@ -700,14 +731,15 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         movePart(part, open === undefined ? nearest : open);
       },
       // @trace SPEC-SEQ-014
-      addMessage(from, to, before) {
-        const above = get().sequence?.items.filter(
-          (i) => i.kind === 'message' && (before === null || i.line < before),
-        );
-        if (!runSequence({ kind: 'addMessage', from, to, before })) return;
-        const part = { kind: 'message', id: `m${above?.length ?? 0}` } as const;
-        set({ selection: part, editing: part });
-      },
+      addMessage: (from, to, before) =>
+        adding(() => {
+          const above = get().sequence?.items.filter(
+            (i) => i.kind === 'message' && (before === null || i.line < before),
+          );
+          if (!runSequence({ kind: 'addMessage', from, to, before })) return;
+          const part = { kind: 'message', id: `m${above?.length ?? 0}` } as const;
+          set({ selection: part, editing: part });
+        }),
       // @trace SPEC-STATE-014
       dragState(id, to) {
         const { state } = get();
@@ -719,12 +751,13 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       },
       runState: (operation) => commitState(operation) !== null,
       // @trace SPEC-STATE-008
-      addState(parent) {
-        const id = commitState({ kind: 'addState', name: newName('状態'), parent });
-        if (id === null) return;
-        const part = { kind: 'state', id } as const;
-        set({ selection: part, editing: part });
-      },
+      addState: (parent) =>
+        adding(() => {
+          const id = commitState({ kind: 'addState', name: newName('状態'), parent });
+          if (id === null) return;
+          const part = { kind: 'state', id } as const;
+          set({ selection: part, editing: part });
+        }),
       // @trace SPEC-STATE-010
       renameState(id, name) {
         const renamed = commitState({ kind: 'renameState', id, name });
@@ -732,26 +765,28 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
         return renamed !== null;
       },
       // @trace SPEC-STATE-011
-      addTransition(from, to) {
-        const id = commitState({ kind: 'addTransition', from, to });
-        if (id === null) return;
-        const part = { kind: 'transition', id } as const;
-        const states = get().state?.states ?? [];
-        const isPlain = [from, to].every((end) => states.find((s) => s.id === end)?.name);
-        // 開始や終了とつなぐ線には、文をあまり書かない
-        set({ selection: part, editing: isPlain ? part : null });
-      },
+      addTransition: (from, to) =>
+        adding(() => {
+          const id = commitState({ kind: 'addTransition', from, to });
+          if (id === null) return;
+          const part = { kind: 'transition', id } as const;
+          const states = get().state?.states ?? [];
+          const isPlain = [from, to].every((end) => states.find((s) => s.id === end)?.name);
+          // 開始や終了とつなぐ線には、文をあまり書かない
+          set({ selection: part, editing: isPlain ? part : null });
+        }),
       setElementKind: (elementKind) => set({ elementKind }),
       runComponent: (operation) => commitComponent(operation) !== null,
       // @trace SPEC-COMP-009
-      addElement(parent) {
-        const { elementKind } = get();
-        const name = newName(KIND_NAMES[elementKind]);
-        const id = commitComponent({ kind: 'addElement', name, elementKind, parent });
-        if (id === null) return;
-        const part = { kind: 'element', id } as const;
-        set({ selection: part, editing: part });
-      },
+      addElement: (parent) =>
+        adding(() => {
+          const { elementKind } = get();
+          const name = newName(KIND_NAMES[elementKind]);
+          const id = commitComponent({ kind: 'addElement', name, elementKind, parent });
+          if (id === null) return;
+          const part = { kind: 'element', id } as const;
+          set({ selection: part, editing: part });
+        }),
       // @trace SPEC-COMP-010
       renameElement(id, name) {
         const renamed = commitComponent({ kind: 'renameElement', id, name });
@@ -776,32 +811,36 @@ export function createEditorStore({ post, measure, delay = REDRAW_DELAY }: Optio
       setStepKind: (stepKind) => set({ stepKind }),
       runActivity: (operation) => commitActivity(operation) !== null,
       // @trace SPEC-ACT-010
-      addStep(at) {
-        const { stepKind } = get();
-        const text = newName(stepKind === 'if' || stepKind === 'while' ? '条件' : '処理');
-        const step = commitActivity({ kind: 'addStep', at, stepKind, text });
-        if (step === null) return;
-        const key = { action: '.text', if: '.test0', while: '.test', fork: '', stop: '' }[stepKind];
-        const item = { kind: 'step', id: `${step}${key}` } as const;
-        set({ selection: item, editing: key ? item : null });
-      },
+      addStep: (at) =>
+        adding(() => {
+          const { stepKind } = get();
+          const text = newName(stepKind === 'if' || stepKind === 'while' ? '条件' : '処理');
+          const step = commitActivity({ kind: 'addStep', at, stepKind, text });
+          if (step === null) return;
+          const key = { action: '.text', if: '.test0', while: '.test', fork: '', stop: '' }[
+            stepKind
+          ];
+          const item = { kind: 'step', id: `${step}${key}` } as const;
+          set({ selection: item, editing: key ? item : null });
+        }),
       // @trace SPEC-ACT-012
-      addBranch(step) {
-        const owner = () => stepsOf(get().activity?.body ?? EMPTY_BODY)[step]?.step;
-        const before = owner();
-        if (commitActivity({ kind: 'addBranch', step, text: newName('条件') }) === null) return;
-        const after = owner();
-        if (after?.kind !== 'if' && after?.kind !== 'switch') return;
-        const last = after.branches.length - 1;
-        const hasElse = before?.kind === 'if' && before.branches.at(-1)?.test === null;
-        const item = hasElse
-          ? ({ kind: 'step', id: `${step}.test${last - 1}` } as const)
-          : ({ kind: 'flow', id: `${step}.label${last}` } as const);
-        set({ selection: item, editing: item });
-      },
+      addBranch: (step) =>
+        adding(() => {
+          const owner = () => stepsOf(get().activity?.body ?? EMPTY_BODY)[step]?.step;
+          const before = owner();
+          if (commitActivity({ kind: 'addBranch', step, text: newName('条件') }) === null) return;
+          const after = owner();
+          if (after?.kind !== 'if' && after?.kind !== 'switch') return;
+          const last = after.branches.length - 1;
+          const hasElse = before?.kind === 'if' && before.branches.at(-1)?.test === null;
+          const item = hasElse
+            ? ({ kind: 'step', id: `${step}.test${last - 1}` } as const)
+            : ({ kind: 'flow', id: `${step}.label${last}` } as const);
+          set({ selection: item, editing: item });
+        }),
     };
   });
-  store.subscribe(() => light());
+  store.subscribe(() => settle());
   return store;
 }
 

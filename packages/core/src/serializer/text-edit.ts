@@ -4,12 +4,13 @@ import { splitLines } from '../lines.ts';
 /** 本文の 1 か所の書き換え。 */
 export type TextEdit = { readonly range: Range; readonly insert: string };
 
+const inOrder = (edits: readonly TextEdit[]) =>
+  [...edits].sort((a, b) => a.range.start - b.range.start || a.range.end - b.range.end);
+
 // @trace SPEC-SAFE-001
 /** 書き換えを本文に適用する。同じ位置の挿入は、置き換えより前に入る。 */
 export function applyEdits(source: string, edits: readonly TextEdit[]): string {
-  const sorted = [...edits].sort(
-    (a, b) => a.range.start - b.range.start || a.range.end - b.range.end,
-  );
+  const sorted = inOrder(edits);
   let result = '';
   let at = 0;
   for (const { range, insert } of sorted) {
@@ -18,6 +19,50 @@ export function applyEdits(source: string, edits: readonly TextEdit[]): string {
     at = range.end;
   }
   return result + source.slice(at);
+}
+
+/** 本文の一部。`from` は、もとの本文での始まり。足した文字なら `null` */
+type Piece = { readonly text: string; readonly from: number | null };
+
+/** 本文を切り分けたものに、書き換えを適用する。 */
+function editPieces(pieces: readonly Piece[], edits: readonly TextEdit[]): Piece[] {
+  /** 今の本文の `start` から `end` まで */
+  const slice = (start: number, end: number) => {
+    let at = 0;
+    return pieces.flatMap(({ text, from }): Piece[] => {
+      const [head, tail] = [Math.max(start - at, 0), Math.min(end - at, text.length)];
+      at += text.length;
+      if (head >= tail) return [];
+      return [{ text: text.slice(head, tail), from: from === null ? null : from + head }];
+    });
+  };
+  const result: Piece[] = [];
+  let at = 0;
+  for (const { range, insert } of inOrder(edits)) {
+    result.push(...slice(at, range.start), { text: insert, from: null });
+    at = range.end;
+  }
+  return [...result, ...slice(at, Number.POSITIVE_INFINITY)];
+}
+
+// @trace SPEC-HIST-003
+/** `first` の後に `second` を適用するのと同じ、1 回の書き換え。どちらも触らない所は、含めない。 */
+export function composeEdits(
+  source: string,
+  first: readonly TextEdit[],
+  second: readonly TextEdit[],
+): TextEdit[] {
+  const pieces = editPieces(editPieces([{ text: source, from: 0 }], first), second);
+  const edits: TextEdit[] = [];
+  let [at, insert] = [0, ''];
+  for (const { text, from } of [...pieces, { text: '', from: source.length }]) {
+    if (from === null) insert += text;
+    else {
+      if (from > at || insert) edits.push({ range: { start: at, end: from }, insert });
+      [at, insert] = [from + text.length, ''];
+    }
+  }
+  return edits;
 }
 
 export const insertAt = (at: number, insert: string): TextEdit => ({
