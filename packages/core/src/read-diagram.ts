@@ -56,7 +56,7 @@ export function readDiagram(source: string): Diagram {
       component.elements.some((e) => !/^(?:interface|entity|package)$/.test(e.kind));
   // PlantUML は、シーケンス図として読めれば、シーケンス図とみなす
   if (isComponent && readSequence(lines).unknown.length > 0)
-    return { kind: 'component', component };
+    return { kind: 'component', component: { ...component, positions: graph.positions } };
   if (!problem && isDeclared) return { kind: 'class', graph };
   const { hasActivity, unknown: notActivity, ...activity } = readActivity(lines);
   if (

@@ -964,3 +964,150 @@ test('ST-COMP-02 どの種類でも、部品の文が箱からはみ出さない
   );
   expect(problems).toEqual([]);
 });
+
+const part = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="${id}"]`);
+/** 部品の下の丸から、別の部品へ線を引く */
+async function linkParts(page: Page, from: string, to: string) {
+  await part(page, from).hover();
+  const [handle, box] = [
+    await part(page, from).locator('.react-flow__handle-bottom').boundingBox(),
+    await part(page, to).boundingBox(),
+  ];
+  if (!handle || !box) throw new Error('つなぐ部品が見えない');
+  await drag(
+    page,
+    { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  );
+}
+
+// @verifies SPEC-COMP-009 SPEC-COMP-010 SPEC-COMP-013
+test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async ({ page }) => {
+  await code(page).fill(uml('[A] --> B'));
+  await expect(part(page, 'B')).toBeVisible();
+  const field = page.getByRole('textbox', { name: '部品の名前' });
+  const kind = tools(page).getByRole('combobox', { name: '足す部品の種類' });
+  await kind.selectOption('ノード');
+  await tools(page).getByRole('button', { name: '＋ 部品' }).click();
+  await expect(field).toBeFocused();
+  await field.fill('サーバー');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml('[A] --> B', 'node サーバー'));
+
+  await kind.selectOption('コンポーネント');
+  await actions(page).getByRole('button', { name: '中に足す' }).click();
+  await field.fill('注文 API');
+  await field.press('Enter');
+  const added = ['node サーバー {', '  [注文 API]', '}'];
+  await expect(code(page)).toHaveValue(uml('[A] --> B', ...added));
+
+  await part(page, 'A').dblclick();
+  await field.fill('画面');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml('[画面] --> B', ...added));
+
+  // 選んだ部品の操作の欄が囲みに重なるので、先に選択を外す
+  await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
+  // 囲みを消すと、中の部品も消える
+  await part(page, 'サーバー').click({ position: { x: 30, y: 25 } });
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml('[画面] --> B'));
+  // 線にだけ現れる部品は残る
+  await part(page, '画面').click();
+  await actions(page).getByRole('button', { name: '消す' }).click();
+  await expect(page.getByRole('status')).toContainText('コンポーネント図とみなさなくなる');
+  await code(page).fill(uml('[画面] --> B', 'component C'));
+  await expect(part(page, 'C')).toBeVisible();
+  await part(page, '画面').click();
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml('interface B', 'component C'));
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(uml('[画面] --> B', 'component C'));
+
+  await code(page).fill(uml('component D [', '何行も', ']'));
+  await part(page, 'D').dblclick();
+  await expect(page.getByRole('status')).toContainText('コードで直してください');
+});
+
+// @verifies SPEC-COMP-011 SPEC-COMP-012 SPEC-COMP-013
+test('ST-COMP-04 線をつなぎ、文と種類を変え、消せる', async ({ page }) => {
+  const lines = ['node N {', '  [注文 API] as O', '}', 'database "注文 DB"', '() 決済'];
+  await code(page).fill(uml(...lines));
+  await expect(part(page, 'O')).toBeVisible();
+  await linkParts(page, 'O', '注文 DB');
+  await expect(code(page)).toHaveValue(uml(...lines, 'O --> "注文 DB"'));
+  const kind = actions(page).getByRole('combobox', { name: '線の種類' });
+  await kind.selectOption('受け口 --(');
+  await expect(code(page)).toHaveValue(uml(...lines, 'O --( "注文 DB"'));
+  await kind.selectOption('依存 ..>');
+  await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
+  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB"'));
+  await expect(kind).toHaveValue('dependency');
+
+  await actions(page).getByRole('button', { name: '文を変える' }).click();
+  const field = page.getByRole('textbox', { name: '線の文' });
+  await field.fill('読み書き');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB" : 読み書き'));
+  await page.locator('.transition-label').dblclick();
+  await field.fill('');
+  await field.press('Enter');
+  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB"'));
+  await page.keyboard.press('Delete');
+  await expect(code(page)).toHaveValue(uml(...lines));
+
+  // 囲みとは、選んだ部品の欄からつなげる
+  await part(page, '決済').click();
+  await actions(page).getByRole('combobox', { name: '線の先' }).selectOption('N へ');
+  await expect(code(page)).toHaveValue(uml(...lines, '決済 --> N'));
+});
+
+// @verifies SPEC-COMP-014 SPEC-HIST-001
+test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直しても同じ所に出る', async ({
+  page,
+}) => {
+  const source = uml('package X {', '[A] --> [B]', 'note right of A : メモ', '}', 'X --> [C]');
+  await code(page).fill(source);
+  await expect(part(page, 'C')).toBeVisible();
+  await page.getByRole('button', { name: /fit view/i }).click();
+  const at = async (id: string) => {
+    const box = await part(page, id).boundingBox();
+    if (!box) throw new Error(`${id} が見えない`);
+    return { x: Math.round(box.x), y: Math.round(box.y) };
+  };
+  const by = (a: { x: number; y: number }, b: { x: number; y: number }) => [b.x - a.x, b.y - a.y];
+  const grab = async (id: string, dx: number, dy: number) => {
+    const { x, y } = await at(id);
+    await drag(page, { x: x + 20, y: y + 20 }, { x: x + 20 + dx, y: y + 20 + dy });
+  };
+  const [x, a, b, c] = [await at('X'), await at('A'), await at('B'), await at('C')];
+
+  // 囲みは、中ごと動く
+  await grab('X', 60, 30);
+  await expect(code(page)).toHaveValue(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
+  await nextFrame(page);
+  expect(by(x, await at('X'))).toEqual([60, 30]);
+  expect(by(b, await at('B'))).toEqual([60, 30]);
+  expect(await at('C')).toEqual(c);
+
+  await grab('A', 40, 20);
+  await expect(code(page)).toHaveValue(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
+  await nextFrame(page);
+  expect(by(a, await at('A'))).toEqual([100, 50]);
+  expect(by(b, await at('B'))).toEqual([60, 30]);
+
+  // 図を作り直しても、同じ所に出る
+  const [saved, moved] = [await code(page).inputValue(), await at('A')];
+  await code(page).fill(uml('class Z'));
+  await expect(node(page, 'Z')).toBeVisible();
+  await code(page).fill(saved);
+  await expect(part(page, 'A')).toBeVisible();
+  await page.getByRole('button', { name: /fit view/i }).click();
+  await nextFrame(page);
+  expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
+
+  await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
+  await expect(code(page)).toHaveValue(source);
+  await page.keyboard.press('Control+z');
+  await expect(code(page)).toHaveValue(saved);
+});

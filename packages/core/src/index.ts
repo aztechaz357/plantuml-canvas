@@ -1,7 +1,14 @@
 export type * from './activity/ir.ts';
 export * from './activity/layout.ts';
+export {
+  type ComponentOperation,
+  type LinkKind,
+  linkKindOf,
+  planComponentEdit,
+} from './component/edit.ts';
 export type * from './component/ir.ts';
 export * from './component/layout.ts';
+export { canHold } from './component/read.ts';
 export type * from './ir/graph.ts';
 export {
   type Layout,

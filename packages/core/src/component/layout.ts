@@ -42,6 +42,8 @@ const RANK_GAP = 64;
 const LINK_NOTE_GAP = 8;
 /** 囲みの下の余白 */
 const GROUP_GAP = 20;
+/** 動かした部品と、囲みの左右の縁の間 */
+const NESTED_GAP = 14;
 const PORT = 12;
 /** 自分につながる線が、右に出る長さと、線どうしの間 */
 const LOOP = 28;
@@ -192,8 +194,11 @@ function clip(points: readonly Point[], from: ComponentShape, to: ComponentShape
 /** 横に並べる組ごとに、間に置く文 */
 type Level = { readonly from: string; readonly to: string; readonly links: ComponentLink[] };
 
+/** 名前を書く所を決める前の配置 */
+type Placed = Omit<ComponentLayout, 'raised' | 'groups'>;
+
 class Arranger {
-  readonly ir: ComponentIR;
+  readonly ir: Omit<ComponentIR, 'positions'>;
   readonly measure: Measure;
   readonly byId: ReadonlyMap<string, ComponentElement>;
   readonly children: ReadonlyMap<string | null, readonly ComponentElement[]>;
@@ -216,8 +221,10 @@ class Arranger {
   faults: readonly number[] = [];
   /** 段の高さ */
   heights: Map<number, number> | null = null;
+  /** 部品を動かす前の配置 */
+  auto: Placed | null = null;
 
-  constructor(ir: ComponentIR, measure: Measure, isMirrored = false, pull = 20) {
+  constructor(ir: Omit<ComponentIR, 'positions'>, measure: Measure, isMirrored = false, pull = 20) {
     this.ir = ir;
     this.isMirrored = isMirrored;
     this.pull = pull;
@@ -376,7 +383,10 @@ class Arranger {
   putLoose() {
     const used = new Set([
       ...this.ir.links.flatMap((l) => [l.left, l.right]),
-      ...this.ir.notes.flatMap((n) => [...n.links, ...(n.target ? [n.target.id] : [])]),
+      ...this.ir.notes.flatMap((n) => [
+        ...n.links.map((l) => l.element),
+        ...(n.target ? [n.target.id] : []),
+      ]),
     ]);
     for (const all of this.children.values()) {
       const loose = all.filter(
@@ -485,7 +495,7 @@ class Arranger {
       this.put(key, componentNoteSize(note, this.measure), parent);
       const isBefore = side === 'left' || side === 'top';
       const isAside = (side === 'left' || side === 'right') !== this.isLR;
-      for (const id of target ? [target.id] : new Set(note.links)) {
+      for (const id of target ? [target.id] : new Set(note.links.map((l) => l.element))) {
         const leaf = this.leafOf(id, !isBefore);
         if (!leaf) continue;
         const [first, second] = isBefore || !target ? [key, `e:${leaf}`] : [`e:${leaf}`, key];
@@ -669,7 +679,16 @@ class Arranger {
     return { ...box, y: top, height: low - top };
   }
 
-  arrange(): ComponentLayout {
+  /** `positions` のほかは、何度呼んでも並べ直さない。 */
+  arrange(positions: ComponentIR['positions']): ComponentLayout {
+    this.auto ??= this.arrangeAuto();
+    const placed = this.relocate(this.auto, positions);
+    const routes = new Map(placed.routes);
+    const raised = this.placeCaptions(routes, (id) => this.shapeIn(placed.elements, id));
+    return { ...placed, routes, raised, groups: this.groups };
+  }
+
+  arrangeAuto(): Placed {
     const elements = this.elementBoxes();
     const notes = new Map<number, LayoutBox>();
     for (const { line, target } of this.ir.notes)
@@ -721,8 +740,144 @@ class Arranger {
         for (const { note, box } of this.labelParts(link).boxes)
           notes.set(note.line, { ...box, x: box.x + label.x, y: box.y + label.y });
     }
-    const raised = this.placeCaptions(routes, shapeOf);
-    return { ...this.trim(elements, notes, routes), raised, groups: this.groups };
+    return this.trim(elements, notes, routes);
+  }
+
+  shapeIn(boxes: ReadonlyMap<string, LayoutBox>, id: string): ComponentShape {
+    const { kind = 'component' } = this.byId.get(id) ?? {};
+    return componentShape(kind, boxes.get(id) as LayoutBox, this.groups.has(id));
+  }
+
+  // @trace SPEC-COMP-014
+  /** 動かした部品を残した位置に置き、囲みを広げ、動かした部品との線を引き直す。 */
+  relocate(auto: Placed, positions: ComponentIR['positions']): Placed {
+    const saved = new Map(positions.map((p) => [p.nodeId, p.at]));
+    if (!this.ir.elements.some((e) => saved.has(e.id))) return auto;
+    const autoOf = (id: string) => auto.elements.get(id) as LayoutBox;
+    const notesIn = Map.groupBy(
+      this.ir.notes.filter((n) => auto.notes.has(n.line)),
+      (n) => (n.target ? (this.byId.get(n.target.id)?.parent ?? null) : n.parent),
+    );
+    /** 囲みの左上から数えた所と、広げた大きさ */
+    const places = new Map<string, LayoutBox>();
+    const originOf = (parent: string | null): Point =>
+      parent === null ? { x: 0, y: 0 } : autoOf(parent);
+    const noteAt = (note: ComponentNote): LayoutBox => {
+      const box = auto.notes.get(note.line) as LayoutBox;
+      const id = note.target?.id;
+      const parent = id === undefined ? note.parent : (this.byId.get(id)?.parent ?? null);
+      const from = originOf(parent);
+      const [was, now] = id === undefined ? [] : [autoOf(id), places.get(id)];
+      // 付いた部品と同じだけ動かす
+      return was && now
+        ? { ...box, x: box.x - was.x + now.x, y: box.y - was.y + now.y }
+        : { ...box, x: box.x - from.x, y: box.y - from.y };
+    };
+    // 囲みは中の部品より先に並ぶので、後ろから決めれば、内側から決まる
+    for (const element of this.ir.elements.toReversed()) {
+      const { id, parent } = element;
+      const own = autoOf(id);
+      const origin = originOf(parent);
+      const at = { x: own.x - origin.x, y: own.y - origin.y };
+      const to = saved.get(id);
+      if (to && this.isPort(id) && parent !== null) {
+        // ポートは、囲みの縁の上だけを動く
+        if (this.isLR) at.y = to.y;
+        else at.x = to.x;
+      } else if (to && parent !== null) {
+        const group = this.byId.get(parent) as ComponentElement;
+        at.x = Math.max(NESTED_GAP, to.x);
+        at.y = Math.max(headHeight(group), to.y);
+      } else if (to) Object.assign(at, { x: to.x, y: to.y });
+      const inside = [
+        ...(this.children.get(id) ?? [])
+          .filter((c) => !this.isPort(c.id))
+          .map((c) => places.get(c.id) as LayoutBox),
+        ...(notesIn.get(id) ?? []).map(noteAt),
+      ];
+      places.set(id, {
+        ...at,
+        width: Math.max(own.width, ...inside.map((b) => b.x + b.width + NESTED_GAP)),
+        height: Math.max(own.height, ...inside.map((b) => b.y + b.height + GROUP_GAP)),
+      });
+    }
+    const elements = new Map<string, LayoutBox>();
+    const finalOrigin = (parent: string | null): Point =>
+      parent === null ? { x: 0, y: 0 } : (elements.get(parent) as LayoutBox);
+    for (const { id, parent, kind } of this.ir.elements) {
+      const box = places.get(id) as LayoutBox;
+      const origin = finalOrigin(parent);
+      const at = { x: box.x + origin.x, y: box.y + origin.y };
+      const group = parent === null ? undefined : elements.get(parent);
+      if (group && this.isPort(id)) {
+        const [along, across, long, wide] = this.isLR
+          ? (['y', 'x', 'height', 'width'] as const)
+          : (['x', 'y', 'width', 'height'] as const);
+        const half = box[long] / 2;
+        const middle = at[along] + half;
+        at[along] =
+          Math.min(group[along] + group[long] - PORT, Math.max(group[along] + PORT, middle)) - half;
+        at[across] = group[across] + (kind === 'port' ? 0 : group[wide]) - box[wide] / 2;
+      }
+      elements.set(id, { ...box, ...at });
+    }
+    const notes = new Map(auto.notes);
+    for (const note of this.ir.notes) {
+      if (!auto.notes.has(note.line) || note.target?.kind === 'link') continue;
+      const id = note.target?.id;
+      const origin = finalOrigin(
+        id === undefined ? note.parent : (this.byId.get(id)?.parent ?? null),
+      );
+      const box = noteAt(note);
+      notes.set(note.line, { ...box, x: box.x + origin.x, y: box.y + origin.y });
+    }
+    const shapeOf = (id: string) => this.shapeIn(elements, id);
+    const routes = new Map<string, ComponentRoute>(this.routeLoops(shapeOf));
+    const moveOf = (id: string) => {
+      const [was, now] = [autoOf(id), elements.get(id) as LayoutBox];
+      const isGrown = was.width !== now.width || was.height !== now.height;
+      return { x: now.x - was.x, y: now.y - was.y, isGrown };
+    };
+    // 動かした部品とは、まっすぐつなぐ。同じ 2 つを結ぶ線は、少しずつずらす
+    const straight = Map.groupBy(
+      this.ir.links.filter(({ id, left, right }) => {
+        const route = auto.routes.get(id);
+        if (!route || left === right) return false;
+        const [a, b] = [moveOf(left), moveOf(right)];
+        if (a.isGrown || b.isGrown || a.x !== b.x || a.y !== b.y) return true;
+        const move = (p: Point): Point => ({ x: p.x + a.x, y: p.y + a.y });
+        routes.set(id, { points: route.points.map(move), label: move(route.label) });
+        return false;
+      }),
+      ({ left, right }) => [left, right].sort().join('\0'),
+    );
+    for (const links of straight.values())
+      for (const [i, link] of links.entries()) {
+        const [a, b] = [shapeOf(link.left), shapeOf(link.right)];
+        const [p, q] = [centerOf(a), centerOf(b)];
+        const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        // 逆向きの線も、同じ側へずらす
+        const by = ((i - (links.length - 1) / 2) * 24 * (link.left < link.right ? 1 : -1)) / length;
+        const shift = { x: -(q.y - p.y) * by, y: (q.x - p.x) * by };
+        const label = { x: (p.x + q.x) / 2 + shift.x, y: (p.y + q.y) / 2 + shift.y };
+        const spread = i === (links.length - 1) / 2 ? [] : [label];
+        const points = clip([p, ...spread, q], a, b) ?? [p, q];
+        const [first, last] = [points[0] as Point, points.at(-1) as Point];
+        const middle = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+        routes.set(link.id, { points, label: spread.length > 0 ? label : middle });
+      }
+    for (const link of this.ir.links) {
+      const { label } = routes.get(link.id) ?? {};
+      if (label)
+        for (const { note, box } of this.labelParts(link).boxes)
+          notes.set(note.line, { ...box, x: box.x + label.x, y: box.y + label.y });
+    }
+    const all = [...elements.values(), ...notes.values()];
+    return {
+      ...{ elements, notes, routes },
+      width: Math.max(...all.map((b) => b.x + b.width)) + MARGIN,
+      height: Math.max(...all.map((b) => b.y + b.height)) + MARGIN,
+    };
   }
 
   /** 横に並べた 2 つを結ぶ。間に箱があれば、その上を通る。 */
@@ -834,7 +989,7 @@ class Arranger {
     elements: ReadonlyMap<string, LayoutBox>,
     notes: ReadonlyMap<number, LayoutBox>,
     routes: ReadonlyMap<string, ComponentRoute>,
-  ): Omit<ComponentLayout, 'raised' | 'groups'> {
+  ): Placed {
     const labels = this.ir.links.flatMap((link) => {
       const at = routes.get(link.id)?.label;
       return at ? [around(at, linkLabelSize(link, this.measure))] : [];
@@ -871,8 +1026,8 @@ const ATTEMPTS = [
 ] as const;
 
 // @trace SPEC-COMP-005 SPEC-COMP-006
-/** コンポーネント図を自動で配置する。 */
-export function layoutComponent(ir: ComponentIR, measure: Measure): ComponentLayout {
+/** 自動の配置を決め、動かした位置を受け取って配置を返す関数を作る。ドラッグの間は、これを使い回す。 */
+export function prepareComponentLayout(ir: Omit<ComponentIR, 'positions'>, measure: Measure) {
   // dagre は、線の交わりが同じなら書いた順と逆に並べ、横の並びを優先しすぎて線を交わらせることがある
   let best: Arranger | undefined;
   for (const [isMirrored, pull] of ATTEMPTS) {
@@ -882,5 +1037,10 @@ export function layoutComponent(ir: ComponentIR, measure: Measure): ComponentLay
     if (!best || (difference ?? 0) < 0) best = next;
     if (best.faults.every((n) => n === 0) || ir.links.length > MANY_LINKS) break;
   }
-  return (best as Arranger).arrange();
+  const chosen = best as Arranger;
+  return (positions: ComponentIR['positions']) => chosen.arrange(positions);
 }
+
+/** コンポーネント図を自動で配置し、動かした部品は残した位置に置く。 */
+export const layoutComponent = (ir: ComponentIR, measure: Measure): ComponentLayout =>
+  prepareComponentLayout(ir, measure)(ir.positions);
