@@ -2,8 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します",
-  "version": "0.15.0",
-  "private": true,
+  "version": "0.15.1",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -33,6 +32,7 @@
     "dist/extension.cjs",
     "media",
     "LICENSE",
+    "CHANGELOG.md",
     "icon.png"
   ],
   "capabilities": {
@@ -136,7 +136,8 @@
     "test": "vitest run",
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.cjs",
     "package": "vsce package --no-dependencies --out ../../plantuml-canvas.vsix",
-    "e2e:vscode": "playwright test"
+    "e2e:vscode": "playwright test",
+    "images": "playwright test"
   },
   "devDependencies": {
     "@plantuml-canvas/core": "workspace:*",

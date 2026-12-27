@@ -17,6 +17,7 @@
     "e2e": "corepack pnpm -r run e2e",
     "package": "corepack pnpm run build && corepack pnpm --filter plantuml-canvas run package",
     "e2e:vscode": "corepack pnpm run package && corepack pnpm --filter plantuml-canvas run e2e:vscode",
+    "images": "corepack pnpm run build && corepack pnpm --filter plantuml-canvas run images",
     "dev": "corepack pnpm --filter @plantuml-canvas/webview run dev",
     "trace": "node spec/tools/generate.ts",
     "site": "corepack pnpm run trace --check && vitest run --coverage --reporter=default --reporter=json --outputFile.json=test-results/vitest.json && corepack pnpm --filter @plantuml-canvas/webview run build:mock && node spec/tools/site.ts"

@@ -10,9 +10,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 277 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 278 |
 | `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 49 |
-| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 2 |
+| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 11 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
 
@@ -78,7 +78,7 @@
 | <a id="ut-seqbox"></a>UT-SEQBOX | **囲み**<br>・中で宣言したか、はじめに現れた参加者を囲む<br>・もう一度宣言した参加者は、名前を変えずに、いちばん後ろの囲みへ移す | [SPEC-SEQ-012](traceability-matrix.md#spec-seq-012) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
 | <a id="ut-seqframe"></a>UT-SEQFRAME | **枠**<br>・入れ子の枠と、条件・仕切り・色を読む<br>・始まりのない … は、読めない行にする | [SPEC-SEQ-010](traceability-matrix.md#spec-seq-010) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
 | <a id="ut-seqkind"></a>UT-SEQKIND | **図の種類の見分け**<br>・シーケンス図とみなす: …<br>・シーケンス図ではなく … とみなす: …<br>・書きかけの行があっても、シーケンス図のまま読む<br>・ほかの図では、理由を出す | [SPEC-SEQ-001](traceability-matrix.md#spec-seq-001) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
-| <a id="ut-seqlayout"></a>UT-SEQLAYOUT | **シーケンス図の配置**<br>・長い文が入るように、参加者の間を広げる<br>・& の付くメッセージは、前と同じ高さに出す<br>・どんな図でも、重ならずに図の中に収まる<br>・枠は、中の参加者とメモだけを囲み、条件が長ければ広がる<br>・活性の帯は、メッセージの高さで始まって終わり、重なると右にずれる<br>・作った参加者は作る高さから、破棄した参加者はそこまで線を引く<br>・破棄の印は、間にあるメモの下に出す<br>・囲みは、中の参加者だけの後ろに置く | [SPEC-SEQ-006](traceability-matrix.md#spec-seq-006)<br>[SPEC-SEQ-007](traceability-matrix.md#spec-seq-007)<br>[SPEC-SEQ-010](traceability-matrix.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.md#spec-seq-011)<br>[SPEC-SEQ-012](traceability-matrix.md#spec-seq-012) | [layout.test.ts](../../packages/core/src/sequence/layout.test.ts) |
+| <a id="ut-seqlayout"></a>UT-SEQLAYOUT | **シーケンス図の配置**<br>・長い文が入るように、参加者の間を広げる<br>・& の付くメッセージは、前と同じ高さに出す<br>・活性が始まってずれた文に、& で並べる文を重ねない<br>・どんな図でも、重ならずに図の中に収まる<br>・枠は、中の参加者とメモだけを囲み、条件が長ければ広がる<br>・活性の帯は、メッセージの高さで始まって終わり、重なると右にずれる<br>・作った参加者は作る高さから、破棄した参加者はそこまで線を引く<br>・破棄の印は、間にあるメモの下に出す<br>・囲みは、中の参加者だけの後ろに置く | [SPEC-SEQ-006](traceability-matrix.md#spec-seq-006)<br>[SPEC-SEQ-007](traceability-matrix.md#spec-seq-007)<br>[SPEC-SEQ-010](traceability-matrix.md#spec-seq-010)<br>[SPEC-SEQ-011](traceability-matrix.md#spec-seq-011)<br>[SPEC-SEQ-012](traceability-matrix.md#spec-seq-012) | [layout.test.ts](../../packages/core/src/sequence/layout.test.ts) |
 | <a id="ut-seqlife"></a>UT-SEQLIFE | **活性・作成・破棄**<br>・矢印に付けた印を、向きに合わせて読む<br>・単独の行と return を読む<br>・autoactivate の間は、実線の矢印だけが活性にする | [SPEC-SEQ-007](traceability-matrix.md#spec-seq-007) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
 | <a id="ut-seqmsg"></a>UT-SEQMSG | **メッセージ**<br>・… を読む<br>・文の \\n で行を分け、飾りの印を除く<br>・return は、活性にした相手に返す<br>・autonumber の番号を、PlantUML と同じに付ける | [SPEC-SEQ-003](traceability-matrix.md#spec-seq-003) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
 | <a id="ut-seqnote"></a>UT-SEQNOTE | **メモと ref**<br>・… を読む<br>・いくつもの行のメモと ref を読む | [SPEC-SEQ-011](traceability-matrix.md#spec-seq-011) | [read.test.ts](../../packages/core/src/sequence/read.test.ts) |
@@ -159,4 +159,7 @@
 
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
+| <a id="sa-images"></a>SA-IMAGES | **説明の画像**<br>・… の画像がある | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006) | [release.test.ts](../../spec/tests/release.test.ts) |
 | <a id="sa-layer"></a>SA-LAYER | **パッケージの依存の向き**<br>・いろいろな書き方の import を見つける<br>・… は、決めた部品だけを使う | [SPEC-ARCH-001](traceability-matrix.md#spec-arch-001) | [layers.test.ts](../../spec/tests/layers.test.ts) |
+| <a id="sa-notes"></a>SA-NOTES | **公開する前の確認**<br>・その版の変更点だけを取り出す<br>・版の番号と違うタグ「…」では止まる<br>・… の変更点がなければ止まる<br>・今の版の変更点が書いてあり、配布ファイルに入る | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)<br>[SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |
+| <a id="sa-release"></a>SA-RELEASE | **公開の仕組み**<br>・版のタグを付けたときだけ動く<br>・公開できる権限は、公開する処理だけに渡す<br>・main にあるコミットで、版がそろい、テストに通ったものだけを公開する<br>・作り直さず、テストした配布ファイルそのものを、鍵を使わずに公開する | [SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |

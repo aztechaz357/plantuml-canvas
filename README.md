@@ -2,6 +2,8 @@
 
 PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、テキストと図の両方から編集する VS Code 拡張機能（開発中）。
 
+![コードを打つと図に部品が増え、図で名前を変えて線を引くと、コードが変わる](docs/images/guide.gif)
+
 | パッケージ                  | 役割                           | 状態       |
 | --------------------------- | ------------------------------ | ---------- |
 | `packages/core`             | 本文の解析、書き換え、自動配置 | できている |
@@ -29,7 +31,7 @@ VS Code の拡張機能の画面の「…」から「VSIX からのインスト�
 | [アーキテクチャ設計書](docs/design/architecture-design.md)                                   | 構造と、そう決めた理由                 |
 | [テスト設計書](docs/design/test-design.md)・[テスト仕様書](spec/generated/test-spec.md)      | どこで何をどう確かめるか、テストの一覧 |
 | [トレーサビリティマトリクス](spec/generated/traceability-matrix.md)                          | 要求・仕様・実装・テストのつながり     |
-| [公開のしかた](docs/release.md)                                                              | 配布ファイルを作り、配る手順           |
+| [公開のしかた](docs/release.md)                                                              | 配布ファイルを作り、公開する手順       |
 | [main の保護と鍵の管理](docs/branch-protection.md)・[用語集](GLOSSARY.md)                    | 守る設定と、用語の意味                 |
 
 これからの作業は[ロードマップ](https://github.com/users/aztechaz357/projects/14)にあります。
@@ -89,6 +91,7 @@ just dev        # 図の画面を、モックにつないでブラウザで開�
 just all        # 整形・静的解析、型検査、テスト、ビルド、ブラウザのテスト（CI と同じ）
 just package    # VS Code に入れる配布ファイルを作る
 just e2e-vscode # 配布ファイルを作り、本物の VS Code でのテスト（CI でも動く）
+just images     # README の画像と GIF を、今の画面から作り直す（ffmpeg が要る）
 just trace      # 仕様とコードの印から、要求仕様書などを作り直す
 just site       # 文書・カバレッジ・ブラウザ版を dist-site にまとめる
 just fix        # 整形と、自動で直せる指摘の修正

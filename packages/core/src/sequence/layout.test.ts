@@ -49,6 +49,14 @@ describe('UT-SEQLAYOUT シーケンス図の配置', () => {
     expect(c?.y).toBeGreaterThan(b?.y ?? 0);
   });
 
+  it('活性が始まってずれた文に、& で並べる文を重ねない', () => {
+    const lines = ['participant A', 'C -> C ++  : a\\nb', '& A -> B : x'];
+    // B の左を広げて、2 つの文を近づける
+    const wider = ['alt ', 'alt ', 'note left of B : 横', '[-> A'];
+    const [self, beside] = layout(...lines, ...wider).items.filter(isMessage);
+    expect(beside?.y).toBeGreaterThan(self?.y ?? 0);
+  });
+
   it('どんな図でも、重ならずに図の中に収まる', async () => {
     await fc.assert(
       fc.property(fc.array(sequenceLine, { minLength: 1, maxLength: 14 }), (lines) => {
