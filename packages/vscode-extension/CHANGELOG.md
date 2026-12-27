@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.26.1
+
+- Packages in class diagrams are now drawn as folders with the name in a tab at the top left, as in UML and PlantUML
+
 ## 0.26.0
 
 - A new button above the diagram, **Check with PlantUML**, shows how PlantUML itself draws your code, along with any errors it reports. PlantUML is built into the extension, so you need neither Java nor a server, and your code is never sent anywhere. This makes the download about 2.5 MB

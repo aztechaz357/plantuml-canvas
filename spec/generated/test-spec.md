@@ -11,7 +11,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 350 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 80 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 81 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -181,6 +181,7 @@
 | <a id="st-view-08"></a>ST-VIEW-08 | 狭い画面でも、操作の欄がはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-09"></a>ST-VIEW-09 | 線を選んだときの欄が、クラスの箱に隠れない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-10"></a>ST-VIEW-10 | 同じ名前のクラスを別々に表示し、別々に動かす | [SPEC-VIEW-013](traceability-matrix.md#spec-view-013)<br>[SPEC-VIEW-014](traceability-matrix.md#spec-view-014)<br>[SPEC-MOVE-001](traceability-matrix.md#spec-move-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-view-11"></a>ST-VIEW-11 | package の名前を、枠の左上のタブに収める | [SPEC-VIEW-003](traceability-matrix.md#spec-view-003)<br>[SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-vscode-01"></a>ST-VSCODE-01 | ボタンでコードの横に図を開き、もう一度押しても増えない | [SPEC-VSC-002](traceability-matrix.md#spec-vsc-002)<br>[SPEC-VSC-006](traceability-matrix.md#spec-vsc-006) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-02"></a>ST-VSCODE-02 | コードを打つと図が変わり、書きかけの間は直前の図を残す | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-03"></a>ST-VSCODE-03 | 図を変えると文書が変わり、図から元に戻し、やり直し、保存できる | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001)<br>[SPEC-HIST-002](traceability-matrix.md#spec-hist-002) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
