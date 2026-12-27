@@ -11,7 +11,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 333 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 63 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 65 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -155,6 +155,7 @@
 | <a id="st-theme-01"></a>ST-THEME-01 | 明るい配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-02"></a>ST-THEME-02 | 暗い配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-03"></a>ST-THEME-03 | VS Code のテーマの印を、OS の設定より優先する | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
+| <a id="st-theme-04"></a>ST-THEME-04 | 設定で選んだ配色を、VS Code のテーマの印より優先する | [SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-view-01"></a>ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-02"></a>ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-03"></a>ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -179,6 +180,7 @@
 | <a id="st-vscode-12"></a>ST-VSCODE-12 | テーマに合わせた配色で開き、切り替えるとすぐに変わる | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-13"></a>ST-VSCODE-13 | 図で選ぶとその行を見せて強調し、カーソルを動かすと図で強調する | [SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)<br>[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006)<br>[SPEC-SAFE-001](traceability-matrix.md#spec-safe-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-14"></a>ST-VSCODE-14 | クラスを足して名前を付けた操作を、Ctrl+Z 1 回で戻せる | [SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| <a id="st-vscode-15"></a>ST-VSCODE-15 | 設定で選んだ配色で開き、設定を変えるとすぐに変わる | [SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 

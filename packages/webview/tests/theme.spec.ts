@@ -130,3 +130,24 @@ test('ST-THEME-03 VS Code のテーマの印を、OS の設定より優先する
   const [light, dark] = [WHITE, DARK];
   expect(seen).toEqual({ light, dark, 'high-contrast': dark, 'high-contrast-light': light });
 });
+
+// @verifies SPEC-VIEW-015
+test('ST-THEME-04 設定で選んだ配色を、VS Code のテーマの印より優先する', async ({ page }) => {
+  await page.goto('/');
+  const paperWith = async (kind: string, theme: string) => {
+    await page.evaluate(
+      ([k, t]) => {
+        document.body.dataset.vscodeThemeKind = `vscode-${k}`;
+        document.documentElement.dataset.theme = t;
+      },
+      [kind, theme] as const,
+    );
+    return paperOf(page);
+  };
+  for (const kind of ['light', 'dark', 'high-contrast', 'high-contrast-light']) {
+    expect(await paperWith(kind, 'light')).toBe(WHITE);
+    expect(await paperWith(kind, 'dark')).toBe(DARK);
+  }
+  expect(await paperWith('light', 'auto')).toBe(WHITE);
+  expect(await paperWith('dark', 'auto')).toBe(DARK);
+});

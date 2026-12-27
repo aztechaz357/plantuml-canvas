@@ -1,4 +1,9 @@
-import type { ExtensionToWebviewMessage, WebviewToExtensionMessage } from '@plantuml-canvas/core';
+import type {
+  DiagramTheme,
+  ExtensionToWebviewMessage,
+  ThemeMessage,
+  WebviewToExtensionMessage,
+} from '@plantuml-canvas/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
 import type { CodeHighlighter } from './highlight.ts';
@@ -75,7 +80,13 @@ function syncedDocument(
   };
 }
 
-function pageOf(webview: vscode.Webview, media: vscode.Uri): string {
+/** 設定 `plantumlCanvas.theme`。設定ファイルには何でも書けるので、知らない値は `auto` とみなす */
+function themeOf(uri: vscode.Uri): DiagramTheme {
+  const theme = vscode.workspace.getConfiguration('plantumlCanvas', uri).get('theme');
+  return theme === 'light' || theme === 'dark' ? theme : 'auto';
+}
+
+function pageOf(webview: vscode.Webview, media: vscode.Uri, theme: DiagramTheme): string {
   const uriOf = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(media, file));
   const policy = [
     "default-src 'none'",
@@ -85,7 +96,7 @@ function pageOf(webview: vscode.Webview, media: vscode.Uri): string {
     `img-src ${webview.cspSource} data:`,
   ].join('; ');
   return `<!doctype html>
-<html lang="ja">
+<html lang="ja" data-theme="${theme}">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="Content-Security-Policy" content="${policy}" />
@@ -118,8 +129,20 @@ export function diagramEditorProvider(
         // 書き換えを待つ間に閉じられることがある
         if (!isClosed) void webview.postMessage(message);
       });
+      // @trace SPEC-VIEW-015
+      const sendTheme = () => {
+        const message: ThemeMessage = { type: 'theme', theme: themeOf(document.uri) };
+        void webview.postMessage(message);
+      };
       const listeners = [
-        webview.onDidReceiveMessage((message: WebviewToExtensionMessage) => sync.receive(message)),
+        webview.onDidReceiveMessage((message: WebviewToExtensionMessage) => {
+          // 隠れた図は、次に見せるときに初めの HTML から読み直される。その間に設定が変わっていることがある
+          if (message.type === 'ready') sendTheme();
+          sync.receive(message);
+        }),
+        vscode.workspace.onDidChangeConfiguration((event) => {
+          if (event.affectsConfiguration('plantumlCanvas.theme', document.uri)) sendTheme();
+        }),
         vscode.workspace.onDidChangeTextDocument((event) => {
           // 未保存の印が変わっただけでも届く
           if (event.document === document && event.contentChanges.length > 0) sync.changed();
@@ -142,7 +165,7 @@ export function diagramEditorProvider(
         for (const listener of listeners) listener.dispose();
       });
       // 受け取る用意ができてから、画面を読み込む
-      webview.html = pageOf(webview, media);
+      webview.html = pageOf(webview, media, themeOf(document.uri));
     },
   };
 }

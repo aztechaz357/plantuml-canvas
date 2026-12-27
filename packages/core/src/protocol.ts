@@ -18,6 +18,12 @@ export type WebviewToExtensionMessage =
     }
   | { readonly type: 'undo' | 'redo' | 'save' };
 
+/** 図の配色。`auto` は、VS Code のテーマに合わせる */
+export type DiagramTheme = 'auto' | 'light' | 'dark';
+
+/** Extension から Webview へ送る、図の配色。本文に関わらないので、本文のやり取りとは分ける */
+export type ThemeMessage = { readonly type: 'theme'; readonly theme: DiagramTheme };
+
 /** Extension から Webview へ送るもの。 */
 export type ExtensionToWebviewMessage =
   /**
