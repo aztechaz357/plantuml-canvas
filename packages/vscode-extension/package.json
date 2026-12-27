@@ -2,7 +2,7 @@
   "name": "plantuml-canvas",
   "displayName": "PlantUML Canvas",
   "description": "%description%",
-  "version": "0.25.1",
+  "version": "0.26.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,

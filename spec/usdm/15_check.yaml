@@ -1,0 +1,21 @@
+group: CHECK
+title: PlantUML での確認
+summary: 本物の PlantUML で描いた見え方を、VS Code の中で確かめる。
+requirements:
+  - id: REQ-CHECK-01
+    text: 本物の PlantUML で描いた見え方を、ほかの道具なしで確かめられること
+    reason: 図の画面は独自に配置して描くので、文書などに貼ったときの見え方や、PlantUML での書き方の誤りは分からないため
+    description: PlantUML 公式の @plantuml/core を同梱して描く。画像の書き出しはしない。
+    status: implemented
+    specs:
+      - id: SPEC-CHECK-001
+        text: 図の上の「PlantUML で確認」を押すと、今の本文を本物の PlantUML で描いて見せる。図にできない本文や誤りのある本文でも開け、PlantUML の示す誤りが見られる
+      - id: SPEC-CHECK-002
+        text: 確認の画面を開いている間に本文が変わると、描き直す
+      - id: SPEC-CHECK-003
+        text: 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる
+      - id: SPEC-CHECK-004
+        text: 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる
+      - id: SPEC-CHECK-005
+        kind: constraint
+        text: Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む

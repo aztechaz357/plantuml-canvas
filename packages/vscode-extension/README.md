@@ -16,7 +16,9 @@ Select a class, line or other element in the diagram, and its line in the code i
 
 The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **Switch between light and dark** (◐) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
 
-You need neither PlantUML itself nor Java, and your code is never sent anywhere.
+To see how PlantUML itself draws your code, click **Check with PlantUML** (✓) above the diagram. If there is a mistake in the code, the error that PlantUML reports is shown. Keep it open while you edit the code, and it is drawn again. Positions you set by dragging are not used there, and `!include` lines that read other files or libraries such as `C4` are not supported.
+
+PlantUML is built into the extension, so you need neither Java nor a server, and your code is never sent anywhere.
 
 Buttons and messages follow the display language of VS Code: Japanese when it is Japanese, English otherwise.
 

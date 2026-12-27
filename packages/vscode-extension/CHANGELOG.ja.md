@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.26.0
+
+- 図の上の欄に「PlantUML で確認」ボタンを付けました。今の本文を、本物の PlantUML で描いた見え方と、書き方の誤りを確かめられます。PlantUML は拡張機能に入っているので、Java もサーバーも要らず、本文を外へ送りません。そのぶん、配布ファイルは約 2.5 MB になります
+
 ## 0.25.1
 
 - 拡張機能を更新した直後に、「明暗を切り替える」ボタンが効かない不具合を直しました。図の明暗はその場で変わり、選んだ配色を設定に残すために、ウィンドウの再読み込みを案内します

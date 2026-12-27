@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest';
 /** 使ってよい、外の部品。テストと、画面を試すためのモックは除く。 */
 const ALLOWED = {
   core: ['@dagrejs/dagre'],
-  webview: ['@plantuml-canvas/core', '@xyflow/react', 'react', 'react-dom', 'zustand'],
+  webview: [
+    '@plantuml-canvas/core',
+    '@plantuml/core',
+    '@xyflow/react',
+    'react',
+    'react-dom',
+    'zustand',
+  ],
   'vscode-extension': ['@plantuml-canvas/core', 'vscode'],
 };
 

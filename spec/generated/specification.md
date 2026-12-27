@@ -37,6 +37,16 @@
 | <a id="spec-view-016"></a>**[SPEC-VIEW-016](traceability-matrix.md#spec-view-016)** | 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | UT 1、ST 3 | ✅ 実装済 |
 | <a id="spec-view-017"></a>**[SPEC-VIEW-017](traceability-matrix.md#spec-view-017)** | 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する | [REQ-VIEW-04](requirements-spec.md#view) | 機能 | ST 1 | ✅ 実装済 |
 
+## CHECK — PlantUML での確認
+
+| 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |
+|---|---|---|---|---|---|
+| <a id="spec-check-001"></a>**[SPEC-CHECK-001](traceability-matrix.md#spec-check-001)** | 図の上の「PlantUML で確認」を押すと、今の本文を本物の PlantUML で描いて見せる。図にできない本文や誤りのある本文でも開け、PlantUML の示す誤りが見られる | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | ST 3 | ✅ 実装済 |
+| <a id="spec-check-002"></a>**[SPEC-CHECK-002](traceability-matrix.md#spec-check-002)** | 確認の画面を開いている間に本文が変わると、描き直す | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | ST 2 | ✅ 実装済 |
+| <a id="spec-check-003"></a>**[SPEC-CHECK-003](traceability-matrix.md#spec-check-003)** | 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-check-004"></a>**[SPEC-CHECK-004](traceability-matrix.md#spec-check-004)** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | ST 1 | ✅ 実装済 |
+| <a id="spec-check-005"></a>**[SPEC-CHECK-005](traceability-matrix.md#spec-check-005)** | Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む | [REQ-CHECK-01](requirements-spec.md#check) | 制約 | ST 3 | ✅ 実装済 |
+
 ## EDIT — 図からの編集
 
 | 仕様 | 内容 | 上位の要求 | 種別 | 検証 | 状態 |

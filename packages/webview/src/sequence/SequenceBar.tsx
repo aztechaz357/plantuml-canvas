@@ -11,6 +11,7 @@ import { Panel, useViewport, ViewportPortal } from '@xyflow/react';
 import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import type { SequencePart } from '../store/editor-store.ts';
 
@@ -43,6 +44,7 @@ export function SequenceTools() {
       <button type="button" onClick={addParticipant}>
         {say(text('+ Participant', '＋ 参加者'))}
       </button>
+      <PreviewButton />
       <ThemeButton />
       <span className="hint">
         {say(

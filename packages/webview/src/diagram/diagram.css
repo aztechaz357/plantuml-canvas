@@ -98,8 +98,14 @@ body {
 
 /* 狭い画面で欄の段が増えると、図を隠すので、文を減らす。見出しは、読み上げのために残す */
 @container (max-width: 900px) {
+  .preview-button > span,
   .theme-button > span {
     display: none;
+  }
+
+  /* 印だけになるので、余白も詰める */
+  .bar :is(.preview-button, .theme-button) {
+    padding: 0 4px;
   }
 
   .bar label {

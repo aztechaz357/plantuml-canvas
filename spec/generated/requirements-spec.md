@@ -12,6 +12,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [VIEW — 図の表示](#view) | 5 | 17 | 実装済 |
+| [CHECK — PlantUML での確認](#check) | 1 | 5 | 実装済 |
 | [EDIT — 図からの編集](#edit) | 9 | 13 | 実装済 |
 | [SEQ — シーケンス図](#seq) | 4 | 18 | 実装済 |
 | [STATE — 状態遷移図](#state) | 3 | 14 | 実装済 |
@@ -84,6 +85,25 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-VIEW-015](specification.md#spec-view-015) | VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる |  |
 | 仕様 | [SPEC-VIEW-016](specification.md#spec-view-016) | 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える |  |
 | 仕様 | [SPEC-VIEW-017](specification.md#spec-view-017) | 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する |  |
+
+<a id="check"></a>
+
+## CHECK — PlantUML での確認
+
+本物の PlantUML で描いた見え方を、VS Code の中で確かめる。
+
+### REQ-CHECK-01 本物の PlantUML で描いた見え方を、ほかの道具なしで確かめられること
+
+| 区分 | ID | 内容 | 状態 |
+|---|---|---|---|
+| **要求** | **REQ-CHECK-01** | **本物の PlantUML で描いた見え方を、ほかの道具なしで確かめられること** | ✅ 実装済 |
+| 理由 |  | 図の画面は独自に配置して描くので、文書などに貼ったときの見え方や、PlantUML での書き方の誤りは分からないため |  |
+| 説明 |  | PlantUML 公式の @plantuml/core を同梱して描く。画像の書き出しはしない。 |  |
+| 仕様 | [SPEC-CHECK-001](specification.md#spec-check-001) | 図の上の「PlantUML で確認」を押すと、今の本文を本物の PlantUML で描いて見せる。図にできない本文や誤りのある本文でも開け、PlantUML の示す誤りが見られる |  |
+| 仕様 | [SPEC-CHECK-002](specification.md#spec-check-002) | 確認の画面を開いている間に本文が変わると、描き直す |  |
+| 仕様 | [SPEC-CHECK-003](specification.md#spec-check-003) | 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる |  |
+| 仕様 | [SPEC-CHECK-004](specification.md#spec-check-004) | 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる |  |
+| 仕様 | [SPEC-CHECK-005](specification.md#spec-check-005) | Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む | 制約 |
 
 <a id="edit"></a>
 

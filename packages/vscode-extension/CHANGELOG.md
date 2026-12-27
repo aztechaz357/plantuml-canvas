@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.26.0
+
+- A new button above the diagram, **Check with PlantUML**, shows how PlantUML itself draws your code, along with any errors it reports. PlantUML is built into the extension, so you need neither Java nor a server, and your code is never sent anywhere. This makes the download about 2.5 MB
+
 ## 0.25.1
 
 - Fixed the button that switches between light and dark doing nothing right after an update. The diagram now changes at once, and a message offers to reload the window so that your choice can be saved

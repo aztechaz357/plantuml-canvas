@@ -1,0 +1,51 @@
+/* PlantUML で描いた図を見る画面 */
+.preview {
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.preview[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.preview > .bar {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.preview h2 {
+  margin: 0 auto 0 0;
+  padding-right: 24px;
+  font-size: 16px;
+}
+
+.preview p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.preview [role="alert"] {
+  color: var(--danger);
+}
+
+/* PlantUML は、白い背景に置くものとして色を決めている */
+.preview-picture {
+  overflow: auto;
+  min-height: 0;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  background: #ffffff;
+  text-align: center;
+}

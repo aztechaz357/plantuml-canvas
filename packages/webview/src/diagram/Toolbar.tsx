@@ -1,6 +1,7 @@
 import type { RelationKind } from '@plantuml-canvas/core';
 import { text } from '@plantuml-canvas/core';
 import { useSay } from '../language.ts';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useEditor } from '../store/context.ts';
 import { CLASS_KINDS } from './class-kinds.ts';
 import { RELATIONS } from './SelectionBar.tsx';
@@ -48,6 +49,7 @@ export function Toolbar() {
       >
         {say(text('Reset layout', '自動配置に戻す'))}
       </button>
+      <PreviewButton />
       <ThemeButton />
     </div>
   );

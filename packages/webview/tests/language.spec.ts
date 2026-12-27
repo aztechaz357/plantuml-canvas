@@ -110,6 +110,14 @@ async function expectLanguage(page: Page, isJapanese: boolean) {
     isJapanese ? '最後の参加者は消せません' : 'The last participant cannot be deleted',
   );
   await check('status');
+  // PlantUML で確かめる画面と、そこに出る説明
+  await code.fill("@startuml\n!include a.puml\nclass A\n@enduml\n' @canvas-pos A 1 2\n");
+  await page
+    .getByRole('button', { name: isJapanese ? 'PlantUML で確認' : 'Check with PlantUML' })
+    .click();
+  await expect(page.getByRole('dialog').getByRole('img')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('dialog').getByRole('paragraph')).toHaveCount(3);
+  await check('preview');
   // 日本語の画面に英語で残ってよいのは、本文の語と、PlantUML の語だけ
   if (isJapanese)
     expect(

@@ -10,6 +10,7 @@ import { Panel } from '@xyflow/react';
 import { Bar, REMOVE, RemoveButton } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 
 const KINDS: readonly (readonly [NewStep, Text])[] = [
@@ -45,6 +46,7 @@ export function ActivityTools() {
       <button type="button" disabled={isStopped} onClick={() => addStep(null)}>
         {say(text('+ Add at the end', '＋ 最後に足す'))}
       </button>
+      <PreviewButton />
       <ThemeButton />
       <span className="hint">
         {say(text('Select a line or a step to add there', '線か処理を選ぶと、そこに足せる'))}

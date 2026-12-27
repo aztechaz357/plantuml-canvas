@@ -3,6 +3,7 @@ import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
+import { PreviewButton } from '../preview/Preview.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import { nameOf } from './names.ts';
 import type { StatePath } from './route.ts';
@@ -28,6 +29,7 @@ export function StateTools() {
       >
         {say(text('Reset layout', '自動配置に戻す'))}
       </button>
+      <PreviewButton />
       <ThemeButton />
       <span className="hint">
         {say(

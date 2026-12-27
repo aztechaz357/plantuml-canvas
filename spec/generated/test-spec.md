@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 347 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 73 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 350 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 80 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -33,6 +33,7 @@
 | <a id="ut-anyedit"></a>UT-ANYEDIT | **でたらめな操作**<br>・続けて操作しても、ほかの所が変わる書き換えを作らない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002) | [random-edits.test.ts](../../packages/core/src/serializer/random-edits.test.ts) |
 | <a id="ut-anytext"></a>UT-ANYTEXT | **でたらめな本文**<br>・どんな文字列でも、解析が止まらない | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [random-text.test.ts](../../packages/core/src/parser/random-text.test.ts) |
 | <a id="ut-autoopen"></a>UT-AUTOOPEN | **図を自動で開くファイル**<br>・… では開く<br>・… では開かない | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [auto-open.test.ts](../../packages/vscode-extension/src/auto-open.test.ts) |
+| <a id="ut-checknote"></a>UT-CHECKNOTE | **PlantUML の図に付ける説明**<br>・ふつうの本文には、何も付けない<br>・動かした位置があれば、反映されないことを知らせる<br>・… があれば、読まないことを知らせる | [SPEC-CHECK-003](traceability-matrix.md#spec-check-003) | [notes.test.ts](../../packages/webview/src/preview/notes.test.ts) |
 | <a id="ut-compadd"></a>UT-COMPADD | **部品を足す**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | <a id="ut-companyedit"></a>UT-COMPANYEDIT | **でたらめな操作**<br>・続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-COMP-009](traceability-matrix.md#spec-comp-009)<br>[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)<br>[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | <a id="ut-comparrow"></a>UT-COMPARROW | **線の文と種類を変える**<br>・値を変えて繰り返す確認<br>・断る: [ ] の中に線の種類を書いている<br>・選べる種類のどれに当たるかを見分ける | [SPEC-COMP-012](traceability-matrix.md#spec-comp-012) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
@@ -124,6 +125,12 @@
 | <a id="st-act-02"></a>ST-ACT-02 | 処理とメモの文が、自分の箱からはみ出さない | [SPEC-ACT-002](traceability-matrix.md#spec-act-002)<br>[SPEC-ACT-003](traceability-matrix.md#spec-act-003)<br>[SPEC-ACT-007](traceability-matrix.md#spec-act-007)<br>[SPEC-ACT-009](traceability-matrix.md#spec-act-009) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-act-03"></a>ST-ACT-03 | 処理を線の上と選んだ所の次に足し、文を変え、消し、元に戻せる | [SPEC-ACT-010](traceability-matrix.md#spec-act-010)<br>[SPEC-ACT-013](traceability-matrix.md#spec-act-013)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-act-04"></a>ST-ACT-04 | 分岐を足し、条件と枝の文を変え、枝を増やし、消せる | [SPEC-ACT-011](traceability-matrix.md#spec-act-011)<br>[SPEC-ACT-012](traceability-matrix.md#spec-act-012)<br>[SPEC-ACT-013](traceability-matrix.md#spec-act-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-check-01"></a>ST-CHECK-01 | 5 種類の図を本物の PlantUML で描き、閉じられる。外部とは通信しない | [SPEC-CHECK-001](traceability-matrix.md#spec-check-001)<br>[SPEC-CHECK-005](traceability-matrix.md#spec-check-005) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-02"></a>ST-CHECK-02 | 誤りのある本文と、図にできない本文でも開ける | [SPEC-CHECK-001](traceability-matrix.md#spec-check-001) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-03"></a>ST-CHECK-03 | 開いている間に本文が変わると、描き直す | [SPEC-CHECK-002](traceability-matrix.md#spec-check-002) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-04"></a>ST-CHECK-04 | 動かした位置と !include が反映されないことを知らせる | [SPEC-CHECK-003](traceability-matrix.md#spec-check-003) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-05"></a>ST-CHECK-05 | 開いている間のキーは、後ろの図に効かない | [SPEC-CHECK-004](traceability-matrix.md#spec-check-004) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-06"></a>ST-CHECK-06 | テーマと絵文字も、同梱した部品で描く | [SPEC-CHECK-005](traceability-matrix.md#spec-check-005) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
 | <a id="st-comp-01"></a>ST-COMP-01 | コンポーネント図を表示し、本文に合わせて変え、ほかの図にも戻る | [SPEC-COMP-001](traceability-matrix.md#spec-comp-001)<br>[SPEC-COMP-002](traceability-matrix.md#spec-comp-002)<br>[SPEC-COMP-003](traceability-matrix.md#spec-comp-003)<br>[SPEC-COMP-004](traceability-matrix.md#spec-comp-004)<br>[SPEC-COMP-007](traceability-matrix.md#spec-comp-007)<br>[SPEC-COMP-008](traceability-matrix.md#spec-comp-008) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-02"></a>ST-COMP-02 | どの種類でも、部品の文が箱からはみ出さない | [SPEC-COMP-002](traceability-matrix.md#spec-comp-002)<br>[SPEC-COMP-005](traceability-matrix.md#spec-comp-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-03"></a>ST-COMP-03 | 部品と囲みを足し、名前を変え、消せる | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009)<br>[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -193,6 +200,7 @@
 | <a id="st-vscode-17"></a>ST-VSCODE-17 | ボタンは、効いているワークスペースの設定を書き換える | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-18"></a>ST-VSCODE-18 | 図のタブの名前と、図の画面の文言が日本語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 | <a id="st-vscode-19"></a>ST-VSCODE-19 | ボタンで図の明暗はその場で変わり、案内のボタンで再読み込みできる | [SPEC-VIEW-017](traceability-matrix.md#spec-view-017) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
+| <a id="st-vscode-20"></a>ST-VSCODE-20 | 本物の PlantUML で描いた図を見て、コードを変えると描き直す | [SPEC-CHECK-001](traceability-matrix.md#spec-check-001)<br>[SPEC-CHECK-002](traceability-matrix.md#spec-check-002)<br>[SPEC-CHECK-005](traceability-matrix.md#spec-check-005) | [extension.spec.ts](../../packages/vscode-extension/tests/extension.spec.ts) |
 
 ## 静的な検査（SA）
 
