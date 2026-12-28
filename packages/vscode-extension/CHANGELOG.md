@@ -4,7 +4,7 @@
 
 ## 0.27.1
 
-- The delete buttons now say what happens to the contents. For a package in a class diagram, **Remove frame** is now **Delete package only**, as the classes inside are kept. For a container with elements inside in a component diagram, the button is now **Delete with contents**
+- The delete buttons now say what happens to the contents. For a package in a class diagram, **Remove frame** is now **Delete package only**, as the classes inside are kept. For a container with elements inside in a component diagram, and a state with states inside in a state diagram, the button is now **Delete with contents**
 
 ## 0.27.0
 

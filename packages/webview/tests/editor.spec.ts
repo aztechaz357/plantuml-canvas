@@ -926,6 +926,13 @@ test('ST-STATE-02 状態を足し、名前を変え、消し、元に戻せる',
   await expect(code(page)).toHaveValue(inner);
   await page.keyboard.press('Control+y');
   await expect(code(page)).toHaveValue(removed);
+
+  // 囲む状態を消すと、中の状態も消える
+  await stateBox(page, '待ち').click();
+  await expect(actions(page).getByRole('button', { name: '消す', exact: true })).toBeVisible();
+  await stateBox(page, 'X').click({ position: { x: 12, y: 8 } });
+  await actions(page).getByRole('button', { name: '中身ごと消す' }).click();
+  await expect(code(page)).toHaveValue(uml("' 残す", 'state 待ち'));
 });
 
 // @verifies SPEC-STATE-011 SPEC-STATE-012 SPEC-STATE-013
