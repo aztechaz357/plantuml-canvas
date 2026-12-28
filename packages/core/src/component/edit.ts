@@ -29,6 +29,7 @@ export type LinkKind =
   | 'line'
   | 'dashed'
   | 'required'
+  | 'assembly'
   | 'inheritance'
   | 'realization'
   | 'aggregation'
@@ -103,7 +104,10 @@ const STYLED = text(
 
 /** 種類ごとの、右に書く端の印 */
 const LINK_KINDS: Readonly<
-  Record<LinkKind, { readonly head: LinkHead; readonly sign: string; readonly isDashed: boolean }>
+  Record<
+    Exclude<LinkKind, 'assembly'>,
+    { readonly head: LinkHead; readonly sign: string; readonly isDashed: boolean }
+  >
 > = {
   arrow: { head: 'arrow', sign: '>', isDashed: false },
   dependency: { head: 'arrow', sign: '>', isDashed: true },
@@ -118,9 +122,16 @@ const LINK_KINDS: Readonly<
 
 /** 選べる種類のうち、その線に当たるもの。向きは区別しない */
 export function linkKindOf({ leftHead, rightHead, middle, stroke }: ComponentLink) {
-  if (middle || stroke === 'thick' || (leftHead !== 'none' && rightHead !== 'none')) return null;
+  if (middle) {
+    const isPlainLine = leftHead === 'none' && rightHead === 'none' && stroke === 'solid';
+    return isPlainLine && middle.left !== middle.right ? 'assembly' : null;
+  }
+  if (stroke === 'thick' || (leftHead !== 'none' && rightHead !== 'none')) return null;
   const head = rightHead === 'none' ? leftHead : rightHead;
-  const kinds = Object.entries(LINK_KINDS) as [LinkKind, (typeof LINK_KINDS)[LinkKind]][];
+  const kinds = Object.entries(LINK_KINDS) as [
+    keyof typeof LINK_KINDS,
+    (typeof LINK_KINDS)[keyof typeof LINK_KINDS],
+  ][];
   return (
     kinds.find(([, k]) => k.head === head && k.isDashed === (stroke === 'dashed'))?.[0] ?? null
   );
@@ -540,12 +551,36 @@ function rewriteArrow(
   return { range: place.arrow, insert };
 }
 
+/** 線の途中に、丸（提供）と受け口（要求）を付ける。`isLeft` なら、左が提供する側 */
+function planAssembly(p: Planner, link: ComponentLink, isLeft: boolean): Draft[] {
+  const { stroke1, style, stroke2 } = link.arrow;
+  // 印の前後に線が要る。1 本だけの線は、本数が増えると縦に並ぶので、横の向きを書く
+  const arrow = stroke2
+    ? link.arrow
+    : {
+        ...link.arrow,
+        stroke1: stroke1.slice(0, 1),
+        style: stroke1.length === 1 ? 'right' : style,
+        stroke2: stroke1.slice(1) || '-',
+      };
+  const mark = isLeft ? '0)' : '(0';
+  const edit = rewriteArrow(p, { ...link, arrow }, ['', ''], mark, (s) => '-'.repeat(s.length));
+  const expected = withLink(p, link.id, {
+    ...{ leftHead: 'none', rightHead: 'none', stroke: 'solid' },
+    middle: { left: !isLeft, right: isLeft },
+  });
+  return [{ edits: [edit], expected, target: link.id, reason: STYLED }];
+}
+
 function planLinkKind(p: Planner, op: Operation<'setLinkKind'>): Draft[] {
   const link = p.link(op.linkId);
   if (linkKindOf(link) === op.linkKind) return [{ edits: [], expected: p.ir, target: link.id }];
+  // 左にだけ印があれば、左に付けたままにする。`-0)-` は、左が提供する側
+  const isLeft = link.middle
+    ? link.middle.right && !link.middle.left
+    : link.leftHead !== 'none' && link.rightHead === 'none';
+  if (op.linkKind === 'assembly') return planAssembly(p, link, isLeft);
   const { head, sign, isDashed } = LINK_KINDS[op.linkKind];
-  // 左にだけ印があれば、左に付けたままにする
-  const isLeft = link.leftHead !== 'none' && link.rightHead === 'none';
   const signs = isLeft ? ([mirrored(sign), ''] as const) : (['', sign] as const);
   const edit = rewriteArrow(p, link, signs, '', (s) => (isDashed ? '.' : '-').repeat(s.length));
   const expected = withLink(p, link.id, {

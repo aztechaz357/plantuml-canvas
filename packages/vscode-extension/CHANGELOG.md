@@ -2,8 +2,9 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
-## 0.28.2
+## 0.29.0
 
+- Component diagrams have a new line kind, **Provided and required** `-(0-`, which joins the ball of a provided interface to the socket of a required interface. **Reverse** swaps the two sides
 - In component diagrams, the toolbar for a selected line no longer covers its balls, sockets, arrowheads or text
 
 ## 0.28.1

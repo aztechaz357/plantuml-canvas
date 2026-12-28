@@ -34,6 +34,7 @@ const LINK_NAMES: readonly (readonly [LinkKind, Text])[] = [
   ['line', text('Line --', '線 --')],
   ['dashed', text('Dashed ..', '破線 ..')],
   ['required', text('Required --(', '受け口 --(')],
+  ['assembly', text('Provided and required -(0-', '提供と要求 -(0-')],
   ['inheritance', text('Inheritance --|>', '継承 --|>')],
   ['realization', text('Implementation ..|>', '実装 ..|>')],
   ['aggregation', text('Aggregation --o', '集約 --o')],
