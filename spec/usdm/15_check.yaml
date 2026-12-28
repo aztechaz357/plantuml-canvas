@@ -19,3 +19,5 @@ requirements:
       - id: SPEC-CHECK-005
         kind: constraint
         text: Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む
+      - id: SPEC-CHECK-006
+        text: 提供インタフェースを丸で、要求インタフェースを、書いた側を向いた受け口の弧で描く。Java で動く PlantUML と同じ見え方にする

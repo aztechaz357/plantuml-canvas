@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.28.1
+
+- **Check with PlantUML** now draws the socket of a required interface (`-(0-`, `-0)-`, `--(` and so on) as an arc. It was drawn as a full circle, so it could not be told apart from a provided interface
+
 ## 0.28.0
 
 - **Add member** on a class is now two buttons, **Add attribute** and **Add method**. If you leave out the parentheses of a method, `()` is added for you

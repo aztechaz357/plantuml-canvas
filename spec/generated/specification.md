@@ -47,6 +47,7 @@
 | <a id="spec-check-003"></a>**[SPEC-CHECK-003](traceability-matrix.md#spec-check-003)** | 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-check-004"></a>**[SPEC-CHECK-004](traceability-matrix.md#spec-check-004)** | 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-check-005"></a>**[SPEC-CHECK-005](traceability-matrix.md#spec-check-005)** | Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む | [REQ-CHECK-01](requirements-spec.md#check) | 制約 | ST 3 | ✅ 実装済 |
+| <a id="spec-check-006"></a>**[SPEC-CHECK-006](traceability-matrix.md#spec-check-006)** | 提供インタフェースを丸で、要求インタフェースを、書いた側を向いた受け口の弧で描く。Java で動く PlantUML と同じ見え方にする | [REQ-CHECK-01](requirements-spec.md#check) | 機能 | ST 1 | ✅ 実装済 |
 
 ## EDIT — 図からの編集
 

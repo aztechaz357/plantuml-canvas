@@ -12,7 +12,7 @@
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
 | [VIEW — 図の表示](#view) | 5 | 18 | 実装済 |
-| [CHECK — PlantUML での確認](#check) | 1 | 5 | 実装済 |
+| [CHECK — PlantUML での確認](#check) | 1 | 6 | 実装済 |
 | [EDIT — 図からの編集](#edit) | 9 | 13 | 実装済 |
 | [SEQ — シーケンス図](#seq) | 4 | 19 | 実装済 |
 | [STATE — 状態遷移図](#state) | 3 | 15 | 実装済 |
@@ -105,6 +105,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-CHECK-003](specification.md#spec-check-003) | 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる |  |
 | 仕様 | [SPEC-CHECK-004](specification.md#spec-check-004) | 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる |  |
 | 仕様 | [SPEC-CHECK-005](specification.md#spec-check-005) | Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む | 制約 |
+| 仕様 | [SPEC-CHECK-006](specification.md#spec-check-006) | 提供インタフェースを丸で、要求インタフェースを、書いた側を向いた受け口の弧で描く。Java で動く PlantUML と同じ見え方にする |  |
 
 <a id="edit"></a>
 
