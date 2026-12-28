@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 137 | 137 |
-| 実装済みの仕様 → 実装（制約を除く） | 128 | 128 |
-| テスト → 仕様 | 186 | 186 |
+| 実装済みの仕様 → テスト | 138 | 138 |
+| 実装済みの仕様 → 実装（制約を除く） | 129 | 129 |
+| テスト → 仕様 | 187 | 187 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -50,6 +50,7 @@
 | [REQ-CHECK-01](requirements-spec.md#check) | <a id="spec-check-003"></a>**[SPEC-CHECK-003](specification.md#spec-check-003)** 動かした位置が反映されないときと、ほかのファイルを読む !include があるときは、そのことを知らせる | [notesOf](../../packages/webview/src/preview/notes.ts) | [ST-CHECK-04](test-spec.md#st-check-04)<br>[UT-CHECKNOTE](test-spec.md#ut-checknote) | ✅ |
 | [REQ-CHECK-01](requirements-spec.md#check) | <a id="spec-check-004"></a>**[SPEC-CHECK-004](specification.md#spec-check-004)** 確認の画面を開いている間のキー操作は、後ろの図に効かせない。Escape か「閉じる」で閉じる | [](../../packages/webview/src/App.tsx)<br>[PreviewDialog](../../packages/webview/src/preview/Preview.tsx) | [ST-CHECK-05](test-spec.md#st-check-05) | ✅ |
 | [REQ-CHECK-01](requirements-spec.md#check) | <a id="spec-check-005"></a>**[SPEC-CHECK-005](specification.md#spec-check-005)** Java もサーバーも使わず、外部と通信しない。描く部品は、はじめて使うときに読み込む | [drawWithPlantUml](../../packages/webview/src/preview/plantuml.ts) | [ST-CHECK-01](test-spec.md#st-check-01)<br>[ST-CHECK-06](test-spec.md#st-check-06)<br>[ST-VSCODE-20](test-spec.md#st-vscode-20) | ✅ |
+| [REQ-CHECK-01](requirements-spec.md#check) | <a id="spec-check-006"></a>**[SPEC-CHECK-006](specification.md#spec-check-006)** 提供インタフェースを丸で、要求インタフェースを、書いた側を向いた受け口の弧で描く。Java で動く PlantUML と同じ見え方にする | [drawWithPlantUml](../../packages/webview/src/preview/plantuml.ts) | [ST-CHECK-07](test-spec.md#st-check-07) | ✅ |
 
 ### EDIT — 図からの編集
 
@@ -265,6 +266,7 @@
 | [SPEC-CHECK-003](#spec-check-003) |  |  | ● |  |  | 1 | 1 |  |
 | [SPEC-CHECK-004](#spec-check-004) | ● | ● |  |  |  |  | 1 |  |
 | [SPEC-CHECK-005](#spec-check-005) |  |  |  | ● |  |  | 3 |  |
+| [SPEC-CHECK-006](#spec-check-006) |  |  |  | ● |  |  | 1 |  |
 
 ### EDIT — 図からの編集
 
@@ -533,7 +535,7 @@
 | [packages/webview/src/main.tsx](../../packages/webview/src/main.tsx) | [SPEC-VIEW-015](#spec-view-015) |
 | [packages/webview/src/preview/Preview.tsx](../../packages/webview/src/preview/Preview.tsx) | [SPEC-CHECK-001](#spec-check-001)、[SPEC-CHECK-002](#spec-check-002)、[SPEC-CHECK-004](#spec-check-004) |
 | [packages/webview/src/preview/notes.ts](../../packages/webview/src/preview/notes.ts) | [SPEC-CHECK-003](#spec-check-003) |
-| [packages/webview/src/preview/plantuml.ts](../../packages/webview/src/preview/plantuml.ts) | [SPEC-CHECK-001](#spec-check-001)、[SPEC-CHECK-005](#spec-check-005) |
+| [packages/webview/src/preview/plantuml.ts](../../packages/webview/src/preview/plantuml.ts) | [SPEC-CHECK-001](#spec-check-001)、[SPEC-CHECK-005](#spec-check-005)、[SPEC-CHECK-006](#spec-check-006) |
 | [packages/webview/src/sequence/SequenceBar.tsx](../../packages/webview/src/sequence/SequenceBar.tsx) | [SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-014](#spec-seq-014) |
 | [packages/webview/src/sequence/SequenceDiagram.tsx](../../packages/webview/src/sequence/SequenceDiagram.tsx) | [SPEC-ACT-008](#spec-act-008)、[SPEC-COMP-008](#spec-comp-008)、[SPEC-SEQ-002](#spec-seq-002)、[SPEC-SEQ-003](#spec-seq-003)、[SPEC-SEQ-004](#spec-seq-004)、[SPEC-SEQ-005](#spec-seq-005)、[SPEC-SEQ-008](#spec-seq-008)、[SPEC-SEQ-010](#spec-seq-010)、[SPEC-SEQ-011](#spec-seq-011)、[SPEC-SEQ-013](#spec-seq-013)、[SPEC-SEQ-020](#spec-seq-020)、[SPEC-STATE-006](#spec-state-006) |
 | [packages/webview/src/sequence/lifelines.tsx](../../packages/webview/src/sequence/lifelines.tsx) | [SPEC-SEQ-014](#spec-seq-014) |

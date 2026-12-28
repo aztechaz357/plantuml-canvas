@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@plantuml/core@1.2026.10': ddb4c2b4fee8d8ba7ec4fdde2c26a03caf2a9f065af14790ceb78183c4b7b036
+
 importers:
 
   .:
@@ -263,7 +266,7 @@ importers:
         version: link:../core
       '@plantuml/core':
         specifier: 1.2026.10
-        version: 1.2026.10
+        version: 1.2026.10(patch_hash=ddb4c2b4fee8d8ba7ec4fdde2c26a03caf2a9f065af14790ceb78183c4b7b036)
       '@xyflow/react':
         specifier: 13.1.0
         version: 13.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2681,7 +2684,7 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@plantuml/core@1.2026.10': {}
+  '@plantuml/core@1.2026.10(patch_hash=ddb4c2b4fee8d8ba7ec4fdde2c26a03caf2a9f065af14790ceb78183c4b7b036)': {}
 
   '@playwright/test@1.66.1':
     dependencies:

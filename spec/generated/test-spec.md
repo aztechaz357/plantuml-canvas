@@ -11,7 +11,7 @@
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
 | `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 358 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 84 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 85 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -133,6 +133,7 @@
 | <a id="st-check-04"></a>ST-CHECK-04 | 動かした位置と !include が反映されないことを知らせる | [SPEC-CHECK-003](traceability-matrix.md#spec-check-003) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
 | <a id="st-check-05"></a>ST-CHECK-05 | 開いている間のキーは、後ろの図に効かない | [SPEC-CHECK-004](traceability-matrix.md#spec-check-004) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
 | <a id="st-check-06"></a>ST-CHECK-06 | テーマと絵文字も、同梱した部品で描く | [SPEC-CHECK-005](traceability-matrix.md#spec-check-005) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
+| <a id="st-check-07"></a>ST-CHECK-07 | 要求インタフェースの受け口を、丸でなく、書いた側を向いた弧で描く | [SPEC-CHECK-006](traceability-matrix.md#spec-check-006) | [preview.spec.ts](../../packages/webview/tests/preview.spec.ts) |
 | <a id="st-comp-01"></a>ST-COMP-01 | コンポーネント図を表示し、本文に合わせて変え、ほかの図にも戻る | [SPEC-COMP-001](traceability-matrix.md#spec-comp-001)<br>[SPEC-COMP-002](traceability-matrix.md#spec-comp-002)<br>[SPEC-COMP-003](traceability-matrix.md#spec-comp-003)<br>[SPEC-COMP-004](traceability-matrix.md#spec-comp-004)<br>[SPEC-COMP-007](traceability-matrix.md#spec-comp-007)<br>[SPEC-COMP-008](traceability-matrix.md#spec-comp-008) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-02"></a>ST-COMP-02 | どの種類でも、部品の文が箱からはみ出さない | [SPEC-COMP-002](traceability-matrix.md#spec-comp-002)<br>[SPEC-COMP-005](traceability-matrix.md#spec-comp-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-03"></a>ST-COMP-03 | 部品と囲みを足し、名前を変え、消せる | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009)<br>[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |

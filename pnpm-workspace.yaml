@@ -4,3 +4,5 @@ packages:
 allowBuilds:
   "@vscode/vsce-sign": false
   esbuild: false
+patchedDependencies:
+  "@plantuml/core@1.2026.10": patches/@plantuml__core@1.2026.10.patch

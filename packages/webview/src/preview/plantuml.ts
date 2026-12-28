@@ -30,10 +30,10 @@ let loading: ReturnType<typeof load> | null = null;
 
 export type Drawn = { readonly svg: string; readonly version: string };
 
-// @trace SPEC-CHECK-001 SPEC-CHECK-005
+// @trace SPEC-CHECK-001 SPEC-CHECK-005 SPEC-CHECK-006
 /**
  * 本物の PlantUML で描く。本文に誤りがあれば、PlantUML が誤りを示す図になる。
- * 部品は大きいので、はじめて使うときに読み込む。
+ * 部品は大きいので、はじめて使うときに読み込む。受け口の弧は `patches/` のパッチで描く。
  */
 export async function drawWithPlantUml(source: string): Promise<Drawn> {
   // 読み込みに失敗したら、次はやり直す

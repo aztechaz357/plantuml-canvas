@@ -122,3 +122,38 @@ test('ST-CHECK-06 テーマと絵文字も、同梱した部品で描く', async
   expect(await src()).not.toBe(before);
   expect(await drawn(page)).not.toContain('Cannot');
 });
+
+// @verifies SPEC-CHECK-006
+test('ST-CHECK-07 要求インタフェースの受け口を、丸でなく、書いた側を向いた弧で描く', async ({
+  page,
+}) => {
+  /** 上の A から下の B への線にある、丸の数と、弧のふくらむ向き */
+  const marks = async (arrow: string) => {
+    await code(page).fill(`@startuml\n[A] ${arrow} [B]\n@enduml\n`);
+    await openPreview(page);
+    await expect(picture(page)).toBeVisible(FIRST);
+    const found = await picture(page).evaluate((img: HTMLImageElement) => {
+      const svg = decodeURIComponent(img.src.slice(img.src.indexOf(',') + 1));
+      const root = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const arcs = [...root.querySelectorAll('path')].flatMap((path) => {
+        const d = path.getAttribute('d') ?? '';
+        if (!/^M[^A-Z]+A[^A-Z]+$/.test(d)) return [];
+        const arc = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        arc.setAttribute('d', d);
+        const length = arc.getTotalLength();
+        const [start, middle] = [arc.getPointAtLength(0), arc.getPointAtLength(length / 2)];
+        return middle.y < start.y ? '上' : '下';
+      });
+      return { circles: root.querySelectorAll('circle').length, arcs };
+    });
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).toHaveCount(0);
+    return found;
+  };
+  expect(await marks('-(0-')).toEqual({ circles: 1, arcs: ['上'] });
+  expect(await marks('-0)-')).toEqual({ circles: 1, arcs: ['下'] });
+  expect(await marks('--(')).toEqual({ circles: 0, arcs: ['上'] });
+  expect(await marks('--(0')).toEqual({ circles: 1, arcs: ['上'] });
+  // 提供インタフェースは、丸のまま
+  expect(await marks('--0')).toEqual({ circles: 1, arcs: [] });
+});
