@@ -240,8 +240,8 @@ test.describe('CRLF の .plantuml', () => {
     await vscode.waitForDiagram();
     await rename(vscode, '乙', '注文');
     await node(vscode, '注文').click({ position: { x: 20, y: 10 } });
-    await vscode.diagram.getByRole('button', { name: 'Add member' }).click();
-    const field = vscode.diagram.getByRole('textbox', { name: 'New member' });
+    await vscode.diagram.getByRole('button', { name: 'Add method' }).click();
+    const field = vscode.diagram.getByRole('textbox', { name: 'New method' });
     await field.fill('+合計()');
     await field.press('Enter');
     await expect(node(vscode, '注文')).toContainText('+合計()');

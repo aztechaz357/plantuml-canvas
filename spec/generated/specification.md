@@ -54,7 +54,7 @@
 |---|---|---|---|---|---|
 | <a id="spec-edit-001"></a>**[SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)** | 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-002"></a>**[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)** | 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す。属性とメソッドは別のボタンから足し、メソッドにかっこがなければ補う | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-edit-004"></a>**[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-005"></a>**[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して package だけを消せる。消すボタンは、中身が残ることを示す | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 1 | ✅ 実装済 |
