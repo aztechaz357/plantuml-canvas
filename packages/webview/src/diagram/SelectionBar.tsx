@@ -100,13 +100,18 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
           <button type="button" onClick={() => edit({ kind: 'node', id: first.id })}>
             {say(text('Rename', '名前を変える'))}
           </button>
-          <button type="button" onClick={() => edit({ kind: 'newMember', id: first.id })}>
+          <button type="button" onClick={() => edit({ kind: 'newField', id: first.id })}>
             {say(
               first.kind === 'enum'
                 ? text('Add value', '値を足す')
-                : text('Add member', 'メンバーを足す'),
+                : text('Add attribute', '属性を足す'),
             )}
           </button>
+          {first.kind !== 'enum' && (
+            <button type="button" onClick={() => edit({ kind: 'newMethod', id: first.id })}>
+              {say(text('Add method', 'メソッドを足す'))}
+            </button>
+          )}
           <select
             aria-label={say(text('Class kind', 'クラスの種類'))}
             value={first.kind}

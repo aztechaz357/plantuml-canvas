@@ -4,6 +4,7 @@ import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';
 import { LabelField } from './LabelField.tsx';
+import { methodText } from './method-text.ts';
 import { captionOf, compartmentsOf, memberView } from './node-size.ts';
 
 export type ClassFlowNode = Node<{ node: GraphNode; isSelected: boolean }, 'class'>;
@@ -116,17 +117,30 @@ export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNod
           ))}
         </ul>
       ))}
-      {editing === 'newMember' && (
+      {editing === 'newField' && (
         <div className="new-member">
           <LabelField
             label={say(
               node.kind === 'enum'
                 ? text('New value', '新しい値')
-                : text('New member', '新しいメンバー'),
+                : text('New attribute', '新しい属性'),
             )}
             initial=""
             placeholder={node.kind === 'enum' ? 'VALUE' : '+name : String'}
             onCommit={(written) => run({ kind: 'addMember', nodeId: node.id, text: written })}
+            onClose={() => edit(null)}
+          />
+        </div>
+      )}
+      {editing === 'newMethod' && (
+        <div className="new-member">
+          <LabelField
+            label={say(text('New method', '新しいメソッド'))}
+            initial=""
+            placeholder="+name() : void"
+            onCommit={(written) =>
+              run({ kind: 'addMember', nodeId: node.id, text: methodText(written) })
+            }
             onClose={() => edit(null)}
           />
         </div>

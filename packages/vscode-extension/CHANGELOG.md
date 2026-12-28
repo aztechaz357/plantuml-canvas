@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.28.0
+
+- **Add member** on a class is now two buttons, **Add attribute** and **Add method**. If you leave out the parentheses of a method, `()` is added for you
+
 ## 0.27.1
 
 - The delete buttons now say what happens to the contents. For a package in a class diagram, **Remove frame** is now **Delete package only**, as the classes inside are kept. For a container with elements inside in a component diagram, and a state with states inside in a state diagram, the button is now **Delete with contents**

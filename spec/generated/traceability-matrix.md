@@ -13,7 +13,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 137 | 137 |
 | 実装済みの仕様 → 実装（制約を除く） | 128 | 128 |
-| テスト → 仕様 | 184 | 184 |
+| テスト → 仕様 | 186 | 186 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -57,7 +57,7 @@
 |---|---|---|---|---|
 | [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-001"></a>**[SPEC-EDIT-001](specification.md#spec-edit-001)** 図の上の欄からクラスとインターフェースを足すと、そのまま名前を付けられる | [planAddNode](../../packages/core/src/serializer/node-edits.ts)<br>[Toolbar](../../packages/webview/src/diagram/Toolbar.tsx)<br>[createEditorStore](../../packages/webview/src/store/editor-store.ts) | [ST-EDIT-01](test-spec.md#st-edit-01)<br>[UT-EDITNODE](test-spec.md#ut-editnode)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-002"></a>**[SPEC-EDIT-002](specification.md#spec-edit-002)** 名前を変えると、宣言・関係線・座標など、本文に書いたすべての場所が変わる。別名（as）があれば、表示名だけを変える | [planRenameNode](../../packages/core/src/serializer/node-edits.ts)<br>[ClassNode](../../packages/webview/src/diagram/ClassNode.tsx) | [ST-EDIT-01](test-spec.md#st-edit-01)<br>[UT-EDITNODE](test-spec.md#ut-editnode)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
-| [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-003"></a>**[SPEC-EDIT-003](specification.md#spec-edit-003)** メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [planAddMember](../../packages/core/src/serializer/node-edits.ts)<br>[planEditMember](../../packages/core/src/serializer/node-edits.ts)<br>[planRemoveMember](../../packages/core/src/serializer/node-edits.ts)<br>[MemberRow](../../packages/webview/src/diagram/ClassNode.tsx)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-01](test-spec.md#st-edit-01)<br>[UT-EDITMEMBER](test-spec.md#ut-editmember) | ✅ |
+| [REQ-EDIT-01](requirements-spec.md#edit) | <a id="spec-edit-003"></a>**[SPEC-EDIT-003](specification.md#spec-edit-003)** メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す。属性とメソッドは別のボタンから足し、メソッドにかっこがなければ補う | [planAddMember](../../packages/core/src/serializer/node-edits.ts)<br>[planEditMember](../../packages/core/src/serializer/node-edits.ts)<br>[planRemoveMember](../../packages/core/src/serializer/node-edits.ts)<br>[MemberRow](../../packages/webview/src/diagram/ClassNode.tsx)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[methodText](../../packages/webview/src/diagram/method-text.ts) | [ST-EDIT-01](test-spec.md#st-edit-01)<br>[ST-EDIT-14](test-spec.md#st-edit-14)<br>[UT-EDITMEMBER](test-spec.md#ut-editmember)<br>[UT-METHODTEXT](test-spec.md#ut-methodtext) | ✅ |
 | [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-004"></a>**[SPEC-EDIT-004](specification.md#spec-edit-004)** クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [planConnect](../../packages/core/src/serializer/edge-edits.ts)<br>[Canvas](../../packages/webview/src/diagram/Diagram.tsx)<br>[Toolbar](../../packages/webview/src/diagram/Toolbar.tsx) | [ST-EDIT-02](test-spec.md#st-edit-02)<br>[UT-EDITRELATION](test-spec.md#ut-editrelation)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-EDIT-02](requirements-spec.md#edit) | <a id="spec-edit-005"></a>**[SPEC-EDIT-005](specification.md#spec-edit-005)** 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [planSetRelation](../../packages/core/src/serializer/edge-edits.ts)<br>[planRelabelEdge](../../packages/core/src/serializer/edge-edits.ts)<br>[RelationEdge](../../packages/webview/src/diagram/RelationEdge.tsx)<br>[EdgeActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-02](test-spec.md#st-edit-02)<br>[UT-EDITRELATION](test-spec.md#ut-editrelation) | ✅ |
 | [REQ-EDIT-03](requirements-spec.md#edit) | <a id="spec-edit-006"></a>**[SPEC-EDIT-006](specification.md#spec-edit-006)** 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して package だけを消せる。消すボタンは、中身が残ることを示す | [refuseIfParted](../../packages/core/src/serializer/package-edits.ts)<br>[planAddPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planPlaceInPackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRenamePackage](../../packages/core/src/serializer/package-edits.ts)<br>[planRemovePackage](../../packages/core/src/serializer/package-edits.ts)<br>[NodeActions](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[PackageActions](../../packages/webview/src/diagram/SelectionBar.tsx) | [ST-EDIT-03](test-spec.md#st-edit-03)<br>[UT-EDITPACKAGE](test-spec.md#ut-editpackage)<br>[UT-PARTED](test-spec.md#ut-parted)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
@@ -270,21 +270,21 @@
 
 <!-- matrix -->
 
-| 仕様 | [targets.ts](../../packages/core/src/parser/targets.ts) | [edge-edits.ts](../../packages/core/src/serializer/edge-edits.ts) | [node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [package-edits.ts](../../packages/core/src/serializer/package-edits.ts) | [parent-edits.ts](../../packages/core/src/serializer/parent-edits.ts) | [remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [App.tsx](../../packages/webview/src/App.tsx) | [ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | UT | ST | SA |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-EDIT-001](#spec-edit-001) |  |  | ● |  |  |  |  |  |  |  |  | ● | ● | 2 | 1 |  |
-| [SPEC-EDIT-002](#spec-edit-002) |  |  | ● |  |  |  |  | ● |  |  |  |  |  | 2 | 1 |  |
-| [SPEC-EDIT-003](#spec-edit-003) |  |  | ● |  |  |  |  | ● |  |  | ● |  |  | 1 | 1 |  |
-| [SPEC-EDIT-004](#spec-edit-004) |  | ● |  |  |  |  |  |  | ● |  |  | ● |  | 2 | 1 |  |
-| [SPEC-EDIT-005](#spec-edit-005) |  | ● |  |  |  |  |  |  |  | ● | ● |  |  | 1 | 1 |  |
-| [SPEC-EDIT-006](#spec-edit-006) |  |  |  | ● |  |  |  |  |  |  | ● |  |  | 3 | 1 |  |
-| [SPEC-EDIT-007](#spec-edit-007) |  |  |  |  |  | ● |  |  |  |  |  |  |  | 2 | 1 |  |
-| [SPEC-EDIT-008](#spec-edit-008) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 1 |  |
-| [SPEC-EDIT-009](#spec-edit-009) | ● |  | ● |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-EDIT-013](#spec-edit-013) | ● |  |  |  |  | ● |  |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-EDIT-010](#spec-edit-010) |  | ● |  |  |  |  |  |  |  |  | ● | ● |  | 1 | 1 |  |
-| [SPEC-EDIT-011](#spec-edit-011) |  |  | ● |  |  |  |  | ● |  |  | ● | ● |  | 1 | 1 |  |
-| [SPEC-EDIT-012](#spec-edit-012) |  | ● |  |  | ● |  |  |  |  |  | ● |  |  | 1 | 1 |  |
+| 仕様 | [targets.ts](../../packages/core/src/parser/targets.ts) | [edge-edits.ts](../../packages/core/src/serializer/edge-edits.ts) | [node-edits.ts](../../packages/core/src/serializer/node-edits.ts) | [package-edits.ts](../../packages/core/src/serializer/package-edits.ts) | [parent-edits.ts](../../packages/core/src/serializer/parent-edits.ts) | [remove-edits.ts](../../packages/core/src/serializer/remove-edits.ts) | [App.tsx](../../packages/webview/src/App.tsx) | [ClassNode.tsx](../../packages/webview/src/diagram/ClassNode.tsx) | [Diagram.tsx](../../packages/webview/src/diagram/Diagram.tsx) | [RelationEdge.tsx](../../packages/webview/src/diagram/RelationEdge.tsx) | [SelectionBar.tsx](../../packages/webview/src/diagram/SelectionBar.tsx) | [Toolbar.tsx](../../packages/webview/src/diagram/Toolbar.tsx) | [method-text.ts](../../packages/webview/src/diagram/method-text.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-EDIT-001](#spec-edit-001) |  |  | ● |  |  |  |  |  |  |  |  | ● |  | ● | 2 | 1 |  |
+| [SPEC-EDIT-002](#spec-edit-002) |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  | 2 | 1 |  |
+| [SPEC-EDIT-003](#spec-edit-003) |  |  | ● |  |  |  |  | ● |  |  | ● |  | ● |  | 2 | 2 |  |
+| [SPEC-EDIT-004](#spec-edit-004) |  | ● |  |  |  |  |  |  | ● |  |  | ● |  |  | 2 | 1 |  |
+| [SPEC-EDIT-005](#spec-edit-005) |  | ● |  |  |  |  |  |  |  | ● | ● |  |  |  | 1 | 1 |  |
+| [SPEC-EDIT-006](#spec-edit-006) |  |  |  | ● |  |  |  |  |  |  | ● |  |  |  | 3 | 1 |  |
+| [SPEC-EDIT-007](#spec-edit-007) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 2 | 1 |  |
+| [SPEC-EDIT-008](#spec-edit-008) |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  |
+| [SPEC-EDIT-009](#spec-edit-009) | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-EDIT-013](#spec-edit-013) | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-EDIT-010](#spec-edit-010) |  | ● |  |  |  |  |  |  |  |  | ● | ● |  |  | 1 | 1 |  |
+| [SPEC-EDIT-011](#spec-edit-011) |  |  | ● |  |  |  |  | ● |  |  | ● | ● |  |  | 1 | 1 |  |
+| [SPEC-EDIT-012](#spec-edit-012) |  | ● |  |  | ● |  |  |  |  |  | ● |  |  |  | 1 | 1 |  |
 
 ### SEQ — シーケンス図
 
@@ -527,6 +527,7 @@
 | [packages/webview/src/diagram/detour.ts](../../packages/webview/src/diagram/detour.ts) | [SPEC-MOVE-005](#spec-move-005) |
 | [packages/webview/src/diagram/edge-path.ts](../../packages/webview/src/diagram/edge-path.ts) | [SPEC-MOVE-004](#spec-move-004)、[SPEC-MOVE-005](#spec-move-005)、[SPEC-VIEW-005](#spec-view-005) |
 | [packages/webview/src/diagram/flow-items.ts](../../packages/webview/src/diagram/flow-items.ts) | [SPEC-MOVE-003](#spec-move-003) |
+| [packages/webview/src/diagram/method-text.ts](../../packages/webview/src/diagram/method-text.ts) | [SPEC-EDIT-003](#spec-edit-003) |
 | [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-018](#spec-view-018) |
 | [packages/webview/src/language.ts](../../packages/webview/src/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [packages/webview/src/main.tsx](../../packages/webview/src/main.tsx) | [SPEC-VIEW-015](#spec-view-015) |

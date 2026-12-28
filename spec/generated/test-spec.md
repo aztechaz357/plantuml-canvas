@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 356 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 83 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 358 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 84 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -70,6 +70,7 @@
 | <a id="ut-link"></a>UT-LINK | **図の側のやり取り**<br>・届いた本文を伝え、同じ本文なら何もしない<br>・書き換えを、書き換える前の本文と一緒に送り、返事を待たずに写しを変える<br>・自分の書き換えの通知では、本文が変わったと伝えない<br>・続けて書き換えている間に届く古い本文は使わず、最後の返事に合わせる<br>・まとめている間は送らず、終わったら 1 回で送る<br>・断られたら、今の本文に戻してから知らせる | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-SYNC-003](traceability-matrix.md#spec-sync-003)<br>[SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [link.test.ts](../../packages/webview/src/store/link.test.ts) |
 | <a id="ut-manifest"></a>UT-MANIFEST | **対応する拡張子**<br>・… を図で開ける | [SPEC-VSC-001](traceability-matrix.md#spec-vsc-001) | [manifest.test.ts](../../packages/vscode-extension/src/manifest.test.ts) |
 | <a id="ut-matrix"></a>UT-MATRIX | **仕様とファイルの表**<br>・仕様とファイルの交わる所に数を書く<br>・ほかのグループのファイルを、列に出さない<br>・同じ名前のファイルは、場所まで書く | [SPEC-ARCH-004](traceability-matrix.md#spec-arch-004) | [trace.test.ts](../../spec/tests/trace.test.ts) |
+| <a id="ut-methodtext"></a>UT-METHODTEXT | **メソッドとして足す文**<br>・かっこがなければ、名前の後ろに補う: …<br>・そのまま残す: … | [SPEC-EDIT-003](traceability-matrix.md#spec-edit-003) | [method-text.test.ts](../../packages/webview/src/diagram/method-text.test.ts) |
 | <a id="ut-mock"></a>UT-MOCK | **文書の側の代わり**<br>・ready に本文を返し、書き換えたら本文と返事を送る<br>・書き換える前の本文が違えば断る<br>・元に戻し、やり直す | [SPEC-SYNC-002](traceability-matrix.md#spec-sync-002)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [mock-host.test.ts](../../packages/webview/src/mock/mock-host.test.ts) |
 | <a id="ut-move"></a>UT-MOVE | **位置の書き換え**<br>・ファイルの末尾に足し、次からは書き換える<br>・表示だけのノードも動かせる<br>・@enduml がなければ、文は座標より前に足す | [SPEC-MOVE-002](traceability-matrix.md#spec-move-002) | [plan-edit.test.ts](../../packages/core/src/serializer/plan-edit.test.ts) |
 | <a id="ut-node"></a>UT-NODE | **クラスの読み取り**<br>・class と interface を、メンバーと一緒に読む<br>・値を変えて繰り返す確認<br>・線や Foo : +x にだけ現れるクラスも読む<br>・extends と implements を、線として読む<br>・宣言のない親の種類は、はじめに書いた所で決まる<br>・interface からの implements は、継承として読む<br>・種類を見分け、class・interface・abstract class・enum のほかは表示だけにする | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-004](traceability-matrix.md#spec-view-004) | [parse.test.ts](../../packages/core/src/parser/parse.test.ts) |
@@ -145,6 +146,7 @@
 | <a id="st-edit-06"></a>ST-EDIT-06 | 6 種類の線を選んで引き、ほかの種類に変える | [SPEC-EDIT-010](traceability-matrix.md#spec-edit-010)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-07"></a>ST-EDIT-07 | enum と抽象クラスを足し、値を変え、種類を変えて、元に戻す | [SPEC-EDIT-011](traceability-matrix.md#spec-edit-011)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-08"></a>ST-EDIT-08 | 宣言に書いた線の種類を変え、消し、元に戻す | [SPEC-EDIT-012](traceability-matrix.md#spec-edit-012)<br>[SPEC-SAFE-004](traceability-matrix.md#spec-safe-004)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-edit-14"></a>ST-EDIT-14 | 属性とメソッドを、別のボタンから足す | [SPEC-EDIT-003](traceability-matrix.md#spec-edit-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-hist-01"></a>ST-HIST-01 | クラスや package を足して名前を付けた操作を、1 回で元に戻す | [SPEC-HIST-003](traceability-matrix.md#spec-hist-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-lang-01"></a>ST-LANG-01 | 5 種類の図の文言が、読み上げと吹き出しも含めて英語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001)<br>[SPEC-LANG-002](traceability-matrix.md#spec-lang-002) | [language.spec.ts](../../packages/webview/tests/language.spec.ts) |
 | <a id="st-lang-02"></a>ST-LANG-02 | 日本語でも英語でもない表示言語では、英語になる | [SPEC-LANG-001](traceability-matrix.md#spec-lang-001) | [language.spec.ts](../../packages/webview/tests/language.spec.ts) |

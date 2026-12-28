@@ -79,9 +79,12 @@ export type Selection =
   | ActivityItem
   | null;
 
-/** 文字を書き換えている所。`newMember` は、その `id` のクラスに足すメンバー */
+/** 文字を書き換えている所。`newField` と `newMethod` は、その `id` のクラスに足す属性（enum では値）とメソッド */
 export type Editing =
-  | { readonly kind: 'node' | 'edge' | 'package' | 'newMember'; readonly id: string }
+  | {
+      readonly kind: 'node' | 'edge' | 'package' | 'newField' | 'newMethod';
+      readonly id: string;
+    }
   | { readonly kind: 'member'; readonly id: string; readonly memberId: string }
   | SequencePart
   | StatePart

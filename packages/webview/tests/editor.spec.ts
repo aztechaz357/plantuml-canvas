@@ -173,8 +173,8 @@ test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、
   await page.keyboard.press('Enter');
   await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳"'));
 
-  await actions(page).getByRole('button', { name: 'メンバーを足す' }).click();
-  await page.getByRole('textbox', { name: '新しいメンバー' }).fill('+find()');
+  await actions(page).getByRole('button', { name: 'メソッドを足す' }).click();
+  await page.getByRole('textbox', { name: '新しいメソッド' }).fill('+find()');
   await page.keyboard.press('Enter');
   await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '  +find()', '}'));
 
@@ -186,6 +186,29 @@ test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、
   await node(page, '顧客 台帳').getByText('+find(id)').hover();
   await page.getByRole('button', { name: '+find(id) を消す' }).click();
   await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '}'));
+});
+
+// @verifies SPEC-EDIT-003
+test('ST-EDIT-14 属性とメソッドを、別のボタンから足す', async ({ page }) => {
+  await open(page, uml('class A', 'enum Color'), 'A');
+  await node(page, 'A').click({ position: { x: 20, y: 10 } });
+  await actions(page).getByRole('button', { name: '属性を足す' }).click();
+  await page.getByRole('textbox', { name: '新しい属性' }).fill('-id : int');
+  await page.keyboard.press('Enter');
+  await actions(page).getByRole('button', { name: 'メソッドを足す' }).click();
+  const field = page.getByRole('textbox', { name: '新しいメソッド' });
+  await expect(field).toHaveAttribute('placeholder', '+name() : void');
+  // かっこを書かなくても、メソッドになる
+  await field.fill('+logout : void');
+  await page.keyboard.press('Enter');
+  await expect(code(page)).toHaveValue(
+    uml('class A {', '  -id : int', '  +logout() : void', '}', 'enum Color'),
+  );
+  await expect(node(page, 'A').locator('ul')).toHaveText(['-id : int×', '+logout() : void×']);
+
+  await node(page, 'Color').click({ position: { x: 20, y: 10 } });
+  await expect(actions(page).getByRole('button', { name: '値を足す' })).toBeVisible();
+  await expect(actions(page).getByRole('button', { name: 'メソッドを足す' })).toHaveCount(0);
 });
 
 // @verifies SPEC-EDIT-011 SPEC-HIST-001
