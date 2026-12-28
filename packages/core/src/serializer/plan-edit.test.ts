@@ -392,9 +392,9 @@ describe('UT-TWINEDIT 同じ名前のクラスがあるときの書き換え', (
 
   it('枠を外すと 1 つになるときと、package の名前で指しているときは断る', () => {
     const twins = uml(...inP('class B'), 'class B');
-    expect(refusal(twins, { kind: 'removePackage', packageId: 'P' })).toContain('同じ名前の B');
+    expect(refusal(twins, { kind: 'unwrapPackage', packageId: 'P' })).toContain('同じ名前の B');
     const named = uml(...inP('class B'), 'class A extends P.B');
-    expect(refusal(named, { kind: 'removePackage', packageId: 'P' })).toContain('P.B');
+    expect(refusal(named, { kind: 'unwrapPackage', packageId: 'P' })).toContain('P.B');
     expect(refusal(named, { kind: 'renamePackage', packageId: 'P', name: 'X' })).toContain('P.B');
   });
 
@@ -545,9 +545,23 @@ describe('UT-EDITPACKAGE package の書き換え', () => {
     expect(edit(source, { kind: 'renamePackage', packageId: 'Q', name: '新' })).toBe(
       source.replace('表示', '新'),
     );
-    expect(edit(source, { kind: 'removePackage', packageId: 'P' })).toBe(
+    expect(edit(source, { kind: 'unwrapPackage', packageId: 'P' })).toBe(
       uml('class A {', '  +x', '}', 'package "表示" as Q {', '}'),
     );
+  });
+
+  it('中のクラスと、つながる線と、位置も一緒に消す', () => {
+    const pos = (name: string) => `' @canvas-pos ${name} 1 2\n`;
+    const source =
+      uml('package P {', '  class A', '  class B', '  A --> B', '}', 'class C', 'A --> C') +
+      pos('A') +
+      pos('C');
+    const op = { kind: 'removePackage', packageId: 'P' } as const;
+    expect(edit(source, op)).toBe(uml('class C') + pos('C'));
+    expect(edit(uml('package P {', '}', 'class C'), op)).toBe(uml('class C'));
+    expect(refusal(uml('package P {', 'class A', '}', 'hide A*'), op)).toContain('5 行目が A を');
+    const nested = uml('package P {', 'package Q {', 'class A', '}', '}', 'class C');
+    expect(refusal(nested, op)).toContain('package');
   });
 });
 

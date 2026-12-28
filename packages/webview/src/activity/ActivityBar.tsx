@@ -1,13 +1,14 @@
 import {
   type ActivityFlow,
   activityText,
+  bodiesOf,
   type NewStep,
   stepsOf,
   type Text,
   text,
 } from '@plantuml-canvas/core';
 import { Panel } from '@xyflow/react';
-import { Bar, REMOVE, RemoveButton } from '../diagram/SelectionBar.tsx';
+import { Bar, RemoveButton, RemoveContainerButtons } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
 import { PreviewButton } from '../preview/Preview.tsx';
@@ -137,16 +138,20 @@ function StepActions({ id }: { id: string }) {
           {say(text('Delete this branch', 'この枝を消す'))}
         </button>
       )}
-      <RemoveButton
-        label={
-          hasBranches
-            ? text(
-                `Delete whole ${STEP_NAMES[step.kind].en.toLowerCase()}`,
-                `${STEP_NAMES[step.kind].ja}ごと消す`,
-              )
-            : REMOVE
-        }
-      />
+      {hasBranches ? (
+        <RemoveButton
+          label={text(
+            `Delete whole ${STEP_NAMES[step.kind].en.toLowerCase()}`,
+            `${STEP_NAMES[step.kind].ja}ごと消す`,
+          )}
+        />
+      ) : (
+        <RemoveContainerButtons
+          hasContents={bodiesOf(step).some((b) => b.steps.length > 0)}
+          // 繰り返しは、条件をなくすと意味が変わる
+          canUnwrap={step.kind === 'group'}
+        />
+      )}
     </Bar>
   );
 }

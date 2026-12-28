@@ -88,11 +88,41 @@ describe('UT-STORE 図の画面の状態', () => {
     expect(state().selection).toBeNull();
   });
 
-  it('package を選んで消すと、枠だけを外す', () => {
-    const { host, state } = open(uml('package P {', '  class A', '}'));
-    state().select({ kind: 'package', id: 'P' });
-    state().removeSelection();
-    expect(host.getText()).toBe(uml('class A'));
+  it('囲みは、中身ごとでも、囲みだけでも消せる', () => {
+    const cases = [
+      [['package P {', '  class A', '}', 'class B'], { kind: 'package', id: 'P' }],
+      [['node P {', '  [A]', '}', '[B]'], { kind: 'element', id: 'P' }],
+      [['state P {', '  state A', '}', 'state B'], { kind: 'state', id: 'P' }],
+      [['partition P {', '  :A;', '}', ':B;'], { kind: 'step', id: '0' }],
+    ] as const;
+    for (const [lines, selection] of cases) {
+      const [, inside, , after] = lines;
+      const whole = open(uml(...lines));
+      whole.state().select(selection);
+      whole.state().removeSelection();
+      expect(whole.host.getText()).toBe(uml(after));
+      const only = open(uml(...lines));
+      only.state().select(selection);
+      only.state().unwrapSelection();
+      expect(only.host.getText()).toBe(uml(inside.trim(), after));
+      expect(only.state().selection).toBeNull();
+    }
+  });
+
+  it('囲みだけを消しても、動かした部品は見た目の所に残る', () => {
+    for (const [lines, kind] of [
+      [['node P {', '  [A]', '}', '[B]'], 'element'],
+      [['state P {', '  state A', '}', 'state B'], 'state'],
+    ] as const) {
+      const { state } = open(`${uml(...lines)}' @canvas-pos P 100 80\n' @canvas-pos A 60 70\n`);
+      const boxOf = (id: string) =>
+        (state().component?.layout.elements ?? state().state?.layout.states)?.get(id);
+      const before = boxOf('A');
+      state().select({ kind, id: 'P' });
+      state().unwrapSelection();
+      expect(boxOf('A')?.x).toBeCloseTo(before?.x ?? 0, -1);
+      expect(boxOf('A')?.y).toBeCloseTo(before?.y ?? 0, -1);
+    }
   });
 
   it('断られた操作は、本文を変えずに理由を出す', () => {

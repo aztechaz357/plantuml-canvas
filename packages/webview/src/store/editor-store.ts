@@ -140,7 +140,10 @@ export interface EditorState {
   readonly renameNode: (nodeId: string, name: string) => boolean;
   readonly renamePackage: (packageId: string, name: string) => boolean;
   readonly connect: (from: string, to: string) => void;
+  /** 囲みなら、中身も消す */
   readonly removeSelection: () => void;
+  /** 選んだ囲みだけを消し、中身を 1 つ外側へ出す */
+  readonly unwrapSelection: () => void;
   readonly runSequence: (operation: SequenceOperation) => boolean;
   readonly addParticipant: () => void;
   readonly renameParticipant: (id: string, name: string) => boolean;
@@ -741,6 +744,34 @@ export function createEditorStore({
                 '線は、処理の並びから決まるので消せません',
               ),
             });
+        }
+      },
+      // @trace SPEC-EDIT-006 SPEC-COMP-017 SPEC-STATE-016 SPEC-ACT-015
+      unwrapSelection() {
+        const { selection, component, state } = get();
+        /** 中のものの位置を保つための、囲みとその外側の、左上の差 */
+        const between = (inner?: Point, outer: Point = { x: 0, y: 0 }): Point =>
+          inner ? { x: inner.x - outer.x, y: inner.y - outer.y } : { x: 0, y: 0 };
+        if (selection?.kind === 'package') run({ kind: 'unwrapPackage', packageId: selection.id });
+        else if (selection?.kind === 'element' && component) {
+          const { id } = selection;
+          const { elements } = component.layout;
+          const parent = component.elements.find((e) => e.id === id)?.parent ?? '';
+          const by = between(elements.get(id), elements.get(parent));
+          commitComponent({ kind: 'unwrapElement', id, by });
+        } else if (selection?.kind === 'state' && state) {
+          const { id } = selection;
+          const { origins } = state.layout;
+          const child = state.states.find((s) => s.parent === id)?.id ?? '';
+          commitState({
+            kind: 'unwrapState',
+            id,
+            by: between(origins.get(child), origins.get(id)),
+          });
+        } else if (selection?.kind === 'step') {
+          const step = Number.parseInt(selection.id, 10);
+          // 番号がずれて、中の処理を選んだままに見えないようにする
+          if (commitActivity({ kind: 'unwrapStep', step }) !== null) set({ selection: null });
         }
       },
       runSequence,

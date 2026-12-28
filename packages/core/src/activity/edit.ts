@@ -1,5 +1,6 @@
 import { readDiagram } from '../read-diagram.ts';
 import { textLines } from '../sequence/text.ts';
+import { refuseIfAttached, unwrapLines } from '../serializer/container-edits.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
 import { applyEdits, indentAt, insertAt, type TextEdit } from '../serializer/text-edit.ts';
@@ -33,7 +34,9 @@ export type ActivityOperation =
   | { readonly kind: 'addBranch'; readonly step: number; readonly text: string }
   | { readonly kind: 'removeBranch'; readonly step: number; readonly branch: number }
   /** 中の処理と、付いたメモと、上の線の文も消す */
-  | { readonly kind: 'removeStep'; readonly step: number };
+  | { readonly kind: 'removeStep'; readonly step: number }
+  /** partition などの囲みだけを消し、中の処理を残す */
+  | { readonly kind: 'unwrapStep'; readonly step: number };
 
 export type ActivityPlan =
   | {
@@ -478,6 +481,36 @@ function planRemoveStep(p: Planner, op: Operation<'removeStep'>): Draft[] {
   return p.removals(new Set(lines), expected);
 }
 
+// @trace SPEC-ACT-015
+function planUnwrap(p: Planner, op: Operation<'unwrapStep'>): Draft[] {
+  const { step, index } = p.located(op.step);
+  if (step.kind !== 'group')
+    return refuse(
+      text(
+        'Only a container such as a partition can be deleted without its contents',
+        '中身を残して消せるのは、partition などの囲みだけです',
+      ),
+    );
+  if (step.body.steps.length === 0) return planRemoveStep(p, { kind: 'removeStep', step: op.step });
+  p.lastLineOf(step);
+  const [note] = step.notes;
+  if (note) refuseIfAttached({ note: note.line });
+  const expected = modelOf(p.ir) as ActivityIR;
+  const outside = stepsOf(expected.body)[op.step]?.body as Deep<ActivityBody>;
+  const { steps } = outside;
+  const group = steps[index] as Deep<Extract<ActivityStep, { kind: 'group' }>>;
+  const [first] = group.body.steps;
+  // 囲みに入る線は、中のはじめの処理に入る線になる
+  if (first && step.arrow) first.arrow ??= group.arrow;
+  // 囲みの終わりから出る線は、次の処理に入る線か、外側の終わりから出る線になる
+  const next = steps[index + 1];
+  if (group.body.tail && next) next.arrow ??= group.body.tail;
+  else outside.tail ??= group.body.tail;
+  steps.splice(index, 1, ...group.body.steps);
+  const edits = unwrapLines(p.source, p.lineAt(step.line), p.lineAt(step.endLine));
+  return [{ edits, expected }];
+}
+
 function build(p: Planner, op: ActivityOperation): Draft[] {
   switch (op.kind) {
     case 'addStep':
@@ -490,6 +523,8 @@ function build(p: Planner, op: ActivityOperation): Draft[] {
       return planRemoveBranch(p, op);
     case 'removeStep':
       return planRemoveStep(p, op);
+    case 'unwrapStep':
+      return planUnwrap(p, op);
   }
 }
 

@@ -28,6 +28,7 @@ const add = (elementKind: ComponentKind, name: string, parent: string | null = n
   ({ kind: 'addElement', elementKind, name, parent }) as const;
 const rename = (id: string, name: string) => ({ kind: 'renameElement', id, name }) as const;
 const remove = (id: string) => ({ kind: 'removeElement', id }) as const;
+const unwrap = (id: string) => ({ kind: 'unwrapElement', id, by: { x: 10, y: 20 } }) as const;
 const connect = (from: string, to: string) => ({ kind: 'addLink', from, to }) as const;
 const label = (linkId: string, text: string) => ({ kind: 'setLinkText', linkId, text }) as const;
 const turn = (linkId: string, linkKind: LinkKind) =>
@@ -284,6 +285,62 @@ describe('UT-COMPREMOVE 部品と線を消す', () => {
   });
 });
 
+// @verifies SPEC-COMP-017
+describe('UT-COMPUNWRAP 囲みだけを消す', () => {
+  test.each<Case>([
+    [
+      '中の部品と線を残し、字下げを直す',
+      [
+        'package "層" as P {',
+        '  [A]',
+        '  node N {',
+        '    [B]',
+        '  }',
+        '  A --> B',
+        '}',
+        'A --> [C]',
+      ],
+      unwrap('P'),
+      ['[A]', 'node N {', '  [B]', '}', 'A --> B', 'A --> [C]'],
+    ],
+    [
+      '入れ子なら、1 つ外側の囲みに入る',
+      ['node N {', '  folder F {', '    [A]', '  }', '}'],
+      unwrap('F'),
+      ['node N {', '  [A]', '}'],
+    ],
+    [
+      '何度かに分けて書いた囲みも、宣言ごと消す',
+      ['node N', 'node N {', '  [A]', '}', '[B]', 'node N {', '  [C]', '}'],
+      unwrap('N'),
+      ['[A]', '[B]', '[C]'],
+    ],
+    ['名前のない囲み', ['node {', '  [A]', '}'], unwrap('\n1'), ['[A]']],
+    ['中が空なら、ただ消す', ['node N {', '}', '[A]'], unwrap('N'), ['[A]']],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each<Refused>([
+    ['囲みにつながる線', ['node N {', '[A]', '}', '[B] --> N'], unwrap('N'), '5 行目の線'],
+    ['囲みに付くメモ', ['node N {', '[A]', '}', 'note left of N : x'], unwrap('N'), '5 行目のメモ'],
+    ['ポート', ['node N {', '[A]', 'portin p', '}'], unwrap('N'), 'ポート'],
+    ['閉じていない囲み', ['[B]', 'node N {', '[A]'], unwrap('N'), '3 行目の囲み'],
+  ])('断る: %s', (_, lines, op, reason) => {
+    expect(refusal(lines, op)).toContain(reason);
+  });
+
+  it('中の部品の位置を、外側から数え直す', () => {
+    const pos = (...lines: string[]) => lines.map((l) => `' @canvas-pos ${l}\n`).join('');
+    const inner = ['node M {', '[B]', '}'];
+    const source = uml(['node N {', '[A]', ...inner, '}', '[C]']);
+    const plan = planComponentEdit(source + pos('N 1 2', 'A 3 4', 'B 5 6', 'C 7 8'), unwrap('N'));
+    expect(plan.ok && plan.source).toBe(
+      uml(['[A]', ...inner, '[C]']) + pos('A 13 24', 'B 5 6', 'C 7 8'),
+    );
+  });
+});
+
 // @verifies SPEC-COMP-014
 describe('UT-COMPPOS 部品の位置', () => {
   const pos = (...lines: string[]) => lines.map((l) => `' @canvas-pos ${l}\n`).join('');
@@ -333,11 +390,18 @@ describe('UT-COMPANYEDIT でたらめな操作', () => {
     const linesOf = (text: string) => text.split('\n');
     const counts = new Map<string, { ok: number; unexpected: number }>();
     const wrong: string[] = [];
-    const seed = fc.tuple(fc.nat(10), fc.nat(), fc.nat(), fc.nat());
+    const seed = fc.tuple(fc.nat(11), fc.nat(), fc.nat(), fc.nat());
     const text = fc.constantFrom("' コメント", '  ', 'skinparam x 1');
+    // 閉じた囲みは、1 行ずつの乱数ではめったにできない
+    const closed = fc.constantFrom(
+      'package "囲み G" as G {\n  [G1]\n  G1 --> A\n}',
+      'node H {\n  folder I {\n    [H1] --> H2\n  }\n}',
+    );
     await fc.assert(
       fc.property(
-        fc.array(fc.oneof({ weight: 10, arbitrary: componentLine }, text), { maxLength: 10 }),
+        fc.array(fc.oneof({ weight: 10, arbitrary: componentLine }, text, closed), {
+          maxLength: 10,
+        }),
         fc.array(seed, { minLength: 1, maxLength: 4 }),
         (lines, seeds) => {
           let source = uml(['[A]', ...lines]);
@@ -359,6 +423,7 @@ describe('UT-COMPANYEDIT でたらめな操作', () => {
               addLink: () => isInside(before, after),
               moveElement: () => isInside(before.slice(0, before.indexOf('@enduml')), after),
               removeElement: () => after.filter((l) => !before.includes(l)).every(isDeclaration),
+              unwrapElement: () => after.length < before.length,
               removeLink: () => after.filter((l) => !before.includes(l)).every(isDeclaration),
               setLinkText: () => before.filter((l, i) => l !== after[i]).length <= 1,
               setLinkKind: () => before.filter((l, i) => l !== after[i]).length <= 1,
@@ -374,7 +439,7 @@ describe('UT-COMPANYEDIT でたらめな操作', () => {
       { numRuns: 1200 },
     );
     expect(wrong[0]).toBeUndefined();
-    expect(counts.size).toBe(9);
+    expect(counts.size).toBe(10);
     for (const [kind, { ok, unexpected }] of counts) {
       expect(ok, kind).toBeGreaterThan(40);
       expect(unexpected / (ok + unexpected), kind).toBeLessThan(0.05);

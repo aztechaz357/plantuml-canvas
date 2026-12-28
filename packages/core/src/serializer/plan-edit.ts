@@ -17,12 +17,12 @@ import type { GraphOperation } from './operation.ts';
 import {
   planAddPackage,
   planPlaceInPackage,
-  planRemovePackage,
   planRenamePackage,
+  planUnwrapPackage,
 } from './package-edits.ts';
 import { planMoves, planResetPositions } from './position-edits.ts';
 import { planRemove } from './remove-edits.ts';
-import type { TextEdit } from './text-edit.ts';
+import { composeEdits, type TextEdit } from './text-edit.ts';
 
 export type EditPlan =
   | {
@@ -46,7 +46,10 @@ const BECOMES_SEQUENCE = text(
   'この操作をすると、PlantUML がシーケンス図とみなしてしまいます。先に、残るクラスの class の宣言をコードに足してください',
 );
 
-function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
+function editsFor(
+  ctx: Context,
+  op: Exclude<GraphOperation, { kind: 'removePackage' }>,
+): TextEdit[] {
   switch (op.kind) {
     case 'addNode':
       return planAddNode(ctx, op);
@@ -70,8 +73,8 @@ function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
       return planAddPackage(ctx, op);
     case 'renamePackage':
       return planRenamePackage(ctx, op);
-    case 'removePackage':
-      return planRemovePackage(ctx, op);
+    case 'unwrapPackage':
+      return planUnwrapPackage(ctx, op);
     case 'placeInPackage':
       return planPlaceInPackage(ctx, op);
     case 'moveNodes':
@@ -84,6 +87,18 @@ function editsFor(ctx: Context, op: GraphOperation): TextEdit[] {
   }
 }
 
+// @trace SPEC-EDIT-006
+/** 中のクラスを消してから、空になった枠を消す。どちらも、ほかが変わらないことを確かめる。 */
+function planRemovePackage(source: string, { packages, nodes }: GraphIR, id: string): EditPlan {
+  const inner = packages.find((p) => p.parent === id && p.locked !== null);
+  if (inner?.locked) return { ok: false, reason: inner.locked };
+  const nodeIds = nodes.filter((n) => n.packageId === id).map((n) => n.id);
+  const emptied = planEdit(source, { kind: 'remove', nodeIds, edgeIds: [] });
+  if (!emptied.ok) return emptied;
+  const plan = planEdit(emptied.source, { kind: 'unwrapPackage', packageId: id });
+  return plan.ok ? { ...plan, edits: composeEdits(source, emptied.edits, plan.edits) } : plan;
+}
+
 // @trace SPEC-SAFE-002 SPEC-SAFE-005
 /**
  * 操作を、本文の書き換えにする。`source` は今の本文。
@@ -93,6 +108,7 @@ export function planEdit(source: string, op: GraphOperation): EditPlan {
   const before = parse(source);
   const [problem] = before.problems;
   if (problem) return { ok: false, reason: onLine(problem.line, problem.message) };
+  if (op.kind === 'removePackage') return planRemovePackage(source, before, op.packageId);
   const ctx = new Context(source, before);
   try {
     const edits = editsFor(ctx, op);

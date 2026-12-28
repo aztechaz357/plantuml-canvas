@@ -404,9 +404,7 @@ test('ST-MOVE-02 package を動かすと、中のクラスも一緒に動く', a
 });
 
 // @verifies SPEC-EDIT-006
-test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、package だけを消す', async ({
-  page,
-}) => {
+test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、囲みだけを消す', async ({ page }) => {
   await open(page, uml('class A', 'class B', 'A --> B'), 'B');
   await node(page, 'A').click({ position: { x: 20, y: 10 } });
   await node(page, 'B').click({ position: { x: 20, y: 10 }, modifiers: ['Shift'] });
@@ -425,10 +423,43 @@ test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、pac
   await expect(code(page)).toHaveValue(uml('class B', 'package 枠 {', '  class A', '}', 'A --> B'));
 
   await frame(page, '枠').click({ position: { x: 20, y: 10 } });
-  const remove = actions(page).getByRole('button', { name: 'package だけ消す' });
-  await expect(remove).toHaveAttribute('title', '中のクラスは残ります');
+  const remove = actions(page).getByRole('button', { name: '囲みだけ消す' });
+  await expect(remove).toHaveAttribute('title', '中のものは残ります');
   await remove.click();
   await expect(code(page)).toHaveValue(uml('class B', 'class A', 'A --> B'));
+});
+
+// @verifies SPEC-EDIT-006 SPEC-COMP-017 SPEC-STATE-016 SPEC-ACT-015
+test('ST-EDIT-15 どの図の囲みも、囲みだけでも、中身ごとでも消せる', async ({ page }) => {
+  const at = { position: { x: 12, y: 8 } };
+  const cases = [
+    [['package P {', '  class A', '}', 'class B'], () => frame(page, 'P').click(at)],
+    [['package P {', '  [A]', '}', '[B]'], () => part(page, 'P').click(at)],
+    [['state P {', '  state A', '}', 'state B'], () => stateBox(page, 'P').click(at)],
+    [
+      ['partition P {', '  :A;', '}', ':B;'],
+      () => page.getByRole('button', { name: '囲み P' }).click(at),
+    ],
+  ] as const;
+  for (const [lines, choose] of cases) {
+    const [, inside, , after] = lines;
+    await code(page).fill(uml(...lines));
+    await choose();
+    await actions(page).getByRole('button', { name: '囲みだけ消す' }).click();
+    await expect(code(page)).toHaveValue(uml(inside.trim(), after));
+    await page.keyboard.press('Control+z');
+    await expect(code(page)).toHaveValue(uml(...lines));
+    await choose();
+    await expect(actions(page).getByRole('button', { name: '中身ごと消す' })).toBeVisible();
+    await page.keyboard.press('Delete');
+    await expect(code(page)).toHaveValue(uml(after));
+  }
+
+  // 囲みにつながる線があると、断る
+  await code(page).fill(uml('node P {', '  [A]', '}', '[B] --> P'));
+  await part(page, 'P').click(at);
+  await actions(page).getByRole('button', { name: '囲みだけ消す' }).click();
+  await expect(page.getByRole('status')).toContainText('5 行目の線');
 });
 
 // @verifies SPEC-VIEW-007

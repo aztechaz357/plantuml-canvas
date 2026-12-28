@@ -140,6 +140,7 @@ export function operationFor(
     { kind: 'relabelEdge', edgeId: edge?.id ?? '', label: m % 3 ? text : '' },
     { kind: 'addPackage', name: added, nodeIds: m % 2 ? [nodeId] : [] },
     { kind: 'renamePackage', packageId: target?.id ?? '', name: added },
+    { kind: 'unwrapPackage', packageId: target?.id ?? '' },
     { kind: 'removePackage', packageId: target?.id ?? '' },
     { kind: 'placeInPackage', nodeIds: [nodeId], packageId: m % 2 ? (target?.id ?? null) : null },
     { kind: 'moveNodes', moves: [{ nodeId, to: { x: n - 50, y: m / 3 } }] },
@@ -149,4 +150,4 @@ export function operationFor(
   ];
   return pick(operations, kind) as GraphOperation;
 }
-export const seed = fc.tuple(fc.nat(16), fc.nat(100), fc.nat(100), member, fresh, relation);
+export const seed = fc.tuple(fc.nat(17), fc.nat(100), fc.nat(100), member, fresh, relation);

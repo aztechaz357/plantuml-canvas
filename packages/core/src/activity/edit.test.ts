@@ -27,6 +27,7 @@ const add = (at: string | null, stepKind: NewStep = 'action', text = '新') =>
   ({ kind: 'addStep', at, stepKind, text }) as const;
 const write = (id: string, text: string) => ({ kind: 'setText', id, text }) as const;
 const remove = (step: number) => ({ kind: 'removeStep', step }) as const;
+const unwrap = (step: number) => ({ kind: 'unwrapStep', step }) as const;
 const branch = (step: number, text = '新') => ({ kind: 'addBranch', step, text }) as const;
 const cut = (step: number, n: number) => ({ kind: 'removeBranch', step, branch: n }) as const;
 
@@ -303,6 +304,47 @@ describe('UT-ACTREMOVE 処理と分岐を消す', () => {
   });
 });
 
+// @verifies SPEC-ACT-015
+describe('UT-ACTUNWRAP 囲みだけを消す', () => {
+  test.each<Case>([
+    [
+      '中の処理を残し、字下げを直す',
+      [
+        'start',
+        '-> 文;',
+        'partition "囲み" {',
+        '  :A;',
+        '  if (a) then',
+        '    :B;',
+        '  endif',
+        '}',
+        'stop',
+      ],
+      unwrap(1),
+      ['start', '-> 文;', ':A;', 'if (a) then', '  :B;', 'endif', 'stop'],
+    ],
+    [
+      '囲みの終わりから出る線は、次の処理に入る線になる',
+      ['partition P {', '  :A;', '  -> 文;', '}', ':B;'],
+      unwrap(0),
+      [':A;', '-> 文;', ':B;'],
+    ],
+    ['group と end group', ['group G', ':A;', 'end group', ':B;'], unwrap(0), [':A;', ':B;']],
+    ['中が空なら、ただ消す', [':A;', 'partition P {', '}'], unwrap(1), [':A;']],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each<Refused>([
+    ['分岐', ['if (a) then', ':A;', 'endif'], unwrap(0), 'partition などの囲みだけ'],
+    ['閉じていない囲み', [':A;', 'partition P {', ':B;'], unwrap(1), '3 行目から始まる'],
+  ])('断る: %s', (_, lines, op, reason) => {
+    expect(refusal(lines, op)).toContain(reason);
+  });
+});
+
+const trimmed = (lines: readonly string[]) => lines.map((l) => l.trim());
+
 /** `part` の行が、順番どおりに `whole` の中にあるか */
 function isInside(part: readonly string[], whole: readonly string[]) {
   let at = 0;
@@ -316,7 +358,7 @@ describe('UT-ACTANYEDIT でたらめな操作', () => {
   it('続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない', async () => {
     const counts = new Map<string, { ok: number; unexpected: number }>();
     const wrong: string[] = [];
-    const seed = fc.tuple(fc.nat(6), fc.nat(), fc.nat(), fc.nat());
+    const seed = fc.tuple(fc.nat(7), fc.nat(), fc.nat(), fc.nat());
     await fc.assert(
       fc.property(
         fc.boolean().chain((hasLanes) => activityLines({ hasLanes, hasBreaks: true })),
@@ -341,7 +383,9 @@ describe('UT-ACTANYEDIT でたらめな操作', () => {
                 ? Math.abs(after.length - before.length) <= 2
                 : op.kind.startsWith('add')
                   ? isInside(before, after)
-                  : isInside(after, before);
+                  : op.kind === 'unwrapStep'
+                    ? isInside(trimmed(after), trimmed(before))
+                    : isInside(after, before);
             if (!isRight) wrong.push(`${JSON.stringify(op)}\n${source}\n→\n${plan.source}`);
             source = plan.source;
           }
@@ -350,7 +394,7 @@ describe('UT-ACTANYEDIT でたらめな操作', () => {
       { numRuns: 800 },
     );
     expect(wrong[0]).toBeUndefined();
-    expect(counts.size).toBe(5);
+    expect(counts.size).toBe(6);
     for (const [kind, { ok, unexpected }] of counts) {
       expect(ok, kind).toBeGreaterThan(40);
       expect(unexpected / (ok + unexpected), kind).toBeLessThan(0.05);

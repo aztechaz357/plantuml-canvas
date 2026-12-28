@@ -45,7 +45,18 @@ export function stateOperationFor(
   const name = pick(['新しい', '長い 名前', 'note', 'remove', 'A', 'Z.Z', 'x', 'B2'], c);
   const transitionId = pick(transitions, a)?.id;
   const ends = [...states.map((s) => s.id), null];
-  switch ((kind ?? 0) % 9) {
+  // 囲みだけを消せるのは、閉じていて、線の付いていないもの
+  const groups = states.filter(
+    (s) =>
+      states.some((c) => c.parent === s.id) &&
+      s.place.blocks.every((k) => k.to !== null) &&
+      !transitions.some((t) => t.from === s.id || t.to === s.id),
+  );
+  switch ((kind ?? 0) % 10) {
+    case 9:
+      if (groups.length > 0)
+        return { kind: 'unwrapState', id: pick(groups, a).id, by: { x: 10, y: 20 } };
+      break;
     case 0:
       return { kind: 'addState', name, parent: pick([null, id], b) };
     case 1:
