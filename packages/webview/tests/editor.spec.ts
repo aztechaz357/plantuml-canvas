@@ -1346,6 +1346,44 @@ test('ST-COMP-04 線をつなぎ、文と種類を変え、消せる', async ({ 
   await expect(code(page)).toHaveValue(uml(...lines, '決済 --> N'));
 });
 
+// @verifies SPEC-COMP-016
+test('ST-COMP-06 線を選んで向きを逆にしても、操作の欄が、線の印に重ならない', async ({ page }) => {
+  await code(page).fill(
+    uml(
+      ...['package 左 {', '[Main]', '[Sub1]', '[Sub2]', 'Main -[hidden]down- Sub1', '}'],
+      ...['package 上 {', '[App]', '}', 'package 中 {', '[MW]', '}', 'package 下 {', '[HAL]', '}'],
+      ...['package 底 {', '[HW]', '}', 'package 右 {', '[Lib]', '}'],
+      ...['App -0)- Main', 'Main -(0- MW', 'Main -(0- HAL', 'App -(0- MW', 'MW -(0- HAL'],
+      ...['HAL -(0- HW', 'HAL -(0- HW', 'App -(0- Lib', 'MW -(0- Lib', 'Lib -0)- HAL'],
+      ...['Sub1 --( Sub2', 'Sub2 --(0 HW : 読む'],
+    ),
+  );
+  const links = page.locator('.react-flow__edge').filter({ has: page.locator('.component-link') });
+  await expect(links).toHaveCount(12);
+  const covered = () =>
+    actions(page).evaluate((bar) => {
+      const b = bar.getBoundingClientRect();
+      return [
+        ...document.querySelectorAll('.component-link.selected .head, .transition-label.selected'),
+      ].filter((mark) => {
+        const m = mark.getBoundingClientRect();
+        return m.right > b.left && m.left < b.right && m.bottom > b.top && m.top < b.bottom;
+      }).length;
+    });
+  const found: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    const name = await links.nth(i).getAttribute('aria-label');
+    await links.nth(i).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.component-link.selected .head').first()).toBeVisible();
+    if (await covered()) found.push(`${name}`);
+    await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
+    await expect(actions(page)).toBeVisible();
+    if (await covered()) found.push(`${name}（逆）`);
+  }
+  expect(found).toEqual([]);
+});
+
 // @verifies SPEC-COMP-014 SPEC-HIST-001
 test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直しても同じ所に出る', async ({
   page,

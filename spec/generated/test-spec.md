@@ -10,8 +10,8 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 358 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 85 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 364 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 86 |
 | `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
@@ -33,6 +33,7 @@
 | <a id="ut-anyedit"></a>UT-ANYEDIT | **でたらめな操作**<br>・続けて操作しても、ほかの所が変わる書き換えを作らない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002) | [random-edits.test.ts](../../packages/core/src/serializer/random-edits.test.ts) |
 | <a id="ut-anytext"></a>UT-ANYTEXT | **でたらめな本文**<br>・どんな文字列でも、解析が止まらない | [SPEC-VIEW-008](traceability-matrix.md#spec-view-008) | [random-text.test.ts](../../packages/core/src/parser/random-text.test.ts) |
 | <a id="ut-autoopen"></a>UT-AUTOOPEN | **図を自動で開くファイル**<br>・… では開く<br>・… では開かない | [SPEC-VSC-006](traceability-matrix.md#spec-vsc-006)<br>[SPEC-VSC-007](traceability-matrix.md#spec-vsc-007) | [auto-open.test.ts](../../packages/vscode-extension/src/auto-open.test.ts) |
+| <a id="ut-barplace"></a>UT-BARPLACE | **操作の欄を置く所**<br>・重ならなければ動かさない<br>・はみ出すなら、中へ戻す<br>・重なるなら、近いほうへ避ける<br>・避けた先がはみ出すなら、反対へ避ける<br>・避けた先に別の印があれば、それも避ける<br>・避ける所がなければ、中には収める | [SPEC-COMP-016](traceability-matrix.md#spec-comp-016)<br>[SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [bar-place.test.ts](../../packages/webview/src/diagram/bar-place.test.ts) |
 | <a id="ut-checknote"></a>UT-CHECKNOTE | **PlantUML の図に付ける説明**<br>・ふつうの本文には、何も付けない<br>・動かした位置があれば、反映されないことを知らせる<br>・… があれば、読まないことを知らせる | [SPEC-CHECK-003](traceability-matrix.md#spec-check-003) | [notes.test.ts](../../packages/webview/src/preview/notes.test.ts) |
 | <a id="ut-classuml"></a>UT-CLASSUML | **UML 2.5.1 の表記**<br>・種類の語を、UML の語にする。抽象クラスには付けない<br>・属性と操作を分ける。区切りの線があれば、書いた順のままにする<br>・{static} などを、文字のまま出さない | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018) | [node-size.test.ts](../../packages/webview/src/diagram/node-size.test.ts) |
 | <a id="ut-compadd"></a>UT-COMPADD | **部品を足す**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
@@ -139,6 +140,7 @@
 | <a id="st-comp-03"></a>ST-COMP-03 | 部品と囲みを足し、名前を変え、消せる | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009)<br>[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-04"></a>ST-COMP-04 | 線をつなぎ、文と種類を変え、消せる | [SPEC-COMP-011](traceability-matrix.md#spec-comp-011)<br>[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-comp-05"></a>ST-COMP-05 | 部品をドラッグした位置が本文に残り、開き直しても同じ所に出る | [SPEC-COMP-014](traceability-matrix.md#spec-comp-014)<br>[SPEC-HIST-001](traceability-matrix.md#spec-hist-001) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-comp-06"></a>ST-COMP-06 | 線を選んで向きを逆にしても、操作の欄が、線の印に重ならない | [SPEC-COMP-016](traceability-matrix.md#spec-comp-016) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-01"></a>ST-EDIT-01 | クラスを足して名前を付け、メンバーを足し、変え、消す | [SPEC-EDIT-001](traceability-matrix.md#spec-edit-001)<br>[SPEC-EDIT-002](traceability-matrix.md#spec-edit-002)<br>[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-02"></a>ST-EDIT-02 | ドラッグでつなぎ、種類とラベルを変え、消す | [SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)<br>[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)<br>[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-edit-03"></a>ST-EDIT-03 | 選んだクラスを package で囲み、出し入れし、package だけを消す | [SPEC-EDIT-006](traceability-matrix.md#spec-edit-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
