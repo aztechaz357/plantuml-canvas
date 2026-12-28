@@ -1,6 +1,12 @@
 import { isNamedKind, type StateNode, type Transition, text } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
-import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
+import {
+  Bar,
+  REMOVE,
+  REMOVE_WITH_CONTENTS,
+  RemoveButton,
+  toTarget,
+} from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
 import { PreviewButton } from '../preview/Preview.tsx';
@@ -86,7 +92,7 @@ function StateActions({ state }: { state: StateNode }) {
           {say(text('Connect from start', '開始からつなぐ'))}
         </button>
       )}
-      <RemoveButton />
+      <RemoveButton label={states.some((s) => s.parent === id) ? REMOVE_WITH_CONTENTS : REMOVE} />
     </Bar>
   );
 }
