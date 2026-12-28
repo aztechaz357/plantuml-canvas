@@ -13,7 +13,7 @@
 |---|---|---|
 | 実装済みの仕様 → テスト | 137 | 137 |
 | 実装済みの仕様 → 実装（制約を除く） | 128 | 128 |
-| テスト → 仕様 | 183 | 183 |
+| テスト → 仕様 | 184 | 184 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -24,9 +24,9 @@
 |---|---|---|---|---|
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-001"></a>**[SPEC-VIEW-001](specification.md#spec-view-001)** クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [parse](../../packages/core/src/parser/parse.ts)<br>[ClassNode](../../packages/webview/src/diagram/ClassNode.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[UT-NODE](test-spec.md#ut-node) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-002"></a>**[SPEC-VIEW-002](specification.md#spec-view-002)** 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [readArrow](../../packages/core/src/parser/arrow.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[RelationEdge](../../packages/webview/src/diagram/RelationEdge.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[UT-RELATION](test-spec.md#ut-relation) | ✅ |
-| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-003"></a>**[SPEC-VIEW-003](specification.md#spec-view-003)** package を、中のクラスを囲む枠で表示する | [packageBoxes](../../packages/core/src/layout/layout.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[PackageNode](../../packages/webview/src/diagram/PackageNode.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[UT-LAYOUT](test-spec.md#ut-layout)<br>[UT-PACKAGE](test-spec.md#ut-package) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-003"></a>**[SPEC-VIEW-003](specification.md#spec-view-003)** package を、中のクラスを囲む、左上のタブに名前を書いた枠で表示する | [packageBoxes](../../packages/core/src/layout/layout.ts)<br>[parse](../../packages/core/src/parser/parse.ts)<br>[PackageNode](../../packages/webview/src/diagram/PackageNode.tsx) | [ST-VIEW-01](test-spec.md#st-view-01)<br>[ST-VIEW-11](test-spec.md#st-view-11)<br>[UT-LAYOUT](test-spec.md#ut-layout)<br>[UT-PACKAGE](test-spec.md#ut-package) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-004"></a>**[SPEC-VIEW-004](specification.md#spec-view-004)** entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [lockOf](../../packages/core/src/parser/parse.ts) | [ST-VIEW-05](test-spec.md#st-view-05)<br>[UT-NODE](test-spec.md#ut-node)<br>[UT-PACKAGE](test-spec.md#ut-package) | ✅ |
-| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**[SPEC-VIEW-005](specification.md#spec-view-005)** 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [keepInside](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[tipOf](../../packages/webview/src/diagram/edge-path.ts)<br>[nodeSize](../../packages/webview/src/diagram/node-size.ts) | [ST-MOVE-04](test-spec.md#st-move-04)<br>[ST-VIEW-02](test-spec.md#st-view-02)<br>[ST-VIEW-07](test-spec.md#st-view-07)<br>[ST-VIEW-08](test-spec.md#st-view-08)<br>[ST-VIEW-09](test-spec.md#st-view-09)<br>[ST-VIEW-12](test-spec.md#st-view-12)<br>[UT-DETOUR](test-spec.md#ut-detour)<br>[UT-NODESIZE](test-spec.md#ut-nodesize) | ✅ |
+| [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-005"></a>**[SPEC-VIEW-005](specification.md#spec-view-005)** 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [keepInside](../../packages/webview/src/diagram/SelectionBar.tsx)<br>[tipOf](../../packages/webview/src/diagram/edge-path.ts)<br>[nodeSize](../../packages/webview/src/diagram/node-size.ts) | [ST-MOVE-04](test-spec.md#st-move-04)<br>[ST-VIEW-02](test-spec.md#st-view-02)<br>[ST-VIEW-07](test-spec.md#st-view-07)<br>[ST-VIEW-08](test-spec.md#st-view-08)<br>[ST-VIEW-09](test-spec.md#st-view-09)<br>[ST-VIEW-11](test-spec.md#st-view-11)<br>[ST-VIEW-12](test-spec.md#st-view-12)<br>[UT-DETOUR](test-spec.md#ut-detour)<br>[UT-NODESIZE](test-spec.md#ut-nodesize) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-006"></a>**[SPEC-VIEW-006](specification.md#spec-view-006)** skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [knownRawBlock](../../packages/core/src/parser/raw-blocks.ts) | [UT-RAW](test-spec.md#ut-raw) | ✅ |
 | [REQ-VIEW-01](requirements-spec.md#view) | <a id="spec-view-018"></a>**[SPEC-VIEW-018](specification.md#spec-view-018)** UML 2.5.1 の表記に合わせ、抽象クラスの名前を斜体にし、enum を «enumeration» とし、属性と操作の区画を線で分け、静的なメンバーの名前に下線を引く。{static} などの指定は、文字のまま出さない | [ClassNode](../../packages/webview/src/diagram/ClassNode.tsx)<br>[captionOf](../../packages/webview/src/diagram/node-size.ts)<br>[memberView](../../packages/webview/src/diagram/node-size.ts) | [ST-VIEW-12](test-spec.md#st-view-12)<br>[UT-CLASSUML](test-spec.md#ut-classuml) | ✅ |
 | [REQ-VIEW-02](requirements-spec.md#view) | <a id="spec-view-007"></a>**[SPEC-VIEW-007](specification.md#spec-view-007)** 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [parse](../../packages/core/src/parser/parse.ts)<br>[Editor](../../packages/webview/src/App.tsx)<br>[createEditorStore](../../packages/webview/src/store/editor-store.ts) | [ST-VIEW-03](test-spec.md#st-view-03)<br>[ST-VSCODE-02](test-spec.md#st-vscode-02)<br>[UT-DRAFT](test-spec.md#ut-draft)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
@@ -237,9 +237,9 @@
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | [SPEC-VIEW-001](#spec-view-001) |  |  | ● |  |  |  |  |  | ● |  |  |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-VIEW-002](#spec-view-002) |  | ● | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  | 1 | 1 |  |
-| [SPEC-VIEW-003](#spec-view-003) | ● |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 2 | 1 |  |
+| [SPEC-VIEW-003](#spec-view-003) | ● |  | ● |  |  |  |  |  |  | ● |  |  |  |  |  |  |  | 2 | 2 |  |
 | [SPEC-VIEW-004](#spec-view-004) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 | 1 |  |
-| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● | ● |  |  | 2 | 6 |  |
+| [SPEC-VIEW-005](#spec-view-005) |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● | ● |  |  | 2 | 7 |  |
 | [SPEC-VIEW-006](#spec-view-006) |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |  |
 | [SPEC-VIEW-018](#spec-view-018) |  |  |  |  |  |  |  |  | ● |  |  |  |  |  | ● |  |  | 1 | 1 |  |
 | [SPEC-VIEW-007](#spec-view-007) |  |  | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  | ● | 2 | 2 |  |

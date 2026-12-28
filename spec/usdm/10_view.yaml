@@ -12,7 +12,7 @@ requirements:
       - id: SPEC-VIEW-002
         text: 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する
       - id: SPEC-VIEW-003
-        text: package を、中のクラスを囲む枠で表示する
+        text: package を、中のクラスを囲む、左上のタブに名前を書いた枠で表示する
       - id: SPEC-VIEW-004
         text: entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す
       - id: SPEC-VIEW-005

@@ -65,6 +65,39 @@ test('ST-VIEW-01 クラス・メンバー・線・package を表示する', asyn
   expect(outer && inner && outer.x < inner.x && outer.y < inner.y).toBe(true);
 });
 
+// @verifies SPEC-VIEW-003 SPEC-VIEW-005
+test('ST-VIEW-11 package の名前を、枠の左上のタブに収める', async ({ page }) => {
+  const long = 'とても長い名前の'.repeat(8);
+  await open(
+    page,
+    uml('package P {', 'class A', '}', `package "${long}" as L {`, 'class B', '}'),
+    'B',
+  );
+  const widths = async (id: string) => {
+    const [outer, tab, body] = await Promise.all(
+      ['.package-box', '.package-box > header', '.package-body'].map((s) =>
+        frame(page, id).locator(s).boundingBox(),
+      ),
+    );
+    if (!outer || !tab || !body) throw new Error(`${id} の枠が見えない`);
+    // タブは左上にあり、枠の本体のすぐ上に付く
+    expect(tab.x).toBeCloseTo(outer.x, 0);
+    expect(tab.y).toBeCloseTo(outer.y, 0);
+    expect(tab.y + tab.height).toBeCloseTo(body.y, 0);
+    expect(tab.x + tab.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
+    return { outer: outer.width, tab: tab.width };
+  };
+  const short = await widths('P');
+  expect(short.tab).toBeLessThan(short.outer / 2);
+  const full = await widths('L');
+  expect(full.tab).toBeCloseTo(full.outer, 0);
+
+  // 名前を書き換える欄も、枠に収まる
+  await frame(page, 'P').locator('header').dblclick();
+  await expect(page.getByRole('textbox', { name: 'package の名前' })).toBeVisible();
+  await widths('P');
+});
+
 // @verifies SPEC-VIEW-005
 test('ST-VIEW-02 文字が、箱からはみ出さない', async ({ page }) => {
   const overflows = await page.locator('.member span, .class-box strong').evaluateAll(

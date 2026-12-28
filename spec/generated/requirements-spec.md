@@ -40,7 +40,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 理由 |  | 文字のままでは、クラスどうしのつながりをつかみにくいため |  |
 | 仕様 | [SPEC-VIEW-001](specification.md#spec-view-001) | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する |  |
 | 仕様 | [SPEC-VIEW-002](specification.md#spec-view-002) | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する |  |
-| 仕様 | [SPEC-VIEW-003](specification.md#spec-view-003) | package を、中のクラスを囲む枠で表示する |  |
+| 仕様 | [SPEC-VIEW-003](specification.md#spec-view-003) | package を、中のクラスを囲む、左上のタブに名前を書いた枠で表示する |  |
 | 仕様 | [SPEC-VIEW-004](specification.md#spec-view-004) | entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す |  |
 | 仕様 | [SPEC-VIEW-005](specification.md#spec-view-005) | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない |  |
 | 仕様 | [SPEC-VIEW-006](specification.md#spec-view-006) | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない |  |
