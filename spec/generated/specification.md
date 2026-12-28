@@ -23,7 +23,7 @@
 | <a id="spec-view-002"></a>**[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-003"></a>**[SPEC-VIEW-003](traceability-matrix.md#spec-view-003)** | package を、中のクラスを囲む、左上のタブに名前を書いた枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-view-004"></a>**[SPEC-VIEW-004](traceability-matrix.md#spec-view-004)** | entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| <a id="spec-view-005"></a>**[SPEC-VIEW-005](traceability-matrix.md#spec-view-005)** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 7 | ✅ 実装済 |
+| <a id="spec-view-005"></a>**[SPEC-VIEW-005](traceability-matrix.md#spec-view-005)** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 3、ST 7 | ✅ 実装済 |
 | <a id="spec-view-006"></a>**[SPEC-VIEW-006](traceability-matrix.md#spec-view-006)** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-view-018"></a>**[SPEC-VIEW-018](traceability-matrix.md#spec-view-018)** | UML 2.5.1 の表記に合わせ、抽象クラスの名前を斜体にし、enum を «enumeration» とし、属性と操作の区画を線で分け、静的なメンバーの名前に下線を引く。{static} などの指定は、文字のまま出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-007"></a>**[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
@@ -149,6 +149,7 @@
 | <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す。中に部品のある囲みの消すボタンは、中身も消えることを示す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-comp-014"></a>**[SPEC-COMP-014](traceability-matrix.md#spec-comp-014)** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-016"></a>**[SPEC-COMP-016](traceability-matrix.md#spec-comp-016)** | 線を選んだときの操作の欄は、その線の端と途中の印と、文を隠さない所に置く。置ける所がなければ、画面の中に収めることを優先する | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## MOVE — 配置と位置
 

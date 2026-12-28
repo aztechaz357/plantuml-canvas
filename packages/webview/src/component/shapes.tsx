@@ -145,6 +145,10 @@ const HEADS: Record<Exclude<LinkHead, 'none'>, HeadShape> = {
   socket: { trim: 5, path: socket(12, 17), style: 'line' },
   circleSocket: { trim: 15, path: `${circle(-5, 5)}${socket(-5, 10)}`, style: 'hollow' },
 };
+/** 端の印が、どの向きでも収まる、端を中心にした正方形の辺 */
+export const HEAD_SIZE = 36;
+/** 途中の印が収まる正方形の辺 */
+export const MIDDLE_SIZE = 24;
 export const headTrim = (head: LinkHead) => (head === 'none' ? 0 : HEADS[head].trim);
 
 // @trace SPEC-COMP-004 SPEC-COMP-015

@@ -1,14 +1,18 @@
 import {
+  COMPONENT_LINE,
   type ComponentElement,
   type ComponentKind,
   type ComponentLink,
   canHold,
   type LinkKind,
   linkKindOf,
+  type Point,
   type Text,
   text,
 } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
+import type { Box } from '../diagram/bar-place.ts';
+import { measureText } from '../diagram/measure.ts';
 import {
   Bar,
   REMOVE,
@@ -22,6 +26,7 @@ import { PreviewButton } from '../preview/Preview.tsx';
 import { useChosen, useEditor } from '../store/context.ts';
 import type { LinkPath } from './link-path.ts';
 import { KIND_NAMES, nameOf } from './names.ts';
+import { HEAD_SIZE, MIDDLE_SIZE } from './shapes.tsx';
 
 const LINK_NAMES: readonly (readonly [LinkKind, Text])[] = [
   ['arrow', text('Arrow -->', '矢印 -->')],
@@ -127,8 +132,24 @@ function ElementActions({ element }: { element: ComponentElement }) {
   );
 }
 
+// @trace SPEC-COMP-016
+/** 線の端と途中の印と、文のある所 */
+function marksOf(link: ComponentLink, { left, right, middle, label }: LinkPath): Box[] {
+  const around = ({ x, y }: Point, width: number, height = width): Box => ({
+    ...{ left: x - width / 2, right: x + width / 2 },
+    ...{ top: y - height / 2, bottom: y + height / 2 },
+  });
+  const width = Math.max(0, ...link.label.map((line) => measureText(line)));
+  return [
+    ...(link.leftHead === 'none' ? [] : [around(left, HEAD_SIZE)]),
+    ...(link.rightHead === 'none' ? [] : [around(right, HEAD_SIZE)]),
+    ...(link.middle ? [around(middle, MIDDLE_SIZE)] : []),
+    ...(width > 0 ? [around(label, width, link.label.length * COMPONENT_LINE)] : []),
+  ];
+}
+
 // @trace SPEC-COMP-012
-function LinkActions({ link }: { link: ComponentLink }) {
+function LinkActions({ link, path }: { link: ComponentLink; path: LinkPath }) {
   const say = useSay();
   const elements = useEditor((s) => s.component?.elements) ?? [];
   const edit = useEditor((s) => s.edit);
@@ -142,7 +163,10 @@ function LinkActions({ link }: { link: ComponentLink }) {
   );
   const isSame = leftHead === rightHead && middle?.left === middle?.right;
   return (
-    <Bar name={say(text(`${left} and ${right}`, `${left} と ${right}`))}>
+    <Bar
+      name={say(text(`${left} and ${right}`, `${left} と ${right}`))}
+      avoid={marksOf(link, path)}
+    >
       <select
         aria-label={say(text('Line kind', '線の種類'))}
         value={linkKindOf(link) ?? ''}
@@ -198,19 +222,19 @@ export function ComponentBar({ pathOf }: { pathOf: (id: string) => LinkPath | un
   }
   if (selection?.kind !== 'link') return null;
   const link = component.links.find((l) => l.id === selection.id);
-  const at = pathOf(selection.id)?.label;
-  if (!link || !at) return null;
+  const path = pathOf(selection.id);
+  if (!link || !path) return null;
   return (
     <EdgeToolbar
       className="edge-bar"
       edgeId={link.id}
-      x={at.x}
-      y={at.y}
+      x={path.label.x}
+      y={path.label.y}
       alignY="bottom"
       isVisible
       style={{ zIndex: 1000 }}
     >
-      <LinkActions link={link} />
+      <LinkActions link={link} path={path} />
     </EdgeToolbar>
   );
 }

@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.28.2
+
+- コンポーネント図の線を選んだときの操作の欄が、丸や受け口、矢印の先、線の文を隠さないようにしました
+
 ## 0.28.1
 
 - 「PlantUML で確認」で、要求インタフェースの受け口（`-(0-`・`-0)-`・`--(` など）が丸で描かれ、提供インタフェースと見分けられなかったのを、弧で描くように直しました

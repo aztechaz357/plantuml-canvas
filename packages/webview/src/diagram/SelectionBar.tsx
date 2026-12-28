@@ -4,6 +4,7 @@ import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useSay } from '../language.ts';
 import { useChosen, useEditor } from '../store/context.ts';
+import { type Box, barShift } from './bar-place.ts';
 import { CLASS_KINDS } from './class-kinds.ts';
 import type { EdgePath } from './edge-path.ts';
 import { nodeKey, packageKey } from './flow-items.ts';
@@ -19,26 +20,48 @@ export const RELATIONS: readonly (readonly [RelationKind, Text])[] = [
 
 const MARGIN = 8;
 
-// @trace SPEC-VIEW-005
-/** 図の外や、上の欄の下に隠れないようにずらす。 */
-function keepInside(bar: HTMLElement | null) {
+type View = { readonly x: number; readonly y: number; readonly zoom: number };
+
+// @trace SPEC-VIEW-005 SPEC-COMP-016
+/** 図の外や、上の欄の下に隠れず、`avoid`（図の座標）にも重ならないようにずらす。 */
+function keepInside(bar: HTMLElement | null, avoid: readonly Box[], view: View) {
   const pane = bar?.closest('.react-flow')?.getBoundingClientRect();
   if (!bar || !pane) return;
   const tools = bar.closest('.react-flow')?.querySelector('.react-flow__panel.top');
   bar.style.translate = '';
-  const { left, right, top, bottom } = bar.getBoundingClientRect();
-  const highest = (tools?.getBoundingClientRect().bottom ?? pane.top) + MARGIN;
-  const x = Math.max(pane.left + MARGIN - left, Math.min(0, pane.right - MARGIN - right));
-  const y = Math.max(highest - top, Math.min(0, pane.bottom - MARGIN - bottom));
+  const area = {
+    left: pane.left + MARGIN,
+    right: pane.right - MARGIN,
+    top: (tools?.getBoundingClientRect().bottom ?? pane.top) + MARGIN,
+    bottom: pane.bottom - MARGIN,
+  };
+  const marks = avoid.map((m) => ({
+    left: pane.left + view.x + m.left * view.zoom,
+    right: pane.left + view.x + m.right * view.zoom,
+    top: pane.top + view.y + m.top * view.zoom,
+    bottom: pane.top + view.y + m.bottom * view.zoom,
+  }));
+  const { x, y } = barShift(bar.getBoundingClientRect(), area, marks);
   bar.style.translate = `${x}px ${y}px`;
 }
 
-export function Bar({ name, children }: { name: string; children: ReactNode }) {
+const NOTHING: readonly Box[] = [];
+
+export function Bar({
+  name,
+  avoid = NOTHING,
+  children,
+}: {
+  name: string;
+  /** 欄で隠さないもの。図の座標 */
+  avoid?: readonly Box[];
+  children: ReactNode;
+}) {
   const say = useSay();
   const bar = useRef<HTMLDivElement>(null);
-  useViewport();
+  const view = useViewport();
   // 図を動かすか、中のボタンが変わるたびに置き直す
-  useLayoutEffect(() => keepInside(bar.current));
+  useLayoutEffect(() => keepInside(bar.current, avoid, view));
   return (
     <div
       ref={bar}
