@@ -9,7 +9,13 @@ import {
   text,
 } from '@plantuml-canvas/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
-import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
+import {
+  Bar,
+  REMOVE,
+  REMOVE_WITH_CONTENTS,
+  RemoveButton,
+  toTarget,
+} from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
 import { PreviewButton } from '../preview/Preview.tsx';
@@ -116,7 +122,7 @@ function ElementActions({ element }: { element: ComponentElement }) {
           </option>
         ))}
       </select>
-      <RemoveButton />
+      <RemoveButton label={elements.some((e) => e.parent === id) ? REMOVE_WITH_CONTENTS : REMOVE} />
     </Bar>
   );
 }

@@ -28,7 +28,7 @@ requirements:
     status: implemented
     specs:
       - id: SPEC-EDIT-006
-        text: 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる
+        text: 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して package だけを消せる。消すボタンは、中身が残ることを示す
   - id: REQ-EDIT-04
     text: 要らなくなったものを、図から消せること
     reason: 1 つのクラスはいくつもの行に書かれるので、消し忘れが起きやすいため

@@ -57,7 +57,7 @@
 | <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-004"></a>**[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-005"></a>**[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して枠だけを外せる | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して package だけを消せる。消すボタンは、中身が残ることを示す | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-007"></a>**[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-008"></a>**[SPEC-EDIT-008](traceability-matrix.md#spec-edit-008)** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
@@ -146,7 +146,7 @@
 | <a id="spec-comp-010"></a>**[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)** | 部品と囲みの名前を変えられる。表示名があればそれだけを、なければ本文にある名前をすべて変える | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-011"></a>**[SPEC-COMP-011](traceability-matrix.md#spec-comp-011)** | 部品の縁から別の部品へのドラッグか、選んだ部品の欄から、線をつなげる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す。中に部品のある囲みの消すボタンは、中身も消えることを示す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-comp-014"></a>**[SPEC-COMP-014](traceability-matrix.md#spec-comp-014)** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 
 ## MOVE — 配置と位置
