@@ -1323,6 +1323,12 @@ test('ST-COMP-04 線をつなぎ、文と種類を変え、消せる', async ({ 
   const kind = actions(page).getByRole('combobox', { name: '線の種類' });
   await kind.selectOption('受け口 --(');
   await expect(code(page)).toHaveValue(uml(...lines, 'O --( "注文 DB"'));
+  await kind.selectOption('提供と要求 -(0-');
+  await expect(code(page)).toHaveValue(uml(...lines, 'O -(0- "注文 DB"'));
+  await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
+  await expect(code(page)).toHaveValue(uml(...lines, 'O -0)- "注文 DB"'));
+  await expect(kind).toHaveValue('assembly');
+  await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
   await kind.selectOption('依存 ..>');
   await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
   await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB"'));

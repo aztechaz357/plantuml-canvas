@@ -146,7 +146,7 @@
 | <a id="spec-comp-009"></a>**[SPEC-COMP-009](traceability-matrix.md#spec-comp-009)** | 種類を選んで、部品と囲みを、いちばん外側か、選んだ部品の中に足せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-010"></a>**[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)** | 部品と囲みの名前を変えられる。表示名があればそれだけを、なければ本文にある名前をすべて変える | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-011"></a>**[SPEC-COMP-011](traceability-matrix.md#spec-comp-011)** | 部品の縁から別の部品へのドラッグか、選んだ部品の欄から、線をつなげる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。提供インタフェースと要求インタフェースをつなぐ線（-(0-）も選べる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す。中に部品のある囲みの消すボタンは、中身も消えることを示す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-comp-014"></a>**[SPEC-COMP-014](traceability-matrix.md#spec-comp-014)** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-016"></a>**[SPEC-COMP-016](traceability-matrix.md#spec-comp-016)** | 線を選んだときの操作の欄は、その線の端と途中の印と、文を隠さない所に置く。置ける所がなければ、画面の中に収めることを優先する | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |

@@ -41,7 +41,7 @@ export const componentLine = fc.oneof(
 );
 
 const LINK_KINDS: readonly LinkKind[] = [
-  ...(['arrow', 'dependency', 'line', 'dashed', 'required', 'inheritance'] as const),
+  ...(['arrow', 'dependency', 'line', 'dashed', 'required', 'assembly', 'inheritance'] as const),
   ...(['realization', 'aggregation', 'composition'] as const),
 ];
 const ELEMENT_KINDS: readonly ComponentKind[] = [

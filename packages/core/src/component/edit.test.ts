@@ -174,6 +174,18 @@ describe('UT-COMPARROW 線の文と種類を変える', () => {
     ],
     ['左の印は、左のまま', ['[A] <-- [B]'], turn('l0', 'composition'), ['[A] *-- [B]']],
     ['名前と続くなら空ける', ['A-->B', '[C]'], turn('l0', 'aggregation'), ['A--o B', '[C]']],
+    ['提供と要求をつなぐ', ['[A] --> [B] : x'], turn('l0', 'assembly'), ['[A] -(0- [B] : x']],
+    ['つなぐ: 長い線', ['[A] ...> [B]'], turn('l0', 'assembly'), ['[A] -(0-- [B]']],
+    [
+      'つなぐ: 色と向きを残す',
+      ['[A] -[#red]down-> [B]'],
+      turn('l0', 'assembly'),
+      ['[A] -[#red]down(0- [B]'],
+    ],
+    ['つなぐ: 1 本の線は、横のまま', ['[A] -> [B]'], turn('l0', 'assembly'), ['[A] -right(0- [B]']],
+    ['つなぐ: 左の印は、左が提供', ['[A] )-- [B]'], turn('l0', 'assembly'), ['[A] -0)- [B]']],
+    ['つなぐのをやめる', ['[A] -(0- [B]'], turn('l0', 'required'), ['[A] --( [B]']],
+    ['つなぐのをやめる: 左が提供', ['[A] -0)- [B]'], turn('l0', 'arrow'), ['[A] <-- [B]']],
     ['印をなくす', ['[A] ..> [B]'], turn('l0', 'line'), ['[A] -- [B]']],
     ['同じ種類なら変えない', ['[A] --> [B]'], turn('l0', 'arrow'), ['[A] --> [B]']],
     ['向きを逆にする', ['[A] -left-( [B]'], reverse('l0'), ['[A] )-left- [B]']],
@@ -193,9 +205,18 @@ describe('UT-COMPARROW 線の文と種類を変える', () => {
       if (read.kind !== 'component') throw new Error(line);
       return read.component.links.map(linkKindOf)[0];
     };
-    expect(['A --> B', 'A <.. B', 'A -- B', 'A <--> B', 'A -(0- B'].map(kindOf)).toEqual([
-      ...['arrow', 'dependency', 'line', null, null],
-    ]);
+    expect(
+      [
+        'A --> B',
+        'A <.. B',
+        'A -- B',
+        'A <--> B',
+        'A -(0- B',
+        'A -0)- B',
+        'A -(0)- B',
+        'A .(0. B',
+      ].map(kindOf),
+    ).toEqual([...['arrow', 'dependency', 'line', null, 'assembly', 'assembly', null, null]]);
   });
 });
 
