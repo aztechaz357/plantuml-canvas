@@ -21,6 +21,7 @@ const add = (name: string, parent: string | null = null) =>
   ({ kind: 'addState', name, parent }) as const;
 const rename = (id: string, name: string) => ({ kind: 'renameState', id, name }) as const;
 const remove = (id: string) => ({ kind: 'removeState', id }) as const;
+const unwrap = (id: string) => ({ kind: 'unwrapState', id, by: { x: 10, y: 20 } }) as const;
 const connect = (from: string | null, to: string | null) =>
   ({ kind: 'addTransition', from, to }) as const;
 const cut = (transitionId: string) => ({ kind: 'removeTransition', transitionId }) as const;
@@ -285,6 +286,45 @@ function after(source: string, op: StateOperation) {
   return plan.ok ? plan.source : plan.reason.ja;
 }
 
+// @verifies SPEC-STATE-016
+describe('UT-STATEUNWRAP 囲む状態だけを消す', () => {
+  test.each<Case>([
+    [
+      '中の状態と遷移を残し、説明は消す',
+      ['state X {', '  [*] --> A', '  A --> B : x', '}', 'X : 説明', 'B --> C'],
+      unwrap('X'),
+      ['[*] --> A', 'A --> B : x', 'B --> C'],
+    ],
+    [
+      '入れ子なら、1 つ外側に入る',
+      ['state X {', '  state Y {', '    state A', '  }', '}'],
+      unwrap('Y'),
+      ['state X {', '  state A', '}'],
+    ],
+  ])('%s', (_, lines, op, expected) => {
+    expect(edit(lines, op)).toEqual(expected);
+  });
+
+  test.each([
+    ['つながる遷移', ['state X {', 'state A', '}', 'B --> X'], '5 行目の線'],
+    ['付いたメモ', ['state X {', 'state A', '}', 'note left of X : x'], '5 行目のメモ'],
+    ['領域', ['state X {', 'state A', '--', 'state B', '}'], '領域に分けている'],
+    ['外側にもある開始', ['[*] --> B', 'state X {', '[*] --> A', '}'], '1 つになってしまう'],
+    ['外から指した履歴', ['state X {', 'state A', '}', 'B --> X[H]'], '5 行目が、中の状態を X[…'],
+    ['点の書き方', ['state X {', 'state A', '}', 'B --> X.A'], '5 行目が、中の状態を X.…'],
+    ['出入り口', ['state X {', 'state A', 'state e <<entryPoint>>', '}'], '出入り口'],
+  ])('断る: %s', (_, lines, reason) => {
+    expect(refusal(lines, unwrap('X'))).toContain(reason);
+  });
+
+  it('中の状態の位置を、外側から数え直す', () => {
+    const pos = (...lines: string[]) => lines.map((l) => `' @canvas-pos ${l}\n`).join('');
+    const source = uml(['state X {', '[*] --> A', '}']) + pos('X 1 2', 'A 3 4', '"X#0#start" 5 6');
+    const plan = planStateEdit(source, unwrap('X'));
+    expect(plan.ok && plan.source).toBe(uml(['[*] --> A']) + pos('A 13 24', '"#0#start" 15 26'));
+  });
+});
+
 // @verifies SPEC-STATE-014
 describe('UT-STATEMOVE 状態の位置', () => {
   const source = uml(['state X {', '[*] --> A', '}']);
@@ -344,9 +384,14 @@ describe('UT-STATEANYEDIT でたらめな操作', () => {
       'note left : x',
       'note on link : x',
     );
+    // 閉じた囲みは、1 行ずつの乱数ではめったにできない
+    const closed = fc.constantFrom(
+      'state G {\n  state G1\n  G1 --> G2 : x\n}\nG : 説明',
+      'state H {\n  state I {\n    [*] --> H1\n  }\n}',
+    );
     await fc.assert(
       fc.property(
-        fc.array(fc.oneof({ weight: 10, arbitrary: stateLine }, text), { maxLength: 12 }),
+        fc.array(fc.oneof({ weight: 10, arbitrary: stateLine }, text, closed), { maxLength: 12 }),
         fc.array(seed, { minLength: 1, maxLength: 5 }),
         (lines, seeds) => {
           let source = uml(['state A', ...lines]);
@@ -377,7 +422,7 @@ describe('UT-STATEANYEDIT でたらめな操作', () => {
       ),
       { numRuns: 1500 },
     );
-    expect(counts.size).toBe(7);
+    expect(counts.size).toBe(8);
     for (const [kind, { ok, unexpected }] of counts) {
       expect(ok, kind).toBeGreaterThan(50);
       expect(unexpected / (ok + unexpected), kind).toBeLessThan(0.1);

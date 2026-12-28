@@ -5,7 +5,7 @@ export {
 } from './activity/edit.ts';
 export type * from './activity/ir.ts';
 export * from './activity/layout.ts';
-export { activityText, stepsOf } from './activity/parts.ts';
+export { activityText, bodiesOf, stepsOf } from './activity/parts.ts';
 export {
   type ComponentOperation,
   type LinkKind,

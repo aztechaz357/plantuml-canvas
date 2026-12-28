@@ -2,6 +2,7 @@ import type { Point, Range } from '../ir/graph.ts';
 import { encodeName, mentionsName, nameProblem } from '../names.ts';
 import { readDiagram } from '../read-diagram.ts';
 import { textLines } from '../sequence/text.ts';
+import { refuseIfAttached, shiftPositions, unwrapLines } from '../serializer/container-edits.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
 import { planMoves, planResetPositions, roundPoint } from '../serializer/position-edits.ts';
@@ -23,6 +24,8 @@ export type StateOperation =
   | { readonly kind: 'renameState'; readonly id: string; readonly name: string }
   /** 中の状態と、出入りする遷移と、説明と、付いたメモも消す */
   | { readonly kind: 'removeState'; readonly id: string }
+  /** 囲む状態だけを消し、中の状態を 1 つ外側へ出す。`by` は、外側から見た領域の左上 */
+  | { readonly kind: 'unwrapState'; readonly id: string; readonly by: Point }
   /** `from` が `null` なら開始から、`to` が `null` なら終了へ */
   | {
       readonly kind: 'addTransition';
@@ -594,6 +597,85 @@ function planRemoveState(p: Planner, op: Operation<'removeState'>): Draft[] {
   return planRemoval(p, gone, new Set(cut.map((t) => t.id)));
 }
 
+// @trace SPEC-STATE-016
+function planUnwrap(p: Planner, op: Operation<'unwrapState'>): Draft[] {
+  const { id, name, parent, region, regions, place } = p.state(op.id);
+  const { states, transitions, notes } = p.ir;
+  const inside = states.filter((s) => s.parent === id);
+  if (inside.length === 0) return planRemoveState(p, { kind: 'removeState', id });
+  for (const { from, to } of place.blocks) if (to === null) refuse(UNCLOSED(from));
+  p.refuseIfMentioned(name);
+  const line = transitions.find((t) => t.from === id || t.to === id)?.line;
+  const note =
+    notes.find((n) => n.target?.kind === 'state' && n.target.id === id)?.line ??
+    notes.flatMap((n) => n.links).find((l) => l.state === id)?.line;
+  refuseIfAttached({ ...(line !== undefined && { line }), ...(note !== undefined && { note }) });
+  if (regions > 1)
+    refuse(
+      text(
+        'The inside is divided into regions by -- or ||, so the container alone cannot be deleted',
+        '中を -- や || で領域に分けているので、囲みだけは消せません',
+      ),
+    );
+  if (inside.some((s) => s.kind === 'entry' || s.kind === 'exit'))
+    refuse(
+      text(
+        'This state has entry or exit points, which cannot be outside it. Delete them first',
+        'この状態には出入り口があり、出入り口は囲みの外に出せません。先に消してください',
+      ),
+    );
+  // `X.A` や `X[H]`
+  const isInner = (mark: string | undefined) => mark === '[' || mark === p.ir.separator;
+  const inner = place.names.find(({ end }) => isInner(p.source[end]));
+  if (inner) {
+    const written = name + p.source[inner.end];
+    const at = (p.lines.findLast((l) => l.start <= inner.start)?.number ?? 0) + 1;
+    refuse(
+      text(
+        `Line ${at} refers to the inside as ${written}…. Edit the code first`,
+        `${at} 行目が、中の状態を ${written}… の形で指しているので、先にコードで直してください`,
+      ),
+    );
+  }
+  // `[*]` と `[H]` は、囲みごとに 1 つ。外側にもあれば、1 つになってしまう
+  const isMerged = inside.some((s) =>
+    states.some((o) => o.parent === parent && o.region === region && isSameMark(o, s)),
+  );
+  if (isMerged)
+    refuse(
+      text(
+        'The outside already has a start, an end or a state with the same name as one inside, so they would become one',
+        '中にあるものと同じ、開始や終了や同じ名前の状態が外側にもあり、1 つになってしまうので、囲みだけは消せません',
+      ),
+    );
+  const isInside = (childId: string) => inside.some((s) => s.id === childId);
+  const outOf = <T extends { readonly parent: string | null; readonly region: number }>(item: T) =>
+    item.parent === id ? { ...item, parent, region } : item;
+  const moved = shiftPositions(p, p.ir.positions, isInside, op.by);
+  const opened = new Set(place.blocks.map((b) => b.from));
+  const own = [...place.descriptions, ...place.declarations.map((d) => d.line)];
+  const draft = {
+    edits: [
+      ...place.blocks.flatMap((b) =>
+        unwrapLines(p.source, p.lineAt(b.from), p.lineAt(b.to ?? b.from)),
+      ),
+      ...p.removeLines(own.filter((n) => !opened.has(n)).map((n): Range => p.lineAt(n))),
+      ...moved.edits,
+    ],
+    expected: {
+      ...p.ir,
+      states: states.filter((s) => s.id !== id).map(outOf),
+      notes: notes.map(outOf),
+      positions: moved.positions.filter((x) => x.nodeId !== id),
+    },
+  };
+  return [draft, { ...draft, edits: p.keep(draft) }];
+}
+
+/** 同じ囲みの中では、1 つになるもの */
+const isSameMark = (a: StateNode, b: StateNode) =>
+  a.name === b.name && (a.name !== '' || a.kind === b.kind);
+
 const planRemoveTransition = (p: Planner, op: Operation<'removeTransition'>): Draft[] =>
   planRemoval(p, new Set(), new Set([p.transition(op.transitionId).id]));
 
@@ -647,6 +729,8 @@ function build(p: Planner, op: StateOperation): Draft[] {
       return planRename(p, op);
     case 'removeState':
       return planRemoveState(p, op);
+    case 'unwrapState':
+      return planUnwrap(p, op);
     case 'addTransition':
       return planAddTransition(p, op);
     case 'setTransitionText':

@@ -13,13 +13,7 @@ import {
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import type { Box } from '../diagram/bar-place.ts';
 import { measureText } from '../diagram/measure.ts';
-import {
-  Bar,
-  REMOVE,
-  REMOVE_WITH_CONTENTS,
-  RemoveButton,
-  toTarget,
-} from '../diagram/SelectionBar.tsx';
+import { Bar, RemoveButton, RemoveContainerButtons, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';
 import { useSay } from '../language.ts';
 import { PreviewButton } from '../preview/Preview.tsx';
@@ -128,7 +122,7 @@ function ElementActions({ element }: { element: ComponentElement }) {
           </option>
         ))}
       </select>
-      <RemoveButton label={elements.some((e) => e.parent === id) ? REMOVE_WITH_CONTENTS : REMOVE} />
+      <RemoveContainerButtons hasContents={elements.some((e) => e.parent === id)} />
     </Bar>
   );
 }

@@ -75,21 +75,50 @@ export function Bar({
   );
 }
 
-export const REMOVE = text('Delete', '消す');
-/** 囲みを消すと、中のものも消えるとき */
-export const REMOVE_WITH_CONTENTS = text('Delete with contents', '中身ごと消す');
+const REMOVE = text('Delete', '消す');
 
 /** 線の先を選ぶ欄に出す文 */
 export const toTarget = (isSelf: boolean, name: string): Text =>
   isSelf ? text('To itself', '自分へ') : text(`To ${name}`, `${name} へ`);
 
-export function RemoveButton({ label = REMOVE, title }: { label?: Text; title?: Text }) {
+export function RemoveButton({ label = REMOVE }: { label?: Text }) {
   const say = useSay();
   const removeSelection = useEditor((s) => s.removeSelection);
   return (
-    <button type="button" title={title && say(title)} onClick={removeSelection}>
+    <button type="button" onClick={removeSelection}>
       {say(label)}
     </button>
+  );
+}
+
+// @trace SPEC-EDIT-006 SPEC-COMP-017 SPEC-STATE-016 SPEC-ACT-015
+/**
+ * 囲みにもなるものを消すボタン。どの図でも同じ。
+ * `canUnwrap` でなければ、中身を残しては消せない。中身がなければ、ただ「消す」にする。
+ */
+export function RemoveContainerButtons({
+  hasContents,
+  canUnwrap = true,
+}: {
+  hasContents: boolean;
+  canUnwrap?: boolean;
+}) {
+  const say = useSay();
+  const unwrapSelection = useEditor((s) => s.unwrapSelection);
+  if (!hasContents) return <RemoveButton />;
+  return (
+    <>
+      {canUnwrap && (
+        <button
+          type="button"
+          title={say(text('What is inside is kept', '中のものは残ります'))}
+          onClick={unwrapSelection}
+        >
+          {say(text('Delete container only', '囲みだけ消す'))}
+        </button>
+      )}
+      <RemoveButton label={text('Delete with contents', '中身ごと消す')} />
+    </>
   );
 }
 
@@ -196,6 +225,10 @@ function NodeActions({ ids }: { ids: readonly string[] }) {
 function PackageActions({ id }: { id: string }) {
   const say = useSay();
   const item = useEditor((s) => s.graph.packages.find((p) => p.id === id));
+  const hasContents = useEditor(
+    ({ graph }) =>
+      graph.nodes.some((n) => n.packageId === id) || graph.packages.some((p) => p.parent === id),
+  );
   const edit = useEditor((s) => s.edit);
   const addNode = useEditor((s) => s.addNode);
   if (!item) return null;
@@ -213,10 +246,7 @@ function PackageActions({ id }: { id: string }) {
       <button type="button" onClick={() => addNode('class', id)}>
         {say(text('Add class inside', '中にクラスを足す'))}
       </button>
-      <RemoveButton
-        label={text('Delete package only', 'package だけ消す')}
-        title={text('The classes inside are kept', '中のクラスは残ります')}
-      />
+      <RemoveContainerButtons hasContents={hasContents} />
     </Bar>
   );
 }

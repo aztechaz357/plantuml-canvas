@@ -2,10 +2,11 @@ import type { GraphIR, GraphNode } from '../ir/graph.ts';
 import { splitLines } from '../lines.ts';
 import { encodeName, nameProblem, unquote } from '../names.ts';
 import { text } from '../text.ts';
+import { unwrapLines } from './container-edits.ts';
 import { type Context, refuse } from './context.ts';
 import { newName } from './node-edits.ts';
 import type { GraphOperation } from './operation.ts';
-import { deleteLines, indentAt, innerIndent, type TextEdit } from './text-edit.ts';
+import { deleteLines, indentAt, type TextEdit } from './text-edit.ts';
 
 /** package の名前を変えた後の、クラスの ID。同じ名前のものがほかにもあるときだけ変わる。 */
 export function idAfterRename(
@@ -167,7 +168,7 @@ export function planRenamePackage(ctx: Context, op: Operation<'renamePackage'>):
 }
 
 // @trace SPEC-EDIT-006
-export function planRemovePackage(ctx: Context, op: Operation<'removePackage'>): TextEdit[] {
+export function planUnwrapPackage(ctx: Context, op: Operation<'unwrapPackage'>): TextEdit[] {
   const { source } = ctx;
   const { id, open, close } = ctx.package(op.packageId);
   ctx.refuseIfReferenced(id);
@@ -180,13 +181,5 @@ export function planRemovePackage(ctx: Context, op: Operation<'removePackage'>):
         `同じ名前の ${twin.name} がほかの所にもあるので、先にコードで名前を変えてください`,
       ),
     );
-  const outer = indentAt(source, open.start);
-  const extra = innerIndent(source, open, close.start).slice(outer.length);
-  const inside = splitLines(source).filter((l) => l.start > open.end && l.end < close.start);
-  const dedents = inside.flatMap(({ start, text }): TextEdit[] => {
-    if (!text.startsWith(outer + extra)) return [];
-    const at = start + outer.length;
-    return [{ range: { start: at, end: at + extra.length }, insert: '' }];
-  });
-  return [deleteLines(source, open), ...dedents, deleteLines(source, close)];
+  return unwrapLines(source, open, close);
 }

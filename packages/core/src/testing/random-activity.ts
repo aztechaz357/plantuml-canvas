@@ -83,7 +83,11 @@ export function activityOperationFor(
   );
   const forks = steps.flatMap(({ step }, i) => (bodiesOf(step).length > 1 ? [i] : []));
   if (steps.length === 0) return { kind: 'addStep', at: null, stepKind: 'action', text: '処理' };
-  switch ((kind ?? 0) % 7) {
+  const groups = steps.flatMap(({ step }, i) => (step.kind === 'group' ? [i] : []));
+  switch ((kind ?? 0) % 8) {
+    case 7:
+      if (groups.length > 0) return { kind: 'unwrapStep', step: pick(groups, a) };
+      break;
     case 0:
       return {
         ...{ kind: 'addStep', at: pick([...gaps, null], a), stepKind: pick(KINDS, b) },

@@ -39,6 +39,8 @@ export type GraphOperation =
   | { readonly kind: 'addPackage'; readonly name: string; readonly nodeIds: readonly string[] }
   | { readonly kind: 'renamePackage'; readonly packageId: string; readonly name: string }
   /** 中身は残して、枠だけを外す */
+  | { readonly kind: 'unwrapPackage'; readonly packageId: string }
+  /** 中のクラスも、つながる線ごと消す */
   | { readonly kind: 'removePackage'; readonly packageId: string }
   /** `packageId` が `null` なら、いちばん外側に出す */
   | {

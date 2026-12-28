@@ -40,7 +40,7 @@ describe('UT-ANYEDIT でたらめな操作', () => {
       { numRuns: 1500 },
     );
     // どの種類の操作も、断られてばかりではないこと
-    expect(accepted.size).toBe(16);
+    expect(accepted.size).toBe(17);
     for (const [kind, count] of accepted) expect(count, kind).toBeGreaterThan(20);
   });
 });

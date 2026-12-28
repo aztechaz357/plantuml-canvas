@@ -174,7 +174,7 @@ function expectedAfter(before: GraphIR, op: GraphOperation): Facts {
       }
       break;
     }
-    case 'removePackage':
+    case 'unwrapPackage':
       facts.packages = facts.packages.filter((p) => p.id !== op.packageId);
       for (const p of facts.packages) if (p.parent === op.packageId) p.parent = null;
       for (const n of facts.nodes) if (n.packageId === op.packageId) n.packageId = null;

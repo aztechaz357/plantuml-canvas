@@ -2,6 +2,12 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.30.0
+
+- You can now choose how to delete a container in every diagram that lets you select one: packages in class diagrams, containers in component diagrams, states with states inside, and partitions and groups in activity diagrams. **Delete container only** keeps what is inside, and **Delete with contents** deletes it too
+- If a line or note is attached to the container itself, **Delete container only** is refused with the reason
+- The Delete key now deletes a package in a class diagram together with its classes, as in the other diagrams. Before, it deleted only the package. Press Ctrl+Z to undo
+
 ## 0.29.0
 
 - Component diagrams have a new line kind, **Provided and required** `-(0-`, which joins the ball of a provided interface to the socket of a required interface. **Reverse** swaps the two sides

@@ -58,7 +58,7 @@
 | <a id="spec-edit-003"></a>**[SPEC-EDIT-003](traceability-matrix.md#spec-edit-003)** | メンバーを足し、変え、消せる。クラスの中と、A : +x のどちらの書き方でも、書いてある場所で直す。属性とメソッドは別のボタンから足し、メソッドにかっこがなければ補う | [REQ-EDIT-01](requirements-spec.md#edit) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-edit-004"></a>**[SPEC-EDIT-004](traceability-matrix.md#spec-edit-004)** | クラスの縁のつまみから別のクラスへドラッグすると、選んでおいた種類の線でつながる | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-005"></a>**[SPEC-EDIT-005](traceability-matrix.md#spec-edit-005)** | 線の種類とラベルを変えられる。色・向きの指定・多重度は残る | [REQ-EDIT-02](requirements-spec.md#edit) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変え、中身を残して package だけを消せる。消すボタンは、中身が残ることを示す | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 1 | ✅ 実装済 |
+| <a id="spec-edit-006"></a>**[SPEC-EDIT-006](traceability-matrix.md#spec-edit-006)** | 選んだクラスを新しい package で囲み、今ある package に入れ、外へ出し、名前を変えられる。消すときは、package だけを消して中身を残すか、中身ごと消すかを選べる。Delete キーでは中身ごと消す | [REQ-EDIT-03](requirements-spec.md#edit) | 機能 | UT 3、ST 2 | ✅ 実装済 |
 | <a id="spec-edit-007"></a>**[SPEC-EDIT-007](traceability-matrix.md#spec-edit-007)** | クラスを消すと、つながる線・A : +x の行・座標も消える。線にだけ現れるもう一方のクラスは、宣言にして残す | [REQ-EDIT-04](requirements-spec.md#edit) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-edit-008"></a>**[SPEC-EDIT-008](traceability-matrix.md#spec-edit-008)** | Tab でクラスを選び、F2 で名前を変え、Delete で消し、Escape で選択を外せる | [REQ-EDIT-05](requirements-spec.md#edit) | 機能 | ST 1 | ✅ 実装済 |
 | <a id="spec-edit-009"></a>**[SPEC-EDIT-009](traceability-matrix.md#spec-edit-009)** | クラスの名前を変えると、そのクラスを指す note・hide・show・remove・restore の行の名前も変わる。メモの文は変えない | [REQ-EDIT-06](requirements-spec.md#edit) | 機能 | UT 1 | ✅ 実装済 |
@@ -108,6 +108,7 @@
 | <a id="spec-state-011"></a>**[SPEC-STATE-011](traceability-matrix.md#spec-state-011)** | 状態から状態へドラッグして、遷移を足せる。開始・終了・履歴にもつなげる。別の領域の状態など、PlantUML がエラーにする組では理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-state-012"></a>**[SPEC-STATE-012](traceability-matrix.md#spec-state-012)** | 遷移の文を変えられる。空にすると、文を消す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-state-013"></a>**[SPEC-STATE-013](traceability-matrix.md#spec-state-013)** | 状態は、中の状態・説明・出入りする遷移・付いたメモごと消せ、遷移だけも消せる。消す行にだけ現れる、ほかの状態は残す。囲みの中にほかの状態のことを書いているなど、安全に消せないときは行番号を出して断る。中に状態のある状態の消すボタンは、中身も消えることを示す | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-state-016"></a>**[SPEC-STATE-016](traceability-matrix.md#spec-state-016)** | 囲む状態だけを消し、中の状態と遷移を 1 つ外側へ出せる。動かした状態は見た目の所に残す。囲む状態に遷移やメモが付いているときや、領域に分けているとき、外側の開始や同じ名前の状態と 1 つになってしまうときは、理由を出して断る | [REQ-STATE-02](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-state-009"></a>**[SPEC-STATE-009](traceability-matrix.md#spec-state-009)** | 状態に付くメモ、遷移に付くメモ、浮いたメモを、付く相手の近くに表示する。付ける相手を書いていないメモは、PlantUML と同じく、すぐ前に作った状態に付ける | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-state-014"></a>**[SPEC-STATE-014](traceability-matrix.md#spec-state-014)** | ドラッグした状態の位置を、ファイルの末尾に「' @canvas-pos 名前 x y」のコメントで残し、開き直しても同じ所に出す。囲む状態を動かすと中も一緒に動き、中の状態を動かすと囲みが広がる | [REQ-STATE-03](requirements-spec.md#state) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
@@ -128,7 +129,8 @@
 | <a id="spec-act-010"></a>**[SPEC-ACT-010](traceability-matrix.md#spec-act-010)** | 処理・分岐・繰り返し・並行・終了を、選んだ処理の次か、選んだ線の上か、流れの最後に足せる。分岐と繰り返しの線の文は、表示する言語に関わらず yes と no にする | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-011"></a>**[SPEC-ACT-011](traceability-matrix.md#spec-act-011)** | 処理の文、分岐と繰り返しの条件、枝と線の文、囲みの見出しを変えられる。何行にも書いた処理の文は、行のまま残す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-act-012"></a>**[SPEC-ACT-012](traceability-matrix.md#spec-act-012)** | 分岐と並行に枝を足し、消せる。if に else がなければ else を、あれば elseif を足す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| <a id="spec-act-013"></a>**[SPEC-ACT-013](traceability-matrix.md#spec-act-013)** | 処理と、分岐などのまとまりを消せる。中の処理・付いたメモ・上の線の文も消し、残る処理のレーンは変えない | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-act-013"></a>**[SPEC-ACT-013](traceability-matrix.md#spec-act-013)** | 処理と、分岐などのまとまりを消せる。中の処理・付いたメモ・上の線の文も消し、残る処理のレーンは変えない。中に処理のある囲みと繰り返しの消すボタンは、中身も消えることを示す | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-act-015"></a>**[SPEC-ACT-015](traceability-matrix.md#spec-act-015)** | partition や group などの囲みだけを消し、中の処理と、囲みに出入りする線の文を残せる | [REQ-ACT-02](requirements-spec.md#act) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 
 ## COMP — コンポーネント図
 
@@ -148,6 +150,7 @@
 | <a id="spec-comp-011"></a>**[SPEC-COMP-011](traceability-matrix.md#spec-comp-011)** | 部品の縁から別の部品へのドラッグか、選んだ部品の欄から、線をつなげる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-012"></a>**[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)** | 線の文と種類と向きを変えられる。提供インタフェースと要求インタフェースをつなぐ線（-(0-）も選べる。長さと色と、置く向きの指定は残す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-013"></a>**[SPEC-COMP-013](traceability-matrix.md#spec-comp-013)** | 部品と線を消せる。部品を消すと、中の部品と、つながる線と、付いたメモも消し、ほかの部品は種類と囲みを変えずに残す。中に部品のある囲みの消すボタンは、中身も消えることを示す | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 2 | ✅ 実装済 |
+| <a id="spec-comp-017"></a>**[SPEC-COMP-017](traceability-matrix.md#spec-comp-017)** | 囲みだけを消し、中の部品と線を 1 つ外側へ出せる。動かした部品は見た目の所に残す。囲みに線やメモが付いているときや、ポートがあるときは、理由を出して断る | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-014"></a>**[SPEC-COMP-014](traceability-matrix.md#spec-comp-014)** | 部品と囲みをドラッグで動かすと、位置が本文の末尾にコメントで残り、開き直しても同じ所に出る。中の部品は囲みからはみ出さず、自動の配置にも戻せる | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 2、ST 1 | ✅ 実装済 |
 | <a id="spec-comp-016"></a>**[SPEC-COMP-016](traceability-matrix.md#spec-comp-016)** | 線を選んだときの操作の欄は、その線の端と途中の印と、文を隠さない所に置く。置ける所がなければ、画面の中に収めることを優先する | [REQ-COMP-02](requirements-spec.md#comp) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 

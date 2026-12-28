@@ -61,7 +61,19 @@ export function componentOperationFor(
     c,
   );
   const linkId = pick(links, a)?.id;
-  switch ((kind ?? 0) % 11) {
+  // 囲みだけを消せるのは、閉じていて、線の付いていないもの
+  const groups = elements.filter(
+    (e) =>
+      elements.some((c) => c.parent === e.id) &&
+      e.place.blocks.every((k) => k.to !== null) &&
+      !links.some((l) => l.left === e.id || l.right === e.id),
+  );
+  switch ((kind ?? 0) % 12) {
+    case 10:
+    case 11:
+      if (groups.length > 0)
+        return { kind: 'unwrapElement', id: pick(groups, a).id, by: { x: 10, y: 20 } };
+      break;
     case 0:
       return {
         ...{ kind: 'addElement', name, elementKind: pick(ELEMENT_KINDS, a) },
@@ -76,7 +88,7 @@ export function componentOperationFor(
       return { kind: 'moveElement', id, to: { x: (b ?? 0) % 300, y: (c ?? 0) % 300 } };
   }
   if (linkId)
-    switch ((kind ?? 0) % 11) {
+    switch ((kind ?? 0) % 12) {
       case 5:
         return { kind: 'removeLink', linkId };
       case 6:

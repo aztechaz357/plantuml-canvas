@@ -1,6 +1,7 @@
 import type { Point, Range, SavedPosition } from '../ir/graph.ts';
 import { encodeName, mentionsName, nameProblem } from '../names.ts';
 import { readDiagram } from '../read-diagram.ts';
+import { refuseIfAttached, shiftPositions, unwrapLines } from '../serializer/container-edits.ts';
 import { Refusal, refuse } from '../serializer/context.ts';
 import { LineContext } from '../serializer/line-context.ts';
 import { planMoves, planResetPositions, roundPoint } from '../serializer/position-edits.ts';
@@ -48,6 +49,8 @@ export type ComponentOperation =
   | { readonly kind: 'renameElement'; readonly id: string; readonly name: string }
   /** 中の部品と、つながる線と、付いたメモも消す */
   | { readonly kind: 'removeElement'; readonly id: string }
+  /** 囲みだけを消し、中の部品を 1 つ外側へ出す。`by` は、外側から見た囲みの左上 */
+  | { readonly kind: 'unwrapElement'; readonly id: string; readonly by: Point }
   | { readonly kind: 'addLink'; readonly from: string; readonly to: string }
   /** 空なら、文を消す */
   | { readonly kind: 'setLinkText'; readonly linkId: string; readonly text: string }
@@ -669,6 +672,53 @@ function planRemoveElement(p: Planner, op: Operation<'removeElement'>): Draft[] 
   return planRemoval(p, gone, (l) => gone.has(l.left) || gone.has(l.right));
 }
 
+// @trace SPEC-COMP-017
+function planUnwrap(p: Planner, op: Operation<'unwrapElement'>): Draft[] {
+  const { id, parent, place } = p.element(op.id);
+  const { elements, links, notes } = p.ir;
+  const isInside = (childId: string) => elements.some((e) => e.id === childId && e.parent === id);
+  const inside = elements.filter((e) => e.parent === id);
+  if (inside.length === 0) return planRemoveElement(p, { kind: 'removeElement', id });
+  for (const { from, to } of place.blocks) if (to === null) refuse(UNCLOSED(from));
+  if (!isUnnamed(id)) p.refuseIfMentioned(id);
+  const line = links.find((l) => l.left === id || l.right === id)?.line;
+  const note =
+    notes.find((n) => n.target?.kind === 'element' && n.target.id === id)?.line ??
+    notes.flatMap((n) => n.links).find((l) => l.element === id)?.line;
+  refuseIfAttached({ ...(line !== undefined && { line }), ...(note !== undefined && { note }) });
+  if (inside.some((e) => e.kind === 'port' || e.kind === 'portout'))
+    refuse(
+      text(
+        'This container has ports, which cannot be outside it. Delete the ports first',
+        'この囲みにはポートがあり、ポートは囲みの外に出せません。先にポートを消してください',
+      ),
+    );
+  const outOf = <T extends { readonly parent: string | null }>(item: T): T =>
+    item.parent === id ? { ...item, parent } : item;
+  const moved = shiftPositions(p, p.ir.positions, isInside, op.by);
+  const opened = new Set(place.blocks.map((b) => b.from));
+  const declared = place.declarations.filter((d) => !opened.has(d.line));
+  return [
+    {
+      edits: [
+        ...place.blocks.flatMap((b) =>
+          unwrapLines(p.source, p.lineAt(b.from), p.lineAt(b.to ?? b.from)),
+        ),
+        ...p.removeLines(
+          declared.flatMap((d) => linesFrom(d.line, d.endLine).map((n): Range => p.lineAt(n))),
+        ),
+        ...moved.edits,
+      ],
+      expected: {
+        ...p.ir,
+        elements: elements.filter((e) => e.id !== id).map(outOf),
+        notes: notes.map(outOf),
+        positions: moved.positions,
+      },
+    },
+  ];
+}
+
 // @trace SPEC-COMP-014
 function planMove(p: Planner, { id, to }: Operation<'moveElement'>): Draft[] {
   p.element(id);
@@ -699,6 +749,8 @@ function build(p: Planner, op: ComponentOperation): Draft[] {
       return planRename(p, op);
     case 'removeElement':
       return planRemoveElement(p, op);
+    case 'unwrapElement':
+      return planUnwrap(p, op);
     case 'addLink':
       return planAddLink(p, op);
     case 'setLinkText':
