@@ -91,7 +91,7 @@ function usePart(
   };
 }
 
-// @trace SPEC-SEQ-002
+// @trace SPEC-SEQ-002 SPEC-SEQ-020
 function Head({ participant, x, width, top, ...movable }: PlacedParticipant & Movable) {
   const say = useSay();
   const { id, label, shape } = participant;
@@ -113,7 +113,7 @@ function Head({ participant, x, width, top, ...movable }: PlacedParticipant & Mo
         height={height + (isBox ? 18 : 44)}
       />
       {isBox ? (
-        <rect x={x - width / 2} y={top} width={width} height={height + 18} rx={4} />
+        <rect x={x - width / 2} y={top} width={width} height={height + 18} />
       ) : (
         <ParticipantIcon shape={shape} x={x} top={top} />
       )}
@@ -180,7 +180,7 @@ function FrameLines({ frame }: { frame: PlacedFrame }) {
   const { x, y, width, height, label, tabWidth, text, sections } = frame;
   return (
     <g className="frame">
-      <rect x={x} y={y} width={width} height={height} rx={2} />
+      <rect x={x} y={y} width={width} height={height} />
       <path className="tab" d={`M${x} ${y}h${tabWidth}v${FRAME_HEAD - 8}l-8 8H${x}Z`} />
       <text className="label" x={x + 10} y={y + 17}>
         {label}

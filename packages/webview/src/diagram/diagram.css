@@ -142,7 +142,6 @@ body {
   width: 100%;
   height: 100%;
   border: 1.5px solid var(--border);
-  border-radius: 4px;
   background: var(--paper);
 }
 
@@ -150,7 +149,6 @@ body {
   overflow: hidden;
   padding: 0 12px;
   border-bottom: 1px solid var(--border);
-  border-radius: 3px 3px 0 0;
   background: var(--shape);
   text-align: center;
   white-space: pre;
@@ -168,6 +166,11 @@ body {
   line-height: 31px;
 }
 
+.class-box.kind-abstract > header strong,
+.member.abstract > span {
+  font-style: italic;
+}
+
 .class-box .stereotypes {
   height: 18px;
   padding-top: 3px;
@@ -182,6 +185,11 @@ body {
   list-style: none;
 }
 
+/* 属性と操作の区画を分ける線 */
+.class-box > ul + ul {
+  border-top: 1px solid var(--border);
+}
+
 .member {
   position: relative;
   height: 22px;
@@ -194,8 +202,28 @@ body {
   background: var(--panel);
 }
 
+/* 区画を分ける線。名前があれば、線の中央に書く */
 .member-separator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
   color: var(--muted);
+}
+
+.member-separator::before,
+.member-separator::after {
+  flex: 1;
+  border-top: 1px solid var(--border);
+  content: "";
+}
+
+.member-separator > span:empty {
+  display: none;
+}
+
+.member-separator:has(> span:empty) {
+  gap: 0;
 }
 
 .remove-member {

@@ -11,13 +11,13 @@
 
 | 要求グループ | 要求 | 仕様 | 状態 |
 |---|---|---|---|
-| [VIEW — 図の表示](#view) | 5 | 17 | 実装済 |
+| [VIEW — 図の表示](#view) | 5 | 18 | 実装済 |
 | [CHECK — PlantUML での確認](#check) | 1 | 5 | 実装済 |
 | [EDIT — 図からの編集](#edit) | 9 | 13 | 実装済 |
-| [SEQ — シーケンス図](#seq) | 4 | 18 | 実装済 |
-| [STATE — 状態遷移図](#state) | 3 | 14 | 実装済 |
-| [ACT — アクティビティ図](#act) | 2 | 13 | 実装済 |
-| [COMP — コンポーネント図](#comp) | 2 | 14 | 実装済 |
+| [SEQ — シーケンス図](#seq) | 4 | 19 | 実装済 |
+| [STATE — 状態遷移図](#state) | 3 | 15 | 実装済 |
+| [ACT — アクティビティ図](#act) | 2 | 14 | 実装済 |
+| [COMP — コンポーネント図](#comp) | 2 | 15 | 実装済 |
 | [MOVE — 配置と位置](#move) | 2 | 5 | 実装済 |
 | [SAFE — 本文を守る](#safe) | 1 | 6 | 実装済 |
 | [SYNC — コードと図の同期](#sync) | 2 | 6 | 実装済 |
@@ -44,6 +44,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-VIEW-004](specification.md#spec-view-004) | entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す |  |
 | 仕様 | [SPEC-VIEW-005](specification.md#spec-view-005) | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない |  |
 | 仕様 | [SPEC-VIEW-006](specification.md#spec-view-006) | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない |  |
+| 仕様 | [SPEC-VIEW-018](specification.md#spec-view-018) | UML 2.5.1 の表記に合わせ、抽象クラスの名前を斜体にし、enum を «enumeration» とし、属性と操作の区画を線で分け、静的なメンバーの名前に下線を引く。{static} などの指定は、文字のまま出さない |  |
 
 ### REQ-VIEW-02 本文が書きかけでも、図を見続けられること
 
@@ -203,6 +204,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-SEQ-001](specification.md#spec-seq-001) | PlantUML と同じく、すべての行がシーケンス図として読める本文をシーケンス図とみなす。書きかけの行があっても、クラス図に切り替わらない |  |
 | 仕様 | [SPEC-SEQ-002](specification.md#spec-seq-002) | 参加者の種類と表示名を、宣言か、はじめに現れた順に表示する。order があれば、それに従う |  |
 | 仕様 | [SPEC-SEQ-003](specification.md#spec-seq-003) | メッセージを、実線と破線・先の形・向き・文・autonumber の番号と一緒に表示する。自分への、図の外との、return のメッセージも出す |  |
+| 仕様 | [SPEC-SEQ-020](specification.md#spec-seq-020) | UML 2.5.1 の表記に合わせ、参加者と枠を、角の丸くない箱で表示する |  |
 | 仕様 | [SPEC-SEQ-004](specification.md#spec-seq-004) | 区切り（==）・時間の経過（...）・すき間（\|\|\|）を表示する |  |
 | 仕様 | [SPEC-SEQ-005](specification.md#spec-seq-005) | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする |  |
 | 仕様 | [SPEC-SEQ-006](specification.md#spec-seq-006) | 参加者とメッセージは、文が入る間隔をあけて、書いた順に自動で並べる |  |
@@ -262,6 +264,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-STATE-005](specification.md#spec-state-005) | 分岐（choice）・並行の始まりと終わり（fork・join）・履歴（[H]・[H*]）・出入り口を、名前の箱とは違う形で表示する |  |
 | 仕様 | [SPEC-STATE-006](specification.md#spec-state-006) | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする |  |
 | 仕様 | [SPEC-STATE-007](specification.md#spec-state-007) | 状態は、互いに重ならず、囲む状態からはみ出さないように自動で並べる。遷移の文が入る間隔をあける |  |
+| 仕様 | [SPEC-STATE-015](specification.md#spec-state-015) | UML 2.5.1 の表記に合わせ、遷移の先を、塗りつぶさない開いた矢印にする |  |
 
 ### REQ-STATE-02 状態と遷移を、図から足し、変え、つなぎ、消せること
 
@@ -308,6 +311,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-ACT-007](specification.md#spec-act-007) | メモを、すぐ前の処理の左か右に表示する |  |
 | 仕様 | [SPEC-ACT-008](specification.md#spec-act-008) | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする |  |
 | 仕様 | [SPEC-ACT-009](specification.md#spec-act-009) | 処理は、上から下へ、箱と文が重ならないように並べる |  |
+| 仕様 | [SPEC-ACT-014](specification.md#spec-act-014) | UML 2.5.1 の表記に合わせ、条件をひし形に、線の先を開いた矢印にし、分かれる線の文を [はい] のように角括弧で囲む。本文で囲んであれば、重ねない |  |
 
 ### REQ-ACT-02 処理と分岐を、図から足し、変え、消せること
 
@@ -342,6 +346,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 仕様 | [SPEC-COMP-006](specification.md#spec-comp-006) | 1 本の線（->）と left・right は横に、2 本以上の線（-->）と up・down は縦に並べる。長い線は、その分だけ離す |  |
 | 仕様 | [SPEC-COMP-007](specification.md#spec-comp-007) | メモを、部品か線の文の横に表示する。浮いたメモは、線でつないだ部品の近くに置く |  |
 | 仕様 | [SPEC-COMP-008](specification.md#spec-comp-008) | まだ図に出していない行と、読めない行は、種類と行番号を出してそうと分かるようにする |  |
+| 仕様 | [SPEC-COMP-015](specification.md#spec-comp-015) | UML 2.5.1 の表記に合わせ、依存と関連の先を開いた矢印にし、中身のある package の名前を左上のタブに書く。タブは名前に合わせて広げる |  |
 
 ### REQ-COMP-02 部品と線を、図から足し、変え、つなぎ、消せること
 

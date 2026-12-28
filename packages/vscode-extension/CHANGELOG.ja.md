@@ -2,6 +2,14 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.27.0
+
+- 図の見た目を、[UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) の表記に合わせました。本文は変わりません
+  - クラス図: 抽象クラスの名前を斜体に、`enum` を `«enumeration»` にし、属性と操作の区画を線で分け、静的なメンバーの名前に下線を引きます
+  - コンポーネント図: 依存と関連の矢印の先を開いた形にし、中身のある package の名前を左上のタブに書きます
+  - アクティビティ図: 条件をひし形にし、分かれる線の文を `[はい]` のように角括弧で囲みます
+  - 状態遷移図とアクティビティ図の矢印の先を、開いた形にしました
+
 ## 0.26.1
 
 - クラス図の package を、UML や PlantUML と同じ、左上のタブに名前を書いた枠で描くようにしました

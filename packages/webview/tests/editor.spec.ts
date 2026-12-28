@@ -113,6 +113,58 @@ test('ST-VIEW-02 文字が、箱からはみ出さない', async ({ page }) => {
   expect(overflows).toBe(0);
 });
 
+// @verifies SPEC-VIEW-018 SPEC-VIEW-005
+test('ST-VIEW-12 属性と操作を分け、静的なメンバーに下線を引き、箱に収める', async ({ page }) => {
+  const members = ['  +{abstract} run() : void', '  -{static} count : int', '  +stop()'];
+  await open(page, uml('abstract class Job {', ...members, '}'), 'Job');
+  const lists = node(page, 'Job').locator('ul');
+  await expect(lists).toHaveText(['-count : int×', '+run() : void {abstract}×+stop()×']);
+  await expect(node(page, 'Job').locator('u')).toHaveText(['count']);
+  await expect(node(page, 'Job').getByText('+run()')).toHaveCSS('font-style', 'italic');
+  const [box, last] = [
+    await node(page, 'Job').boundingBox(),
+    await lists.last().locator('li').last().boundingBox(),
+  ];
+  expect(box && last && last.y + last.height <= box.y + box.height).toBe(true);
+
+  // 書き換える欄には、本文のまま出す
+  await node(page, 'Job').getByText('count').dblclick();
+  await expect(page.getByRole('textbox', { name: 'メンバー' })).toHaveValue(
+    '-{static} count : int',
+  );
+});
+
+// @verifies SPEC-SEQ-020 SPEC-STATE-015 SPEC-ACT-014 SPEC-COMP-015
+test('ST-VIEW-13 どの図も、UML の形で描く', async ({ page }) => {
+  await code(page).fill(uml('A -> B : x', 'alt y', 'B --> A', 'end'));
+  for (const box of ['.participant rect:not(.hit)', '.frame rect'])
+    expect(await page.locator(box).first().getAttribute('rx')).toBeNull();
+
+  await code(page).fill(uml('[*] --> S', 'S --> [*]'));
+  await expect(page.locator('.transition .arrow').first()).toHaveCSS('fill', 'none');
+
+  await code(page).fill(uml('start', 'if (q) then (はい)', ':A;', 'endif', 'stop'));
+  await expect(page.locator('.wire .head').first()).toHaveCSS('fill', 'none');
+  await expect(page.locator('.wire text')).toHaveText(['[はい]']);
+  // ひし形の角は 4 つ
+  expect((await page.locator('.test path').getAttribute('d'))?.match(/L/g)).toHaveLength(3);
+
+  await code(page).fill(uml('package "名前" as P {', '[C]', '}', '[D] ..> C'));
+  await expect(page.locator('.component-link .head')).toHaveCSS('fill', 'none');
+  const place = async (selector: string) => {
+    const box = await page.locator(selector).boundingBox();
+    if (!box) throw new Error(`${selector} が見えない`);
+    return box;
+  };
+  const [tab, name] = [
+    await place('.component-package .detail'),
+    await place('.component-package strong > div'),
+  ];
+  // 名前は、タブの下の線より上にある
+  expect(name.y + name.height).toBeLessThanOrEqual(tab.y + 1);
+  expect(tab.width).toBeLessThan((await place('.component-package')).width);
+});
+
 // @verifies SPEC-EDIT-001 SPEC-EDIT-002 SPEC-EDIT-003
 test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、変え、消す', async ({ page }) => {
   await open(page, uml('class A'), 'A');
@@ -157,7 +209,9 @@ test('ST-EDIT-07 enum と抽象クラスを足し、値を変え、種類を変�
   await page.getByRole('textbox', { name: 'クラスの名前' }).fill('Base');
   await page.keyboard.press('Enter');
   await expect(code(page)).toHaveValue(uml('class A', ...color, 'abstract class Base'));
-  await expect(node(page, 'Base')).toContainText('«abstract»');
+  await expect(node(page, 'Color')).toContainText('«enumeration»');
+  await expect(node(page, 'Base')).not.toContainText('«');
+  await expect(node(page, 'Base').locator('strong')).toHaveCSS('font-style', 'italic');
 
   const kind = actions(page).getByRole('combobox', { name: 'クラスの種類' });
   await expect(kind).toHaveValue('abstract');

@@ -8,6 +8,7 @@ import {
   componentShape,
   isDivider,
   type Point,
+  tabHeight,
   text,
 } from '@plantuml-canvas/core';
 import {
@@ -38,6 +39,7 @@ import { type KeyboardEvent, useMemo, useState } from 'react';
 import { nodeUnder } from '../diagram/connect.ts';
 import { edgePath } from '../diagram/edge-path.ts';
 import { LabelField } from '../diagram/LabelField.tsx';
+import { measureText } from '../diagram/measure.ts';
 import {
   Lines,
   NoteBox,
@@ -62,6 +64,8 @@ type ElementNode = Node<
     isGroup: boolean;
     isRaised: boolean;
     isLR: boolean;
+    /** ポートの名前を、囲みのタブを避けて下に書く */
+    isUnderTab: boolean;
     width: number;
     height: number;
     isSelected: boolean;
@@ -98,15 +102,18 @@ function Words({ element }: { element: ComponentElement }) {
 
 const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left];
 
-// @trace SPEC-COMP-002 SPEC-COMP-003
+// @trace SPEC-COMP-002 SPEC-COMP-003 SPEC-COMP-015
 function ElementBox({
-  data: { element, isGroup, isRaised, isLR, width, height, isSelected },
+  data: { element, isGroup, isRaised, isLR, isUnderTab, width, height, isSelected },
 }: NodeProps<ElementNode>) {
   const say = useSay();
   const { kind } = element;
   const figure = isGroup ? null : componentFigure(kind);
   const { left, right, top, bottom } = componentInsets(kind);
   const lineHeight = `${COMPONENT_LINE}px`;
+  const tab = isGroup ? tabHeight(element, true) : 0;
+  const nameWidth = () =>
+    Math.max(...componentLines(element).map((line) => measureText(line, true))) + left + right;
   return (
     <div
       className={`component-node component-${kind}${isGroup ? ' group' : ''}${isSelected ? ' selected' : ''}`}
@@ -115,7 +122,7 @@ function ElementBox({
         <>
           <i className="port" />
           <span
-            className={`port-name${kind === 'port' ? '' : ' exit'}${isLR ? ' sideways' : ''}`}
+            className={`port-name${kind === 'port' && !isUnderTab ? '' : ' exit'}${isLR ? ' sideways' : ''}`}
             style={{ lineHeight }}
           >
             <Words element={element} />
@@ -138,11 +145,16 @@ function ElementBox({
         </>
       ) : (
         <>
-          <ComponentShapeView kind={kind} width={width} height={height} isFigure={false} />
+          <ComponentShapeView
+            {...{ kind, width, height, isFigure: false }}
+            {...(tab > 0 && { tab: { width: Math.min(width, nameWidth()), height: tab } })}
+          />
           <strong
             style={{
               lineHeight,
-              padding: isGroup ? `${top}px 14px 0` : `${top}px ${right}px ${bottom}px ${left}px`,
+              padding: isGroup
+                ? `${tab > 0 ? 4 : top}px 14px 0`
+                : `${top}px ${right}px ${bottom}px ${left}px`,
             }}
           >
             <Words element={element} />
@@ -256,6 +268,7 @@ function flowItems(
     depths.set(id, depth);
     const { x, y, width, height } = box;
     const isGroup = layout.groups.has(id);
+    const group = parent === null ? undefined : byId.get(parent);
     return [
       {
         ...{ id, type: 'element', position: { x, y }, width, height },
@@ -265,6 +278,8 @@ function flowItems(
           isGroup,
           isRaised: layout.raised.has(id),
           isLR: direction === 'LR',
+          isUnderTab:
+            direction !== 'LR' && kind === 'port' && !!group && tabHeight(group, true) > 0,
           width,
           height,
           isSelected: isSelected('element', id),
@@ -298,7 +313,7 @@ function flowItems(
     for (const end of new Set(ends)) {
       const [to, element] = [layout.elements.get(end), byId.get(end)];
       if (!to || !element) continue;
-      const shape = componentShape(element.kind, to, layout.groups.has(end));
+      const shape = componentShape(element, to, layout.groups.has(end));
       const { path } = edgePath(box, shape, 0);
       noteEdges.push({
         ...{ id: `${id} ${end}`, type: 'note', source: id, target: end, data: { path } },

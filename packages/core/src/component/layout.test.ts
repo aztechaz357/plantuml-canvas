@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { LayoutBox } from '../layout/layout.ts';
 import { readDiagram } from '../read-diagram.ts';
 import { componentLine } from '../testing/random-component.ts';
-import { type ComponentLayout, layoutComponent } from './layout.ts';
+import { type ComponentLayout, layoutComponent, tabHeight } from './layout.ts';
 
 function arrange(lines: readonly string[], positions: readonly string[] = []) {
   const saved = positions.map((p) => `' @canvas-pos ${p}`);
@@ -93,6 +93,32 @@ describe('UT-COMPLAYOUT コンポーネント図の配置', () => {
     expect(middle(box(layout, 'i'))).toBeCloseTo(group.y);
     expect(middle(box(layout, 'o'))).toBeCloseTo(bottom(group));
     expect(layout.routes.get('l0')?.points.at(-1)?.y).toBeLessThan(group.y);
+  });
+
+  // @verifies SPEC-COMP-015
+  it('package は、名前を書いたタブの下に、中の部品とポートと線の端を置く', () => {
+    const { ir, layout } = arrange([
+      ...[
+        'package "名前" as P <<型>> {',
+        'portin i',
+        '[A]',
+        '}',
+        '[X] --> i',
+        '[Y] --> P',
+        'i --> A',
+      ],
+    ]);
+    const group = ir.elements.find((e) => e.id === 'P');
+    if (!group) throw new Error('P がない');
+    const top = box(layout, 'P').y + tabHeight(group, true);
+    expect(tabHeight(group, true)).toBeGreaterThan(18 * 2);
+    expect(tabHeight(group, false)).toBeLessThan(18);
+    expect(box(layout, 'A').y).toBeGreaterThanOrEqual(top);
+    expect(middle(box(layout, 'i'))).toBeCloseTo(top);
+    expect(layout.routes.get('l1')?.points.at(-1)?.y).toBeCloseTo(top);
+    // ポートの名前を書く所を空け、中への線はタブを通らない
+    expect(box(layout, 'A').y).toBeGreaterThanOrEqual(top + 18 + 6);
+    for (const p of layout.routes.get('l2')?.points ?? []) expect(p.y).toBeGreaterThanOrEqual(top);
   });
 
   it('間に部品のある横の線は、その上を通る', () => {

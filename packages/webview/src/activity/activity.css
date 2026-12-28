@@ -46,14 +46,11 @@
 }
 
 /* 線 */
-.activity .wire .line {
+.activity .wire .line,
+.activity .wire .head {
   fill: none;
   stroke: var(--line);
   stroke-width: 1.5;
-}
-
-.activity .wire .head {
-  fill: var(--line);
 }
 
 .activity .dashed .line {
@@ -121,12 +118,11 @@
   stroke-width: 2.5;
 }
 
-.activity .wire.item:is(.selected, :focus-visible) .line {
+.activity .wire.item:is(.selected, :focus-visible) :is(.line, .head) {
   stroke: var(--selected);
   stroke-width: 2.5;
 }
 
-.activity .wire.item:is(.selected, :focus-visible) .head,
 .activity .fork.item:is(.selected, :focus-visible) .bar {
   fill: var(--selected);
 }

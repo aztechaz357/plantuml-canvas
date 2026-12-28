@@ -4,7 +4,7 @@ import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';
 import { LabelField } from './LabelField.tsx';
-import { captionOf } from './node-size.ts';
+import { captionOf, compartmentsOf, memberView } from './node-size.ts';
 
 export type ClassFlowNode = Node<{ node: GraphNode; isSelected: boolean }, 'class'>;
 
@@ -43,15 +43,26 @@ function MemberRow({
       </li>
     );
   }
+  const { visibility, name, rest, isStatic, isAbstract } = memberView(member);
   return (
     <li
-      className={`member member-${member.kind}`}
+      className={`member member-${member.kind}${isAbstract ? ' abstract' : ''}`}
       onDoubleClick={(event) => {
         event.stopPropagation();
         edit({ kind: 'member', id: nodeId, memberId: member.id });
       }}
     >
-      <span>{member.text}</span>
+      <span>
+        {isStatic ? (
+          <>
+            {visibility}
+            <u>{name}</u>
+            {rest}
+          </>
+        ) : (
+          visibility + name + rest
+        )}
+      </span>
       {!isLocked && (
         <button
           type="button"
@@ -70,7 +81,7 @@ function MemberRow({
   );
 }
 
-// @trace SPEC-VIEW-001 SPEC-EDIT-002 SPEC-EDIT-011
+// @trace SPEC-VIEW-001 SPEC-VIEW-018 SPEC-EDIT-002 SPEC-EDIT-011
 export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNode>) {
   const say = useSay();
   const editing = useEditor((s) =>
@@ -97,11 +108,14 @@ export function ClassNode({ data: { node, isSelected } }: NodeProps<ClassFlowNod
           <strong>{title}</strong>
         )}
       </header>
-      <ul>
-        {node.members.map((m) => (
-          <MemberRow key={m.id} nodeId={node.id} member={m} isLocked={node.locked !== null} />
-        ))}
-      </ul>
+      {compartmentsOf(node).map((members, i) => (
+        // 区画は、属性・操作の順に決まっているので、番号を鍵にする
+        <ul key={i}>
+          {members.map((m) => (
+            <MemberRow key={m.id} nodeId={node.id} member={m} isLocked={node.locked !== null} />
+          ))}
+        </ul>
+      ))}
       {editing === 'newMember' && (
         <div className="new-member">
           <LabelField

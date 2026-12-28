@@ -152,10 +152,7 @@
   stroke-width: 1.5;
 }
 
-.transition .arrow {
-  fill: var(--line);
-}
-
+.transition .arrow,
 .transition .mark-cross {
   fill: none;
   stroke: var(--line);
@@ -193,7 +190,7 @@
 }
 
 .transition.selected .arrow {
-  fill: var(--selected);
+  stroke: var(--selected);
 }
 
 /* メモ */

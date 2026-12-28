@@ -118,9 +118,17 @@ function sizeOf(element: ComponentElement, measure: Measure): Size {
   };
 }
 
+// @trace SPEC-COMP-015
+/** package の左上のタブの高さ。中身があれば、タブに名前を書く。タブのない形なら 0 */
+export const tabHeight = (element: ComponentElement, isGroup: boolean): number => {
+  if (element.kind !== 'folder' && element.kind !== 'package') return 0;
+  return isGroup ? componentLines(element).length * COMPONENT_LINE + 8 : 14;
+};
+
 /** 囲みの見出しの高さ */
 const headHeight = (element: ComponentElement) =>
-  componentInsets(element.kind).top + componentLines(element).length * COMPONENT_LINE + 10;
+  (tabHeight(element, true) ||
+    componentInsets(element.kind).top + componentLines(element).length * COMPONENT_LINE) + 10;
 
 export const componentNoteSize = ({ text }: ComponentNote, measure: Measure): Size => {
   const { width, height } = textSize(text, measure, false);
@@ -143,14 +151,15 @@ const holdsPoint = (b: LayoutBox, p: Point) =>
 export interface ComponentShape extends LayoutBox {
   readonly isRound: boolean;
 }
-export function componentShape(kind: ComponentKind, box: LayoutBox, isGroup: boolean) {
+export function componentShape(element: ComponentElement, box: LayoutBox, isGroup: boolean) {
+  const { kind } = element;
   const figure = isGroup ? undefined : FIGURES[kind];
   const isPort = !isGroup && (kind === 'port' || kind === 'portout');
   const own = isPort ? { width: PORT, height: PORT } : figure;
   const isRound = !isGroup && (kind === 'interface' || kind === 'usecase');
   // 見出しの札の右は、囲みの外
-  if (kind === 'folder' || kind === 'package')
-    return { ...box, y: box.y + 14, height: box.height - 14, isRound };
+  const tab = tabHeight(element, isGroup);
+  if (tab > 0) return { ...box, y: box.y + tab, height: box.height - tab, isRound };
   return { ...(own ? around(centerOf(box), own) : box), isRound };
 }
 
@@ -527,7 +536,7 @@ class Arranger {
       if (!g.hasNode(row)) g.setNode(row, { width: 0, height: 0 });
       g.setEdge(row, key, { weight: this.pull }, 'row');
     }
-    const heads = this.ir.elements.filter((e) => this.groups.has(e.id)).map(headHeight);
+    const heads = this.ir.elements.filter((e) => this.groups.has(e.id)).map((e) => this.headOf(e));
     const head = Math.max(0, ...heads);
     g.setGraph({
       rankdir: this.ir.direction,
@@ -647,6 +656,13 @@ class Arranger {
         ];
   }
 
+  /** 囲みの見出しの高さ。タブの下に、縁のポートの名前を書く所も空ける */
+  headOf(group: ComponentElement): number {
+    const isNamed = !this.isLR && tabHeight(group, true) > 0;
+    const hasPort = (this.children.get(group.id) ?? []).some((c) => c.kind === 'port');
+    return headHeight(group) + (isNamed && hasPort ? COMPONENT_LINE : 0);
+  }
+
   boxOf(key: string): LayoutBox {
     const { x = 0, y = 0, width = 0, height = 0 } = this.g.node(key) as Partial<LayoutBox>;
     return around({ x, y }, { width, height });
@@ -672,7 +688,10 @@ class Arranger {
       const isStart = kind === 'port';
       if (this.isLR)
         boxes.set(id, { ...box, x: group.x + (isStart ? 0 : group.width) - box.width / 2 });
-      else boxes.set(id, { ...box, y: group.y + (isStart ? 0 : group.height) - box.height / 2 });
+      else {
+        const tab = tabHeight(this.byId.get(parent as string) as ComponentElement, true);
+        boxes.set(id, { ...box, y: group.y + (isStart ? tab : group.height) - box.height / 2 });
+      }
     }
     return boxes;
   }
@@ -702,7 +721,7 @@ class Arranger {
     const rights = inside.map((b) => b.x + b.width).filter((at) => at > right);
     const bottoms = inside.map((b) => b.y + b.height).filter((at) => at > bottom);
     const x = Math.min(box.x, ...lefts.map((at) => at - NESTED_GAP));
-    const y = Math.min(box.y, ...tops.map((at) => at - headHeight(group)));
+    const y = Math.min(box.y, ...tops.map((at) => at - this.headOf(group)));
     const far = Math.max(right, ...rights.map((at) => at + NESTED_GAP));
     const low = Math.max(bottom, ...bottoms.map((at) => at + GROUP_GAP));
     return { x, y, width: far - x, height: low - y };
@@ -731,7 +750,7 @@ class Arranger {
       }),
     ];
     const bottom = box.y + box.height;
-    const top = Math.max(box.y, Math.min(...inside.map((b) => b.y)) - headHeight(group));
+    const top = Math.max(box.y, Math.min(...inside.map((b) => b.y)) - this.headOf(group));
     const low = Math.min(bottom, Math.max(...inside.map((b) => b.y + b.height)) + GROUP_GAP);
     return { ...box, y: top, height: low - top };
   }
@@ -751,12 +770,7 @@ class Arranger {
     for (const { line, target } of this.ir.notes)
       if (target?.kind !== 'link') notes.set(line, this.boxOf(`n:${line}`));
     const routes = new Map<string, ComponentRoute>();
-    const shapeOf = (id: string) =>
-      componentShape(
-        this.byId.get(id)?.kind ?? 'component',
-        elements.get(id) as LayoutBox,
-        this.groups.has(id),
-      );
+    const shapeOf = (id: string) => this.shapeIn(elements, id);
     for (const [id, route] of this.routeLoops(shapeOf)) routes.set(id, route);
     const set = (link: ComponentLink, points: readonly Point[], label: Point) => {
       const clipped = clip(points, shapeOf(link.left), shapeOf(link.right));
@@ -766,8 +780,8 @@ class Arranger {
     /** ポートからの線は、外へなら囲みの外、中へなら囲みの中だけを通す */
     const besidePort = (points: readonly Point[], id: string, other: string) => {
       const parent = this.isPort(id) ? this.byId.get(id)?.parent : null;
-      const group = parent && elements.get(parent);
-      if (!group) return points;
+      if (!parent) return points;
+      const group = shapeOf(parent);
       const isInside = this.outsideOf(other).includes(parent);
       return points.filter((p) => holdsPoint(group, p) === isInside);
     };
@@ -801,8 +815,8 @@ class Arranger {
   }
 
   shapeIn(boxes: ReadonlyMap<string, LayoutBox>, id: string): ComponentShape {
-    const { kind = 'component' } = this.byId.get(id) ?? {};
-    return componentShape(kind, boxes.get(id) as LayoutBox, this.groups.has(id));
+    const element = this.byId.get(id) as ComponentElement;
+    return componentShape(element, boxes.get(id) as LayoutBox, this.groups.has(id));
   }
 
   // @trace SPEC-COMP-014
@@ -844,7 +858,7 @@ class Arranger {
       } else if (to && parent !== null) {
         const group = this.byId.get(parent) as ComponentElement;
         at.x = Math.max(NESTED_GAP, to.x);
-        at.y = Math.max(headHeight(group), to.y);
+        at.y = Math.max(this.headOf(group), to.y);
       } else if (to) Object.assign(at, { x: to.x, y: to.y });
       const inside = [
         ...(this.children.get(id) ?? [])
