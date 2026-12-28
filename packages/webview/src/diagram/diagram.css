@@ -242,25 +242,75 @@ body {
 }
 
 .package-box {
+  --frame: var(--edge-strong);
+  --frame-width: 1.5px;
+  --fill: color-mix(in srgb, var(--panel) 80%, transparent);
+
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  border: 1.5px solid var(--edge-strong);
-  border-radius: 4px;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
 }
 
+.package-box.selected {
+  --frame: var(--selected);
+  --frame-width: 3px;
+}
+
+/* 左上のタブ。右の斜めの辺は svg で描く */
 .package-box > header {
-  overflow: hidden;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
   height: 28px;
-  padding: 0 10px;
   font-weight: 600;
   line-height: 28px;
+}
+
+.package-box > header.editing {
+  width: 100%;
+  max-width: 200px;
+}
+
+.package-box > header > .package-name {
+  overflow: hidden;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: 4px 0 0;
+  background: var(--fill);
+  box-shadow: inset var(--frame-width) var(--frame-width) var(--frame);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.class-box.selected,
-.package-box.selected {
+.package-box > header.editing > .package-name {
+  flex: 1;
+}
+
+.package-box > header > svg {
+  flex: none;
+  width: 12px;
+  height: 28px;
+}
+
+.package-box > header .fill {
+  fill: var(--fill);
+}
+
+.package-box > header .slant {
+  fill: none;
+  stroke: var(--frame);
+  stroke-width: var(--frame-width);
+}
+
+.package-body {
+  flex: 1;
+  border-radius: 0 4px 4px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 var(--frame-width) var(--frame);
+}
+
+.class-box.selected {
   border-color: var(--selected);
   box-shadow: 0 0 0 1.5px var(--selected);
 }

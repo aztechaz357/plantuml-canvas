@@ -21,9 +21,9 @@
 |---|---|---|---|---|---|
 | <a id="spec-view-001"></a>**[SPEC-VIEW-001](traceability-matrix.md#spec-view-001)** | クラスとインターフェースの、名前・種類・ステレオタイプ・メンバーを、区切りのある箱で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
 | <a id="spec-view-002"></a>**[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)** | 関係線を、種類ごとの先の形・実線と点線・多重度・ラベルと一緒に表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1、ST 1 | ✅ 実装済 |
-| <a id="spec-view-003"></a>**[SPEC-VIEW-003](traceability-matrix.md#spec-view-003)** | package を、中のクラスを囲む枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
+| <a id="spec-view-003"></a>**[SPEC-VIEW-003](traceability-matrix.md#spec-view-003)** | package を、中のクラスを囲む、左上のタブに名前を書いた枠で表示する | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-view-004"></a>**[SPEC-VIEW-004](traceability-matrix.md#spec-view-004)** | entity・annotation などと、2 階層目以降の package、namespace の中は表示だけにし、図から変えようとすると理由を出す | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 1 | ✅ 実装済 |
-| <a id="spec-view-005"></a>**[SPEC-VIEW-005](traceability-matrix.md#spec-view-005)** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 5 | ✅ 実装済 |
+| <a id="spec-view-005"></a>**[SPEC-VIEW-005](traceability-matrix.md#spec-view-005)** | 文字は箱からはみ出さず、多重度・ラベル・操作の欄は互いに重ならず、画面からもはみ出さない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 2、ST 6 | ✅ 実装済 |
 | <a id="spec-view-006"></a>**[SPEC-VIEW-006](traceability-matrix.md#spec-view-006)** | skinparam・!include・コメント・メモ・題名などの中身を、クラスや線と取り違えない | [REQ-VIEW-01](requirements-spec.md#view) | 機能 | UT 1 | ✅ 実装済 |
 | <a id="spec-view-007"></a>**[SPEC-VIEW-007](traceability-matrix.md#spec-view-007)** | 正しく読めない間は、直前の図を薄く残して図からの操作を止め、理由を出す。直ると続けられる | [REQ-VIEW-02](requirements-spec.md#view) | 機能 | UT 2、ST 2 | ✅ 実装済 |
 | <a id="spec-view-008"></a>**[SPEC-VIEW-008](traceability-matrix.md#spec-view-008)** | どんな本文でも、解析が途中で失敗したり、終わらなくなったりしない | [REQ-VIEW-02](requirements-spec.md#view) | 制約 | UT 2 | ✅ 実装済 |

@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.26.1
+
+- クラス図の package を、UML や PlantUML と同じ、左上のタブに名前を書いた枠で描くようにしました
+
 ## 0.26.0
 
 - 図の上の欄に「PlantUML で確認」ボタンを付けました。今の本文を、本物の PlantUML で描いた見え方と、書き方の誤りを確かめられます。PlantUML は拡張機能に入っているので、Java もサーバーも要らず、本文を外へ送りません。そのぶん、配布ファイルは約 2.5 MB になります
