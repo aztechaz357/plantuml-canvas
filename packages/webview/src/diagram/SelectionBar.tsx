@@ -53,16 +53,18 @@ export function Bar({ name, children }: { name: string; children: ReactNode }) {
 }
 
 export const REMOVE = text('Delete', '消す');
+/** 囲みを消すと、中のものも消えるとき */
+export const REMOVE_WITH_CONTENTS = text('Delete with contents', '中身ごと消す');
 
 /** 線の先を選ぶ欄に出す文 */
 export const toTarget = (isSelf: boolean, name: string): Text =>
   isSelf ? text('To itself', '自分へ') : text(`To ${name}`, `${name} へ`);
 
-export function RemoveButton({ label = REMOVE }: { label?: Text }) {
+export function RemoveButton({ label = REMOVE, title }: { label?: Text; title?: Text }) {
   const say = useSay();
   const removeSelection = useEditor((s) => s.removeSelection);
   return (
-    <button type="button" onClick={removeSelection}>
+    <button type="button" title={title && say(title)} onClick={removeSelection}>
       {say(label)}
     </button>
   );
@@ -183,7 +185,10 @@ function PackageActions({ id }: { id: string }) {
       <button type="button" onClick={() => addNode('class', id)}>
         {say(text('Add class inside', '中にクラスを足す'))}
       </button>
-      <RemoveButton label={text('Remove frame', '枠を外す')} />
+      <RemoveButton
+        label={text('Delete package only', 'package だけ消す')}
+        title={text('The classes inside are kept', '中のクラスは残ります')}
+      />
     </Bar>
   );
 }

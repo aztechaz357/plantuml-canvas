@@ -381,7 +381,9 @@ test('ST-MOVE-02 package を動かすと、中のクラスも一緒に動く', a
 });
 
 // @verifies SPEC-EDIT-006
-test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、枠を外す', async ({ page }) => {
+test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、package だけを消す', async ({
+  page,
+}) => {
   await open(page, uml('class A', 'class B', 'A --> B'), 'B');
   await node(page, 'A').click({ position: { x: 20, y: 10 } });
   await node(page, 'B').click({ position: { x: 20, y: 10 }, modifiers: ['Shift'] });
@@ -400,7 +402,9 @@ test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、枠
   await expect(code(page)).toHaveValue(uml('class B', 'package 枠 {', '  class A', '}', 'A --> B'));
 
   await frame(page, '枠').click({ position: { x: 20, y: 10 } });
-  await actions(page).getByRole('button', { name: '枠を外す' }).click();
+  const remove = actions(page).getByRole('button', { name: 'package だけ消す' });
+  await expect(remove).toHaveAttribute('title', '中のクラスは残ります');
+  await remove.click();
   await expect(code(page)).toHaveValue(uml('class B', 'class A', 'A --> B'));
 });
 
@@ -1243,6 +1247,8 @@ test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async 
   await expect(code(page)).toHaveValue(uml('[A] --> B', 'node サーバー'));
 
   await kind.selectOption('コンポーネント');
+  // 中が空の間は、中身のことを言わない
+  await expect(actions(page).getByRole('button', { name: '消す', exact: true })).toBeVisible();
   await actions(page).getByRole('button', { name: '中に足す' }).click();
   await field.fill('注文 API');
   await field.press('Enter');
@@ -1258,7 +1264,7 @@ test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async 
   await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
   // 囲みを消すと、中の部品も消える
   await part(page, 'サーバー').click({ position: { x: 30, y: 25 } });
-  await page.keyboard.press('Delete');
+  await actions(page).getByRole('button', { name: '中身ごと消す' }).click();
   await expect(code(page)).toHaveValue(uml('[画面] --> B'));
   // 線にだけ現れる部品は残る
   await part(page, '画面').click();

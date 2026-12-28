@@ -2,6 +2,10 @@
 
 **English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
 
+## 0.27.1
+
+- The delete buttons now say what happens to the contents. For a package in a class diagram, **Remove frame** is now **Delete package only**, as the classes inside are kept. For a container with elements inside in a component diagram, the button is now **Delete with contents**
+
 ## 0.27.0
 
 - Diagrams now follow the [UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) notation. Your code is not changed

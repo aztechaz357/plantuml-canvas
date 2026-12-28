@@ -2,6 +2,10 @@
 
 [English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
 
+## 0.27.1
+
+- 囲みを消すボタンの文言で、中身が残るかどうかがわかるようにしました。クラス図の package は、中のクラスが残るので「枠を外す」を「package だけ消す」に、コンポーネント図の中身のある囲みは「中身ごと消す」にしました
+
 ## 0.27.0
 
 - 図の見た目を、[UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) の表記に合わせました。本文は変わりません
