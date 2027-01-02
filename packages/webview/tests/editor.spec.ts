@@ -48,6 +48,13 @@ const head = async (page: Page, id: string) => {
 const nextFrame = (page: Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
+/** 図の種類が変わると、左上に描いてから画面に収める。位置を測る前に、収まるのを待つ */
+const fitted = (page: Page) =>
+  expect(page.locator('.react-flow__viewport')).not.toHaveCSS(
+    'transform',
+    /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/,
+  );
+
 // @verifies SPEC-VIEW-001 SPEC-VIEW-002 SPEC-VIEW-003
 test('ST-VIEW-01 クラス・メンバー・線・package を表示する', async ({ page }) => {
   await expect(page.locator('.class-box')).toHaveCount(5);
@@ -643,6 +650,8 @@ test('ST-SEQ-06 ドラッグで並べ替え、枠を出入りするときは断�
     if (!box) throw new Error(`${id} が見えない`);
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   };
+  await expect(person(page, 'C')).toBeVisible();
+  await fitted(page);
   const [a, c] = [await center('participant', 'A'), await center('participant', 'C')];
   await drag(page, a, { x: c.x + 20, y: a.y });
   const moved = uml('participant B', 'participant C', 'actor A', ...talk);
@@ -1467,6 +1476,7 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
 
 /** 線の途中を押す。囲む四角の中央は、線の上とは限らない */
 async function clickFlow(page: Page, id: string, count = 1) {
+  await fitted(page);
   const at = await page
     .locator(`[data-flow="${id}"] .line`)
     .first()
