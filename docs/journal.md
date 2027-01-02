@@ -5,3 +5,4 @@
 | 日付 | 操作 | 部品 | 理由 |
 |---|---|---|---|
 | 2027-01-02 | 足す | new-skill、new-agent、new-desk | 利用者の希望: [AgentBricks](https://github.com/aztechaz357/AgentBricks) のスキルをこのリポジトリでも使うため。ea8b9cb の版を写した |
+| 2027-01-02 | 足す | prepare-release | 利用者の希望:「リリース準備のスキルを作って」。版の番号、変更履歴、検査をそろえ、タグの push は了承を待つ。過去の版 (0.27.0〜0.31.0) と docs/release.md から作った |
