@@ -1,4 +1,10 @@
-import { type LayoutBox, layoutGraph, type Point, parse, type Size } from '@plantuml-canvas/core';
+import {
+  type LayoutBox,
+  layoutGraph,
+  type Point,
+  parse,
+  type Size,
+} from '@canvext-for-plantuml/core';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { crosses } from './detour.ts';

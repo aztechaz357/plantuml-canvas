@@ -2,7 +2,7 @@
 
 **English** | [日本語](https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/vscode-extension/README.ja.md)
 
-Formerly **PlantUML Canvas**. Only the name has changed: the extension ID, settings and commands are the same, so you do not need to reinstall it.
+Formerly [PlantUML Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas). If you used it, install this extension and then uninstall PlantUML Canvas. If you keep both, each of them opens a diagram.
 
 Edit PlantUML class, sequence, activity, state and component diagrams visually or as code. Change either one and the other follows.
 
@@ -10,13 +10,13 @@ Edit PlantUML class, sequence, activity, state and component diagrams visually o
 
 Open a PlantUML file (`.puml`, `.plantuml`, `.pu`, `.iuml` or `.wsd`) and the diagram appears on the right.
 
-If you close the diagram, click **Open Diagram Editor to the Side** at the top right of the editor to bring it back. To stop it from opening automatically, turn off the `plantumlCanvas.openAutomatically` setting. It never opens automatically for files that cannot be shown as a diagram or that are read-only, such as past versions.
+If you close the diagram, click **Open Diagram Editor to the Side** at the top right of the editor to bring it back. To stop it from opening automatically, turn off the `canvextPlantuml.openAutomatically` setting. It never opens automatically for files that cannot be shown as a diagram or that are read-only, such as past versions.
 
 Ctrl+Z, Ctrl+Y and Ctrl+S also work on the file from the diagram. Adding an element and naming it is undone in one step.
 
 Select a class, line or other element in the diagram, and its line in the code is highlighted and scrolled into view. Move the cursor in the code, and the matching place in the diagram is highlighted. Neither moves your cursor nor changes the file.
 
-The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **Switch between light and dark** (◐) above it. Your choice is saved in the `plantumlCanvas.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
+The diagram uses light or dark colors to match your VS Code theme. To switch only the diagram between light and dark, click **Switch between light and dark** (◐) above it. Your choice is saved in the `canvextPlantuml.theme` setting: `auto` matches the theme, while `light` and `dark` always use those colors.
 
 To see how PlantUML itself draws your code, click **Check with PlantUML** (✓) above the diagram. If there is a mistake in the code, the error that PlantUML reports is shown. Keep it open while you edit the code, and it is drawn again. Positions you set by dragging are not used there, and `!include` lines that read other files or libraries such as `C4` are not supported.
 

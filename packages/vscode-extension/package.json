@@ -1,5 +1,5 @@
 {
-  "name": "plantuml-canvas",
+  "name": "canvext-for-plantuml",
   "displayName": "Canvext for PlantUML",
   "description": "%description%",
   "version": "0.31.0",
@@ -69,7 +69,7 @@
     ],
     "customEditors": [
       {
-        "viewType": "plantumlCanvas.diagram",
+        "viewType": "canvextPlantuml.diagram",
         "displayName": "%diagram%",
         "selector": [
           {
@@ -94,13 +94,13 @@
     "configuration": {
       "title": "Canvext for PlantUML",
       "properties": {
-        "plantumlCanvas.openAutomatically": {
+        "canvextPlantuml.openAutomatically": {
           "type": "boolean",
           "default": true,
           "scope": "resource",
           "description": "%openAutomatically%"
         },
-        "plantumlCanvas.theme": {
+        "canvextPlantuml.theme": {
           "type": "string",
           "enum": [
             "auto",
@@ -120,7 +120,7 @@
     },
     "commands": [
       {
-        "command": "plantumlCanvas.openDiagram",
+        "command": "canvextPlantuml.openDiagram",
         "title": "%openDiagram%",
         "category": "Canvext for PlantUML",
         "icon": {
@@ -129,7 +129,7 @@
         }
       },
       {
-        "command": "plantumlCanvas.openCode",
+        "command": "canvextPlantuml.openCode",
         "title": "%openCode%",
         "category": "Canvext for PlantUML",
         "icon": {
@@ -141,24 +141,24 @@
     "menus": {
       "editor/title": [
         {
-          "command": "plantumlCanvas.openDiagram",
+          "command": "canvextPlantuml.openDiagram",
           "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor",
           "group": "navigation"
         },
         {
-          "command": "plantumlCanvas.openCode",
-          "when": "activeCustomEditorId == plantumlCanvas.diagram",
+          "command": "canvextPlantuml.openCode",
+          "when": "activeCustomEditorId == canvextPlantuml.diagram",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "plantumlCanvas.openDiagram",
+          "command": "canvextPlantuml.openDiagram",
           "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor"
         },
         {
-          "command": "plantumlCanvas.openCode",
-          "when": "activeCustomEditorId == plantumlCanvas.diagram"
+          "command": "canvextPlantuml.openCode",
+          "when": "activeCustomEditorId == canvextPlantuml.diagram"
         }
       ]
     }
@@ -167,13 +167,13 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.cjs",
-    "package": "vsce package --no-dependencies --out ../../plantuml-canvas.vsix",
+    "package": "vsce package --no-dependencies --out ../../canvext-for-plantuml.vsix",
     "e2e:vscode": "playwright test",
     "images": "playwright test"
   },
   "devDependencies": {
-    "@plantuml-canvas/core": "workspace:*",
-    "@plantuml-canvas/webview": "workspace:*",
+    "@canvext-for-plantuml/core": "workspace:*",
+    "@canvext-for-plantuml/webview": "workspace:*",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/vscode": "1.125.0",

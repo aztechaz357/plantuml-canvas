@@ -1,4 +1,4 @@
-import { text } from '@plantuml-canvas/core';
+import { text } from '@canvext-for-plantuml/core';
 import { useEffect, useRef, useState } from 'react';
 import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';

@@ -15,7 +15,7 @@ describe('UT-MANIFEST 対応する拡張子', () => {
     });
     const conditions = Object.values(contributes.menus)
       .flat()
-      .filter((m) => (m as { command: string }).command === 'plantumlCanvas.openDiagram')
+      .filter((m) => (m as { command: string }).command === 'canvextPlantuml.openDiagram')
       .map((m) => /resourceExtname =~ \/(.*)\/i/.exec((m as { when: string }).when)?.[1] ?? '');
     expect(conditions).toHaveLength(2);
     for (const condition of conditions) expect(extension).toMatch(new RegExp(condition, 'i'));
@@ -27,7 +27,7 @@ describe('UT-TITLEICON エディタ右上のボタンのアイコン', () => {
   // ファイルがなかったり、配布ファイルに入っていなかったりすると、ボタンが空白になる
   test.each(['openDiagram', 'openCode'])('%s の明暗のアイコンが、配布ファイルに入る', (name) => {
     const { icon } = contributes.commands.find(
-      (c: { command: string }) => c.command === `plantumlCanvas.${name}`,
+      (c: { command: string }) => c.command === `canvextPlantuml.${name}`,
     );
     for (const path of [icon.light, icon.dark]) {
       expect(existsSync(new URL(`../${path}`, import.meta.url))).toBe(true);

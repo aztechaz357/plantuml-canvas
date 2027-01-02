@@ -6,7 +6,7 @@ import {
   type StateNode,
   type Transition,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import {
   Background,
   BaseEdge,

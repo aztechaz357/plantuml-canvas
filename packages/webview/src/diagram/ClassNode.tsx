@@ -1,5 +1,5 @@
-import type { GraphNode, Member } from '@plantuml-canvas/core';
-import { text } from '@plantuml-canvas/core';
+import type { GraphNode, Member } from '@canvext-for-plantuml/core';
+import { text } from '@canvext-for-plantuml/core';
 import { Handle, type Node, type NodeProps, Position } from '@xyflow/react';
 import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';

@@ -52,7 +52,7 @@
   color-scheme: dark;
 }
 
-/* 設定 `plantumlCanvas.theme` で選んだ配色は、VS Code のテーマより優先する。上を `:where()` で弱めてある */
+/* 設定 `canvextPlantuml.theme` で選んだ配色は、VS Code のテーマより優先する。上を `:where()` で弱めてある */
 :root[data-theme="light"] {
   color-scheme: light;
 }

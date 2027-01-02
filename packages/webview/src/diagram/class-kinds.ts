@@ -1,5 +1,5 @@
-import type { EditableKind } from '@plantuml-canvas/core';
-import { type Text, text } from '@plantuml-canvas/core';
+import type { EditableKind } from '@canvext-for-plantuml/core';
+import { type Text, text } from '@canvext-for-plantuml/core';
 
 /** 図から足し、選べるクラスの種類 */
 export const CLASS_KINDS: readonly (readonly [EditableKind, Text])[] = [

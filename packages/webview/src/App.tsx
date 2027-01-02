@@ -1,4 +1,4 @@
-import { text } from '@plantuml-canvas/core';
+import { text } from '@canvext-for-plantuml/core';
 import { useEffect } from 'react';
 import { ActivityDiagram } from './activity/ActivityDiagram.tsx';
 import { ComponentDiagram } from './component/ComponentDiagram.tsx';

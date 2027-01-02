@@ -1,4 +1,4 @@
-import { parse } from '@plantuml-canvas/core';
+import { parse } from '@canvext-for-plantuml/core';
 import { describe, expect, it } from 'vitest';
 import {
   captionOf,

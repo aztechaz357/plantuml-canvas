@@ -20,7 +20,7 @@ requirements:
   - id: REQ-VSC-02
     text: ファイルを開くだけで、図も見られること
     reason: 開くたびにボタンを押すのは手間なため
-    description: 設定の名前は plantumlCanvas.openAutomatically。ほかの拡張機能のプレビューと一緒に使う人は、止められる。
+    description: 設定の名前は canvextPlantuml.openAutomatically。ほかの拡張機能のプレビューと一緒に使う人は、止められる。
     status: implemented
     specs:
       - id: SPEC-VSC-005

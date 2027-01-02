@@ -7,7 +7,7 @@ import {
   type PlacedWire,
   type Text,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import {
   Background,
   Controls,

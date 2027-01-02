@@ -4,8 +4,9 @@
 
 ## 0.31.0
 
-- PlantUML Canvas is now called **Canvext for PlantUML**. You do not need to reinstall it: the extension ID (`aztechaz357.plantuml-canvas`), settings, commands and keyboard shortcuts stay the same
-- The [browser version](https://aztechaz357.github.io/canvext-for-plantuml/app/) and the [GitHub repository](https://github.com/aztechaz357/canvext-for-plantuml) have moved. If you bookmarked the browser version, please update the bookmark
+- The name changed from PlantUML Canvas to **Canvext for PlantUML**, and it is now a separate extension (`aztechaz357.canvext-for-plantuml`). If you used PlantUML Canvas, uninstall it after installing this one. Your PlantUML files, including the positions you set by dragging, work as before
+- Settings start with `canvextPlantuml.` instead of `plantumlCanvas.`. If you changed a setting or assigned a keyboard shortcut, please set it again
+- The [browser version](https://aztechaz357.github.io/canvext-for-plantuml/app/) and the [GitHub repository](https://github.com/aztechaz357/canvext-for-plantuml) have moved
 
 ## 0.30.0
 

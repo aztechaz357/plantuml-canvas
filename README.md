@@ -1,6 +1,6 @@
 # Canvext for PlantUML
 
-旧名は PlantUML Canvas。拡張機能の ID（`aztechaz357.plantuml-canvas`）・設定・内部のパッケージ名は、旧名のまま使う。
+旧名は [PlantUML Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas)。Marketplace では別の拡張機能なので、使っていた場合は、新しい方を入れた後に古い方を外す。
 
 PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、テキストと図の両方から編集する VS Code 拡張機能。
 
@@ -14,13 +14,13 @@ PlantUML のクラス図・シーケンス図・アクティビティ図・状�
 
 ## 入れ方
 
-[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) から入れます。VS Code の拡張機能の画面で「Canvext for PlantUML」を探すか、次を実行します。
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.canvext-for-plantuml) から入れます。VS Code の拡張機能の画面で「Canvext for PlantUML」を探すか、次を実行します。
 
 ```sh
-code --install-extension aztechaz357.plantuml-canvas
+code --install-extension aztechaz357.canvext-for-plantuml
 ```
 
-まだ公開していない版を試すときは、`just package` で配布ファイル（`plantuml-canvas.vsix`）を作り、`code --install-extension plantuml-canvas.vsix` で入れて、ウィンドウを読み込み直します。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.plantuml-canvas` を実行します。
+まだ公開していない版を試すときは、`just package` で配布ファイル（`canvext-for-plantuml.vsix`）を作り、`code --install-extension canvext-for-plantuml.vsix` で入れて、ウィンドウを読み込み直します。CI の各実行の Artifacts（`canvext-for-plantuml-vsix`）にも、同じものがあります。外すときは `code --uninstall-extension aztechaz357.canvext-for-plantuml` を実行します。
 
 ## 文書
 
@@ -41,7 +41,7 @@ code --install-extension aztechaz357.plantuml-canvas
 
 PlantUML のファイル（`.puml`・`.plantuml`・`.pu`・`.iuml`・`.wsd`）を開くと、右に図も開きます。コードと図のどちらを変えても、もう片方に反映されます。
 
-図を閉じた後は、エディタ右上の「図エディタを横に開く」で開き直せます。自動で開きたくないときは、設定の `plantumlCanvas.openAutomatically` をオフにします。図にできないファイルと、過去の版など書き換えられないファイルでは、自動では開きません。
+図を閉じた後は、エディタ右上の「図エディタを横に開く」で開き直せます。自動で開きたくないときは、設定の `canvextPlantuml.openAutomatically` をオフにします。図にできないファイルと、過去の版など書き換えられないファイルでは、自動では開きません。
 
 図でクラスや線などを選ぶと、コードのその行を強調し、見える所まで動かします。コードでカーソルを動かすと、図のその場所を強調します。どちらも、カーソルの位置とファイルの中身は変えません。
 
@@ -49,7 +49,7 @@ PlantUML のファイル（`.puml`・`.plantuml`・`.pu`・`.iuml`・`.wsd`）�
 
 図の見た目は、[UML 2.5.1](https://www.omg.org/spec/UML/2.5.1/) の表記に合わせます。`cloud` や `database` など PlantUML だけの形は、PlantUML に合わせます。
 
-図は、VS Code のテーマに合わせて、明るい配色か暗い配色で表示します。図の上の「明暗を切り替える」で、図だけの明暗を変えられます。選んだ配色は、設定の `plantumlCanvas.theme` に残ります（`auto` ならテーマに合わせ、`light` と `dark` ならいつもその配色）。
+図は、VS Code のテーマに合わせて、明るい配色か暗い配色で表示します。図の上の「明暗を切り替える」で、図だけの明暗を変えられます。選んだ配色は、設定の `canvextPlantuml.theme` に残ります（`auto` ならテーマに合わせ、`light` と `dark` ならいつもその配色）。
 
 図の上の「✓ PlantUML で確認」を押すと、今の本文を本物の PlantUML で描いた図が見られます（狭い画面では「✓」だけになります）。書き方に誤りがあれば、PlantUML が示す誤りが出ます。開いたままコードを直すと、描き直します。図で動かした位置は反映されません。ほかのファイルや `C4` などのライブラリを読む `!include` には、対応していません。
 

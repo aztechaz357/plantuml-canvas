@@ -1,4 +1,4 @@
-import { text } from '@plantuml-canvas/core';
+import { text } from '@canvext-for-plantuml/core';
 import type { AriaLabelConfig } from '@xyflow/react';
 import { useMemo } from 'react';
 import { useSay } from '../language.ts';

@@ -1,11 +1,11 @@
-import { readDiagram } from '@plantuml-canvas/core';
+import { readDiagram } from '@canvext-for-plantuml/core';
 
 type Opened = {
   readonly path: string;
   readonly text: string;
   /** 過去の版などは書き換えられない */
   readonly isWritable: boolean;
-  /** 設定 `plantumlCanvas.openAutomatically` */
+  /** 設定 `canvextPlantuml.openAutomatically` */
   readonly isEnabled: boolean;
 };
 

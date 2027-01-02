@@ -1,5 +1,5 @@
-import type { ComponentElement, ComponentKind } from '@plantuml-canvas/core';
-import { type Text, text } from '@plantuml-canvas/core';
+import type { ComponentElement, ComponentKind } from '@canvext-for-plantuml/core';
+import { type Text, text } from '@canvext-for-plantuml/core';
 import type { Say } from '../language.ts';
 
 /** 読み上げる、種類の名前 */

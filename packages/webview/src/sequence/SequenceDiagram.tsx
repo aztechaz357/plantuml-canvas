@@ -14,7 +14,7 @@ import {
   type Text,
   text,
   type Undrawn,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import {
   Background,
   Controls,

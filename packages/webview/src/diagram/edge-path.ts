@@ -4,7 +4,7 @@ import {
   loopReach,
   type Point,
   type Size,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import { Detours } from './detour.ts';
 
 /** 線の端。`angle` は、箱に入る向き（度）。`text` は、多重度の中心 */

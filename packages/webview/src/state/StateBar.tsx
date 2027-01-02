@@ -1,4 +1,4 @@
-import { isNamedKind, type StateNode, type Transition, text } from '@plantuml-canvas/core';
+import { isNamedKind, type StateNode, type Transition, text } from '@canvext-for-plantuml/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import { Bar, RemoveButton, RemoveContainerButtons, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';

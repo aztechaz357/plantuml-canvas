@@ -1,4 +1,4 @@
-import type { DiagramTheme } from '@plantuml-canvas/core';
+import type { DiagramTheme } from '@canvext-for-plantuml/core';
 
 /** 設定ファイルには何でも書けるので、知らない値は `auto` とみなす */
 export const toTheme = (value: unknown): DiagramTheme =>

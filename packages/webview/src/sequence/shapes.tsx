@@ -1,4 +1,4 @@
-import type { MessageHead, ParticipantShape } from '@plantuml-canvas/core';
+import type { MessageHead, ParticipantShape } from '@canvext-for-plantuml/core';
 
 /** 上の中央が原点で、高さ 40 に収まる絵 */
 const ICONS: Readonly<Record<Exclude<ParticipantShape, 'participant'>, string>> = {

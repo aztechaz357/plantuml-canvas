@@ -6,7 +6,7 @@ import {
   type ParticipantShape,
   type Text,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import { Panel, useViewport, ViewportPortal } from '@xyflow/react';
 import { Bar, RemoveButton, toTarget } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';

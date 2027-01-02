@@ -1,4 +1,4 @@
-import { type LineSpan, languageOf, say, text } from '@plantuml-canvas/core';
+import { type LineSpan, languageOf, say, text } from '@canvext-for-plantuml/core';
 import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '../App.tsx';

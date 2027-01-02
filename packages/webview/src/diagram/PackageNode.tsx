@@ -1,5 +1,5 @@
-import type { Package } from '@plantuml-canvas/core';
-import { text } from '@plantuml-canvas/core';
+import type { Package } from '@canvext-for-plantuml/core';
+import { text } from '@canvext-for-plantuml/core';
 import type { Node, NodeProps } from '@xyflow/react';
 import { useSay } from '../language.ts';
 import { useEditor } from '../store/context.ts';

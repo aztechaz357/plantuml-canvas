@@ -3,8 +3,8 @@ import {
   type ExtensionToWebviewMessage,
   type TextEdit,
   type WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
-import { createLink } from '@plantuml-canvas/webview/link';
+} from '@canvext-for-plantuml/core';
+import { createLink } from '@canvext-for-plantuml/webview/link';
 import * as fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import { createDocumentSync, positionOf } from './document-sync.ts';

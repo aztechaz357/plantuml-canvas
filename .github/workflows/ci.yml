@@ -50,8 +50,8 @@ jobs:
       - run: just e2e-vscode
       - uses: actions/upload-artifact@v4
         with:
-          name: plantuml-canvas-vsix
-          path: plantuml-canvas.vsix
+          name: canvext-for-plantuml-vsix
+          path: canvext-for-plantuml.vsix
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

@@ -1,4 +1,4 @@
-import type { TextEdit, WebviewToExtensionMessage } from '@plantuml-canvas/core';
+import type { TextEdit, WebviewToExtensionMessage } from '@canvext-for-plantuml/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLink } from './link.ts';
 

@@ -1,4 +1,4 @@
-import type { ComponentLink, LayoutBox, Point } from '@plantuml-canvas/core';
+import type { ComponentLink, LayoutBox, Point } from '@canvext-for-plantuml/core';
 import { nestedPath, smooth } from '../state/route.ts';
 import { headTrim } from './shapes.tsx';
 

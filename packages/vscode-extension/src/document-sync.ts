@@ -3,7 +3,7 @@ import type {
   LineSpan,
   TextEdit,
   WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 
 /** 本文を持つ文書。改行は `\n` で受け渡す。 */
 export interface SyncedDocument {

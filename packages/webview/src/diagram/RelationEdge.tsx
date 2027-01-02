@@ -1,5 +1,5 @@
-import type { EdgeHead, GraphEdge } from '@plantuml-canvas/core';
-import { text } from '@plantuml-canvas/core';
+import type { EdgeHead, GraphEdge } from '@canvext-for-plantuml/core';
+import { text } from '@canvext-for-plantuml/core';
 import { BaseEdge, type Edge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react';
 import type { CSSProperties } from 'react';
 import { useSay } from '../language.ts';

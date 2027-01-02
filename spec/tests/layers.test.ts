@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest';
 const ALLOWED = {
   core: ['@dagrejs/dagre'],
   webview: [
-    '@plantuml-canvas/core',
+    '@canvext-for-plantuml/core',
     '@plantuml/core',
     '@xyflow/react',
     'react',
     'react-dom',
     'zustand',
   ],
-  'vscode-extension': ['@plantuml-canvas/core', 'vscode'],
+  'vscode-extension': ['@canvext-for-plantuml/core', 'vscode'],
 };
 
 const packageOf = (specifier: string) =>

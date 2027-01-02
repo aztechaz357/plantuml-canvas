@@ -63,7 +63,7 @@ function install(root: string) {
     [
       `--user-data-dir=${join(root, 'user')}`,
       `--extensions-dir=${join(root, 'extensions')}`,
-      `--install-extension=${resolve('../../plantuml-canvas.vsix')}`,
+      `--install-extension=${resolve('../../canvext-for-plantuml.vsix')}`,
     ].map(quote),
     { encoding: 'utf8', shell: isWindows },
   );
@@ -100,12 +100,12 @@ async function openDisplay() {
   return { name: `:${String(number).trim()}`, close: () => xvfb.kill() };
 }
 
-/** 設定項目 `plantumlCanvas.theme` だけを除いた、拡張機能の写しを作る。 */
+/** 設定項目 `canvextPlantuml.theme` だけを除いた、拡張機能の写しを作る。 */
 function copyWithoutTheme(folder: string) {
   for (const name of ['dist', 'media', 'icons', 'package.nls.json', 'package.nls.ja.json'])
     cpSync(name, join(folder, name), { recursive: true });
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
-  delete manifest.contributes.configuration.properties['plantumlCanvas.theme'];
+  delete manifest.contributes.configuration.properties['canvextPlantuml.theme'];
   writeFileSync(join(folder, 'package.json'), JSON.stringify(manifest));
   return folder;
 }

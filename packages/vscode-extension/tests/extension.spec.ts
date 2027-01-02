@@ -23,7 +23,7 @@ async function rename(vscode: Workbench, id: string, name: string) {
 }
 
 test.describe('自動で開かない設定', () => {
-  test.use({ settings: { 'plantumlCanvas.openAutomatically': false } });
+  test.use({ settings: { 'canvextPlantuml.openAutomatically': false } });
   // @verifies SPEC-VSC-002 SPEC-VSC-006
   test('ST-VSCODE-01 ボタンでコードの横に図を開き、もう一度押しても増えない', async ({
     vscode,
@@ -371,7 +371,7 @@ test.describe('暗いテーマで、明暗を切り替えるボタン', () => {
     await vscode.waitForDiagram();
     const body = diagram.locator('body');
     const button = diagram.getByRole('button', { name: 'Switch between light and dark' });
-    const saved = () => savedSettings()['plantumlCanvas.theme'];
+    const saved = () => savedSettings()['canvextPlantuml.theme'];
     await button.click();
     await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect.poll(saved).toBe('light');
@@ -419,7 +419,7 @@ test.describe('更新した直後で、VS Code が配色の設定項目を知ら
 test.describe('ワークスペースで配色を決めているとき', () => {
   test.use({
     settings: { 'workbench.colorTheme': 'Default Dark Modern' },
-    others: { '.vscode/settings.json': '{ "plantumlCanvas.theme": "light" }' },
+    others: { '.vscode/settings.json': '{ "canvextPlantuml.theme": "light" }' },
   });
   // @verifies SPEC-VIEW-016
   test('ST-VSCODE-17 ボタンは、効いているワークスペースの設定を書き換える', async ({ vscode }) => {
@@ -428,13 +428,13 @@ test.describe('ワークスペースで配色を決めているとき', () => {
     await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await vscode.diagram.getByRole('button', { name: 'Switch between light and dark' }).click();
     await expect(body).toHaveCSS('background-color', 'rgb(31, 31, 31)');
-    expect(vscode.savedSettings()).not.toHaveProperty(['plantumlCanvas.theme']);
+    expect(vscode.savedSettings()).not.toHaveProperty(['canvextPlantuml.theme']);
   });
 });
 
 test.describe('暗いテーマで、図だけ明るい配色', () => {
   test.use({
-    settings: { 'workbench.colorTheme': 'Default Dark Modern', 'plantumlCanvas.theme': 'light' },
+    settings: { 'workbench.colorTheme': 'Default Dark Modern', 'canvextPlantuml.theme': 'light' },
     others: { 'second.pu': uml('class Second') },
   });
   // @verifies SPEC-VIEW-015
@@ -445,7 +445,7 @@ test.describe('暗いテーマで、図だけ明るい配色', () => {
     /** VS Code は、設定ファイルを続けて書き換えると、見落とすことがある。図に出るまで書き直す */
     const change = (theme: string, color: string) =>
       expect(async () => {
-        changeSettings({ 'plantumlCanvas.theme': theme });
+        changeSettings({ 'canvextPlantuml.theme': theme });
         await expect(body).toHaveCSS('background-color', color, { timeout: 3_000 });
       }).toPass({ timeout: 20_000 });
     await vscode.waitForDiagram();
