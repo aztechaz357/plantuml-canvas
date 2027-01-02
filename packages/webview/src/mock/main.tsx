@@ -1,10 +1,11 @@
 import { type LineSpan, languageOf, say, text } from '@canvext-for-plantuml/core';
-import { StrictMode, useState } from 'react';
+import { StrictMode, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from '../App.tsx';
 import { measureText } from '../diagram/measure.ts';
 import { LanguageContext } from '../language.ts';
 import { createEditorStore } from '../store/editor-store.ts';
+import { createCodeEditor } from './code-editor.ts';
 import './mock.css';
 import { createMockHost } from './mock-host.ts';
 import { SAMPLE } from './sample.ts';
@@ -20,7 +21,7 @@ document.title = say(
 );
 
 let onText: (text: string) => void = () => {};
-let onHighlight: (lines: readonly LineSpan[]) => void = () => {};
+let onHighlight: (lines: readonly LineSpan[], reveals: boolean) => void = () => {};
 // 本物と同じく、メッセージは後から届く
 const later =
   <T,>(receive: (message: T) => void) =>
@@ -31,7 +32,7 @@ const host = createMockHost(
   say(SAMPLE, language),
   later((m) => store.getState().receive(m)),
   (text) => onText(text),
-  (lines) => onHighlight(lines),
+  (lines, reveals) => onHighlight(lines, reveals),
 );
 const store = createEditorStore({
   post: later((m) => host.receive(m)),
@@ -49,23 +50,25 @@ function toggleTheme() {
 }
 
 function CodeEditor() {
-  const [code, setCode] = useState(host.getText());
-  onText = setCode;
-  const [lines, setLines] = useState<readonly LineSpan[]>([]);
-  onHighlight = setLines;
-  return (
-    <textarea
-      aria-label={say(text('Code', 'コード'), language)}
-      spellCheck={false}
-      // 編集欄の行には色を付けられないので、テストのために、行だけを書いておく
-      data-highlight={lines.map(({ from, to }) => `${from + 1}-${to + 1}`).join(' ')}
-      value={code}
-      onChange={({ target }) => host.setText(target.value)}
-      onSelect={({ currentTarget: { value, selectionEnd } }) =>
-        host.moveCursor(value.slice(0, selectionEnd).split('\n').length - 1)
-      }
-    />
-  );
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ref.current) return;
+    const editor = createCodeEditor({
+      parent: ref.current,
+      label: say(text('Code', 'コード'), language),
+      text: host.getText(),
+      onText: host.setText,
+      onCursor: host.moveCursor,
+    });
+    onText = editor.setText;
+    onHighlight = editor.highlight;
+    return () => {
+      onText = () => {};
+      onHighlight = () => {};
+      editor.destroy();
+    };
+  }, []);
+  return <div className="code" ref={ref} />;
 }
 
 createRoot(root).render(

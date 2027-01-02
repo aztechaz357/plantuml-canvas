@@ -10,9 +10,9 @@
 
 | ID の頭 | レベル | 確かめること | 件数 |
 |---|---|---|---|
-| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 374 |
-| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 87 |
-| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 12 |
+| `UT-` | コンポーネントテスト | 画面も VS Code も使わない計算。Vitest で動かす | 380 |
+| `ST-` | システムテスト | 本物の Chrome と VS Code での操作。Playwright で動かす | 90 |
+| `SA-` | 静的な検査 | パッケージの依存の向き。動かす前のコードを調べる | 13 |
 
 同じテストを値を変えて繰り返すものは、1 件と数える。乱数で多数の本文や操作を作って、いつも成り立つ性質を確かめるテストもある。
 
@@ -37,6 +37,7 @@
 | <a id="ut-barplace"></a>UT-BARPLACE | **操作の欄を置く所**<br>・重ならなければ動かさない<br>・はみ出すなら、中へ戻す<br>・重なるなら、近いほうへ避ける<br>・避けた先がはみ出すなら、反対へ避ける<br>・避けた先に別の印があれば、それも避ける<br>・避ける所がなければ、中には収める | [SPEC-COMP-016](traceability-matrix.md#spec-comp-016)<br>[SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [bar-place.test.ts](../../packages/webview/src/diagram/bar-place.test.ts) |
 | <a id="ut-checknote"></a>UT-CHECKNOTE | **PlantUML の図に付ける説明**<br>・ふつうの本文には、何も付けない<br>・動かした位置があれば、反映されないことを知らせる<br>・… があれば、読まないことを知らせる | [SPEC-CHECK-003](traceability-matrix.md#spec-check-003) | [notes.test.ts](../../packages/webview/src/preview/notes.test.ts) |
 | <a id="ut-classuml"></a>UT-CLASSUML | **UML 2.5.1 の表記**<br>・種類の語を、UML の語にする。抽象クラスには付けない<br>・属性と操作を分ける。区切りの線があれば、書いた順のままにする<br>・{static} などを、文字のまま出さない | [SPEC-VIEW-018](traceability-matrix.md#spec-view-018) | [node-size.test.ts](../../packages/webview/src/diagram/node-size.test.ts) |
+| <a id="ut-color"></a>UT-COLOR | **コードの色分け**<br>・キーワード・文字列・コメントを見分ける<br>・行の途中と、何行にもわたるコメントを見分ける<br>・自由に書いた文と、キーワードと同じ名前には、色を付けない<br>・何行にもわたるメモの中は色を付けず、終わりから元に戻す<br>・図の種類ごとのキーワードを見分ける<br>・すべての見本で、見本のとおりに終わりまで読む | [SPEC-SYNC-007](traceability-matrix.md#spec-sync-007) | [plantuml-language.test.ts](../../packages/webview/src/mock/plantuml-language.test.ts) |
 | <a id="ut-compadd"></a>UT-COMPADD | **部品を足す**<br>・値を変えて繰り返す確認<br>・断る: … | [SPEC-COMP-009](traceability-matrix.md#spec-comp-009) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | <a id="ut-companyedit"></a>UT-COMPANYEDIT | **でたらめな操作**<br>・続けて操作しても、触っていない行を変えず、理由の分からない断り方をほとんどしない | [SPEC-SAFE-001](traceability-matrix.md#spec-safe-001)<br>[SPEC-SAFE-002](traceability-matrix.md#spec-safe-002)<br>[SPEC-COMP-009](traceability-matrix.md#spec-comp-009)<br>[SPEC-COMP-010](traceability-matrix.md#spec-comp-010)<br>[SPEC-COMP-012](traceability-matrix.md#spec-comp-012)<br>[SPEC-COMP-013](traceability-matrix.md#spec-comp-013) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
 | <a id="ut-comparrow"></a>UT-COMPARROW | **線の文と種類を変える**<br>・値を変えて繰り返す確認<br>・断る: [ ] の中に線の種類を書いている<br>・選べる種類のどれに当たるかを見分ける | [SPEC-COMP-012](traceability-matrix.md#spec-comp-012) | [edit.test.ts](../../packages/core/src/component/edit.test.ts) |
@@ -176,11 +177,14 @@
 | <a id="st-sync-01"></a>ST-SYNC-01 | 図で選んだものの行と、コードのカーソルの所にあるものを強調する | [SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)<br>[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-sync-02"></a>ST-SYNC-02 | カーソルの所にあるものが図の外なら、見える所まで図を動かす | [SPEC-SYNC-006](traceability-matrix.md#spec-sync-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-sync-03"></a>ST-SYNC-03 | ほかの種類の図でも、選んだ行とカーソルの所を強調する | [SPEC-SYNC-005](traceability-matrix.md#spec-sync-005)<br>[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-sync-04"></a>ST-SYNC-04 | 図で選んだものの行がコード欄の外なら、カーソルを動かさずに見える所まで動かす | [SPEC-SYNC-005](traceability-matrix.md#spec-sync-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
+| <a id="st-sync-05"></a>ST-SYNC-05 | 図から変えてもコード欄のカーソルは動かず、コード欄のキーは図に効かない | [SPEC-SYNC-001](traceability-matrix.md#spec-sync-001)<br>[SPEC-SYNC-006](traceability-matrix.md#spec-sync-006) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-theme-01"></a>ST-THEME-01 | 明るい配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-02"></a>ST-THEME-02 | 暗い配色で、5 種類の図の文字が読める | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-03"></a>ST-THEME-03 | VS Code のテーマの印を、OS の設定より優先する | [SPEC-VIEW-011](traceability-matrix.md#spec-view-011) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-04"></a>ST-THEME-04 | 設定で選んだ配色を、VS Code のテーマの印より優先する | [SPEC-VIEW-015](traceability-matrix.md#spec-view-015) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-theme-05"></a>ST-THEME-05 | どの種類の図でも、上の欄のボタンで明暗を切り替えられる | [SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
+| <a id="st-theme-06"></a>ST-THEME-06 | コード欄を色分けし、どちらの配色でも読め、図と一緒に明暗が変わる | [SPEC-SYNC-007](traceability-matrix.md#spec-sync-007)<br>[SPEC-VIEW-012](traceability-matrix.md#spec-view-012)<br>[SPEC-VIEW-016](traceability-matrix.md#spec-view-016) | [theme.spec.ts](../../packages/webview/tests/theme.spec.ts) |
 | <a id="st-view-01"></a>ST-VIEW-01 | クラス・メンバー・線・package を表示する | [SPEC-VIEW-001](traceability-matrix.md#spec-view-001)<br>[SPEC-VIEW-002](traceability-matrix.md#spec-view-002)<br>[SPEC-VIEW-003](traceability-matrix.md#spec-view-003) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-02"></a>ST-VIEW-02 | 文字が、箱からはみ出さない | [SPEC-VIEW-005](traceability-matrix.md#spec-view-005) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
 | <a id="st-view-03"></a>ST-VIEW-03 | 書きかけの間は図を残して操作を止め、直すと続けられる | [SPEC-VIEW-007](traceability-matrix.md#spec-view-007) | [editor.spec.ts](../../packages/webview/tests/editor.spec.ts) |
@@ -220,6 +224,6 @@
 | ID | 確かめること | 検証する仕様 | テストコード |
 |---|---|---|---|
 | <a id="sa-images"></a>SA-IMAGES | **説明の画像**<br>・… の画像がある | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006) | [release.test.ts](../../spec/tests/release.test.ts) |
-| <a id="sa-layer"></a>SA-LAYER | **パッケージの依存の向き**<br>・いろいろな書き方の import を見つける<br>・… は、決めた部品だけを使う | [SPEC-ARCH-001](traceability-matrix.md#spec-arch-001) | [layers.test.ts](../../spec/tests/layers.test.ts) |
+| <a id="sa-layer"></a>SA-LAYER | **パッケージの依存の向き**<br>・いろいろな書き方の import を見つける<br>・… は、決めた部品だけを使う<br>・拡張機能に入れる画面は、ブラウザ版だけの部品（mock）を読み込まない | [SPEC-ARCH-001](traceability-matrix.md#spec-arch-001) | [layers.test.ts](../../spec/tests/layers.test.ts) |
 | <a id="sa-notes"></a>SA-NOTES | **公開する前の確認**<br>・その版の変更点だけを取り出す<br>・版の番号と違うタグ「…」では止まる<br>・… の変更点がなければ止まる<br>・今の版の変更点が書いてあり、配布ファイルに入る | [SPEC-ARCH-006](traceability-matrix.md#spec-arch-006)<br>[SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |
 | <a id="sa-release"></a>SA-RELEASE | **公開の仕組み**<br>・版のタグを付けたときだけ動く<br>・公開できる権限は、公開する処理だけに渡す<br>・main にあるコミットで、版がそろい、テストに通ったものだけを公開する<br>・作り直さず、テストした配布ファイルそのものを、鍵を使わずに公開する<br>・公開の命令を起動できる | [SPEC-ARCH-007](traceability-matrix.md#spec-arch-007) | [release.test.ts](../../spec/tests/release.test.ts) |

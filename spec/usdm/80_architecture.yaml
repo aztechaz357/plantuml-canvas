@@ -9,7 +9,7 @@ requirements:
     specs:
       - id: SPEC-ARCH-001
         kind: constraint
-        text: core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない
+        text: core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない。ブラウザ版だけの部品は、拡張機能に入れない
       - id: SPEC-ARCH-002
         text: 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる
       - id: SPEC-ARCH-003

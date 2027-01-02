@@ -4,18 +4,58 @@
   height: 100vh;
 }
 
-.mock > textarea {
-  padding: 12px;
-  border: 0;
+/* コード欄だけの色。拡張機能に入れないように、theme.css でなく、ここに書く */
+.mock > .code {
+  --code-keyword: light-dark(#3b41b8, #a9adff);
+  --code-string: light-dark(#8f4303, #ffb26b);
+  --code-comment: light-dark(#3f6b45, #93c79a);
+  /* 図で選んだものの色（`--selected`）を薄くしたもの */
+  --code-lit: light-dark(rgb(224 122 31 / 22%), rgb(240 145 60 / 24%));
+  height: 100vh;
+  min-width: 0;
   border-right: 1px solid var(--edge);
-  color: inherit;
   background: var(--paper);
+}
+
+.mock > .code .cm-editor {
+  height: 100%;
+}
+
+.mock > .code .cm-editor.cm-focused {
+  outline: 2px solid var(--selected);
   outline-offset: -2px;
-  resize: none;
+}
+
+.mock > .code .cm-scroller {
   font:
     13px / 1.5 Consolas,
     monospace;
-  white-space: pre;
+}
+
+.mock > .code .cm-content {
+  padding: 12px 0;
+  caret-color: var(--ink);
+}
+
+.mock > .code .cm-line {
+  padding: 0 12px;
+}
+
+.mock > .code .lit {
+  background: var(--code-lit);
+  box-shadow: inset 3px 0 var(--selected);
+}
+
+.mock > .code .tok-keyword {
+  color: var(--code-keyword);
+}
+
+.mock > .code .tok-string {
+  color: var(--code-string);
+}
+
+.mock > .code .tok-comment {
+  color: var(--code-comment);
 }
 
 .mock > .editor {

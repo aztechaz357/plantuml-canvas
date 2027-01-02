@@ -13,7 +13,8 @@ import type { EditorStore } from './store/editor-store.ts';
 import './theme.css';
 
 const isTyping = ({ target }: KeyboardEvent) =>
-  target instanceof HTMLElement && target.matches('input, textarea, select');
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.matches('input, textarea, select'));
 
 // @trace SPEC-HIST-001
 function historyKey(event: KeyboardEvent): 'undo' | 'redo' | null {

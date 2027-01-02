@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { code, readCode } from './code-pane.ts';
 
-const code = (page: Page) => page.getByRole('textbox', { name: 'コード' });
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'PlantUML での見え方' });
 const picture = (page: Page) => dialog(page).getByRole('img', { name: 'PlantUML で描いた図' });
 const openPreview = (page: Page) => page.getByRole('button', { name: 'PlantUML で確認' }).click();
@@ -70,10 +70,9 @@ test('ST-CHECK-03 開いている間に本文が変わると、描き直す', as
   await openPreview(page);
   await expect(picture(page)).toBeVisible(FIRST);
   // 後ろの欄には触れないので、VS Code のコードの側で変えたのと同じことを、直接起こす
-  await code(page).evaluate((area: HTMLTextAreaElement) => {
-    const { set } = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value') ?? {};
-    set?.call(area, '@startuml\nclass 追加した\n@enduml\n');
-    area.dispatchEvent(new Event('input', { bubbles: true }));
+  await code(page).evaluate((content) => {
+    const line = content.querySelectorAll('.cm-line')[1];
+    if (line) line.textContent = 'class 追加した';
   });
   await expect.poll(() => drawn(page)).toContain('追加した');
 });
@@ -94,7 +93,7 @@ test('ST-CHECK-05 開いている間のキーは、後ろの図に効かない',
   await code(page).fill('@startuml\nclass A\n@enduml\n');
   await expect(page.locator('.react-flow__node[data-id="n:User"]')).toHaveCount(0);
   await page.locator('.react-flow__node[data-id="n:A"] header').click();
-  const before = await code(page).inputValue();
+  const before = await readCode(page);
   await openPreview(page);
   await expect(picture(page)).toBeVisible(FIRST);
   for (const key of ['Delete', 'F2', 'ControlOrMeta+z']) await page.keyboard.press(key);
@@ -103,7 +102,7 @@ test('ST-CHECK-05 開いている間のキーは、後ろの図に効かない',
   await expect(page.locator('.label-field')).toHaveCount(0);
   await expect(page.locator('.class-box.selected')).toHaveCount(1);
   await page.waitForTimeout(100);
-  expect(await code(page).inputValue()).toBe(before);
+  expect(await readCode(page)).toBe(before);
 });
 
 // @verifies SPEC-CHECK-005

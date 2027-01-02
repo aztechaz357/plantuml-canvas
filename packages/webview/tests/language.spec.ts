@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { code as codeOf, expectCode } from './code-pane.ts';
 
 const JAPANESE = /[ぁ-んァ-ヶー一-龠々＋（）「」、。]/;
 const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
@@ -45,7 +46,7 @@ const DIAGRAMS: readonly {
 /** 図の画面の、見える文字・読み上げの文字・吹き出し。隠れているものも含む。 */
 const wordsOf = (page: Page) =>
   page.evaluate(() => {
-    const words = [document.title, document.querySelector('textarea')?.ariaLabel ?? ''];
+    const words = [document.title, document.querySelector('.cm-content')?.ariaLabel ?? ''];
     for (const element of document.querySelectorAll('.editor, .editor *')) {
       for (const name of ['aria-label', 'title', 'placeholder'])
         words.push(element.getAttribute(name) ?? '');
@@ -60,7 +61,7 @@ const wordsOf = (page: Page) =>
 async function expectLanguage(page: Page, isJapanese: boolean) {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('lang', isJapanese ? 'ja' : 'en');
-  const code = page.getByRole('textbox', { name: isJapanese ? 'コード' : 'Code' });
+  const code = codeOf(page, isJapanese ? 'コード' : 'Code');
   const actions = page.getByRole('toolbar', {
     name: isJapanese ? '選んだものへの操作' : 'Selection tools',
   });
@@ -95,7 +96,7 @@ async function expectLanguage(page: Page, isJapanese: boolean) {
     await expect(page.locator('.label-field')).toHaveValue(newName);
     await check(`${name} ${addName}`);
     await page.keyboard.press('Enter');
-    await expect(code).toHaveValue(new RegExp(newName));
+    await expectCode(page).toMatch(new RegExp(newName));
   }
   // 書きかけの理由と、操作を断る理由
   await code.fill(uml('class A {'));
