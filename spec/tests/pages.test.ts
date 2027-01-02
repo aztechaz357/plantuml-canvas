@@ -14,7 +14,7 @@ describe('UT-PAGE サイトのページ', () => {
     [
       'リポジトリのファイル',
       '../../packages/core/src/a.ts',
-      'https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/core/src/a.ts',
+      'https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/core/src/a.ts',
     ],
     ['外のサイト', 'https://example.com/', 'https://example.com/'],
     ['同じページの中', '#x', '#x'],
@@ -58,10 +58,10 @@ describe('UT-FACTS サイトにだけ出すもの', () => {
   it('実装のリンクを、宣言の行へ向ける', async () => {
     const html = await render('[run](../../src/core/a.ts) [a.ts](../../src/core/a.ts)');
     expect(html).toContain(
-      `https://github.com/aztechaz357/plantuml-canvas/blob/main/src/core/a.ts#L7">run</a>`,
+      `https://github.com/aztechaz357/canvext-for-plantuml/blob/main/src/core/a.ts#L7">run</a>`,
     );
     expect(html).toContain(
-      `https://github.com/aztechaz357/plantuml-canvas/blob/main/src/core/a.ts">a.ts</a>`,
+      `https://github.com/aztechaz357/canvext-for-plantuml/blob/main/src/core/a.ts">a.ts</a>`,
     );
   });
 

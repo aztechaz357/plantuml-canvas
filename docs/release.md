@@ -18,7 +18,7 @@ VS Code の拡張機能を配る手順。公開はリポジトリの持ち主が
 | ---------------- | ------------------------------------ |
 | Policy name      | 好きな名前（`plantuml-canvas` など） |
 | Repository owner | `aztechaz357`                        |
-| Repository       | `plantuml-canvas`                    |
+| Repository       | `canvext-for-plantuml`               |
 | Workflow         | `release.yml`                        |
 | Environment      | 空のまま                             |
 
@@ -45,7 +45,7 @@ git tag v0.15.1 origin/main
 git push origin v0.15.1
 ```
 
-4. [GitHub Actions の Release](https://github.com/aztechaz357/plantuml-canvas/actions/workflows/release.yml) が、テストを通してから Marketplace に公開し、GitHub Releases にも残す。
+4. [GitHub Actions の Release](https://github.com/aztechaz357/canvext-for-plantuml/actions/workflows/release.yml) が、テストを通してから Marketplace に公開し、GitHub Releases にも残す。
 5. Marketplace の確認が終わったら、VS Code から入れて動くことを確かめる。
 
 Marketplace を通さずに渡すときは、`plantuml-canvas.vsix` を渡す。CI の各実行の Artifacts（`plantuml-canvas-vsix`）にも、同じものがある。

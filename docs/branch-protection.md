@@ -4,7 +4,7 @@
 
 ## 保護の内容
 
-GitHub の[ルールセット](https://github.com/aztechaz357/plantuml-canvas/rules/30537170)「main の保護」で守る。持ち主も例外にしない。
+GitHub の[ルールセット](https://github.com/aztechaz357/canvext-for-plantuml/rules/30537170)「main の保護」で守る。持ち主も例外にしない。
 
 | ルール           | 内容                                                                                 |
 | ---------------- | ------------------------------------------------------------------------------------ |
@@ -79,17 +79,17 @@ flowchart TD
 画面では、リポジトリの **Settings → Rules → Rulesets** で切り替える。コマンドで止めるとき:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/plantuml-canvas/rulesets/30537170 -f enforcement=disabled
+gh api -X PUT repos/aztechaz357/canvext-for-plantuml/rulesets/30537170 -f enforcement=disabled
 ```
 
 元に戻すとき:
 
 ```powershell
-gh api -X PUT repos/aztechaz357/plantuml-canvas/rulesets/30537170 -f enforcement=active
+gh api -X PUT repos/aztechaz357/canvext-for-plantuml/rulesets/30537170 -f enforcement=active
 ```
 
 効いているルールを確かめるとき（4 つ出ればよい）:
 
 ```powershell
-gh api repos/aztechaz357/plantuml-canvas/rules/branches/main --jq '.[].type'
+gh api repos/aztechaz357/canvext-for-plantuml/rules/branches/main --jq '.[].type'
 ```

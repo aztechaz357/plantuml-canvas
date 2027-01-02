@@ -1,6 +1,6 @@
 <!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
 
-# トレーサビリティマトリクス — plantuml-canvas
+# トレーサビリティマトリクス — Canvext for PlantUML
 
 要求から仕様、実装、テストまでのつながりを示す。抜けや食い違いがあると CI が失敗する。
 

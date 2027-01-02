@@ -1,6 +1,6 @@
 <!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
 
-# 仕様書 — plantuml-canvas
+# 仕様書 — Canvext for PlantUML
 
 [要求仕様書](requirements-spec.md)の仕様を 1 件ずつ取り出し、上位の要求・種別・検証の方法をまとめる。
 

@@ -144,8 +144,8 @@ async function offerReload(): Promise<void> {
   const chosen = await vscode.window.showWarningMessage(
     say(
       text(
-        'The diagram colors changed, but could not be saved because PlantUML Canvas was just updated. Reload the window, then choose the colors again.',
-        '図の配色を変えましたが、PlantUML Canvas を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
+        'The diagram colors changed, but could not be saved because Canvext for PlantUML was just updated. Reload the window, then choose the colors again.',
+        '図の配色を変えましたが、Canvext for PlantUML を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
       ),
       language,
     ),

@@ -1,4 +1,6 @@
-# plantuml-canvas
+# Canvext for PlantUML
+
+旧名は PlantUML Canvas。拡張機能の ID（`aztechaz357.plantuml-canvas`）・設定・内部のパッケージ名は、旧名のまま使う。
 
 PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、テキストと図の両方から編集する VS Code 拡張機能。
 
@@ -12,7 +14,7 @@ PlantUML のクラス図・シーケンス図・アクティビティ図・状�
 
 ## 入れ方
 
-[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) から入れます。VS Code の拡張機能の画面で「PlantUML Canvas」を探すか、次を実行します。
+[Marketplace](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) から入れます。VS Code の拡張機能の画面で「Canvext for PlantUML」を探すか、次を実行します。
 
 ```sh
 code --install-extension aztechaz357.plantuml-canvas
@@ -22,7 +24,7 @@ code --install-extension aztechaz357.plantuml-canvas
 
 ## 文書
 
-[文書のサイト](https://aztechaz357.github.io/plantuml-canvas/)でも読めます。入れる前に、[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)で操作を試せます（保存はできません）。
+[文書のサイト](https://aztechaz357.github.io/canvext-for-plantuml/)でも読めます。入れる前に、[ブラウザ版](https://aztechaz357.github.io/canvext-for-plantuml/app/)で操作を試せます（保存はできません）。
 
 | 文書                                                                                         | 内容                                   |
 | -------------------------------------------------------------------------------------------- | -------------------------------------- |

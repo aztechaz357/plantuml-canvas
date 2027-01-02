@@ -1,10 +1,12 @@
-# PlantUML Canvas
+# Canvext for PlantUML
 
-**English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/README.ja.md)
+**English** | [日本語](https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/vscode-extension/README.ja.md)
+
+Formerly **PlantUML Canvas**. Only the name has changed: the extension ID, settings and commands are the same, so you do not need to reinstall it.
 
 Edit PlantUML class, sequence, activity, state and component diagrams visually or as code. Change either one and the other follows.
 
-![Typing code adds components to the diagram. Renaming a component and drawing a line in the diagram update the code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.en.gif)
+![Typing code adds components to the diagram. Renaming a component and drawing a line in the diagram update the code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/guide.en.gif)
 
 Open a PlantUML file (`.puml`, `.plantuml`, `.pu`, `.iuml` or `.wsd`) and the diagram appears on the right.
 
@@ -24,7 +26,7 @@ Buttons and messages follow the display language of VS Code: Japanese when it is
 
 ## Class diagrams
 
-![A class diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.en.png)
+![A class diagram and its code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/class.en.png)
 
 - Add, change and delete classes, interfaces, abstract classes and `enum`s, along with their members, relationships and packages. Select a class to change its kind.
 - Double-click a name, member or line label to change it. To connect classes, drag from a handle on the edge of a class. Choose association, dependency, inheritance, implementation, aggregation or composition. For aggregation and composition, the diamond goes on the class you start from.
@@ -37,7 +39,7 @@ Buttons and messages follow the display language of VS Code: Japanese when it is
 
 ## Sequence diagrams
 
-![A sequence diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.en.png)
+![A sequence diagram and its code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/sequence.en.png)
 
 Edit participants and messages in the diagram.
 
@@ -51,7 +53,7 @@ Edit participants and messages in the diagram.
 
 ## State diagrams
 
-![A state diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.en.png)
+![A state diagram and its code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/state.en.png)
 
 Edit states and transitions in the diagram. Click **+ State** to add a state, and drag from a dot on its edge to another state to connect them. To connect to a start or an end, use its circle in the diagram or the panel that appears when you select a state. Double-click names and text to change them, and press Delete to remove an element. Drag states to move them; their positions are kept as comments at the end of the file. **Reset layout** removes all of these positions at once.
 
@@ -59,7 +61,7 @@ States, descriptions, transitions, nested states, regions divided by `--` and `|
 
 ## Activity diagrams
 
-![An activity diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.en.png)
+![An activity diagram and its code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/activity.en.png)
 
 Edit the flow in the diagram. At the top left, choose an action, decision, loop, parallel flow or end and click **+ Add at the end**. To add it somewhere else, select a line or an action and use the panel that appears. Double-click text and conditions to change them, and press Delete to remove an element. You can add and remove the branches of conditions and parallel flows. To reorder actions or change swimlanes and notes, edit the code.
 
@@ -67,7 +69,7 @@ The new syntax (`:action;`) is supported: starts and ends, actions, text on line
 
 ## Component diagrams
 
-![A component diagram and its code](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.en.png)
+![A component diagram and its code](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/component.en.png)
 
 Edit components and lines in the diagram. Choose a kind at the top left and click **+ Element**. To add one inside a container, select the container and click **Add inside**. Drag from a dot on the edge of a component to another one to connect them, and select a line to change its kind and direction. Double-click names and text to change them, and press Delete to remove an element. Drag components and containers to move them; their positions are kept as comments at the end of the file. **Reset layout** removes all of these positions at once.
 
@@ -79,4 +81,4 @@ Other kinds of diagram are not shown, and the reason is displayed instead. Plant
 
 ## Feedback
 
-Report problems and request features in [GitHub Issues](https://github.com/aztechaz357/plantuml-canvas/issues). To try the editor before installing it, open the [browser version](https://aztechaz357.github.io/plantuml-canvas/app/) (it cannot save files).
+Report problems and request features in [GitHub Issues](https://github.com/aztechaz357/canvext-for-plantuml/issues). To try the editor before installing it, open the [browser version](https://aztechaz357.github.io/canvext-for-plantuml/app/) (it cannot save files).

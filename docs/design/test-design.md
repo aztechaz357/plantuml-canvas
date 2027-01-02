@@ -1,4 +1,4 @@
-# テスト設計書 — plantuml-canvas
+# テスト設計書 — Canvext for PlantUML
 
 ## 1. 目的
 

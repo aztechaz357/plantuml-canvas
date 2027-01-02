@@ -15,7 +15,7 @@ if (!root) throw new Error('#root is missing');
 const language = languageOf(navigator.language);
 document.documentElement.lang = language;
 document.title = say(
-  text('PlantUML Canvas (browser version)', 'PlantUML Canvas（ブラウザ版）'),
+  text('Canvext for PlantUML (browser version)', 'Canvext for PlantUML（ブラウザ版）'),
   language,
 );
 
