@@ -12,3 +12,8 @@ packages/vscode-extension/media/
 !.env.example
 test-results/
 .vscode-test/
+
+# スキルにしたい作業の材料（inbox/README.md を参照）
+inbox/*
+!inbox/README.md
+__pycache__/

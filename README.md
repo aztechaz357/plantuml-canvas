@@ -141,3 +141,11 @@ just fix        # 整形と、自動で直せる指摘の修正
 5. CI が通ったら、スカッシュでマージします。
 
 コミットと PR の題は、`feat: …`・`fix: …`・`docs: …`・`test: …`・`chore: …` の形にします。
+
+### AI のスキル
+
+くり返す作業は、[AgentBricks](https://github.com/aztechaz357/AgentBricks) の仕組みでスキルにし、Claude Code と GitHub Copilot から使います。Python 3.9 以上が必要です。
+
+1. 作業の例を `inbox/<名前>/` に置きます（Git には入りません。[置き方](inbox/README.md)）。
+2. チャットで `/new-skill <名前> <作業の説明>` と頼みます。役割は `/new-agent`、割り振りの窓口は `/new-desk` で作ります。足す時期の目安は[積み上げの段階](docs/levels.md)にあります。
+3. スキルを直すときは `.github/` の側を直し、`python tools/sync.py` を実行します。`.claude/` と[組織図](docs/organization.md)が作り直されます。
