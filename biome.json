@@ -12,6 +12,15 @@
       "!**/test-results",
       "!**/.vscode-test",
       "!.claude/worktrees",
+      "!.claude/skills",
+      "!.claude/agents",
+      "!.github/skills",
+      "!.github/agents",
+      "!templates",
+      "!inbox",
+      "!docs/journal.md",
+      "!docs/levels.md",
+      "!docs/organization.md",
       "!pnpm-lock.yaml",
       "!*.code-workspace"
     ]
