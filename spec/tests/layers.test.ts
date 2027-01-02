@@ -50,4 +50,14 @@ describe('SA-LAYER パッケージの依存の向き', () => {
     expect(used.length).toBeGreaterThan(0);
     expect(used.filter(({ specifier }) => !allowed.includes(specifier))).toEqual([]);
   });
+
+  it('拡張機能に入れる画面は、ブラウザ版だけの部品（mock）を読み込まない', () => {
+    const files = globSync('packages/webview/src/**/*.{ts,tsx}').filter(
+      (file) => !/\.test\.ts$|[\\/]mock[\\/]/.test(file),
+    );
+    expect(files).toContainEqual(expect.stringMatching(/src[\\/]main\.tsx$/));
+    expect(files.filter((file) => /['"][^'"]*\/mock\//.test(readFileSync(file, 'utf8')))).toEqual(
+      [],
+    );
+  });
 });

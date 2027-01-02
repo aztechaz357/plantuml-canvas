@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test';
+import { code, expectCode, focusCode, litLines, putCursor, readCode } from './code-pane.ts';
 
 /** 画面のエラーと、React の警告が 1 つもないことも確かめる */
 const test = base.extend<{ noErrors: undefined }>({
@@ -18,7 +19,6 @@ const test = base.extend<{ noErrors: undefined }>({
 });
 
 const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
-const code = (page: Page) => page.getByRole('textbox', { name: 'コード' });
 const node = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="n:${id}"]`);
 const frame = (page: Page, id: string) => page.locator(`.react-flow__node[data-id="p:${id}"]`);
 const actions = (page: Page) => page.getByRole('toolbar', { name: '選んだものへの操作' });
@@ -171,21 +171,21 @@ test('ST-EDIT-01 クラスを足して名前を付け、メンバーを足し、
   await tools(page).getByRole('button', { name: '＋ インターフェース' }).click();
   await page.getByRole('textbox', { name: 'クラスの名前' }).fill('顧客 台帳');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳"'));
+  await expectCode(page).toBe(uml('class A', 'interface "顧客 台帳"'));
 
   await actions(page).getByRole('button', { name: 'メソッドを足す' }).click();
   await page.getByRole('textbox', { name: '新しいメソッド' }).fill('+find()');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '  +find()', '}'));
+  await expectCode(page).toBe(uml('class A', 'interface "顧客 台帳" {', '  +find()', '}'));
 
   await node(page, '顧客 台帳').getByText('+find()').dblclick();
   await page.getByRole('textbox', { name: 'メンバー' }).fill('+find(id)');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(/\+find\(id\)/);
+  await expectCode(page).toMatch(/\+find\(id\)/);
 
   await node(page, '顧客 台帳').getByText('+find(id)').hover();
   await page.getByRole('button', { name: '+find(id) を消す' }).click();
-  await expect(code(page)).toHaveValue(uml('class A', 'interface "顧客 台帳" {', '}'));
+  await expectCode(page).toBe(uml('class A', 'interface "顧客 台帳" {', '}'));
 });
 
 // @verifies SPEC-EDIT-003
@@ -201,7 +201,7 @@ test('ST-EDIT-14 属性とメソッドを、別のボタンから足す', async 
   // かっこを書かなくても、メソッドになる
   await field.fill('+logout : void');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(
+  await expectCode(page).toBe(
     uml('class A {', '  -id : int', '  +logout() : void', '}', 'enum Color'),
   );
   await expect(node(page, 'A').locator('ul')).toHaveText(['-id : int×', '+logout() : void×']);
@@ -221,17 +221,17 @@ test('ST-EDIT-07 enum と抽象クラスを足し、値を変え、種類を変�
   await page.getByRole('textbox', { name: '新しい値' }).fill('RED');
   await page.keyboard.press('Enter');
   const color = ['enum Color {', '  RED', '}'];
-  await expect(code(page)).toHaveValue(uml('class A', ...color));
+  await expectCode(page).toBe(uml('class A', ...color));
   await node(page, 'Color').getByText('RED').dblclick();
   await page.getByRole('textbox', { name: 'メンバー' }).fill('BLUE');
   await page.keyboard.press('Enter');
   color[1] = '  BLUE';
-  await expect(code(page)).toHaveValue(uml('class A', ...color));
+  await expectCode(page).toBe(uml('class A', ...color));
 
   await tools(page).getByRole('button', { name: '＋ 抽象クラス' }).click();
   await page.getByRole('textbox', { name: 'クラスの名前' }).fill('Base');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class A', ...color, 'abstract class Base'));
+  await expectCode(page).toBe(uml('class A', ...color, 'abstract class Base'));
   await expect(node(page, 'Color')).toContainText('«enumeration»');
   await expect(node(page, 'Base')).not.toContainText('«');
   await expect(node(page, 'Base').locator('strong')).toHaveCSS('font-style', 'italic');
@@ -239,12 +239,12 @@ test('ST-EDIT-07 enum と抽象クラスを足し、値を変え、種類を変�
   const kind = actions(page).getByRole('combobox', { name: 'クラスの種類' });
   await expect(kind).toHaveValue('abstract');
   await kind.selectOption({ label: 'インターフェース' });
-  await expect(code(page)).toHaveValue(uml('class A', ...color, 'interface Base'));
+  await expectCode(page).toBe(uml('class A', ...color, 'interface Base'));
   await expect(node(page, 'Base')).toContainText('«interface»');
   await kind.selectOption({ label: 'クラス' });
-  await expect(code(page)).toHaveValue(uml('class A', ...color, 'class Base'));
+  await expectCode(page).toBe(uml('class A', ...color, 'class Base'));
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(uml('class A', ...color, 'interface Base'));
+  await expectCode(page).toBe(uml('class A', ...color, 'interface Base'));
 });
 
 // @verifies SPEC-HIST-003
@@ -260,27 +260,27 @@ test('ST-HIST-01 クラスや package を足して名前を付けた操作を、
   await expect(field).toHaveValue('Class1');
   await field.fill('B');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class A', "' 残す", 'class B'));
+  await expectCode(page).toBe(uml('class A', "' 残す", 'class B'));
   await undo();
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
   await expect(node(page, 'B')).toHaveCount(0);
 
   await node(page, 'A').click();
   await actions(page).getByRole('button', { name: 'package で囲む' }).click();
   await page.getByRole('textbox', { name: 'package の名前' }).fill('P');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('package P {', '  class A', '}', "' 残す"));
+  await expectCode(page).toBe(uml('package P {', '  class A', '}', "' 残す"));
   await undo();
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
 
   await expect(frame(page, 'P')).toHaveCount(0);
 
   // 名前を付けずにやめたら、仮の名前で残る
   await tools(page).getByRole('button', { name: '＋ クラス' }).click();
   await field.press('Escape');
-  await expect(code(page)).toHaveValue(uml('class A', "' 残す", 'class Class1'));
+  await expectCode(page).toBe(uml('class A', "' 残す", 'class Class1'));
   await undo();
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
 });
 
 // @verifies SPEC-EDIT-004 SPEC-EDIT-005 SPEC-EDIT-007
@@ -290,19 +290,19 @@ test('ST-EDIT-02 ドラッグでつなぎ、種類とラベルを変え、消す
   const handle = await node(page, 'A').locator('.react-flow__handle-right').boundingBox();
   if (!handle) throw new Error('つまみが見えない');
   await drag(page, { x: handle.x + 5, y: handle.y + 5 }, await head(page, 'B'));
-  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A --> B'));
+  await expectCode(page).toBe(uml('class A', 'class B', 'A --> B'));
 
   await relationOf(page).selectOption({ label: '実装 ..|>' });
-  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A ..|> B'));
+  await expectCode(page).toBe(uml('class A', 'class B', 'A ..|> B'));
   await expect(page.locator('.head-triangle')).toHaveCount(1);
 
   await actions(page).getByRole('button', { name: 'ラベル' }).click();
   await page.getByRole('textbox', { name: '線のラベル' }).fill('使う');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class A', 'class B', 'A ..|> B : 使う'));
+  await expectCode(page).toBe(uml('class A', 'class B', 'A ..|> B : 使う'));
 
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml('class A', 'class B'));
+  await expectCode(page).toBe(uml('class A', 'class B'));
 });
 
 // @verifies SPEC-EDIT-012 SPEC-SAFE-004 SPEC-HIST-001
@@ -317,16 +317,16 @@ test('ST-EDIT-08 宣言に書いた線の種類を変え、消し、元に戻す
 
   await relationOf(page).selectOption({ label: '実装 ..|>' });
   const changed = uml('class A implements C, B {', '  +x', '}', ...others);
-  await expect(code(page)).toHaveValue(changed);
+  await expectCode(page).toBe(changed);
   await expect(relationOf(page)).toHaveValue('realization');
   await page.keyboard.press('Delete');
   const removed = uml('class A implements C {', '  +x', '}', ...others);
-  await expect(code(page)).toHaveValue(removed);
+  await expectCode(page).toBe(removed);
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(changed);
+  await expectCode(page).toBe(changed);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
 });
 
 // @verifies SPEC-EDIT-010 SPEC-HIST-001
@@ -338,7 +338,7 @@ test('ST-EDIT-06 6 種類の線を選んで引き、ほかの種類に変える'
   const handle = await node(page, 'A').locator('.react-flow__handle-right').boundingBox();
   if (!handle) throw new Error('つまみが見えない');
   await drag(page, { x: handle.x + 5, y: handle.y + 5 }, await head(page, 'B'));
-  await expect(code(page)).toHaveValue(connected('A *-- B'));
+  await expectCode(page).toBe(connected('A *-- B'));
   await expect(page.locator('.head-diamond')).toHaveCount(1);
   for (const [label, line] of [
     ['集約 o--', 'A o-- B'],
@@ -349,11 +349,11 @@ test('ST-EDIT-06 6 種類の線を選んで引き、ほかの種類に変える'
     ['コンポジション *--', 'A *-- B'],
   ] as const) {
     await relationOf(page).selectOption({ label });
-    await expect(code(page)).toHaveValue(connected(line));
+    await expectCode(page).toBe(connected(line));
   }
   // 種類を選ぶ欄にいても、元に戻せる
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(connected('A ..|> B'));
+  await expectCode(page).toBe(connected('A ..|> B'));
 });
 
 // @verifies SPEC-VIEW-005
@@ -376,17 +376,17 @@ test('ST-MOVE-01 ドラッグした位置が本文に入り、Ctrl+Z で戻る',
   await open(page, source, 'B');
   const from = await head(page, 'A');
   await drag(page, from, { x: from.x + 60, y: from.y + 40 });
-  await expect(code(page)).toHaveValue(/' @canvas-pos A -?\d+ -?\d+\n$/);
+  await expectCode(page).toMatch(/' @canvas-pos A -?\d+ -?\d+\n$/);
   const moved = await head(page, 'A');
   expect(Math.round(moved.x - from.x)).toBe(60);
   expect(Math.round(moved.y - from.y)).toBe(40);
 
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(source);
+  await expectCode(page).toBe(source);
   await page.keyboard.press('Control+y');
-  await expect(code(page)).toHaveValue(/@canvas-pos A/);
+  await expectCode(page).toMatch(/@canvas-pos A/);
   await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
-  await expect(code(page)).toHaveValue(source);
+  await expectCode(page).toBe(source);
 });
 
 // @verifies SPEC-MOVE-003
@@ -396,7 +396,7 @@ test('ST-MOVE-02 package を動かすと、中のクラスも一緒に動く', a
   const box = await frame(page, 'P').boundingBox();
   if (!box) throw new Error('枠が見えない');
   await drag(page, { x: box.x + 30, y: box.y + 12 }, { x: box.x + 80, y: box.y + 62 });
-  await expect(code(page)).toHaveValue(/@canvas-pos A .*\n' @canvas-pos B .*\n$/);
+  await expectCode(page).toMatch(/@canvas-pos A .*\n' @canvas-pos B .*\n$/);
   await nextFrame(page);
   expect(Math.round((await head(page, 'A')).x - a.x)).toBe(50);
   expect(Math.round((await head(page, 'B')).y - b.y)).toBe(50);
@@ -412,21 +412,19 @@ test('ST-EDIT-03 選んだクラスを package で囲み、出し入れし、囲
   await actions(page).getByRole('button', { name: 'package で囲む' }).click();
   await page.getByRole('textbox', { name: 'package の名前' }).fill('枠');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(
-    uml('package 枠 {', '  class A', '  class B', '}', 'A --> B'),
-  );
+  await expectCode(page).toBe(uml('package 枠 {', '  class A', '  class B', '}', 'A --> B'));
 
   await node(page, 'B').click({ position: { x: 20, y: 10 } });
   await actions(page)
     .getByRole('combobox', { name: '入れる package' })
     .selectOption('package の外');
-  await expect(code(page)).toHaveValue(uml('class B', 'package 枠 {', '  class A', '}', 'A --> B'));
+  await expectCode(page).toBe(uml('class B', 'package 枠 {', '  class A', '}', 'A --> B'));
 
   await frame(page, '枠').click({ position: { x: 20, y: 10 } });
   const remove = actions(page).getByRole('button', { name: '囲みだけ消す' });
   await expect(remove).toHaveAttribute('title', '中のものは残ります');
   await remove.click();
-  await expect(code(page)).toHaveValue(uml('class B', 'class A', 'A --> B'));
+  await expectCode(page).toBe(uml('class B', 'class A', 'A --> B'));
 });
 
 // @verifies SPEC-EDIT-006 SPEC-COMP-017 SPEC-STATE-016 SPEC-ACT-015
@@ -446,13 +444,13 @@ test('ST-EDIT-15 どの図の囲みも、囲みだけでも、中身ごとでも
     await code(page).fill(uml(...lines));
     await choose();
     await actions(page).getByRole('button', { name: '囲みだけ消す' }).click();
-    await expect(code(page)).toHaveValue(uml(inside.trim(), after));
+    await expectCode(page).toBe(uml(inside.trim(), after));
     await page.keyboard.press('Control+z');
-    await expect(code(page)).toHaveValue(uml(...lines));
+    await expectCode(page).toBe(uml(...lines));
     await choose();
     await expect(actions(page).getByRole('button', { name: '中身ごと消す' })).toBeVisible();
     await page.keyboard.press('Delete');
-    await expect(code(page)).toHaveValue(uml(after));
+    await expectCode(page).toBe(uml(after));
   }
 
   // 囲みにつながる線があると、断る
@@ -567,7 +565,7 @@ test('ST-SEQ-03 参加者を足し、名前と種類を変え、消し、元に�
   await field.fill('倉庫 係');
   await field.press('Enter');
   const added = ['participant A', 'participant B', 'participant "倉庫 係"', "' 残す"];
-  await expect(code(page)).toHaveValue(uml(...added, 'A -> B : x', 'note over B : B のメモ'));
+  await expectCode(page).toBe(uml(...added, 'A -> B : x', 'note over B : B のメモ'));
 
   await person(page, 'B').dblclick();
   await field.fill('A');
@@ -575,18 +573,18 @@ test('ST-SEQ-03 参加者を足し、名前と種類を変え、消し、元に�
   await expect(page.getByRole('status')).toContainText('A は、もうあります');
   await field.fill('窓口');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(
+  await expectCode(page).toBe(
     uml(...added.with(1, 'participant 窓口'), 'A -> 窓口 : x', 'note over 窓口 : B のメモ'),
   );
   await actions(page).getByRole('combobox', { name: '参加者の種類' }).selectOption('データベース');
   await expect(person(page, '窓口')).toHaveAttribute('data-shape', 'database');
 
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml('participant A', 'participant "倉庫 係"', "' 残す"));
+  await expectCode(page).toBe(uml('participant A', 'participant "倉庫 係"', "' 残す"));
   await expect(actions(page)).toHaveCount(0);
   await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
   for (let i = 0; i < 4; i++) await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
   await page.keyboard.press('Control+y');
   await expect(person(page, '倉庫 係')).toBeVisible();
 });
@@ -603,13 +601,13 @@ test('ST-SEQ-04 線から線へのドラッグでメッセージを足し、変�
   await field.fill('間');
   await field.press('Enter');
   const rest = ["' 二の前", 'B -> C : 二', 'C -> A ++ : 三', 'return 四'];
-  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'C -> A : 間', ...rest));
+  await expectCode(page).toBe(uml('A -> B : 一', 'C -> A : 間', ...rest));
 
   const kind = actions(page).getByRole('combobox', { name: '矢印の種類' });
   await kind.selectOption('届かない ->x');
-  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'C ->x A : 間', ...rest));
+  await expectCode(page).toBe(uml('A -> B : 一', 'C ->x A : 間', ...rest));
   await actions(page).getByRole('button', { name: '消す' }).click();
-  await expect(code(page)).toHaveValue(uml('A -> B : 一', ...rest));
+  await expectCode(page).toBe(uml('A -> B : 一', ...rest));
 
   // 始めた活性を後で終えているので、消せない
   await message(page, 'm2').locator('text').click();
@@ -621,7 +619,7 @@ test('ST-SEQ-04 線から線へのドラッグでメッセージを足し、変�
   await page.keyboard.press('F2');
   await field.fill('済み');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml('A -> B : 一', ...rest.with(3, 'return 済み')));
+  await expectCode(page).toBe(uml('A -> B : 一', ...rest.with(3, 'return 済み')));
 
   // 自分へ。動かさずに離すと、何も足さない
   const start = await onLine(page, 'B', 'm0', 14);
@@ -630,9 +628,7 @@ test('ST-SEQ-04 線から線へのドラッグでメッセージを足し、変�
   await drag(page, start, { x: start.x, y: start.y + 8 });
   await expect(field).toBeFocused();
   await field.press('Escape');
-  await expect(code(page)).toHaveValue(
-    uml('A -> B : 一', 'B -> B', ...rest.with(3, 'return 済み')),
-  );
+  await expectCode(page).toBe(uml('A -> B : 一', 'B -> B', ...rest.with(3, 'return 済み')));
 });
 
 // @verifies SPEC-SEQ-009 SPEC-SEQ-018 SPEC-SEQ-019
@@ -650,7 +646,7 @@ test('ST-SEQ-06 ドラッグで並べ替え、枠を出入りするときは断�
   const [a, c] = [await center('participant', 'A'), await center('participant', 'C')];
   await drag(page, a, { x: c.x + 20, y: a.y });
   const moved = uml('participant B', 'participant C', 'actor A', ...talk);
-  await expect(code(page)).toHaveValue(moved);
+  await expectCode(page).toBe(moved);
   await expect(person(page, 'A')).toHaveAttribute('aria-pressed', 'true');
 
   // 途中でやめると、変わらない
@@ -662,22 +658,22 @@ test('ST-SEQ-06 ドラッグで並べ替え、枠を出入りするときは断�
   await page.keyboard.press('Escape');
   await page.mouse.up();
   await expect(page.locator('.mark')).toHaveCount(0);
-  await expect(code(page)).toHaveValue(moved);
+  await expectCode(page).toBe(moved);
 
   const first = await center('message', 'm0');
   await drag(page, second, { x: second.x, y: first.y - 4 });
   const swapped = [talk[1], talk[0], ...talk.slice(2)] as string[];
   const reordered = uml('participant B', 'participant C', 'actor A', ...swapped);
-  await expect(code(page)).toHaveValue(reordered);
+  await expectCode(page).toBe(reordered);
   await expect(message(page, 'm0')).toHaveAttribute('aria-pressed', 'true');
 
   await drag(page, await center('message', 'm2'), { x: second.x, y: first.y - 4 });
   await expect(page.getByRole('status')).toContainText('7 行目からの枠');
-  await expect(code(page)).toHaveValue(reordered);
+  await expectCode(page).toBe(reordered);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(moved);
+  await expectCode(page).toBe(moved);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(before);
+  await expectCode(page).toBe(before);
 
   // マウスを使わずに。枠は丸ごと越える
   await expect(page.locator('.participant')).toHaveText(['A', 'B', 'C']);
@@ -685,13 +681,11 @@ test('ST-SEQ-06 ドラッグで並べ替え、枠を出入りするときは断�
   await page.keyboard.press('Enter');
   await actions(page).getByRole('button', { name: '左へ動かす' }).press('Enter');
   const sorted = ['actor A', 'participant C', 'participant B'];
-  await expect(code(page)).toHaveValue(uml(...sorted, ...talk));
+  await expectCode(page).toBe(uml(...sorted, ...talk));
   await message(page, 'm1').focus();
   await page.keyboard.press('Enter');
   await actions(page).getByRole('button', { name: '下へ動かす' }).press('Enter');
-  await expect(code(page)).toHaveValue(
-    uml(...sorted, talk[0] ?? '', ...talk.slice(2), talk[1] ?? ''),
-  );
+  await expectCode(page).toBe(uml(...sorted, talk[0] ?? '', ...talk.slice(2), talk[1] ?? ''));
 });
 
 // @verifies SPEC-SEQ-008 SPEC-SEQ-014
@@ -703,7 +697,7 @@ test('ST-SEQ-05 マウスを使わずに、メッセージを足せる', async (
   await actions(page).getByRole('combobox', { name: 'メッセージを送る相手' }).selectOption('A へ');
   await page.keyboard.type('返事');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('A -> B : 一', 'B -> A : 返事'));
+  await expectCode(page).toBe(uml('A -> B : 一', 'B -> A : 返事'));
 });
 
 // @verifies SPEC-SAFE-004
@@ -717,7 +711,7 @@ test('ST-EDIT-04 断られた名前は、理由を出して欄を残す', async 
   await expect(field).toBeVisible();
   await field.fill('C');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class C', 'class B'));
+  await expectCode(page).toBe(uml('class C', 'class B'));
 });
 
 // @verifies SPEC-VIEW-013 SPEC-VIEW-014 SPEC-MOVE-001
@@ -730,8 +724,8 @@ test('ST-VIEW-10 同じ名前のクラスを別々に表示し、別々に動か
 
   const from = await head(page, 'B');
   await drag(page, from, { x: from.x + 40, y: from.y + 60 });
-  await expect(code(page)).toHaveValue(/' @canvas-pos B -?\d+ -?\d+\n$/);
-  await expect(code(page)).not.toHaveValue(/@canvas-pos P\.B/);
+  await expectCode(page).toMatch(/' @canvas-pos B -?\d+ -?\d+\n$/);
+  await expectCode(page).not.toMatch(/@canvas-pos P\.B/);
   await node(page, 'B').click({ position: { x: 20, y: 10 } });
   await expect(actions(page)).toContainText('同じ名前のクラス');
 });
@@ -753,9 +747,9 @@ test('ST-EDIT-05 キーボードだけで、選んで名前を変え、消す', 
   await page.keyboard.press('F2');
   await page.getByRole('textbox', { name: 'クラスの名前' }).fill('X');
   await page.keyboard.press('Enter');
-  await expect(code(page)).toHaveValue(uml('class X', 'class B'));
+  await expectCode(page).toBe(uml('class X', 'class B'));
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml('class B'));
+  await expectCode(page).toBe(uml('class B'));
 });
 
 // @verifies SPEC-SYNC-001
@@ -764,7 +758,7 @@ test('ST-VIEW-06 コードを続けて打っても、図が追いつく', async 
   await code(page).fill('');
   await code(page).pressSequentially('@startuml\nclass A\nA --> Typed\n@enduml');
   await expect(node(page, 'Typed')).toBeVisible();
-  await expect(code(page)).toHaveValue('@startuml\nclass A\nA --> Typed\n@enduml');
+  await expectCode(page).toBe('@startuml\nclass A\nA --> Typed\n@enduml');
 });
 
 // @verifies SPEC-VIEW-005
@@ -836,7 +830,7 @@ test('ST-MOVE-04 線とラベルが、間のクラスに隠れず、ドラッグ
     expect(await hidden(), `${x}`).toEqual({ labels: 0, lines: 0 });
   }
   await page.mouse.up();
-  await expect(code(page)).toHaveValue(/' @canvas-pos B /);
+  await expectCode(page).toMatch(/' @canvas-pos B /);
   expect(await hidden()).toEqual({ labels: 0, lines: 0 });
 });
 
@@ -953,7 +947,7 @@ test('ST-STATE-02 状態を足し、名前を変え、消し、元に戻せる',
   await field.fill('待ち');
   await field.press('Enter');
   const added = before.replace('@enduml', 'state 待ち\n@enduml');
-  await expect(code(page)).toHaveValue(added);
+  await expectCode(page).toBe(added);
   await expect(actions(page)).toContainText('待ち');
 
   await stateBox(page, 'A').dblclick();
@@ -963,30 +957,30 @@ test('ST-STATE-02 状態を足し、名前を変え、消し、元に戻せる',
   await field.fill('受付');
   await field.press('Enter');
   const renamed = added.replace('--> A', '--> 受付').replace('A : 説明', '受付 : 説明');
-  await expect(code(page)).toHaveValue(renamed);
+  await expectCode(page).toBe(renamed);
 
   // 囲む状態は、見出しを押して選ぶ
   await stateBox(page, 'X').click({ position: { x: 12, y: 8 } });
   await actions(page).getByRole('button', { name: '中に足す' }).click();
   await field.press('Escape');
   const inner = renamed.replace('  state B\n', '  state B\n  state 状態1\n');
-  await expect(code(page)).toHaveValue(inner);
+  await expectCode(page).toBe(inner);
 
   await stateBox(page, '受付').click();
   await page.keyboard.press('Delete');
   const removed = uml("' 残す", 'state X {', '  state B', '  state 状態1', '}', 'state 待ち');
-  await expect(code(page)).toHaveValue(removed);
+  await expectCode(page).toBe(removed);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(inner);
+  await expectCode(page).toBe(inner);
   await page.keyboard.press('Control+y');
-  await expect(code(page)).toHaveValue(removed);
+  await expectCode(page).toBe(removed);
 
   // 囲む状態を消すと、中の状態も消える
   await stateBox(page, '待ち').click();
   await expect(actions(page).getByRole('button', { name: '消す', exact: true })).toBeVisible();
   await stateBox(page, 'X').click({ position: { x: 12, y: 8 } });
   await actions(page).getByRole('button', { name: '中身ごと消す' }).click();
-  await expect(code(page)).toHaveValue(uml("' 残す", 'state 待ち'));
+  await expectCode(page).toBe(uml("' 残す", 'state 待ち'));
 });
 
 // @verifies SPEC-STATE-011 SPEC-STATE-012 SPEC-STATE-013
@@ -1000,22 +994,22 @@ test('ST-STATE-03 ドラッグで遷移を足し、文を変え、消せる', as
   await field.fill('やり直す');
   await field.press('Enter');
   const linked = [...lines.slice(0, 4), 'B --> A : やり直す'];
-  await expect(code(page)).toHaveValue(uml(...linked));
+  await expectCode(page).toBe(uml(...linked));
 
   // 開始と終了にもつなげる
   await link(page, '#0#start', 'C');
-  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C'));
+  await expectCode(page).toBe(uml(...linked, '[*] --> C'));
   await link(page, 'C', '#0#end');
-  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C', 'C --> [*]'));
+  await expectCode(page).toBe(uml(...linked, '[*] --> C', 'C --> [*]'));
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml(...linked, '[*] --> C'));
+  await expectCode(page).toBe(uml(...linked, '[*] --> C'));
   await link(page, 'C', '#0#start');
   await expect(page.getByRole('status')).toContainText('開始に入る遷移は書けません');
 
   await page.locator('.transition-label', { hasText: 'やり直す' }).dblclick();
   await field.fill('');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml(...lines.slice(0, 4), 'B --> A', '[*] --> C'));
+  await expectCode(page).toBe(uml(...lines.slice(0, 4), 'B --> A', '[*] --> C'));
 
   // 図に終了がなくても、選んだ状態の欄からつなげる
   await code(page).fill(uml('state A', 'state B'));
@@ -1026,7 +1020,7 @@ test('ST-STATE-03 ドラッグで遷移を足し、文を変え、消せる', as
   await page.keyboard.press('Escape');
   await stateBox(page, 'A').click();
   await actions(page).getByRole('button', { name: '開始からつなぐ' }).click();
-  await expect(code(page)).toHaveValue(uml('state A', 'state B', 'A --> [*]', '[*] --> A'));
+  await expectCode(page).toBe(uml('state A', 'state B', 'A --> [*]', '[*] --> A'));
 
   // 安全に消せないときは、行番号を出して断る
   await code(page).fill(uml('A --> B', 'state A', 'remove A'));
@@ -1106,20 +1100,20 @@ test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き�
 
   // 囲む状態は、中ごと動く
   await grab('X', 60, 30);
-  await expect(code(page)).toHaveValue(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
+  await expectCode(page).toMatch(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
   await nextFrame(page);
   expect(by(x, await at('X'))).toEqual([60, 30]);
   expect(by(b, await at('B'))).toEqual([60, 30]);
   expect(await at('C')).toEqual(c);
 
   await grab('A', 40, 20);
-  await expect(code(page)).toHaveValue(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
+  await expectCode(page).toMatch(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
   await nextFrame(page);
   expect(by(a, await at('A'))).toEqual([100, 50]);
   expect(by(b, await at('B'))).toEqual([60, 30]);
 
   // 図を作り直しても、同じ所に出る
-  const [saved, moved] = [await code(page).inputValue(), await at('A')];
+  const [saved, moved] = [await readCode(page), await at('A')];
   await code(page).fill(uml('class Z'));
   await expect(node(page, 'Z')).toBeVisible();
   await code(page).fill(saved);
@@ -1129,9 +1123,9 @@ test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き�
   expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
 
   await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
-  await expect(code(page)).toHaveValue(source);
+  await expectCode(page).toBe(source);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(saved);
+  await expectCode(page).toBe(saved);
 });
 
 // @verifies SPEC-ACT-001 SPEC-ACT-002 SPEC-ACT-004 SPEC-ACT-005 SPEC-ACT-006 SPEC-ACT-008
@@ -1305,7 +1299,7 @@ test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async 
   await expect(field).toBeFocused();
   await field.fill('サーバー');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml('[A] --> B', 'node サーバー'));
+  await expectCode(page).toBe(uml('[A] --> B', 'node サーバー'));
 
   await kind.selectOption('コンポーネント');
   // 中が空の間は、中身のことを言わない
@@ -1314,19 +1308,19 @@ test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async 
   await field.fill('注文 API');
   await field.press('Enter');
   const added = ['node サーバー {', '  [注文 API]', '}'];
-  await expect(code(page)).toHaveValue(uml('[A] --> B', ...added));
+  await expectCode(page).toBe(uml('[A] --> B', ...added));
 
   await part(page, 'A').dblclick();
   await field.fill('画面');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml('[画面] --> B', ...added));
+  await expectCode(page).toBe(uml('[画面] --> B', ...added));
 
   // 選んだ部品の操作の欄が囲みに重なるので、先に選択を外す
   await page.locator('.react-flow__pane').click({ position: { x: 5, y: 300 } });
   // 囲みを消すと、中の部品も消える
   await part(page, 'サーバー').click({ position: { x: 30, y: 25 } });
   await actions(page).getByRole('button', { name: '中身ごと消す' }).click();
-  await expect(code(page)).toHaveValue(uml('[画面] --> B'));
+  await expectCode(page).toBe(uml('[画面] --> B'));
   // 線にだけ現れる部品は残る
   await part(page, '画面').click();
   await actions(page).getByRole('button', { name: '消す' }).click();
@@ -1335,9 +1329,9 @@ test('ST-COMP-03 部品と囲みを足し、名前を変え、消せる', async 
   await expect(part(page, 'C')).toBeVisible();
   await part(page, '画面').click();
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml('interface B', 'component C'));
+  await expectCode(page).toBe(uml('interface B', 'component C'));
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(uml('[画面] --> B', 'component C'));
+  await expectCode(page).toBe(uml('[画面] --> B', 'component C'));
 
   await code(page).fill(uml('component D [', '何行も', ']'));
   await part(page, 'D').dblclick();
@@ -1350,37 +1344,37 @@ test('ST-COMP-04 線をつなぎ、文と種類を変え、消せる', async ({ 
   await code(page).fill(uml(...lines));
   await expect(part(page, 'O')).toBeVisible();
   await linkParts(page, 'O', '注文 DB');
-  await expect(code(page)).toHaveValue(uml(...lines, 'O --> "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O --> "注文 DB"'));
   const kind = actions(page).getByRole('combobox', { name: '線の種類' });
   await kind.selectOption('受け口 --(');
-  await expect(code(page)).toHaveValue(uml(...lines, 'O --( "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O --( "注文 DB"'));
   await kind.selectOption('提供と要求 -(0-');
-  await expect(code(page)).toHaveValue(uml(...lines, 'O -(0- "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O -(0- "注文 DB"'));
   await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
-  await expect(code(page)).toHaveValue(uml(...lines, 'O -0)- "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O -0)- "注文 DB"'));
   await expect(kind).toHaveValue('assembly');
   await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
   await kind.selectOption('依存 ..>');
   await actions(page).getByRole('button', { name: '向きを逆にする' }).click();
-  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O <.. "注文 DB"'));
   await expect(kind).toHaveValue('dependency');
 
   await actions(page).getByRole('button', { name: '文を変える' }).click();
   const field = page.getByRole('textbox', { name: '線の文' });
   await field.fill('読み書き');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB" : 読み書き'));
+  await expectCode(page).toBe(uml(...lines, 'O <.. "注文 DB" : 読み書き'));
   await page.locator('.transition-label').dblclick();
   await field.fill('');
   await field.press('Enter');
-  await expect(code(page)).toHaveValue(uml(...lines, 'O <.. "注文 DB"'));
+  await expectCode(page).toBe(uml(...lines, 'O <.. "注文 DB"'));
   await page.keyboard.press('Delete');
-  await expect(code(page)).toHaveValue(uml(...lines));
+  await expectCode(page).toBe(uml(...lines));
 
   // 囲みとは、選んだ部品の欄からつなげる
   await part(page, '決済').click();
   await actions(page).getByRole('combobox', { name: '線の先' }).selectOption('N へ');
-  await expect(code(page)).toHaveValue(uml(...lines, '決済 --> N'));
+  await expectCode(page).toBe(uml(...lines, '決済 --> N'));
 });
 
 // @verifies SPEC-COMP-016
@@ -1443,20 +1437,20 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
 
   // 囲みは、中ごと動く
   await grab('X', 60, 30);
-  await expect(code(page)).toHaveValue(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
+  await expectCode(page).toMatch(/@enduml\n' @canvas-pos X -?\d+ -?\d+\n$/);
   await nextFrame(page);
   expect(by(x, await at('X'))).toEqual([60, 30]);
   expect(by(b, await at('B'))).toEqual([60, 30]);
   expect(await at('C')).toEqual(c);
 
   await grab('A', 40, 20);
-  await expect(code(page)).toHaveValue(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
+  await expectCode(page).toMatch(/' @canvas-pos X .*\n' @canvas-pos A \d+ \d+\n$/);
   await nextFrame(page);
   expect(by(a, await at('A'))).toEqual([100, 50]);
   expect(by(b, await at('B'))).toEqual([60, 30]);
 
   // 図を作り直しても、同じ所に出る
-  const [saved, moved] = [await code(page).inputValue(), await at('A')];
+  const [saved, moved] = [await readCode(page), await at('A')];
   await code(page).fill(uml('class Z'));
   await expect(node(page, 'Z')).toBeVisible();
   await code(page).fill(saved);
@@ -1466,9 +1460,9 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
   expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
 
   await tools(page).getByRole('button', { name: '自動配置に戻す' }).click();
-  await expect(code(page)).toHaveValue(source);
+  await expectCode(page).toBe(source);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(saved);
+  await expectCode(page).toBe(saved);
 });
 
 /** 線の途中を押す。囲む四角の中央は、線の上とは限らない */
@@ -1498,28 +1492,28 @@ test('ST-ACT-03 処理を線の上と選んだ所の次に足し、文を変え�
   await field.fill('確かめる');
   await field.press('Enter');
   const added = before.replace(':B;', ':確かめる;\n:B;');
-  await expect(code(page)).toHaveValue(added);
+  await expectCode(page).toBe(added);
 
   await step('処理 B').click();
   await tools(page).getByRole('combobox', { name: '足すもの' }).selectOption('繰り返し');
   await actions(page).getByRole('button', { name: '次に繰り返しを足す' }).click();
   await page.getByRole('textbox', { name: '条件' }).press('Escape');
   const looped = added.replace(':B;', ':B;\nwhile (条件1) is (yes)\nendwhile (no)');
-  await expect(code(page)).toHaveValue(looped);
+  await expectCode(page).toBe(looped);
 
   await step('処理 A').dblclick();
   await field.fill('受け付ける');
   await field.press('Enter');
   const renamed = looped.replace(':A;', ':受け付ける;');
-  await expect(code(page)).toHaveValue(renamed);
+  await expectCode(page).toBe(renamed);
   await step('処理 受け付ける').click();
   await page.keyboard.press('Delete');
   const removed = renamed.replace(':受け付ける;\nnote right : x\n', '');
-  await expect(code(page)).toHaveValue(removed);
+  await expectCode(page).toBe(removed);
   await page.keyboard.press('Control+z');
-  await expect(code(page)).toHaveValue(renamed);
+  await expectCode(page).toBe(renamed);
   await page.keyboard.press('Control+y');
-  await expect(code(page)).toHaveValue(removed);
+  await expectCode(page).toBe(removed);
 });
 
 // @verifies SPEC-ACT-011 SPEC-ACT-012 SPEC-ACT-013
@@ -1532,60 +1526,48 @@ test('ST-ACT-04 分岐を足し、条件と枝の文を変え、枝を増やし�
   await field.fill('在庫は？');
   await field.press('Enter');
   const [head, other, end] = ['if (在庫は？) then (yes)', 'else (no)', 'endif'];
-  await expect(code(page)).toHaveValue(uml('start', ':A;', head, other, end));
+  await expectCode(page).toBe(uml('start', ':A;', head, other, end));
 
   await clickFlow(page, '2.label1', 2);
   const label = page.getByRole('textbox', { name: '線の文' });
   await label.fill('ない');
   await label.press('Enter');
-  await expect(code(page)).toHaveValue(uml('start', ':A;', head, 'else (ない)', end));
+  await expectCode(page).toBe(uml('start', ':A;', head, 'else (ない)', end));
 
   await page.getByRole('button', { name: '条件 在庫は？' }).click();
   await actions(page).getByRole('button', { name: '枝を足す' }).click();
   await field.fill('取り寄せ');
   await field.press('Enter');
   const middle = 'elseif (取り寄せ) then (yes)';
-  await expect(code(page)).toHaveValue(uml('start', ':A;', head, middle, 'else (ない)', end));
+  await expectCode(page).toBe(uml('start', ':A;', head, middle, 'else (ない)', end));
   await actions(page).getByRole('button', { name: 'この枝を消す' }).click();
-  await expect(code(page)).toHaveValue(uml('start', ':A;', head, 'else (ない)', end));
+  await expectCode(page).toBe(uml('start', ':A;', head, 'else (ない)', end));
 
   // キーボードでも選べる
   await page.getByRole('button', { name: '条件 在庫は？' }).focus();
   await page.keyboard.press('Enter');
   await actions(page).getByRole('button', { name: '分岐ごと消す' }).click();
-  await expect(code(page)).toHaveValue(uml('start', ':A;'));
+  await expectCode(page).toBe(uml('start', ':A;'));
 });
-
-/** 本文の編集欄で、`text` の終わりにカーソルを置く */
-async function putCursor(page: Page, text: string) {
-  await code(page).evaluate((element, wanted) => {
-    const area = element as HTMLTextAreaElement;
-    const end = area.value.indexOf(wanted) + wanted.length;
-    area.focus();
-    area.setSelectionRange(end, end);
-  }, text);
-  // カーソルの動きは、キーを離したときに伝わる
-  await code(page).press('Shift');
-}
 
 // @verifies SPEC-SYNC-005 SPEC-SYNC-006
 test('ST-SYNC-01 図で選んだものの行と、コードのカーソルの所にあるものを強調する', async ({
   page,
 }) => {
   await open(page, uml('package P {', '  class A', '}', 'class B', 'A --> B : 使う'), 'A');
-  const lit = (lines: string) => expect(code(page)).toHaveAttribute('data-highlight', lines);
+  const lit = (...lines: number[]) => expect.poll(() => litLines(page)).toEqual(lines);
   const selected = page.locator('.react-flow .selected');
   await node(page, 'A').click();
-  await lit('3-3');
+  await lit(3);
   await expect(actions(page)).toBeVisible();
 
-  const before = await code(page).inputValue();
+  const before = await readCode(page);
   await putCursor(page, 'class B');
   await expect(node(page, 'B').locator('.class-box')).toHaveClass(/selected/);
   await expect(selected).toHaveCount(1);
   // 指しているだけなので、操作の欄は出さず、コードの強調も消す
   await expect(actions(page)).toHaveCount(0);
-  await lit('');
+  await lit();
   await putCursor(page, 'A --> B');
   await expect(page.locator('.relation.selected')).toHaveCount(1);
   await putCursor(page, 'package P');
@@ -1594,10 +1576,10 @@ test('ST-SYNC-01 図で選んだものの行と、コードのカーソルの所
   await expect(selected).toHaveCount(0);
 
   await page.getByText('使う', { exact: true }).click();
-  await lit('6-6');
+  await lit(6);
   await page.keyboard.press('Escape');
-  await lit('');
-  await expect(code(page)).toHaveValue(before);
+  await lit();
+  await expectCode(page).toBe(before);
 });
 
 // @verifies SPEC-SYNC-006
@@ -1623,10 +1605,10 @@ test('ST-SYNC-02 カーソルの所にあるものが図の外なら、見える
 // @verifies SPEC-SYNC-005 SPEC-SYNC-006
 test('ST-SYNC-03 ほかの種類の図でも、選んだ行とカーソルの所を強調する', async ({ page }) => {
   const samples = [
-    { lines: ['A -> B : 頼む', 'B --> A : 返す'], put: 'B --> A', line: '3-3' },
-    { lines: ['[*] --> 待機', '待機 --> 実行 : 始める'], put: '待機 --> 実行', line: '3-3' },
-    { lines: ['[画面] --> [処理] : 呼ぶ', 'database DB'], put: 'database DB', line: '3-3' },
-    { lines: ['start', ':読む;', ':書く;', 'stop'], put: ':書く', line: '4-4' },
+    { lines: ['A -> B : 頼む', 'B --> A : 返す'], put: 'B --> A', line: 3 },
+    { lines: ['[*] --> 待機', '待機 --> 実行 : 始める'], put: '待機 --> 実行', line: 3 },
+    { lines: ['[画面] --> [処理] : 呼ぶ', 'database DB'], put: 'database DB', line: 3 },
+    { lines: ['start', ':読む;', ':書く;', 'stop'], put: ':書く', line: 4 },
   ];
   for (const { lines, put, line } of samples) {
     await code(page).fill(uml(...lines));
@@ -1635,9 +1617,64 @@ test('ST-SYNC-03 ほかの種類の図でも、選んだ行とカーソルの所
     await expect(selected.first()).toBeVisible();
     await page.getByRole('button', { name: '全体を表示' }).click();
     await nextFrame(page);
-    await expect(code(page)).toHaveAttribute('data-highlight', '');
+    await expect.poll(() => litLines(page)).toEqual([]);
     // 指しているものを押すと、選んだことになる
     await selected.last().click();
-    await expect(code(page)).toHaveAttribute('data-highlight', line);
+    await expect.poll(() => litLines(page)).toEqual([line]);
   }
+});
+
+// @verifies SPEC-SYNC-005
+test('ST-SYNC-04 図で選んだものの行がコード欄の外なら、カーソルを動かさずに見える所まで動かす', async ({
+  page,
+}) => {
+  const names = Array.from({ length: 44 }, (_, i) => `C${i}`);
+  await open(page, uml(...names.map((n) => `class ${n}`), 'C0 --> C43'), 'C0');
+  await code(page).press('ControlOrMeta+Home');
+  const before = await readCode(page);
+  const line = (text: string) => page.locator('.code .cm-line').getByText(text, { exact: true });
+  const cursor = () =>
+    page.evaluate(() => getSelection()?.focusNode?.parentElement?.closest('.cm-line')?.textContent);
+  await expect(line('class C43')).not.toBeInViewport();
+  for (const [name, other] of [
+    ['C43', 'C0'],
+    ['C0', 'C43'],
+  ] as const) {
+    await node(page, name).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => litLines(page)).toEqual([names.indexOf(name) + 2]);
+    await expect(line(`class ${name}`)).toBeInViewport({ ratio: 1 });
+    await expect(line(`class ${other}`)).not.toBeInViewport();
+  }
+  // カーソルは、はじめの行のまま。続けて打つと、そこに入る
+  await focusCode(page);
+  expect(await cursor()).toBe('@startuml');
+  expect(await readCode(page)).toBe(before);
+});
+
+// @verifies SPEC-SYNC-001 SPEC-SYNC-006
+test('ST-SYNC-05 図から変えてもコード欄のカーソルは動かず、コード欄のキーは図に効かない', async ({
+  page,
+}) => {
+  await open(page, uml('class A', '  class B'), 'B');
+  await putCursor(page, 'class B');
+  await expect(node(page, 'B').locator('.class-box')).toHaveClass(/selected/);
+  // 図で A の前の行が増えても、B の後ろのまま
+  await node(page, 'A').click();
+  await page.keyboard.press('Delete');
+  await expectCode(page).toBe(uml('  class B'));
+  await focusCode(page);
+  await page.keyboard.type('2');
+  await expectCode(page).toBe(uml('  class B2'));
+  await expect(node(page, 'B2').locator('.class-box')).toHaveClass(/selected/);
+  // 指しているものがあっても、消えるのは文字だけ
+  await page.keyboard.press('Backspace');
+  await expectCode(page).toBe(uml('  class B'));
+  // 改行しても、字下げを足さない
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('class C');
+  await expectCode(page).toBe(uml('  class B', 'class C'));
+  await expect(node(page, 'C')).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expectCode(page).not.toMatch(/class C/);
 });

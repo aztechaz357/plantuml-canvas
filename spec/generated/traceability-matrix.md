@@ -11,9 +11,9 @@
 
 | 対象 | 件数 | つながりあり |
 |---|---|---|
-| 実装済みの仕様 → テスト | 142 | 142 |
-| 実装済みの仕様 → 実装（制約を除く） | 133 | 133 |
-| テスト → 仕様 | 193 | 193 |
+| 実装済みの仕様 → テスト | 143 | 143 |
+| 実装済みの仕様 → 実装（制約を除く） | 134 | 134 |
+| テスト → 仕様 | 197 | 197 |
 | 計画中の仕様 | 0 | — |
 
 ## 2. 要求 → 仕様 → 実装 → テスト
@@ -36,9 +36,9 @@
 | [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-013"></a>**[SPEC-VIEW-013](specification.md#spec-view-013)** 名前だけを書いた宣言と extends・implements は、いつもそれを書いた package のクラスを指す。線と、宣言の外に書いたメンバーは、その行までに書いた同じ package のクラス、なければほかに 1 つだけあるクラスを指し、どちらもなければその package にクラスを作る。`P.Foo` は、先に書いた package P のクラスを指す | [](../../packages/core/src/parser/parse.ts)<br>[](../../packages/core/src/parser/parse.ts) | [ST-VIEW-10](test-spec.md#st-view-10)<br>[UT-SAMENAME](test-spec.md#ut-samename) | ✅ |
 | [REQ-VIEW-05](requirements-spec.md#view) | <a id="spec-view-014"></a>**[SPEC-VIEW-014](specification.md#spec-view-014)** 同じ名前のクラスがいくつもあれば、位置だけを別々に動かして保存できる。名前や線などは、理由を出して、図からは変えさせない | [lockOf](../../packages/core/src/parser/parse.ts) | [ST-VIEW-10](test-spec.md#st-view-10)<br>[UT-SAMENAME](test-spec.md#ut-samename)<br>[UT-TWINEDIT](test-spec.md#ut-twinedit) | ✅ |
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-011"></a>**[SPEC-VIEW-011](specification.md#spec-view-011)** VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる | [App](../../packages/webview/src/App.tsx) | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02)<br>[ST-THEME-03](test-spec.md#st-theme-03)<br>[ST-VSCODE-12](test-spec.md#st-vscode-12) | ✅ |
-| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-012"></a>**[SPEC-VIEW-012](specification.md#spec-view-012)** どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | — | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02) | ✅ |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-012"></a>**[SPEC-VIEW-012](specification.md#spec-view-012)** どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | — | [ST-THEME-01](test-spec.md#st-theme-01)<br>[ST-THEME-02](test-spec.md#st-theme-02)<br>[ST-THEME-06](test-spec.md#st-theme-06) | ✅ |
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-015"></a>**[SPEC-VIEW-015](specification.md#spec-view-015)** VS Code の設定 canvextPlantuml.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる | [sendTheme](../../packages/vscode-extension/src/editor-provider.ts)<br>[](../../packages/webview/src/main.tsx) | [ST-THEME-04](test-spec.md#st-theme-04)<br>[ST-VSCODE-15](test-spec.md#st-vscode-15) | ✅ |
-| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-016"></a>**[SPEC-VIEW-016](specification.md#spec-view-016)** 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える | [toggleTheme](../../packages/vscode-extension/src/editor-provider.ts)<br>[toggled](../../packages/vscode-extension/src/theme.ts)<br>[ThemeButton](../../packages/webview/src/diagram/ThemeButton.tsx) | [ST-THEME-05](test-spec.md#st-theme-05)<br>[ST-VSCODE-16](test-spec.md#st-vscode-16)<br>[ST-VSCODE-17](test-spec.md#st-vscode-17)<br>[UT-THEME](test-spec.md#ut-theme) | ✅ |
+| [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-016"></a>**[SPEC-VIEW-016](specification.md#spec-view-016)** 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、コード欄の明暗も一緒に変え、開いている間だけ覚える | [toggleTheme](../../packages/vscode-extension/src/editor-provider.ts)<br>[toggled](../../packages/vscode-extension/src/theme.ts)<br>[ThemeButton](../../packages/webview/src/diagram/ThemeButton.tsx) | [ST-THEME-05](test-spec.md#st-theme-05)<br>[ST-THEME-06](test-spec.md#st-theme-06)<br>[ST-VSCODE-16](test-spec.md#st-vscode-16)<br>[ST-VSCODE-17](test-spec.md#st-vscode-17)<br>[UT-THEME](test-spec.md#ut-theme) | ✅ |
 | [REQ-VIEW-04](requirements-spec.md#view) | <a id="spec-view-017"></a>**[SPEC-VIEW-017](specification.md#spec-view-017)** 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する | [](../../packages/vscode-extension/src/editor-provider.ts)<br>[toggleTheme](../../packages/vscode-extension/src/editor-provider.ts) | [ST-VSCODE-19](test-spec.md#st-vscode-19) | ✅ |
 
 ### CHECK — PlantUML での確認
@@ -182,12 +182,13 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-001"></a>**[SPEC-SYNC-001](specification.md#spec-sync-001)** 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[diagramEditorProvider](../../packages/vscode-extension/src/editor-provider.ts) | [ST-VIEW-06](test-spec.md#st-view-06)<br>[ST-VSCODE-02](test-spec.md#st-vscode-02)<br>[ST-VSCODE-03](test-spec.md#st-vscode-03)<br>[ST-VSCODE-11](test-spec.md#st-vscode-11)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link) | ✅ |
+| [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-001"></a>**[SPEC-SYNC-001](specification.md#spec-sync-001)** 文書の変更が `redraw_delay`（150 ms）止まると図を作り直し、図での操作は文書に書き込む | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[diagramEditorProvider](../../packages/vscode-extension/src/editor-provider.ts) | [ST-SYNC-05](test-spec.md#st-sync-05)<br>[ST-VIEW-06](test-spec.md#st-view-06)<br>[ST-VSCODE-02](test-spec.md#st-vscode-02)<br>[ST-VSCODE-03](test-spec.md#st-vscode-03)<br>[ST-VSCODE-11](test-spec.md#st-vscode-11)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link) | ✅ |
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-002"></a>**[SPEC-SYNC-002](specification.md#spec-sync-002)** 図での操作とコードの変更が行き違ったら、図の操作を断ってコードを優先し、知らせる | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts)<br>[createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link)<br>[UT-MOCK](test-spec.md#ut-mock)<br>[UT-STORE](test-spec.md#ut-store) | ✅ |
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-003"></a>**[SPEC-SYNC-003](specification.md#spec-sync-003)** 自分の書き換えの通知では何もしない。どう行き違っても、同じ本文に落ち着く | [createLink](../../packages/webview/src/store/link.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-LINK](test-spec.md#ut-link) | ✅ |
 | [REQ-SYNC-01](requirements-spec.md#sync) | <a id="spec-sync-004"></a>**[SPEC-SYNC-004](specification.md#spec-sync-004)** 続けて届いた操作は、前のものが終わってから順に行う。1 つが失敗しても、次を行う | [createDocumentSync](../../packages/vscode-extension/src/document-sync.ts) | [UT-DOCSYNC](test-spec.md#ut-docsync) | ✅ |
-| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-005"></a>**[SPEC-SYNC-005](specification.md#spec-sync-005)** 図で選んだものを書いた行を、コードで強調し、見える所まで動かす。コードのカーソルとファイルの中身は変えない | [placesOf](../../packages/core/src/places.ts)<br>[codeHighlighter](../../packages/vscode-extension/src/highlight.ts)<br>[light](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
-| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-006"></a>**[SPEC-SYNC-006](specification.md#spec-sync-006)** コードでカーソルを動かすと、その行にあるものを図で強調し、図の外なら見える所まで動かす。囲みの中なら、いちばん内側のものにする。指しているだけの間は、操作の欄を出さない | [placesOf](../../packages/core/src/places.ts)<br>[itemAt](../../packages/core/src/places.ts)<br>[](../../packages/vscode-extension/src/editor-provider.ts)<br>[PointedView](../../packages/webview/src/diagram/PointedView.tsx)<br>[useChosen](../../packages/webview/src/store/context.ts)<br>[point](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-02](test-spec.md#st-sync-02)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-005"></a>**[SPEC-SYNC-005](specification.md#spec-sync-005)** 図で選んだものを書いた行を、コードで強調し、見える所まで動かす。コードのカーソルとファイルの中身は変えない | [placesOf](../../packages/core/src/places.ts)<br>[codeHighlighter](../../packages/vscode-extension/src/highlight.ts)<br>[createCodeEditor](../../packages/webview/src/mock/code-editor.ts)<br>[light](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-SYNC-04](test-spec.md#st-sync-04)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-006"></a>**[SPEC-SYNC-006](specification.md#spec-sync-006)** コードでカーソルを動かすと、その行にあるものを図で強調し、図の外なら見える所まで動かす。囲みの中なら、いちばん内側のものにする。指しているだけの間は、操作の欄を出さない | [placesOf](../../packages/core/src/places.ts)<br>[itemAt](../../packages/core/src/places.ts)<br>[](../../packages/vscode-extension/src/editor-provider.ts)<br>[PointedView](../../packages/webview/src/diagram/PointedView.tsx)<br>[createCodeEditor](../../packages/webview/src/mock/code-editor.ts)<br>[useChosen](../../packages/webview/src/store/context.ts)<br>[point](../../packages/webview/src/store/editor-store.ts) | [ST-SYNC-01](test-spec.md#st-sync-01)<br>[ST-SYNC-02](test-spec.md#st-sync-02)<br>[ST-SYNC-03](test-spec.md#st-sync-03)<br>[ST-SYNC-05](test-spec.md#st-sync-05)<br>[ST-VSCODE-13](test-spec.md#st-vscode-13)<br>[UT-DOCSYNC](test-spec.md#ut-docsync)<br>[UT-FOLLOW](test-spec.md#ut-follow)<br>[UT-PLACES](test-spec.md#ut-places) | ✅ |
+| [REQ-SYNC-02](requirements-spec.md#sync) | <a id="spec-sync-007"></a>**[SPEC-SYNC-007](specification.md#spec-sync-007)** ブラウザ版のコード欄では、キーワード・文字列・コメントを色分けする。自由に書いた文と、キーワードと同じ名前には、キーワードの色を付けない | [plantuml](../../packages/webview/src/mock/plantuml-language.ts) | [ST-THEME-06](test-spec.md#st-theme-06)<br>[UT-COLOR](test-spec.md#ut-color) | ✅ |
 
 ### HIST — 元に戻す・保存
 
@@ -222,7 +223,7 @@
 
 | 要求 | 仕様 | 実装 | テスト | 状態 |
 |---|---|---|---|---|
-| [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-001"></a>**[SPEC-ARCH-001](specification.md#spec-arch-001)** core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない | — | [SA-LAYER](test-spec.md#sa-layer) | ✅ |
+| [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-001"></a>**[SPEC-ARCH-001](specification.md#spec-arch-001)** core は VS Code と React を、webview は VS Code を、拡張機能の本体は React を使わない。ブラウザ版だけの部品は、拡張機能に入れない | — | [SA-LAYER](test-spec.md#sa-layer) | ✅ |
 | [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-002"></a>**[SPEC-ARCH-002](specification.md#spec-arch-002)** 仕様・実装・テストのつながりの抜けと食い違いを見つけ、CI を失敗させる | [findProblems](../../spec/tools/trace.ts) | [UT-CONSTANT](test-spec.md#ut-constant)<br>[UT-DOC](test-spec.md#ut-doc)<br>[UT-TRACE](test-spec.md#ut-trace) | ✅ |
 | [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-003"></a>**[SPEC-ARCH-003](specification.md#spec-arch-003)** 文書を 1 つのサイトにまとめる。文書どうしのリンクはサイトの中で、コードへのリンクは GitHub でつながる | [renderPage](../../spec/tools/pages.ts) | [UT-PAGE](test-spec.md#ut-page) | ✅ |
 | [REQ-ARCH-01](requirements-spec.md#arch) | <a id="spec-arch-004"></a>**[SPEC-ARCH-004](specification.md#spec-arch-004)** 仕様とファイルの対応を、要求グループごとの表にする。列は、そのグループに関係するファイルだけにする。サイトでは、表を動かしても、見出しの行と仕様の ID の列が残る | [filesTable](../../spec/tools/documents.ts) | [UT-MATRIX](test-spec.md#ut-matrix) | ✅ |
@@ -254,9 +255,9 @@
 | [SPEC-VIEW-013](#spec-view-013) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 | 1 |  |
 | [SPEC-VIEW-014](#spec-view-014) |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 | 1 |  |
 | [SPEC-VIEW-011](#spec-view-011) |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  | 4 |  |
-| [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 2 |  |
+| [SPEC-VIEW-012](#spec-view-012) |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 3 |  |
 | [SPEC-VIEW-015](#spec-view-015) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  | ● |  |  | 2 |  |
-| [SPEC-VIEW-016](#spec-view-016) |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |  |  |  |  |  | 1 | 3 |  |
+| [SPEC-VIEW-016](#spec-view-016) |  |  |  |  |  | ● | ● |  |  |  |  |  | ● |  |  |  |  |  | 1 | 4 |  |
 | [SPEC-VIEW-017](#spec-view-017) |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | 1 |  |
 
 ### CHECK — PlantUML での確認
@@ -416,14 +417,15 @@
 
 <!-- matrix -->
 
-| 仕様 | [places.ts](../../packages/core/src/places.ts) | [document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [PointedView.tsx](../../packages/webview/src/diagram/PointedView.tsx) | [context.ts](../../packages/webview/src/store/context.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [link.ts](../../packages/webview/src/store/link.ts) | UT | ST | SA |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| [SPEC-SYNC-001](#spec-sync-001) |  | ● | ● |  |  |  |  |  | 2 | 4 |  |
-| [SPEC-SYNC-002](#spec-sync-002) |  | ● |  |  |  |  |  | ● | 4 |  |  |
-| [SPEC-SYNC-003](#spec-sync-003) |  |  |  |  |  |  |  | ● | 2 |  |  |
-| [SPEC-SYNC-004](#spec-sync-004) |  | ● |  |  |  |  |  |  | 1 |  |  |
-| [SPEC-SYNC-005](#spec-sync-005) | ● |  |  | ● |  |  | ● |  | 3 | 3 |  |
-| [SPEC-SYNC-006](#spec-sync-006) | ● |  | ● |  | ● | ● | ● |  | 3 | 4 |  |
+| 仕様 | [places.ts](../../packages/core/src/places.ts) | [document-sync.ts](../../packages/vscode-extension/src/document-sync.ts) | [editor-provider.ts](../../packages/vscode-extension/src/editor-provider.ts) | [highlight.ts](../../packages/vscode-extension/src/highlight.ts) | [PointedView.tsx](../../packages/webview/src/diagram/PointedView.tsx) | [code-editor.ts](../../packages/webview/src/mock/code-editor.ts) | [plantuml-language.ts](../../packages/webview/src/mock/plantuml-language.ts) | [context.ts](../../packages/webview/src/store/context.ts) | [editor-store.ts](../../packages/webview/src/store/editor-store.ts) | [link.ts](../../packages/webview/src/store/link.ts) | UT | ST | SA |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [SPEC-SYNC-001](#spec-sync-001) |  | ● | ● |  |  |  |  |  |  |  | 2 | 5 |  |
+| [SPEC-SYNC-002](#spec-sync-002) |  | ● |  |  |  |  |  |  |  | ● | 4 |  |  |
+| [SPEC-SYNC-003](#spec-sync-003) |  |  |  |  |  |  |  |  |  | ● | 2 |  |  |
+| [SPEC-SYNC-004](#spec-sync-004) |  | ● |  |  |  |  |  |  |  |  | 1 |  |  |
+| [SPEC-SYNC-005](#spec-sync-005) | ● |  |  | ● |  | ● |  |  | ● |  | 3 | 4 |  |
+| [SPEC-SYNC-006](#spec-sync-006) | ● |  | ● |  | ● | ● |  | ● | ● |  | 3 | 5 |  |
+| [SPEC-SYNC-007](#spec-sync-007) |  |  |  |  |  |  | ● |  |  |  | 1 | 1 |  |
 
 ### HIST — 元に戻す・保存
 
@@ -543,6 +545,8 @@
 | [packages/webview/src/diagram/node-size.ts](../../packages/webview/src/diagram/node-size.ts) | [SPEC-VIEW-005](#spec-view-005)、[SPEC-VIEW-018](#spec-view-018) |
 | [packages/webview/src/language.ts](../../packages/webview/src/language.ts) | [SPEC-LANG-001](#spec-lang-001)、[SPEC-LANG-002](#spec-lang-002) |
 | [packages/webview/src/main.tsx](../../packages/webview/src/main.tsx) | [SPEC-VIEW-015](#spec-view-015) |
+| [packages/webview/src/mock/code-editor.ts](../../packages/webview/src/mock/code-editor.ts) | [SPEC-SYNC-005](#spec-sync-005)、[SPEC-SYNC-006](#spec-sync-006) |
+| [packages/webview/src/mock/plantuml-language.ts](../../packages/webview/src/mock/plantuml-language.ts) | [SPEC-SYNC-007](#spec-sync-007) |
 | [packages/webview/src/preview/Preview.tsx](../../packages/webview/src/preview/Preview.tsx) | [SPEC-CHECK-001](#spec-check-001)、[SPEC-CHECK-002](#spec-check-002)、[SPEC-CHECK-004](#spec-check-004) |
 | [packages/webview/src/preview/notes.ts](../../packages/webview/src/preview/notes.ts) | [SPEC-CHECK-003](#spec-check-003) |
 | [packages/webview/src/preview/plantuml.ts](../../packages/webview/src/preview/plantuml.ts) | [SPEC-CHECK-001](#spec-check-001)、[SPEC-CHECK-005](#spec-check-005)、[SPEC-CHECK-006](#spec-check-006) |
