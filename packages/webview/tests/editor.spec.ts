@@ -30,7 +30,7 @@ async function open(page: Page, source: string, id: string) {
   await code(page).fill(source);
   await expect(node(page, id)).toBeVisible();
   await expect(node(page, 'User')).toHaveCount(0);
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
 }
 
 async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
@@ -54,6 +54,12 @@ const fitted = (page: Page) =>
     'transform',
     /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/,
   );
+
+/** 描いた直後は「全体を表示」が効かないことがあるので、収まるのも待つ */
+async function fitView(page: Page) {
+  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitted(page);
+}
 
 // @verifies SPEC-VIEW-001 SPEC-VIEW-002 SPEC-VIEW-003
 test('ST-VIEW-01 クラス・メンバー・線・package を表示する', async ({ page }) => {
@@ -846,7 +852,7 @@ test('ST-MOVE-04 線とラベルが、間のクラスに隠れず、ドラッグ
 // @verifies SPEC-VIEW-005
 test('ST-VIEW-08 狭い画面でも、操作の欄がはみ出さない', async ({ page }) => {
   await page.setViewportSize({ width: 700, height: 600 });
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
   for (const target of [node(page, 'User'), node(page, 'OrderRepository'), frame(page, 'domain')]) {
     await target.click({ position: { x: 12, y: 8 } });
     const [bar, pane] = [
@@ -1094,7 +1100,7 @@ test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き�
   const source = uml('state X {', 'A --> B', 'note right of A : メモ', '}', 'X --> C');
   await code(page).fill(source);
   await expect(stateBox(page, 'C')).toBeVisible();
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
   const at = async (id: string) => {
     const box = await stateBox(page, id).boundingBox();
     if (!box) throw new Error(`${id} が見えない`);
@@ -1127,7 +1133,7 @@ test('ST-STATE-05 状態をドラッグした位置が本文に残り、開き�
   await expect(node(page, 'Z')).toBeVisible();
   await code(page).fill(saved);
   await expect(stateBox(page, 'A')).toBeVisible();
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
   await nextFrame(page);
   expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
 
@@ -1431,7 +1437,7 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
   const source = uml('package X {', '[A] --> [B]', 'note right of A : メモ', '}', 'X --> [C]');
   await code(page).fill(source);
   await expect(part(page, 'C')).toBeVisible();
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
   const at = async (id: string) => {
     const box = await part(page, id).boundingBox();
     if (!box) throw new Error(`${id} が見えない`);
@@ -1464,7 +1470,7 @@ test('ST-COMP-05 部品をドラッグした位置が本文に残り、開き直
   await expect(node(page, 'Z')).toBeVisible();
   await code(page).fill(saved);
   await expect(part(page, 'A')).toBeVisible();
-  await page.getByRole('button', { name: '全体を表示' }).click();
+  await fitView(page);
   await nextFrame(page);
   expect(by(await at('X'), await at('A'))).toEqual(by({ x: x.x + 60, y: x.y + 30 }, moved));
 
@@ -1615,17 +1621,23 @@ test('ST-SYNC-02 カーソルの所にあるものが図の外なら、見える
 // @verifies SPEC-SYNC-005 SPEC-SYNC-006
 test('ST-SYNC-03 ほかの種類の図でも、選んだ行とカーソルの所を強調する', async ({ page }) => {
   const samples = [
-    { lines: ['A -> B : 頼む', 'B --> A : 返す'], put: 'B --> A', line: 3 },
-    { lines: ['[*] --> 待機', '待機 --> 実行 : 始める'], put: '待機 --> 実行', line: 3 },
-    { lines: ['[画面] --> [処理] : 呼ぶ', 'database DB'], put: 'database DB', line: 3 },
-    { lines: ['start', ':読む;', ':書く;', 'stop'], put: ':書く', line: 4 },
+    { lines: ['A -> B : 頼む', 'B --> A : 返す'], put: 'B --> A', text: '頼む', line: 3 },
+    {
+      lines: ['[*] --> 待機', '待機 --> 実行 : 始める'],
+      put: '待機 --> 実行',
+      text: '始める',
+      line: 3,
+    },
+    { lines: ['[画面] --> [処理] : 呼ぶ', 'database DB'], put: 'database DB', text: 'DB', line: 3 },
+    { lines: ['start', ':読む;', ':書く;', 'stop'], put: ':書く', text: '読む', line: 4 },
   ];
-  for (const { lines, put, line } of samples) {
+  for (const { lines, put, text, line } of samples) {
     await code(page).fill(uml(...lines));
+    await expect(page.locator('.react-flow')).toContainText(text);
     await putCursor(page, put);
     const selected = page.locator('.react-flow .selected');
     await expect(selected.first()).toBeVisible();
-    await page.getByRole('button', { name: '全体を表示' }).click();
+    await fitView(page);
     await nextFrame(page);
     await expect.poll(() => litLines(page)).toEqual([]);
     // 指しているものを押すと、選んだことになる
