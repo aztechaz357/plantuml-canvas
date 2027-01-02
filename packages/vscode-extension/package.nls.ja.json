@@ -1,5 +1,5 @@
 {
-  "description": "PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します",
+  "description": "PlantUML Canvas は Canvext for PlantUML に変わりました。Canvext for PlantUML（aztechaz357.canvext-for-plantuml）を入れてください。",
   "diagram": "PlantUML の図エディタ",
   "openAutomatically": "クラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図のファイルを開いたら、右に図も開く",
   "theme": "図の配色",

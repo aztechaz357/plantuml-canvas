@@ -1,6 +1,10 @@
 # Changelog
 
-**English** | [日本語](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
+**English** | [日本語](https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/vscode-extension/CHANGELOG.ja.md)
+
+## 0.30.1
+
+- PlantUML Canvas is now [Canvext for PlantUML](https://marketplace.visualstudio.com/items?itemName=aztechaz357.canvext-for-plantuml). Please install it instead. This is the last version of PlantUML Canvas
 
 ## 0.30.0
 

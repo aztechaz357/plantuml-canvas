@@ -1,5 +1,5 @@
 {
-  "description": "Edit PlantUML class, sequence, activity, state and component diagrams visually or as code, with both kept in sync",
+  "description": "PlantUML Canvas is now Canvext for PlantUML. Please install Canvext for PlantUML (aztechaz357.canvext-for-plantuml) instead.",
   "diagram": "PlantUML Diagram Editor",
   "openAutomatically": "Open the diagram on the right when you open a class, sequence, activity, state or component diagram file",
   "theme": "Color theme of the diagram",
