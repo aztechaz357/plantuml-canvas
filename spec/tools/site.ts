@@ -94,8 +94,8 @@ for (const page of pages) {
 
 const entry = (href: string, title: string, summary: string) =>
   `<div><dt><a href="${href}">${title}</a></dt><dd>${summary}</dd></div>`;
-const REPOSITORY = 'https://github.com/aztechaz357/plantuml-canvas';
-const body = `<h1><img class="logo" src="icon.svg" alt="" />plantuml-canvas</h1>
+const REPOSITORY = 'https://github.com/aztechaz357/canvext-for-plantuml';
+const body = `<h1><img class="logo" src="icon.svg" alt="" />Canvext for PlantUML</h1>
 <p>PlantUML のクラス図を、コードと図の両方から編集する VS Code の拡張機能。ブラウザ版は、入れる前に操作を試すためのもので、ファイルの保存はできない。</p>
 <p class="actions"><a class="primary" href="app/index.html">ブラウザ版を開く</a><a href="${REPOSITORY}">GitHub</a><a href="${REPOSITORY}/issues">Issue</a><a href="https://github.com/users/aztechaz357/projects/14">ロードマップ</a></p>
 <h2>文書</h2>
@@ -107,5 +107,5 @@ ${entry(
   `画面を使わないテストが通ったコードの割合。行 ${total.lines.pct}%、分岐 ${total.branches.pct}%。画面の部分は Chrome と VS Code で確かめていて、この数字には入らない。`,
 )}
 </dl>`;
-write('index.html', layout('plantuml-canvas', body, pages, 'index.html'));
+write('index.html', layout('Canvext for PlantUML', body, pages, 'index.html'));
 console.log(`${out} に ${pages.length} 件の文書をまとめた`);

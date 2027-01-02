@@ -1,4 +1,4 @@
-import { STATE_LINE } from '@plantuml-canvas/core';
+import { STATE_LINE } from '@canvext-for-plantuml/core';
 import {
   BaseEdge,
   type Edge,

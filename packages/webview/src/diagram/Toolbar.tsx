@@ -1,5 +1,5 @@
-import type { RelationKind } from '@plantuml-canvas/core';
-import { text } from '@plantuml-canvas/core';
+import type { RelationKind } from '@canvext-for-plantuml/core';
+import { text } from '@canvext-for-plantuml/core';
 import { useSay } from '../language.ts';
 import { PreviewButton } from '../preview/Preview.tsx';
 import { useEditor } from '../store/context.ts';

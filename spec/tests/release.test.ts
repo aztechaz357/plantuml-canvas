@@ -64,7 +64,7 @@ describe('SA-RELEASE 公開の仕組み', () => {
   it('作り直さず、テストした配布ファイルそのものを、鍵を使わずに公開する', () => {
     const publish = commands('publish').join('\n');
     expect(publish).toContain('--oidc');
-    expect(publish).toMatch(/--packagePath \S*plantuml-canvas\.vsix/);
+    expect(publish).toMatch(/--packagePath \S*canvext-for-plantuml\.vsix/);
     expect(publish).not.toMatch(/just package|run package|--pat/);
     expect(read('.github/workflows/release.yml')).not.toContain('secrets.');
   });

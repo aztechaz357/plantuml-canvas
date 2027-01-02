@@ -1,6 +1,12 @@
 # 変更履歴
 
-[English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
+[English](https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/vscode-extension/CHANGELOG.md) | **日本語**
+
+## 0.31.0
+
+- 名前を、PlantUML Canvas から **Canvext for PlantUML** に変え、別の拡張機能（`aztechaz357.canvext-for-plantuml`）にしました。PlantUML Canvas を使っていた方は、こちらを入れた後に PlantUML Canvas を外してください。PlantUML のファイルは、図で動かした位置も含めて、そのまま使えます
+- 設定の名前の先頭が、`plantumlCanvas.` から `canvextPlantuml.` に変わりました。設定を変えていた方と、キーを割り当てていた方は、もう一度設定してください
+- [ブラウザ版](https://aztechaz357.github.io/canvext-for-plantuml/app/)と [GitHub のリポジトリ](https://github.com/aztechaz357/canvext-for-plantuml)の場所が変わりました
 
 ## 0.30.0
 
@@ -47,7 +53,7 @@
 
 ## 0.25.0
 
-- 図の画面のボタン・知らせ・吹き出しが、英語になりました。VS Code の表示言語が日本語のときは、これまでどおり日本語で表示します。[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)は、ブラウザの言語に合わせます
+- 図の画面のボタン・知らせ・吹き出しが、英語になりました。VS Code の表示言語が日本語のときは、これまでどおり日本語で表示します。[ブラウザ版](https://aztechaz357.github.io/canvext-for-plantuml/app/)は、ブラウザの言語に合わせます
 - 図から足した参加者や状態などの、はじめの名前も、英語の表示では `Participant1` のような英語になります
 - アクティビティ図で足した分岐と繰り返しの線の文は、どちらの表示言語でも `yes` と `no` になりました。すでにファイルにある文は変わりません
 - 日本語の表示では、拡大・縮小のボタンの読み上げも日本語になりました

@@ -89,7 +89,7 @@ async function openDiagramOf(tab: vscode.Tab) {
   if (content?.viewType !== CODE) return;
   const { uri } = content;
   const document = await vscode.workspace.openTextDocument(uri);
-  const settings = vscode.workspace.getConfiguration('plantumlCanvas', uri);
+  const settings = vscode.workspace.getConfiguration('canvextPlantuml', uri);
   const opens = opensAutomatically({
     path: uri.path,
     text: document.getText(),

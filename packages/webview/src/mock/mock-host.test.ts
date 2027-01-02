@@ -1,4 +1,4 @@
-import type { ExtensionToWebviewMessage } from '@plantuml-canvas/core';
+import type { ExtensionToWebviewMessage } from '@canvext-for-plantuml/core';
 import { describe, expect, it } from 'vitest';
 import { createMockHost } from './mock-host.ts';
 

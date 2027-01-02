@@ -9,7 +9,7 @@ import {
   type Point,
   type Text,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import { EdgeToolbar, NodeToolbar, Position } from '@xyflow/react';
 import type { Box } from '../diagram/bar-place.ts';
 import { measureText } from '../diagram/measure.ts';

@@ -1,5 +1,5 @@
-import type { StateNode } from '@plantuml-canvas/core';
-import { type Text, text } from '@plantuml-canvas/core';
+import type { StateNode } from '@canvext-for-plantuml/core';
+import { type Text, text } from '@canvext-for-plantuml/core';
 import type { Say } from '../language.ts';
 
 export const KIND_NAMES: Readonly<Record<StateNode['kind'], Text>> = {

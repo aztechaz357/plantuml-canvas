@@ -1,8 +1,8 @@
 {
-  "name": "plantuml-canvas",
-  "displayName": "PlantUML Canvas",
+  "name": "canvext-for-plantuml",
+  "displayName": "Canvext for PlantUML",
   "description": "%description%",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "publisher": "aztechaz357",
   "license": "MIT",
   "preview": true,
@@ -15,7 +15,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/aztechaz357/plantuml-canvas.git",
+    "url": "https://github.com/aztechaz357/canvext-for-plantuml.git",
     "directory": "packages/vscode-extension"
   },
   "engines": {
@@ -23,6 +23,13 @@
   },
   "categories": [
     "Visualization"
+  ],
+  "keywords": [
+    "plantuml",
+    "plantuml canvas",
+    "canvext",
+    "uml",
+    "diagram"
   ],
   "activationEvents": [
     "onLanguage:plantuml"
@@ -62,7 +69,7 @@
     ],
     "customEditors": [
       {
-        "viewType": "plantumlCanvas.diagram",
+        "viewType": "canvextPlantuml.diagram",
         "displayName": "%diagram%",
         "selector": [
           {
@@ -85,15 +92,15 @@
       }
     ],
     "configuration": {
-      "title": "PlantUML Canvas",
+      "title": "Canvext for PlantUML",
       "properties": {
-        "plantumlCanvas.openAutomatically": {
+        "canvextPlantuml.openAutomatically": {
           "type": "boolean",
           "default": true,
           "scope": "resource",
           "description": "%openAutomatically%"
         },
-        "plantumlCanvas.theme": {
+        "canvextPlantuml.theme": {
           "type": "string",
           "enum": [
             "auto",
@@ -113,18 +120,18 @@
     },
     "commands": [
       {
-        "command": "plantumlCanvas.openDiagram",
+        "command": "canvextPlantuml.openDiagram",
         "title": "%openDiagram%",
-        "category": "PlantUML Canvas",
+        "category": "Canvext for PlantUML",
         "icon": {
           "light": "icons/diagram-light.svg",
           "dark": "icons/diagram-dark.svg"
         }
       },
       {
-        "command": "plantumlCanvas.openCode",
+        "command": "canvextPlantuml.openCode",
         "title": "%openCode%",
-        "category": "PlantUML Canvas",
+        "category": "Canvext for PlantUML",
         "icon": {
           "light": "icons/code-light.svg",
           "dark": "icons/code-dark.svg"
@@ -134,24 +141,24 @@
     "menus": {
       "editor/title": [
         {
-          "command": "plantumlCanvas.openDiagram",
+          "command": "canvextPlantuml.openDiagram",
           "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor",
           "group": "navigation"
         },
         {
-          "command": "plantumlCanvas.openCode",
-          "when": "activeCustomEditorId == plantumlCanvas.diagram",
+          "command": "canvextPlantuml.openCode",
+          "when": "activeCustomEditorId == canvextPlantuml.diagram",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "plantumlCanvas.openDiagram",
+          "command": "canvextPlantuml.openDiagram",
           "when": "resourceExtname =~ /^\\.(puml|plantuml|pu|iuml|wsd)$/i && activeEditor == workbench.editors.files.textFileEditor"
         },
         {
-          "command": "plantumlCanvas.openCode",
-          "when": "activeCustomEditorId == plantumlCanvas.diagram"
+          "command": "canvextPlantuml.openCode",
+          "when": "activeCustomEditorId == canvextPlantuml.diagram"
         }
       ]
     }
@@ -160,13 +167,13 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "build": "esbuild src/extension.ts --bundle --platform=node --format=cjs --target=node22 --external:vscode --sourcemap --outfile=dist/extension.cjs",
-    "package": "vsce package --no-dependencies --out ../../plantuml-canvas.vsix",
+    "package": "vsce package --no-dependencies --out ../../canvext-for-plantuml.vsix",
     "e2e:vscode": "playwright test",
     "images": "playwright test"
   },
   "devDependencies": {
-    "@plantuml-canvas/core": "workspace:*",
-    "@plantuml-canvas/webview": "workspace:*",
+    "@canvext-for-plantuml/core": "workspace:*",
+    "@canvext-for-plantuml/webview": "workspace:*",
     "@playwright/test": "1.66.1",
     "@types/node": "24.19.5",
     "@types/vscode": "1.125.0",
@@ -177,6 +184,6 @@
     "vitest": "5.1.2"
   },
   "bugs": {
-    "url": "https://github.com/aztechaz357/plantuml-canvas/issues"
+    "url": "https://github.com/aztechaz357/canvext-for-plantuml/issues"
   }
 }

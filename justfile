@@ -29,7 +29,7 @@ build:
 e2e:
     corepack pnpm run e2e
 
-# VS Code に入れる配布ファイル（plantuml-canvas.vsix）
+# VS Code に入れる配布ファイル（canvext-for-plantuml.vsix）
 package:
     corepack pnpm run package
 

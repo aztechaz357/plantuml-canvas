@@ -1,6 +1,6 @@
 <!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->
 
-# 要求仕様書（USDM） — plantuml-canvas
+# 要求仕様書（USDM） — Canvext for PlantUML
 
 要求 → 理由 → 説明 → 仕様の階層で書く。要求は「できること」、仕様は実装とテストで確かめられる粒度の振る舞いを表す。
 
@@ -83,7 +83,7 @@ PlantUML の本文を読み、クラス図として見せる。
 | 説明 |  | 色は VS Code のテーマから取らず、明暗それぞれに決めた色を使う。どのテーマでも、読みやすさを保つため。 |  |
 | 仕様 | [SPEC-VIEW-011](specification.md#spec-view-011) | VS Code のテーマに合わせて、明るい配色と暗い配色を切り替える。テーマを変えると、開いている図もすぐに変わる。ブラウザ版では、OS の設定に合わせる |  |
 | 仕様 | [SPEC-VIEW-012](specification.md#spec-view-012) | どちらの配色でも、文字と背景のコントラスト比を 4.5 以上にする。使えないボタンの文字は除く | 制約 |
-| 仕様 | [SPEC-VIEW-015](specification.md#spec-view-015) | VS Code の設定 plantumlCanvas.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる |  |
+| 仕様 | [SPEC-VIEW-015](specification.md#spec-view-015) | VS Code の設定 canvextPlantuml.theme で、図の配色を、テーマに合わせる・いつも明るい・いつも暗いから選べる。設定を変えると、開いている図もすぐに変わる |  |
 | 仕様 | [SPEC-VIEW-016](specification.md#spec-view-016) | 図の上の欄のボタンで、図の明暗を切り替えられる。選んだ配色は設定に残り、VS Code のテーマと同じ明暗になれば、テーマに合わせる設定に戻す。ブラウザ版では、開いている間だけ覚える |  |
 | 仕様 | [SPEC-VIEW-017](specification.md#spec-view-017) | 選んだ配色を設定に書けなくても、図の明暗はその場で変え、設定が変わるか VS Code を閉じるまで保つ。拡張機能を更新した直後で VS Code が設定の項目を知らないときは、ウィンドウの再読み込みを案内する |  |
 
@@ -483,7 +483,7 @@ VS Code の拡張機能として使う。
 |---|---|---|---|
 | **要求** | **REQ-VSC-02** | **ファイルを開くだけで、図も見られること** | ✅ 実装済 |
 | 理由 |  | 開くたびにボタンを押すのは手間なため |  |
-| 説明 |  | 設定の名前は plantumlCanvas.openAutomatically。ほかの拡張機能のプレビューと一緒に使う人は、止められる。 |  |
+| 説明 |  | 設定の名前は canvextPlantuml.openAutomatically。ほかの拡張機能のプレビューと一緒に使う人は、止められる。 |  |
 | 仕様 | [SPEC-VSC-005](specification.md#spec-vsc-005) | PlantUML のファイルを開くと、図も右に開く。カーソルはコードに残る。図の列は 1 つだけで、次のファイルの図も同じ列に開く |  |
 | 仕様 | [SPEC-VSC-006](specification.md#spec-vsc-006) | 図を閉じたら、そのコードに切り替え直すまで開き直さない。設定で、自動で開くのを止められる |  |
 | 仕様 | [SPEC-VSC-007](specification.md#spec-vsc-007) | 図にできないファイルと、過去の版など書き換えられないファイルでは、自動で開かない。ボタンでは開ける |  |

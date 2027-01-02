@@ -7,13 +7,13 @@ import {
   type ToggleThemeMessage,
   text,
   type WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import * as vscode from 'vscode';
 import { createDocumentSync, positionOf, type SyncedDocument } from './document-sync.ts';
 import type { CodeHighlighter } from './highlight.ts';
 import { toggled, toTheme } from './theme.ts';
 
-export const VIEW_TYPE = 'plantumlCanvas.diagram';
+export const VIEW_TYPE = 'canvextPlantuml.diagram';
 
 // @trace SPEC-LANG-001
 /** VS Code の表示言語。変えると VS Code が起動し直すので、途中では変わらない */
@@ -89,14 +89,14 @@ function syncedDocument(
   };
 }
 
-const settingsOf = (uri: vscode.Uri) => vscode.workspace.getConfiguration('plantumlCanvas', uri);
+const settingsOf = (uri: vscode.Uri) => vscode.workspace.getConfiguration('canvextPlantuml', uri);
 // @trace SPEC-VIEW-017
 /** 設定に書けなかった、選んだ配色。設定が変わるか、VS Code を閉じるまで、設定の代わりに使う */
 let unsavedTheme: DiagramTheme | null = null;
 /** 開いている図のすべてに、今の配色を伝える */
 const themeChosen = new vscode.EventEmitter<void>();
 
-/** 設定 `plantumlCanvas.theme` */
+/** 設定 `canvextPlantuml.theme` */
 const themeOf = (uri: vscode.Uri): DiagramTheme =>
   unsavedTheme ?? toTheme(settingsOf(uri).get('theme'));
 
@@ -144,8 +144,8 @@ async function offerReload(): Promise<void> {
   const chosen = await vscode.window.showWarningMessage(
     say(
       text(
-        'The diagram colors changed, but could not be saved because PlantUML Canvas was just updated. Reload the window, then choose the colors again.',
-        '図の配色を変えましたが、PlantUML Canvas を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
+        'The diagram colors changed, but could not be saved because Canvext for PlantUML was just updated. Reload the window, then choose the colors again.',
+        '図の配色を変えましたが、Canvext for PlantUML を更新した直後のため、設定には残せませんでした。ウィンドウを再読み込みしてから、もう一度選んでください。',
       ),
       language,
     ),
@@ -215,7 +215,7 @@ export function diagramEditorProvider(
           sync.receive(message);
         }),
         vscode.workspace.onDidChangeConfiguration((event) => {
-          if (!event.affectsConfiguration('plantumlCanvas.theme', document.uri)) return;
+          if (!event.affectsConfiguration('canvextPlantuml.theme', document.uri)) return;
           unsavedTheme = null;
           sendTheme();
         }),

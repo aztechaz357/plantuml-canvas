@@ -1,20 +1,22 @@
-# PlantUML Canvas
+# Canvext for PlantUML
 
-[English](https://github.com/aztechaz357/plantuml-canvas/blob/main/packages/vscode-extension/README.md) | **日本語**
+[English](https://github.com/aztechaz357/canvext-for-plantuml/blob/main/packages/vscode-extension/README.md) | **日本語**
+
+旧名は [PlantUML Canvas](https://marketplace.visualstudio.com/items?itemName=aztechaz357.plantuml-canvas) です。使っていた方は、この拡張機能を入れた後に、PlantUML Canvas を外してください。両方を残すと、図が二重に開きます。
 
 PlantUML のクラス図・シーケンス図・アクティビティ図・状態遷移図・コンポーネント図を、コードと図の両方から編集します。
 
-![コードを打つと図に部品が増え、図で名前を変えて線を引くと、コードが変わる](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/guide.gif)
+![コードを打つと図に部品が増え、図で名前を変えて線を引くと、コードが変わる](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/guide.gif)
 
 PlantUML のファイル（`.puml`・`.plantuml`・`.pu`・`.iuml`・`.wsd`）を開くと、右に図も開きます。コードと図のどちらを変えても、もう片方に反映されます。
 
-図を閉じた後は、エディタ右上の「図エディタを横に開く」で開き直せます。自動で開きたくないときは、設定の `plantumlCanvas.openAutomatically` をオフにします。図にできないファイルと、過去の版など書き換えられないファイルでは、自動では開きません。
+図を閉じた後は、エディタ右上の「図エディタを横に開く」で開き直せます。自動で開きたくないときは、設定の `canvextPlantuml.openAutomatically` をオフにします。図にできないファイルと、過去の版など書き換えられないファイルでは、自動では開きません。
 
 Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図で足して名前を付ける操作は、1 回で元に戻せます。
 
 図でクラスや線などを選ぶと、コードのその行を強調し、見える所まで動かします。コードでカーソルを動かすと、図のその場所を強調します。どちらも、カーソルの位置とファイルの中身は変えません。
 
-図は、VS Code のテーマに合わせて、明るい配色か暗い配色で表示します。図の上の「明暗を切り替える」で、図だけの明暗を変えられます。選んだ配色は、設定の `plantumlCanvas.theme` に残ります（`auto` ならテーマに合わせ、`light` と `dark` ならいつもその配色）。
+図は、VS Code のテーマに合わせて、明るい配色か暗い配色で表示します。図の上の「明暗を切り替える」で、図だけの明暗を変えられます。選んだ配色は、設定の `canvextPlantuml.theme` に残ります（`auto` ならテーマに合わせ、`light` と `dark` ならいつもその配色）。
 
 図の画面のボタンや知らせは、VS Code の表示言語が日本語なら日本語、それ以外なら英語で表示します。
 
@@ -24,7 +26,7 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## クラス図
 
-![クラス図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/class.png)
+![クラス図と、そのコード](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/class.png)
 
 - クラス・インターフェース・抽象クラス・`enum` と、そのメンバー・関係線・package を、図から足し、変え、消せます。種類は、クラスを選んで出る欄で変えます。
 - 名前・メンバー・線のラベルは、ダブルクリックで変えます。線は、クラスの縁のつまみからドラッグしてつなぎます。関連・依存・継承・実装・集約・コンポジションから選べ、集約とコンポジションでは、引き始めたクラスにひし形が付きます。
@@ -37,7 +39,7 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## シーケンス図
 
-![シーケンス図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/sequence.png)
+![シーケンス図と、そのコード](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/sequence.png)
 
 参加者とメッセージを図から変えられます。
 
@@ -51,7 +53,7 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## 状態遷移図
 
-![状態遷移図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/state.png)
+![状態遷移図と、そのコード](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/state.png)
 
 状態と遷移を図から変えられます。「＋ 状態」で足し、状態の縁の丸から別の状態へドラッグするとつながります。開始や終了とは、図の丸か、状態を選んで出る欄からつなぎます。名前と文はダブルクリックで変え、Delete キーで消せます。状態はドラッグで動かせ、位置はファイルの末尾にコメントで残ります。「自動配置に戻す」で、まとめて消せます。
 
@@ -59,7 +61,7 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## アクティビティ図
 
-![アクティビティ図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/activity.png)
+![アクティビティ図と、そのコード](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/activity.png)
 
 処理の流れを図から変えられます。左上の欄で処理・分岐・繰り返し・並行・終了から選び、「＋ 最後に足す」を押すか、線か処理を選んで出る欄から、そこに足します。文と条件はダブルクリックで変え、Delete キーで消せます。分岐と並行には、枝を足し、消せます。処理の並べ替えと、レーン・メモの変更は、コードで直してください。
 
@@ -67,7 +69,7 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## コンポーネント図
 
-![コンポーネント図と、そのコード](https://github.com/aztechaz357/plantuml-canvas/raw/main/docs/images/component.png)
+![コンポーネント図と、そのコード](https://github.com/aztechaz357/canvext-for-plantuml/raw/main/docs/images/component.png)
 
 部品と線を図から変えられます。左上の欄で種類を選んで「＋ 部品」で足し、囲みを選んで「中に足す」を押すと、その中に足せます。部品の縁の丸から別の部品へドラッグするとつながり、線を選ぶと、種類と向きを変えられます。名前と文はダブルクリックで変え、Delete キーで消せます。部品と囲みはドラッグで動かせ、位置はファイルの末尾にコメントで残ります。「自動配置に戻す」で、まとめて消せます。
 
@@ -79,4 +81,4 @@ Ctrl+Z・Ctrl+Y・Ctrl+S は、図の側でもファイルに効きます。図�
 
 ## 困ったとき
 
-不具合や要望は [GitHub の Issue](https://github.com/aztechaz357/plantuml-canvas/issues) へお寄せください。入れる前に、[ブラウザ版](https://aztechaz357.github.io/plantuml-canvas/app/)で操作を試せます（保存はできません）。
+不具合や要望は [GitHub の Issue](https://github.com/aztechaz357/canvext-for-plantuml/issues) へお寄せください。入れる前に、[ブラウザ版](https://aztechaz357.github.io/canvext-for-plantuml/app/)で操作を試せます（保存はできません）。

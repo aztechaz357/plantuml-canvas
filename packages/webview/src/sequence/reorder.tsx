@@ -1,4 +1,4 @@
-import type { SequenceLayout } from '@plantuml-canvas/core';
+import type { SequenceLayout } from '@canvext-for-plantuml/core';
 import { useReactFlow } from '@xyflow/react';
 import { type PointerEvent, useCallback, useEffect, useState } from 'react';
 import { useEditorStore } from '../store/context.ts';

@@ -11,10 +11,10 @@ export function activate({ extensionUri, subscriptions }: vscode.ExtensionContex
       VIEW_TYPE,
       diagramEditorProvider(extensionUri, highlighter),
     ),
-    vscode.commands.registerCommand('plantumlCanvas.openDiagram', (uri?: vscode.Uri) =>
+    vscode.commands.registerCommand('canvextPlantuml.openDiagram', (uri?: vscode.Uri) =>
       openChosen(VIEW_TYPE, uri),
     ),
-    vscode.commands.registerCommand('plantumlCanvas.openCode', (uri?: vscode.Uri) =>
+    vscode.commands.registerCommand('canvextPlantuml.openCode', (uri?: vscode.Uri) =>
       openChosen(CODE, uri),
     ),
     watchOpenedCode(),

@@ -1,4 +1,4 @@
-import type { LineSpan } from '@plantuml-canvas/core';
+import type { LineSpan } from '@canvext-for-plantuml/core';
 import * as vscode from 'vscode';
 
 // @trace SPEC-SYNC-005

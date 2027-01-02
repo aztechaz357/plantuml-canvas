@@ -6,7 +6,7 @@ import {
   stepsOf,
   type Text,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import { Panel } from '@xyflow/react';
 import { Bar, RemoveButton, RemoveContainerButtons } from '../diagram/SelectionBar.tsx';
 import { ThemeButton } from '../diagram/ThemeButton.tsx';

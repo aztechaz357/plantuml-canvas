@@ -1,4 +1,4 @@
-import { text } from '@plantuml-canvas/core';
+import { text } from '@canvext-for-plantuml/core';
 
 /** ブラウザ版を開いたときの本文 */
 export const SAMPLE = text(

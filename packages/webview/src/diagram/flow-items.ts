@@ -5,7 +5,7 @@ import {
   type Point,
   packageBoxes,
   text,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import type { Say } from '../language.ts';
 import type { Selection } from '../store/editor-store.ts';
 import type { ClassFlowNode } from './ClassNode.tsx';

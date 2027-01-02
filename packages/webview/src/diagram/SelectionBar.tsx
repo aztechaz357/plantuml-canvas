@@ -1,5 +1,5 @@
-import type { EditableKind, RelationKind } from '@plantuml-canvas/core';
-import { type Text, text } from '@plantuml-canvas/core';
+import type { EditableKind, RelationKind } from '@canvext-for-plantuml/core';
+import { type Text, text } from '@canvext-for-plantuml/core';
 import { EdgeToolbar, NodeToolbar, Position, useViewport } from '@xyflow/react';
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useSay } from '../language.ts';

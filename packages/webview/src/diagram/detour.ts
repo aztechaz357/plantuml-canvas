@@ -1,4 +1,4 @@
-import type { LayoutBox, Point } from '@plantuml-canvas/core';
+import type { LayoutBox, Point } from '@canvext-for-plantuml/core';
 
 /** 線と箱の間に、少なくとも空ける長さ */
 const CLEARANCE = 6;

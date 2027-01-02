@@ -11,7 +11,7 @@ export type Page = {
   readonly summary: string;
 };
 
-const BLOB = 'https://github.com/aztechaz357/plantuml-canvas/blob/main';
+const BLOB = 'https://github.com/aztechaz357/canvext-for-plantuml/blob/main';
 
 const escapeHtml = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
@@ -46,7 +46,7 @@ export function layout(
   path: string,
   headings: readonly Heading[] = [],
 ): string {
-  const links = [{ path: 'index.html', title: 'plantuml-canvas' }, ...pages, COVERAGE].map(
+  const links = [{ path: 'index.html', title: 'Canvext for PlantUML' }, ...pages, COVERAGE].map(
     (p) =>
       `<a href="${p.path}"${p.path === path ? ' aria-current="page"' : ''}>${escapeHtml(p.title)}</a>`,
   );
@@ -161,7 +161,7 @@ export async function renderPage(
       '<div class="table matrix">',
     );
   return layout(
-    `${page.title} — plantuml-canvas`,
+    `${page.title} — Canvext for PlantUML`,
     withResults(html, results),
     pages,
     page.path,

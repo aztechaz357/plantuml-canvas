@@ -1,4 +1,4 @@
-import type { ComponentKind, LinkHead } from '@plantuml-canvas/core';
+import type { ComponentKind, LinkHead } from '@canvext-for-plantuml/core';
 
 type Size = { readonly width: number; readonly height: number };
 

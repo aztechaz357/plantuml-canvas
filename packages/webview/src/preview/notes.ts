@@ -1,4 +1,4 @@
-import { type Text, text } from '@plantuml-canvas/core';
+import { type Text, text } from '@canvext-for-plantuml/core';
 
 /** 読み取り方は、`core` の位置のコメントと同じ */
 const POSITION = /^\s*'\s*@canvas-pos\s+\S/m;

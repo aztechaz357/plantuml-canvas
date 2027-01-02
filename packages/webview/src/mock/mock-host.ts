@@ -3,7 +3,7 @@ import {
   type ExtensionToWebviewMessage,
   type LineSpan,
   type WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 
 /** VS Code の代わりに本文を持つ。元に戻す履歴も、こちらにある。 */
 export function createMockHost(

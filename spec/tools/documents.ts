@@ -8,7 +8,7 @@ import {
   type TraceData,
 } from './trace.ts';
 
-const ISSUES = 'https://github.com/aztechaz357/plantuml-canvas/issues';
+const ISSUES = 'https://github.com/aztechaz357/canvext-for-plantuml/issues';
 const ARCHITECTURE = '[アーキテクチャ設計書](../../docs/design/architecture-design.md)';
 const TEST_DESIGN = '[テスト設計書](../../docs/design/test-design.md)';
 const REQUIREMENTS = '[要求仕様書](requirements-spec.md)';
@@ -41,7 +41,7 @@ const textOf = ({ text, params = [] }: Spec, { parameters = [] }: Group) =>
 const head = (title: string) => [
   '<!-- spec/usdm/*.yaml と、コードの印から `just trace` で生成する。直接編集しない。 -->',
   '',
-  `# ${title} — plantuml-canvas`,
+  `# ${title} — Canvext for PlantUML`,
   '',
 ];
 

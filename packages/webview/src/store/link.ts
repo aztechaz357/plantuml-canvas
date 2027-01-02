@@ -4,7 +4,7 @@ import {
   type ExtensionToWebviewMessage,
   type TextEdit,
   type WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 
 type Events = {
   /** 本文を持つ側で、本文が変わった */

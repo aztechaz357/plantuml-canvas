@@ -1,4 +1,4 @@
-import type { GraphNode, Member, Size } from '@plantuml-canvas/core';
+import type { GraphNode, Member, Size } from '@canvext-for-plantuml/core';
 
 /** 14px の文字の幅 */
 export type Measure = (text: string, isBold?: boolean) => number;

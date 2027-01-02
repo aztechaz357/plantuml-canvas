@@ -48,7 +48,7 @@ import {
   type TextEdit,
   text,
   type WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
 import { createStore } from 'zustand/vanilla';
 import { KIND_NAMES } from '../component/names.ts';
 import { NEW_NAMES } from '../diagram/class-kinds.ts';

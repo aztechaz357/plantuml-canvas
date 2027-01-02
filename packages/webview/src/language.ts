@@ -1,4 +1,4 @@
-import { type Language, say, type Text } from '@plantuml-canvas/core';
+import { type Language, say, type Text } from '@canvext-for-plantuml/core';
 import { createContext, useCallback, useContext } from 'react';
 
 /** 画面に出す言語。起動するときに決め、途中では変えない。 */

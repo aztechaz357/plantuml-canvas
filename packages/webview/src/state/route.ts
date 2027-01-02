@@ -1,4 +1,4 @@
-import type { LayoutBox, Point, StateRoute, Transition } from '@plantuml-canvas/core';
+import type { LayoutBox, Point, StateRoute, Transition } from '@canvext-for-plantuml/core';
 import { edgePath } from '../diagram/edge-path.ts';
 
 export type StatePath = {

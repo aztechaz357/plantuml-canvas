@@ -1,5 +1,5 @@
 {
-  "name": "@plantuml-canvas/webview",
+  "name": "@canvext-for-plantuml/webview",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -16,7 +16,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@plantuml-canvas/core": "workspace:*",
+    "@canvext-for-plantuml/core": "workspace:*",
     "@plantuml/core": "1.2026.10",
     "@xyflow/react": "13.1.0",
     "react": "19.3.1",

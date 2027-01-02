@@ -228,10 +228,10 @@ importers:
 
   packages/vscode-extension:
     devDependencies:
-      '@plantuml-canvas/core':
+      '@canvext-for-plantuml/core':
         specifier: workspace:*
         version: link:../core
-      '@plantuml-canvas/webview':
+      '@canvext-for-plantuml/webview':
         specifier: workspace:*
         version: link:../webview
       '@playwright/test':
@@ -261,7 +261,7 @@ importers:
 
   packages/webview:
     dependencies:
-      '@plantuml-canvas/core':
+      '@canvext-for-plantuml/core':
         specifier: workspace:*
         version: link:../core
       '@plantuml/core':

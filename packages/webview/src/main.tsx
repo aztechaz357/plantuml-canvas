@@ -3,8 +3,8 @@ import type {
   ThemeMessage,
   ToggleThemeMessage,
   WebviewToExtensionMessage,
-} from '@plantuml-canvas/core';
-import { languageOf } from '@plantuml-canvas/core';
+} from '@canvext-for-plantuml/core';
+import { languageOf } from '@canvext-for-plantuml/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
